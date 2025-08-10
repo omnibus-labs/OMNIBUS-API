@@ -1,14 +1,10 @@
 package com.omnibus.utils.items;
 
-import java.security.SecureRandom;
-
 import com.omnibus.domain.items.InteriorItem;
-
+import static com.omnibus.utils.items.RandomUtil.*;
 import lombok.Getter;
 
 public class InteriorItemUtil {
-
-    private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
 
     @Getter
     static enum Number{
@@ -40,23 +36,4 @@ public class InteriorItemUtil {
                             .build();       
     }
 
-    private static String createRandomSecureString(final Integer number){
-        SecureRandom secureRandom = new SecureRandom();
-        StringBuffer sb = new StringBuffer();
-
-        for(int a=0; a<number; a++){
-            int index = secureRandom.nextInt(ALPHABET.length());
-            sb.append(ALPHABET.charAt(index));
-        }
-
-        return sb.toString();
-    }
-
-    private static Double createRandomSecureDouble(final Integer number){
-        return new SecureRandom().nextDouble((double)number);
-    }
-
-    private static Integer createRandomSecureInteger(final Integer number){
-        return new SecureRandom().nextInt(number);
-    }
 }
