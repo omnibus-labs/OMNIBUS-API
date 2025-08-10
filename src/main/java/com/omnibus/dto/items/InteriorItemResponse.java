@@ -1,6 +1,10 @@
 package com.omnibus.dto.items;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 import com.omnibus.domain.items.InteriorItem;
+import com.omnibus.dto.nested.RoomItem;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -17,6 +21,7 @@ public final class InteriorItemResponse {
     private final Double width;
     private final Double height;
     private final Integer price;
+    private final List<RoomItem> roomItems;
 
     public static InteriorItemResponse of(InteriorItem interiorItem){
         return InteriorItemResponse.builder()
@@ -27,6 +32,12 @@ public final class InteriorItemResponse {
             .width(interiorItem.getWidth())
             .height(interiorItem.getHeight())
             .price(interiorItem.getPrice())
+            .roomItems(
+                interiorItem.getRoomItems()
+                            .stream()
+                            .map(RoomItem::of)
+                            .collect(Collectors.toList())
+            )
             .build();
     }
 }
