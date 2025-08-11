@@ -1,4 +1,4 @@
-package com.omnibus.utils.items;
+package com.omnibus.utils;
 
 import java.security.SecureRandom;
 

@@ -1,7 +1,5 @@
 package com.omnibus.dto.items;
 
-import java.util.UUID;
-
 import com.omnibus.domain.items.RoomItem;
 import com.omnibus.dto.nested.InteriorItem;
 
