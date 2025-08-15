@@ -38,7 +38,6 @@ public class AssetsUtil {
         try{
             Path path = Paths.get(FILE_PATH).resolve(uuidFileName);
             
-            System.out.println(path);
             return Optional.of(Files.readAllBytes(path));
         }
         catch(Exception exception){

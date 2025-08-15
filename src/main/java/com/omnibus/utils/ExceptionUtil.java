@@ -14,6 +14,8 @@ public class ExceptionUtil {
                                 Collectors
                                     .toMap(
                                         fieldError -> fieldError.getField(),
-                                        fieldError -> fieldError.getDefaultMessage() ));
+                                        fieldError -> fieldError.getDefaultMessage(),
+                                        (existing, replacement) -> existing
+                                    ));
     }
 }

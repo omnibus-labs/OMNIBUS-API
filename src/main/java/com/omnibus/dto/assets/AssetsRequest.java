@@ -5,8 +5,10 @@ import java.util.UUID;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.omnibus.domain.Assets;
+import com.omnibus.utils.AssetsUtil;
 import com.omnibus.utils.Sha256Util;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -19,15 +21,17 @@ public class AssetsRequest {
     private final String contentType;
     private final String uuidFileName;
     private final String encryptFileName;
+    private final String fullUrl;
 
-    public static AssetsRequest of(MultipartFile file){
+    public static AssetsRequest of(MultipartFile file, final HttpServletRequest request){
         final String createUuidFileName = UUID.randomUUID().toString() + file.getName();
-
+        final String encryptFileName = Sha256Util.encrypt(createUuidFileName);
         return AssetsRequest.builder()
                            .file(file)
                            .contentType(file.getContentType())
                            .uuidFileName(createUuidFileName)
-                           .encryptFileName(Sha256Util.encrypt(createUuidFileName))
+                           .encryptFileName(encryptFileName)
+                           .fullUrl(AssetsUtil.getPath(request).concat(encryptFileName))
                            .build();
     }
 
@@ -36,6 +40,7 @@ public class AssetsRequest {
                      .contentType(contentType)
                      .fileName(uuidFileName)
                      .encryptFileName(encryptFileName)
+                     .fullUrl(fullUrl)
                      .build();
     }
 

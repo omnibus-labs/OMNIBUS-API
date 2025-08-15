@@ -41,6 +41,9 @@ public class Assets {
     @Column(unique = true, name = "encrypt_file_name")
     private String encryptFileName;
 
+    @Column(unique = true, name = "full_url")
+    private String fullUrl;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "timeline_pk", referencedColumnName = "timeline_id", nullable = true)
     private TimeLine timeLine;

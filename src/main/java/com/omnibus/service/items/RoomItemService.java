@@ -10,7 +10,7 @@ import com.omnibus.domain.items.RoomItem;
 import com.omnibus.dto.items.RoomItemRequest;
 import com.omnibus.repository.RoomItemRepository;
 import com.omnibus.utils.PatchUtil;
-import com.omnibus.utils.items.RoomItemUtil;
+
 
 import lombok.RequiredArgsConstructor;
 
