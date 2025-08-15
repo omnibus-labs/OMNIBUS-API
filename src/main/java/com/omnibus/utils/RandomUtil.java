@@ -25,4 +25,8 @@ public class RandomUtil {
     public static Integer createRandomSecureInteger(final Integer number){
         return new SecureRandom().nextInt(number);
     }
+
+    public static Long createRandomSecureLong(final Integer number){
+        return new SecureRandom().nextLong(Long.parseLong(number.toString()));
+    }
 }

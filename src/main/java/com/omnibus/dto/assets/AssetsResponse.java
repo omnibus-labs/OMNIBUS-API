@@ -17,11 +17,11 @@ public final class AssetsResponse {
     
     private final String url;
 
-    public static AssetsResponse of(final String path,final Assets assets){
+    public static AssetsResponse of(final Assets assets){
         return AssetsResponse.builder()
                              .id(assets.getId().toString())
                              .contentType(assets.getContentType())
-                             .url(path.concat(assets.getEncryptFileName()))
+                             .url(assets.getFullUrl())
                              .build();
     }
 

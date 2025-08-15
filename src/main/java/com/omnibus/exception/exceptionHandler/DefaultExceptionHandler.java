@@ -13,10 +13,10 @@ import com.omnibus.utils.ExceptionUtil;
 @RestControllerAdvice
 public class DefaultExceptionHandler {
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    @ResponseStatus(code = HttpStatus.BAD_REQUEST)
-    public ApiEntity<?> defaultValidationExceptionHandle(MethodArgumentNotValidException exceptionInformation){
-        System.out.println(ExceptionUtil.toMap(exceptionInformation.getBindingResult()));
-        return ApiEntity.fail(ErrorDto.of(ExceptionUtil.toMap(exceptionInformation.getBindingResult()), HttpStatus.BAD_REQUEST));
-    }
+@ExceptionHandler(MethodArgumentNotValidException.class)
+@ResponseStatus(code = HttpStatus.BAD_REQUEST)
+public ApiEntity<?> defaultValidationExceptionHandle(MethodArgumentNotValidException exceptionInformation){
+    
+    return ApiEntity.fail(ErrorDto.of(ExceptionUtil.toMap(exceptionInformation.getBindingResult()), HttpStatus.BAD_REQUEST));
+}
 }
