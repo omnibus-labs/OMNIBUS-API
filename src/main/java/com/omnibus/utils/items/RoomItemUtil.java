@@ -1,6 +1,6 @@
 package com.omnibus.utils.items;
 
-import static com.omnibus.utils.items.RandomUtil.*;
+import static com.omnibus.utils.RandomUtil.*;
 
 import com.omnibus.domain.items.RoomItem;
 

@@ -1,0 +1,113 @@
+package com.omnibus.service;
+
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import org.springframework.data.domain.Sort;
+import org.springframework.data.domain.Sort.Order;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.omnibus.domain.timelines.TimeLine;
+import com.omnibus.dto.timeline.TimeLineOrderRequest;
+import com.omnibus.dto.timeline.TimeLineRequest;
+import com.omnibus.repository.TimeLineRepository;
+import com.omnibus.utils.PatchUtil;
+import com.omnibus.utils.timelines.TimeLineUtil;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class TimeLineService {
+    private final TimeLineRepository timeLineRepository;
+
+    public List<TimeLine> findTimeLines(){
+        return timeLineRepository.findAll();      
+    }
+    
+    public List<TimeLine> findTimeLinesOrderSorted(){
+        return timeLineRepository.findAll(Sort.by(Order.asc("order")));
+    }
+
+    public TimeLine findTimeLine(final String id){
+        return timeLineRepository.findById(UUID.fromString(id))
+                                 .orElseThrow(() -> new UnsupportedOperationException("아직 구현중입니다!"));
+    }
+
+    public boolean existTimeLines(final Collection<UUID> timeLineIds ){
+        return timeLineRepository.countByIdIn(timeLineIds).equals(timeLineIds.size());
+    }
+
+    @Transactional
+    public TimeLine createTimeLine(final TimeLineRequest timeLineRequest){
+        return timeLineRepository.save(timeLineRequest.toEntity(timeLineRepository.count()));
+    }
+
+    @Transactional
+    public TimeLine createTimeLine(final TimeLine timeLine){
+        return timeLineRepository.save(timeLine);
+    }
+
+    @Transactional
+    public TimeLine createDummyTimeLine(){
+        return timeLineRepository.save(TimeLineUtil.createDummyInteriorItem(timeLineRepository.count()));
+    }
+
+    @Transactional
+    public TimeLine updateTimeLine(final TimeLine timeLine){
+        return timeLineRepository.save(timeLine);
+    }
+
+    @Transactional 
+    public List<TimeLine> updateTimeLines(final TimeLineOrderRequest timeLineOrderRequest){
+        Map<UUID, TimeLine> timeLines = timeLineRepository.findAllById(timeLineOrderRequest.getUUIDTimeLineIds())
+                                                          .stream()
+                                                          .collect(
+                                                            Collectors.toMap(timeLine -> timeLine.getId(), Function.identity()));
+
+        List<TimeLine> sortedTimeLines = timeLineOrderRequest.orderedTimeLineIds()
+                                                             .stream()
+                                                             .map(id -> timeLines.get(UUID.fromString(id)))
+                                                             .toList();
+
+        
+        List<Long> orders = sortedTimeLines.stream().map(timeLine -> timeLine.getOrder()).collect(Collectors.toList());
+        Collections.sort(orders);
+
+        IntStream.range(0, orders.size())
+                 .forEach((index) -> {
+                    TimeLine timeLine = sortedTimeLines.get(index);
+                    timeLine.update(orders.get(index), timeLineOrderRequest.date());
+        });
+                
+        return sortedTimeLines;
+    }
+
+    @Transactional
+    public TimeLine updateTimeLine(final String id,final TimeLineRequest timeLineRequest){
+        return findTimeLine(id).update(timeLineRequest);
+    }
+
+    @Transactional
+    public TimeLine patchTimeLine(final String id, final TimeLineRequest timeLineRequest){
+        return PatchUtil.execute(findTimeLine(id), timeLineRequest);
+    }
+    
+    @Transactional
+    public void deleteTimeLine(final String id){
+        timeLineRepository.deleteById(UUID.fromString(id));
+    }
+
+    @Transactional
+    public void deleteTimeLines(){
+        timeLineRepository.deleteAll();
+    }
+}

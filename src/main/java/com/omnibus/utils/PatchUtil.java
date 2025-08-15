@@ -12,6 +12,16 @@ import jakarta.persistence.Entity;
 
 public class PatchUtil {
 
+    /**
+     * E: Entity, Dto: dto </br>
+     * 엔티티와 dto를 받고 dto와 엔티티가 값이 다르면 리플랙션으로 처리
+     * 나중에 MapStruct로 변경 예정
+     * @param <E>
+     * @param <DTO>
+     * @param entity
+     * @param dto
+     * @return E
+     */
     public static <E, DTO> E execute(E entity, DTO dto){
         if(entity.getClass().isAnnotationPresent(Entity.class)){
             List<Field> fields = Stream.of(dto.getClass().getDeclaredFields())
