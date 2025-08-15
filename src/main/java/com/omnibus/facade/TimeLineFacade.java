@@ -1,0 +1,82 @@
+package com.omnibus.facade;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+import org.springframework.stereotype.Component;
+
+import com.omnibus.domain.Assets;
+import com.omnibus.domain.timelines.TimeLine;
+import com.omnibus.dto.timeline.TimeLineOrderRequest;
+import com.omnibus.dto.timeline.TimeLineRequest;
+import com.omnibus.service.AssetService;
+import com.omnibus.service.TimeLineService;
+
+import lombok.RequiredArgsConstructor;
+
+@Component
+@RequiredArgsConstructor
+public class TimeLineFacade {
+
+    private final TimeLineService timeLineService;
+    private final AssetService assetService;
+    
+    public TimeLine createTimeLine(final TimeLineRequest timeLineRequest){
+        TimeLine timeLine = timeLineService.createTimeLine(timeLineRequest);
+
+        if(Objects.nonNull(timeLineRequest.assetIds()) && !timeLineRequest.assetIds().isEmpty()){
+            List<Assets> assets = assetService.findAssets(timeLineRequest.assetIds());
+            timeLine.getAssets().addAll(assets);
+        }
+
+        return timeLineService.updateTimeLine(timeLine);
+    }
+
+    public List<TimeLine> findTimeLines(){
+        return timeLineService.findTimeLines();
+    }
+
+    public List<TimeLine> findTImeLinesOrderSorted(){
+        return timeLineService.findTimeLinesOrderSorted();
+    }
+
+    public TimeLine findTimeLine(final String id){
+        return timeLineService.findTimeLine(id);
+    }
+
+
+    public boolean existTimeLines(final Collection<UUID> timeLineIds){
+        return timeLineService.existTimeLines(timeLineIds);
+    }
+
+    public TimeLine createTimeLine(final TimeLine timeLine){
+        return timeLineService.createTimeLine(timeLine);
+    }
+
+    public TimeLine createDummyTimeLine(){
+        return timeLineService.createDummyTimeLine();
+    }
+
+    public List<TimeLine> updateTimeLines(final TimeLineOrderRequest timeLineOrderRequest){
+        return timeLineService.updateTimeLines(timeLineOrderRequest);
+    }
+
+    public TimeLine updateTimeLine(final String id,final TimeLineRequest timeLineRequest){
+        return timeLineService.updateTimeLine(id, timeLineRequest);
+    }
+
+    public TimeLine patchTimeLine(final String id, final TimeLineRequest timeLineRequest){
+        return timeLineService.patchTimeLine(id, timeLineRequest);
+    }
+
+    public void deleteTimeLines(){
+        timeLineService.deleteTimeLines();
+    }
+
+    public void deleteTimeLine(final String id){  
+        timeLineService.deleteTimeLine(id);
+    }
+
+}

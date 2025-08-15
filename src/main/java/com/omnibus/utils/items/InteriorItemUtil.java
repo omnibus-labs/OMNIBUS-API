@@ -1,7 +1,7 @@
 package com.omnibus.utils.items;
 
 import com.omnibus.domain.items.InteriorItem;
-import static com.omnibus.utils.items.RandomUtil.*;
+import static com.omnibus.utils.RandomUtil.*;
 import lombok.Getter;
 
 public class InteriorItemUtil {

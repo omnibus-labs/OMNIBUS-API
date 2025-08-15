@@ -9,7 +9,7 @@ import com.omnibus.dto.items.InteriorItemResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "InteriorItem", description = "InteriorItem 엔티티 관련 로직을 처리합니다.")
+@Tag(name = "InteriorItem", description = "InteriorItem 관련 로직을 처리합니다.")
 public interface InteriorItemControllerSwagger {
 
     @Operation(description = "모든 엔티티를 조회합니다.", summary = "모든 엔티티 조회")

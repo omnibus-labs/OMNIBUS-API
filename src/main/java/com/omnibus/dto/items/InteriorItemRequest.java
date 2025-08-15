@@ -3,10 +3,10 @@ package com.omnibus.dto.items;
 import static com.omnibus.common.CrudGroup.*;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.omnibus.common.annotation.DefaultFieldContraint;
 import com.omnibus.domain.items.InteriorItem;
 
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record InteriorItemRequest(
@@ -18,20 +18,64 @@ public record InteriorItemRequest(
     )
     String id,
 
-    @DefaultFieldContraint
+    @NotBlank(message = "값이 빈 값입니다.",
+        groups = {
+            Create.class,
+            Update.class
+        }
+    )
+    @NotNull(message = "값이 포함되어야 합니다.",
+        groups = {
+            Create.class,
+            Update.class
+        }
+    )
     String category,
 
-    @DefaultFieldContraint
+    @NotBlank(message = "값이 빈 값입니다.",
+        groups = {
+            Create.class,
+            Update.class
+        }
+    )
+    @NotNull(message = "값이 포함되어야 합니다.",
+        groups = {
+            Create.class,
+            Update.class
+        }
+    )
     String name,
 
-    @DefaultFieldContraint
+    @NotBlank(message = "값이 빈 값입니다.",
+        groups = {
+            Create.class,
+            Update.class
+        }
+    )
+    @NotNull(message = "값이 포함되어야 합니다.",
+        groups = {
+            Create.class,
+            Update.class
+        }
+    )
     @JsonProperty(value = "image_url")
     String imageUrl,
 
-    @DefaultFieldContraint
+
+    @NotNull(message = "값이 포함되어야 합니다.",
+        groups = {
+            Create.class,
+            Update.class
+        }
+    )
     Double width,
 
-    @DefaultFieldContraint
+    @NotNull(message = "값이 포함되어야 합니다.",
+        groups = {
+            Create.class,
+            Update.class
+        }
+    )
     Double height,
 
     @NotNull(message = "값이 포함되어야 합니다.",
