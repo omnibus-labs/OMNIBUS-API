@@ -25,6 +25,11 @@ public class AssetsService {
     public List<Assets> findAssets(){
         return assetsRepository.findAll();
     }
+    
+    public Assets findAssets(final String id){
+        return assetsRepository.findById(UUID.fromString(id))
+                               .orElseThrow(()-> new UnsupportedOperationException("아직 구현중입니다!"));
+    }
 
     public List<Assets> findAssets(final Set<String> assets){
         return assetsRepository.findByIdIn(
