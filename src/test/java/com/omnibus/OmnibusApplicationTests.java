@@ -1,4 +1,4 @@
-package com.omnibus.omnibus;
+package com.omnibus;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
