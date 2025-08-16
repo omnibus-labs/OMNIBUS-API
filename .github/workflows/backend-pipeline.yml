@@ -11,7 +11,7 @@ jobs:
     # 기본 경로 지정
     defaults:
       run:
-        working-directory: ./backend
+        working-directory: ./
     
     # 우선 읽기만 허용
     permissions:
