@@ -51,7 +51,7 @@ public class TimeLine extends BasicTime{
     @Column(name = "sort_order")
     private Long order;
 
-    @OneToMany(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @OneToMany(mappedBy = "timeLine", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @BatchSize(size = 10)
     private final List<Assets> assets = new ArrayList<Assets>();
 
