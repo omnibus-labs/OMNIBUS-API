@@ -47,4 +47,9 @@ public class Assets {
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "timeline_pk", referencedColumnName = "timeline_id", nullable = true)
     private TimeLine timeLine;
+
+    public void setRelationShip(final TimeLine timeLine){
+        this.timeLine = timeLine;
+        timeLine.getAssets().add(this);
+    }
 }

@@ -11,7 +11,7 @@ import com.omnibus.domain.Assets;
 import com.omnibus.domain.timelines.TimeLine;
 import com.omnibus.dto.timeline.TimeLineOrderRequest;
 import com.omnibus.dto.timeline.TimeLineRequest;
-import com.omnibus.service.AssetService;
+import com.omnibus.service.AssetsService;
 import com.omnibus.service.TimeLineService;
 
 import lombok.RequiredArgsConstructor;
@@ -21,14 +21,14 @@ import lombok.RequiredArgsConstructor;
 public class TimeLineFacade {
 
     private final TimeLineService timeLineService;
-    private final AssetService assetService;
+    private final AssetsService assetService;
     
     public TimeLine createTimeLine(final TimeLineRequest timeLineRequest){
         TimeLine timeLine = timeLineService.createTimeLine(timeLineRequest);
 
         if(Objects.nonNull(timeLineRequest.assetIds()) && !timeLineRequest.assetIds().isEmpty()){
             List<Assets> assets = assetService.findAssets(timeLineRequest.assetIds());
-            timeLine.getAssets().addAll(assets);
+            assets.stream().forEach(asset -> asset.setRelationShip(timeLine));
         }
 
         return timeLineService.updateTimeLine(timeLine);
