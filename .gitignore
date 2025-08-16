@@ -36,3 +36,8 @@ src/main/resources/application.properties
 
 ### VS Code ###
 .vscode/
+
+#### Eclipse ###
+.env
+docker-compose.yml
+application.yml
