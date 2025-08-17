@@ -1,1 +1,8 @@
 rootProject.name = 'omnibus'
+
+buildCache {
+    local {
+        enabled = true
+        removeUnusedEntriesAfterDays = 30
+    }
+}
