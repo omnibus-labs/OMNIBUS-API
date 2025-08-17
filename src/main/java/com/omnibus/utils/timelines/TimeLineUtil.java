@@ -10,7 +10,6 @@ public class TimeLineUtil {
     @Getter
     static enum Number{
 
-        DATE(10,"TimeLine(date) 난수 설정"),
         KEYWORD(10,"TimeLine(keyword) 난수 설정"),
         CONTENT(10,"TimeLine(content) 난수 설정"),
         ORDER(50,"TimeLine(ORDER) 난수 설정");
@@ -26,7 +25,7 @@ public class TimeLineUtil {
 
     public static TimeLine createDummyInteriorItem(final Long order){
         return TimeLine.builder()
-                            .date(createRandomSecureString(Number.DATE.getNumber()))
+                            .date("2024-12-30")
                             .keyword(createRandomSecureString(Number.KEYWORD.getNumber()))
                             .content(createRandomSecureString(Number.CONTENT.getNumber()))
                             .order(order)
