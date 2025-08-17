@@ -56,7 +56,7 @@ public class TimeLine extends BasicTime{
     private final List<Assets> assets = new ArrayList<Assets>();
 
     public TimeLine update(TimeLineRequest timeLineRequest){
-        this.date = timeLineRequest.date();
+        this.date = timeLineRequest.getDate();
         this.keyword = timeLineRequest.keyword();
         this.content = timeLineRequest.content();
         return this;
