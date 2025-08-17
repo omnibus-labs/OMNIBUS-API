@@ -42,10 +42,3 @@ jobs:
     - name: Build Test with Gradle
       run: ./gradlew test --info
 
-    # 테스트 결과를 커멘트로 등록
-    - name: Register test results as comments in PR
-      uses: EnricoMi/publish-unit-test-result-action@v1
-      if: always()
-      with:
-        files: '**/build/test-results/test/TEST-*.xml'
-
