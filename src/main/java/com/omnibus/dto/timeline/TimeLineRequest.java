@@ -1,4 +1,6 @@
 package com.omnibus.dto.timeline;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -11,29 +13,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Pattern;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 public record TimeLineRequest(
-    @Pattern(
-        regexp = "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
-        message ="올바른 데이터 형식이 아닙니다!(yyyy-MM-dd)",
-        groups ={
-            Create.class,
-            Update.class
-        }
-    )
-    @NotBlank(message = "값이 빈 값입니다.",
-        groups = {
-            Create.class,
-            Update.class
-        }
-    )
+    @JsonFormat(pattern = "yyyy-MM-dd")
     @NotNull(message = "값이 포함되어야 합니다.",
         groups = {
             Create.class,
             Update.class
     })
-    String date,
+    LocalDate date,
 
     @NotBlank(message = "값이 빈 값입니다.",
     groups = {
@@ -64,9 +53,14 @@ public record TimeLineRequest(
     Set<String> assets
 ) {
 
+    public String getDate(){
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        return date.format(formatter);
+    }
+
     public TimeLine toEntity(final Long order){
         return TimeLine.builder()
-                       .date(date)
+                       .date(getDate())
                        .content(content)
                        .keyword(keyword)
                        .order(order)

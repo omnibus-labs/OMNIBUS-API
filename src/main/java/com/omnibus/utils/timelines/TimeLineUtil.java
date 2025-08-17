@@ -3,6 +3,7 @@ package com.omnibus.utils.timelines;
 import com.omnibus.domain.timelines.TimeLine;
 import static com.omnibus.utils.RandomUtil.*;
 
+
 import lombok.Getter;
 
 public class TimeLineUtil {
