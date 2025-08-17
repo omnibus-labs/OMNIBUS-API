@@ -1,10 +1,12 @@
-package com.service;
+package com.omnibus.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 import java.nio.charset.StandardCharsets;
 
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,9 +19,6 @@ import org.springframework.mock.web.MockMultipartHttpServletRequest;
 import com.omnibus.domain.Assets;
 import com.omnibus.dto.assets.AssetsRequest;
 import com.omnibus.repository.AssetsRepository;
-import com.omnibus.service.AssetsService;
-
-import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
 
 @ExtendWith(MockitoExtension.class)
@@ -31,9 +30,9 @@ public class AssetServiceTest {
     @Mock
     private AssetsRepository assetsRepository;
 
-    @PostConstruct
-    public void postConstruct(){
-        log.info("AssetService TEST");
+    @BeforeAll
+    public static void postConstruct(){
+        log.info("AssetService TEST ");
     }
     
     @Test

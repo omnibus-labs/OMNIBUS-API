@@ -15,7 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.omnibus.controller.swagger.AssetsControllerSwagger;
 import com.omnibus.dto.assets.AssetsRequest;
 import com.omnibus.dto.assets.AssetsResponse;
-import com.omnibus.service.AssetService;
+import com.omnibus.service.AssetsService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +25,7 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping(value = "/assets")
 public class AssetsController implements AssetsControllerSwagger{
 
-    private final AssetService assetService;
+    private final AssetsService assetService;
 
     @Override
     @RequestMapping(method = RequestMethod.GET)
@@ -39,16 +39,17 @@ public class AssetsController implements AssetsControllerSwagger{
     }
 
     @Override
+    @RequestMapping(value = "/{path}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_GIF_VALUE})
+    public ResponseEntity<byte[]> requestLoadImage(@PathVariable(value = "path") final String path){
+        return ResponseEntity.ok(assetService.loadAssets(path));
+    }
+
+    @Override
     @RequestMapping(value = "/upload", method = RequestMethod.POST, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<AssetsResponse> uploadImage(final HttpServletRequest request , @RequestPart("file") MultipartFile file){
+    public ResponseEntity<AssetsResponse> requestUploadImage(final HttpServletRequest request , @RequestPart("file") MultipartFile file){
         return ResponseEntity.ok().body(
             AssetsResponse.of(assetService.createAssets(AssetsRequest.of(file,request)))
         );
     }
 
-    @Override
-    @RequestMapping(value = "/{path}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_GIF_VALUE})
-    public ResponseEntity<byte[]> loadImage(@PathVariable(value = "path") final String path){
-        return ResponseEntity.ok(assetService.loadAssets(path));
-    }
 }

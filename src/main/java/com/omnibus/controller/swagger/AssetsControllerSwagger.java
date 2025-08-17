@@ -18,8 +18,8 @@ public interface AssetsControllerSwagger {
     public ResponseEntity<List<AssetsResponse>> findImages();
 
     @Operation(description = "이미지를 암호화하여 업로드합니다", summary = "이미지 암호화 업로드")
-    public ResponseEntity<AssetsResponse> uploadImage(final HttpServletRequest request ,  MultipartFile file);
+    public ResponseEntity<AssetsResponse> requestUploadImage(final HttpServletRequest request ,  MultipartFile file);
 
     @Operation(description = "이미지를 불러옵니다", summary = "이미지 조회")
-    public ResponseEntity<byte[]> loadImage( final String path);
+    public ResponseEntity<byte[]> requestLoadImage( final String path);
 }

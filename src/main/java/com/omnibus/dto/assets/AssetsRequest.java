@@ -12,10 +12,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import lombok.ToString;
 
 @Getter
 @RequiredArgsConstructor
 @Builder
+@ToString
 public class AssetsRequest {
     private final MultipartFile file;
     private final String contentType;
@@ -24,7 +26,7 @@ public class AssetsRequest {
     private final String fullUrl;
 
     public static AssetsRequest of(MultipartFile file, final HttpServletRequest request){
-        final String createUuidFileName = UUID.randomUUID().toString() + file.getName();
+        final String createUuidFileName = UUID.randomUUID().toString().concat(file.getName());
         final String encryptFileName = Sha256Util.encrypt(createUuidFileName);
         return AssetsRequest.builder()
                            .file(file)
