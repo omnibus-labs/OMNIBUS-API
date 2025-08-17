@@ -1,7 +1,6 @@
 package com.omnibus.utils;
 
 import java.io.File;
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -10,7 +9,9 @@ import java.util.Optional;
 import com.omnibus.dto.assets.AssetsRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.extern.slf4j.Slf4j;
 
+@Slf4j
 public class AssetsUtil {
     private final static String FILE_PATH = File.separator + "omnibus-assets" + File.separator;
 
@@ -19,6 +20,7 @@ public class AssetsUtil {
     }
     
     public static void save(final AssetsRequest assetsRequest){
+        log.info(FILE_PATH);
         try{
             Path path = Paths.get(FILE_PATH);
 

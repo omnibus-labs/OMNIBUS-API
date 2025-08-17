@@ -25,9 +25,12 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
+    - name: Create upload directory
+      run: mkdir -p ./omnibus-assets
+
     - name: Setup Gradle
       run: chmod +x ./gradlew
-      
+    
     # Gradle 캐싱
     - name: Gradle Caching
       uses: actions/cache@v3
