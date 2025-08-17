@@ -10,8 +10,14 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.omnibus.domain.Door;
+import com.omnibus.domain.DoorHandle;
+import com.omnibus.domain.DoorPattern;
+import com.omnibus.dto.door.DecorationItemsResponse;
+import com.omnibus.dto.door.DoorDecorationUpdateRequest;
 import com.omnibus.dto.door.DoorDetailResponse;
 import com.omnibus.exception.NotFoundException;
+import com.omnibus.repository.DoorHandleRepository;
+import com.omnibus.repository.DoorPatternRepository;
 import com.omnibus.repository.DoorRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -28,6 +34,8 @@ import lombok.extern.slf4j.Slf4j;
 public class DoorService {
     
     private final DoorRepository doorRepository;
+    private final DoorPatternRepository doorPatternRepository;
+    private final DoorHandleRepository doorHandleRepository;
     private final ObjectMapper objectMapper;
     
     /**
@@ -52,6 +60,144 @@ public class DoorService {
         }
         
         return convertToDoorDetailResponse(door);
+    }
+    
+    /**
+     * 내 문 정보 조회
+     * 현재 로그인한 사용자의 문에 대한 모든 정보를 반환
+     * 
+     * @param currentUserId 현재 로그인한 사용자 ID
+     * @return 내 문 상세 정보
+     * @throws NotFoundException 해당 사용자의 문이 없는 경우
+     */
+    public DoorDetailResponse getMyDoorDetail(String currentUserId) {
+        // 현재 사용자의 문 조회 (기존 메서드 재사용)
+        return getDoorDetailByUserId(currentUserId);
+    }
+    
+    /**
+     * 문 꾸미기 아이템 목록 조회
+     * 문 꾸미기 UI에 필요한 모든 선택 가능 아이템(패턴, 손잡이 등)의 목록을 조회
+     * 
+     * @return 꾸미기 아이템 목록
+     */
+    public DecorationItemsResponse getDecorationItems() {
+        // 활성화된 패턴 목록 조회
+        List<DoorPattern> activePatterns = doorPatternRepository.findActivePatterns();
+        List<DecorationItemsResponse.PatternItem> patternItems = activePatterns.stream()
+                .map(this::convertToPatternItem)
+                .toList();
+        
+        // 활성화된 손잡이 목록 조회
+        List<DoorHandle> activeHandles = doorHandleRepository.findActiveHandles();
+        List<DecorationItemsResponse.HandleItem> handleItems = activeHandles.stream()
+                .map(this::convertToHandleItem)
+                .toList();
+        
+        return DecorationItemsResponse.builder()
+                .patterns(patternItems)
+                .handles(handleItems)
+                .build();
+    }
+    
+    /**
+     * 내 문 꾸미기 수정
+     * 현재 로그인한 사용자의 문의 기본 꾸미기 정보(색상, 패턴, 손잡이)를 업데이트
+     * 
+     * @param currentUserId 현재 로그인한 사용자 ID
+     * @param updateRequest 수정할 꾸미기 정보
+     * @return 수정된 문 상세 정보
+     * @throws NotFoundException 해당 사용자의 문이 없거나 패턴/손잡이를 찾을 수 없는 경우
+     */
+    @Transactional
+    public DoorDetailResponse updateMyDoorDecoration(String currentUserId, DoorDecorationUpdateRequest updateRequest) {
+        UUID userUuid;
+        try {
+            userUuid = UUID.fromString(currentUserId);
+        } catch (IllegalArgumentException e) {
+            throw new NotFoundException("잘못된 사용자 ID 형식입니다: " + currentUserId);
+        }
+        
+        // 현재 사용자의 문 조회
+        Door door = doorRepository.findByUserId(userUuid);
+        if (door == null) {
+            throw new NotFoundException("해당 사용자의 문을 찾을 수 없습니다: " + currentUserId);
+        }
+        
+        // 패턴 유효성 검증 및 설정
+        DoorPattern newPattern = null;
+        if (updateRequest.getPatternId() != null && !updateRequest.getPatternId().trim().isEmpty()) {
+            UUID patternUuid;
+            try {
+                patternUuid = UUID.fromString(updateRequest.getPatternId().trim());
+            } catch (IllegalArgumentException e) {
+                throw new NotFoundException("잘못된 패턴 ID 형식입니다: " + updateRequest.getPatternId());
+            }
+            
+            newPattern = doorPatternRepository.findById(patternUuid)
+                    .orElseThrow(() -> new NotFoundException("해당 패턴을 찾을 수 없습니다: " + updateRequest.getPatternId()));
+            
+            if (!newPattern.getIsActive()) {
+                throw new NotFoundException("비활성화된 패턴입니다: " + updateRequest.getPatternId());
+            }
+        }
+        
+        // 손잡이 유효성 검증 및 설정
+        DoorHandle newHandle = null;
+        if (updateRequest.getHandleId() != null && !updateRequest.getHandleId().trim().isEmpty()) {
+            UUID handleUuid;
+            try {
+                handleUuid = UUID.fromString(updateRequest.getHandleId().trim());
+            } catch (IllegalArgumentException e) {
+                throw new NotFoundException("잘못된 손잡이 ID 형식입니다: " + updateRequest.getHandleId());
+            }
+            
+            newHandle = doorHandleRepository.findById(handleUuid)
+                    .orElseThrow(() -> new NotFoundException("해당 손잡이를 찾을 수 없습니다: " + updateRequest.getHandleId()));
+            
+            if (!newHandle.getIsActive()) {
+                throw new NotFoundException("비활성화된 손잡이입니다: " + updateRequest.getHandleId());
+            }
+        }
+        
+        // 문 꾸미기 정보 업데이트
+        door.updateDecoration(updateRequest.getColor(), newPattern, newHandle);
+        
+        // 업데이트된 문 저장
+        doorRepository.save(door);
+        
+        // 업데이트된 문 정보 반환
+        return convertToDoorDetailResponse(door);
+    }
+    
+    /**
+     * DoorPattern 엔티티를 PatternItem DTO로 변환
+     * 
+     * @param pattern DoorPattern 엔티티
+     * @return PatternItem DTO
+     */
+    private DecorationItemsResponse.PatternItem convertToPatternItem(DoorPattern pattern) {
+        return DecorationItemsResponse.PatternItem.builder()
+                .id(pattern.getId().toString())
+                .name(pattern.getName())
+                .imageUrl(pattern.getImageUrl())
+                .price(pattern.getPrice())
+                .build();
+    }
+    
+    /**
+     * DoorHandle 엔티티를 HandleItem DTO로 변환
+     * 
+     * @param handle DoorHandle 엔티티
+     * @return HandleItem DTO
+     */
+    private DecorationItemsResponse.HandleItem convertToHandleItem(DoorHandle handle) {
+        return DecorationItemsResponse.HandleItem.builder()
+                .id(handle.getId().toString())
+                .name(handle.getName())
+                .imageUrl(handle.getImageUrl())
+                .price(handle.getPrice())
+                .build();
     }
     
     /**

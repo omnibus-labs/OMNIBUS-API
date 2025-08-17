@@ -86,4 +86,25 @@ public class Door extends BasicTime {
      */
     @Column(name = "ads_json", columnDefinition = "TEXT")
     private String adsJson;
+    
+    /**
+     * 문 꾸미기 정보 업데이트
+     * 
+     * @param color 새로운 색상
+     * @param pattern 새로운 패턴
+     * @param handle 새로운 손잡이
+     * @return 업데이트된 문 엔티티
+     */
+    public Door updateDecoration(String color, DoorPattern pattern, DoorHandle handle) {
+        if (color != null) {
+            this.color = color.trim();
+        }
+        if (pattern != null) {
+            this.pattern = pattern;
+        }
+        if (handle != null) {
+            this.handle = handle;
+        }
+        return this;
+    }
 }
