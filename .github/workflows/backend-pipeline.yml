@@ -26,7 +26,7 @@ jobs:
         distribution: 'temurin'
 
     - name: Create upload directory
-      run: mkdir -p ./omnibus-assets
+      run: sudo mkdir -p /omnibus-assets && sudo chmod 777 /omnibus-assets
 
     - name: Setup Gradle
       run: chmod +x ./gradlew
