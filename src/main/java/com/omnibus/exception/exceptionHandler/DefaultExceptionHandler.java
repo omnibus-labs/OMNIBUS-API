@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.omnibus.dto.ApiEntity;
 import com.omnibus.dto.ErrorDto;
+import com.omnibus.exception.NotFoundException;
 import com.omnibus.utils.ExceptionUtil;
 
 @RestControllerAdvice
@@ -18,5 +19,15 @@ public class DefaultExceptionHandler {
 public ApiEntity<?> defaultValidationExceptionHandle(MethodArgumentNotValidException exceptionInformation){
     
     return ApiEntity.fail(ErrorDto.of(ExceptionUtil.toMap(exceptionInformation.getBindingResult()), HttpStatus.BAD_REQUEST));
+}
+
+/**
+ * NotFoundException 처리
+ * 리소스를 찾을 수 없는 경우 404 상태 코드 반환
+ */
+@ExceptionHandler(NotFoundException.class)
+@ResponseStatus(code = HttpStatus.NOT_FOUND)
+public ApiEntity<?> notFoundExceptionHandle(NotFoundException exception){
+    return ApiEntity.fail(ErrorDto.of(exception.getMessage(), HttpStatus.NOT_FOUND));
 }
 }
