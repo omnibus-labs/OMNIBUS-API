@@ -1,29 +1,28 @@
 package com.omnibus.dto.timeline;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+import com.omnibus.common.CrudGroup.Create;
+import com.omnibus.common.CrudGroup.Update;
 import com.omnibus.domain.timelines.TimeLine;
 
-import static com.omnibus.common.CrudGroup.*;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 public record TimeLineRequest(
-
-    @NotBlank(message = "값이 빈 값입니다.",
-        groups = {
-            Create.class,
-            Update.class
-        }
-    )
+    @JsonFormat(pattern = "yyyy-MM-dd")
     @NotNull(message = "값이 포함되어야 합니다.",
         groups = {
             Create.class,
             Update.class
     })
-    String date,
+    LocalDate date,
 
     @NotBlank(message = "값이 빈 값입니다.",
     groups = {
@@ -49,13 +48,19 @@ public record TimeLineRequest(
     })
     String content,
 
+    @JsonProperty("assetIds")
     @JsonDeserialize(as = LinkedHashSet.class)  //순서 보장
-    Set<String> assetIds
+    Set<String> assets
 ) {
+
+    public String getDate(){
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        return date.format(formatter);
+    }
 
     public TimeLine toEntity(final Long order){
         return TimeLine.builder()
-                       .date(date)
+                       .date(getDate())
                        .content(content)
                        .keyword(keyword)
                        .order(order)

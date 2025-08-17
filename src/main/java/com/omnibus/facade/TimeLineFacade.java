@@ -26,8 +26,8 @@ public class TimeLineFacade {
     public TimeLine createTimeLine(final TimeLineRequest timeLineRequest){
         TimeLine timeLine = timeLineService.createTimeLine(timeLineRequest);
 
-        if(Objects.nonNull(timeLineRequest.assetIds()) && !timeLineRequest.assetIds().isEmpty()){
-            List<Assets> assets = assetService.findAssets(timeLineRequest.assetIds());
+        if(Objects.nonNull(timeLineRequest.assets()) && !timeLineRequest.assets().isEmpty()){
+            List<Assets> assets = assetService.findAssets(timeLineRequest.assets());
             assets.stream().forEach(asset -> asset.setRelationShip(timeLine));
         }
 
