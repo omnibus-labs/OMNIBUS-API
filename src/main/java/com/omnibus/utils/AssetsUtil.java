@@ -23,7 +23,7 @@ public class AssetsUtil {
             Path path = Paths.get(FILE_PATH);
 
             if(!Files.exists(path)){
-                Files.createDirectory(path);
+                Files.createDirectories(path);
             }
 
             Path filePath = Paths.get(FILE_PATH).resolve(assetsRequest.getUuidFileName());
