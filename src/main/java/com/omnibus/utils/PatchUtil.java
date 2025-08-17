@@ -6,8 +6,6 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import com.omnibus.common.annotation.PropertyName;
-
 import jakarta.persistence.Entity;
 
 public class PatchUtil {
@@ -39,7 +37,7 @@ public class PatchUtil {
             fields.forEach(field -> {
                 try {
                     field.setAccessible(true);
-                    final String fieldName = field.isAnnotationPresent(PropertyName.class)? field.getAnnotation(PropertyName.class).value() : field.getName();
+                    final String fieldName = field.getName();
 
                     Field entityField = entity.getClass().getDeclaredField(fieldName);
                     entityField.setAccessible(true);
