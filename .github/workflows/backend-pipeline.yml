@@ -6,6 +6,7 @@ on:
 
 jobs:
   test:
+    name: OMNIBUS-BE TESTING
     runs-on: ubuntu-latest
 
     # 기본 경로 지정
