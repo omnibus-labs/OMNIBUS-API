@@ -1,6 +1,9 @@
 package com.omnibus.dto.door;
 
+import java.time.LocalDateTime;
 import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -87,9 +90,14 @@ public class DoorDetailResponse {
     @Builder
     public static class PostitInfo {
         /**
-         * 포스트잇 ID
+         * 포스트잇 고유 ID
          */
         private String id;
+        
+        /**
+         * 작성자 사용자 ID
+         */
+        private String authorUserId;
         
         /**
          * 작성자 사용자 이름
@@ -97,14 +105,69 @@ public class DoorDetailResponse {
         private String authorUserName;
         
         /**
-         * 포스트잇 메시지
+         * 작성자 프로필 이미지 URL (nullable)
+         */
+        private String authorUserProfileImageUrl;
+        
+        /**
+         * 포스트잇 내용
          */
         private String message;
         
         /**
-         * 작성자 프로필 이미지 URL
+         * 포스트잇 색상 이름 (pink, yellow 등)
          */
-        private String authorUserProfileImageUrl;
+        private String color;
+        
+        /**
+         * 문 위에서의 상대 좌표
+         */
+        private Position position;
+        
+        /**
+         * 가려진 텍스트의 범위 목록
+         */
+        private List<HiddenRange> hiddenRanges;
+        
+        /**
+         * 생성 일시 (UTC)
+         */
+        @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss'Z'")
+        private LocalDateTime createdAt;
+        
+        /**
+         * 위치 정보 DTO
+         */
+        @Getter
+        @Builder
+        public static class Position {
+            /**
+             * x 좌표 (상대 좌표, 0.0 ~ 1.0)
+             */
+            private Double dx;
+            
+            /**
+             * y 좌표 (상대 좌표, 0.0 ~ 1.0)
+             */
+            private Double dy;
+        }
+        
+        /**
+         * 가려진 텍스트 범위 DTO
+         */
+        @Getter
+        @Builder
+        public static class HiddenRange {
+            /**
+             * 시작 인덱스
+             */
+            private Integer start;
+            
+            /**
+             * 끝 인덱스
+             */
+            private Integer end;
+        }
     }
     
     /**
