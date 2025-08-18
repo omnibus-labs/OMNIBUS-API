@@ -1,6 +1,7 @@
 package com.omnibus.repository;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.Pageable;
@@ -9,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.omnibus.domain.Door;
+import com.omnibus.domain.me.User;
 
 /**
  * Door 엔티티 Repository
@@ -55,4 +57,12 @@ public interface DoorRepository extends JpaRepository<Door, UUID> {
            "WHERE u.isDeceased = false " +
            "ORDER BY d.createdAt DESC")
     List<String> findAllActiveUserIds();
+    
+    /**
+     * 사용자로 문 조회
+     * 
+     * @param user 사용자
+     * @return 문 정보
+     */
+    Optional<Door> findByUser(User user);
 }

@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.omnibus.domain.Advertisement;
 import com.omnibus.domain.Door;
 import com.omnibus.domain.DoorHandle;
 import com.omnibus.domain.DoorPattern;
@@ -17,6 +18,7 @@ import com.omnibus.dto.door.DecorationItemsResponse;
 import com.omnibus.dto.door.DoorDecorationUpdateRequest;
 import com.omnibus.dto.door.DoorDetailResponse;
 import com.omnibus.exception.NotFoundException;
+import com.omnibus.repository.AdvertisementRepository;
 import com.omnibus.repository.DoorHandleRepository;
 import com.omnibus.repository.DoorPatternRepository;
 import com.omnibus.repository.DoorRepository;
@@ -37,6 +39,7 @@ public class DoorService {
     private final DoorRepository doorRepository;
     private final DoorPatternRepository doorPatternRepository;
     private final DoorHandleRepository doorHandleRepository;
+    private final AdvertisementRepository advertisementRepository;
     private final ObjectMapper objectMapper;
     
     /**
@@ -315,7 +318,13 @@ public class DoorService {
             return adDataList.stream()
                     .map(data -> DoorDetailResponse.AdInfo.builder()
                             .id(data.getId())
+                            .adImageId(data.getAdImageId())
                             .imageUrl(data.getImageUrl())
+                            .linkUrl(data.getLinkUrl())
+                            .position(DoorDetailResponse.AdInfo.Position.builder()
+                                    .positionX(data.getPositionX())
+                                    .positionY(data.getPositionY())
+                                    .build())
                             .build())
                     .toList();
         } catch (Exception e) {
@@ -400,11 +409,24 @@ public class DoorService {
      */
     private static class AdData {
         private String id;
+        private String adImageId;
         private String imageUrl;
+        private String linkUrl;
+        private Integer positionX;
+        private Integer positionY;
         
         public String getId() { return id; }
+        public String getAdImageId() { return adImageId; }
         public String getImageUrl() { return imageUrl; }
+        public String getLinkUrl() { return linkUrl; }
+        public Integer getPositionX() { return positionX; }
+        public Integer getPositionY() { return positionY; }
+        
         public void setId(String id) { this.id = id; }
+        public void setAdImageId(String adImageId) { this.adImageId = adImageId; }
         public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+        public void setLinkUrl(String linkUrl) { this.linkUrl = linkUrl; }
+        public void setPositionX(Integer positionX) { this.positionX = positionX; }
+        public void setPositionY(Integer positionY) { this.positionY = positionY; }
     }
 }
