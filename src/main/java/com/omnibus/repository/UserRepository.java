@@ -1,8 +1,12 @@
 package com.omnibus.repository;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.omnibus.domain.me.User;
@@ -14,6 +18,24 @@ import com.omnibus.domain.me.User;
 @Repository
 public interface UserRepository extends JpaRepository<User, UUID> {
     
-    // 기본 CRUD 메서드는 JpaRepository에서 제공
-    // 필요 시 추가 쿼리 메서드 정의
+    /**
+     * 지정된 시간 이전에 마지막으로 로그인한 사용자들 조회
+     * (1일 이상 미접속한 사용자 검색용)
+     * 
+     * @param lastLoginThreshold 마지막 로그인 임계 시간
+     * @return 비활성 사용자 목록
+     */
+    @Query("SELECT u FROM User u WHERE u.lastLoginAt < :threshold OR u.lastLoginAt IS NULL")
+    List<User> findUsersInactiveForDays(@Param("threshold") LocalDateTime threshold);
+    
+    /**
+     * 특정 기간 내에 로그인한 사용자 수 조회
+     * 
+     * @param startDate 시작 날짜
+     * @param endDate 끝 날짜
+     * @return 활성 사용자 수
+     */
+    @Query("SELECT COUNT(u) FROM User u WHERE u.lastLoginAt BETWEEN :startDate AND :endDate")
+    long countActiveUsersBetween(@Param("startDate") LocalDateTime startDate, 
+                                @Param("endDate") LocalDateTime endDate);
 }
