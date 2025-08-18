@@ -1,6 +1,8 @@
 package com.omnibus.controller;
 
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,7 +15,10 @@ import com.omnibus.dto.ApiEntity;
 import com.omnibus.dto.door.DecorationItemsResponse;
 import com.omnibus.dto.door.DoorDecorationUpdateRequest;
 import com.omnibus.dto.door.DoorDetailResponse;
+import com.omnibus.dto.postit.PostitPositionUpdateRequest;
+import com.omnibus.dto.postit.PostitPositionUpdateResponse;
 import com.omnibus.service.DoorService;
+import com.omnibus.service.PostitService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 public class DoorController implements DoorControllerSwagger {
     
     private final DoorService doorService;
+    private final PostitService postitService;
     
     /**
      * 피드 상세 정보 조회
@@ -118,5 +124,59 @@ public class DoorController implements DoorControllerSwagger {
         
         DoorDetailResponse response = doorService.updateMyDoorDecoration(tempUserId, updateRequest);
         return ApiEntity.ok(response);
+    }
+    
+    /**
+     * 내 문의 포스트잇 위치 수정
+     * 내 문에 붙어있는 특정 포스트잇의 위치만 수정
+     * 
+     * @param authorization 사용자 인증 토큰
+     * @param postitId 위치를 수정할 포스트잇의 고유 ID
+     * @param updateRequest 새로운 위치 정보
+     * @return 수정된 위치 정보
+     */
+    @PatchMapping("/mydoor/postits/{postitId}/position")
+    public ApiEntity<PostitPositionUpdateResponse> updatePostitPosition(
+            @RequestHeader("Authorization") String authorization,
+            @PathVariable("postitId") String postitId,
+            @RequestBody PostitPositionUpdateRequest updateRequest) {
+        
+        // TODO: Authorization 토큰에서 실제 사용자 ID를 추출해야 함
+        // 현재는 인증 구현이 안되어 있어서 임시로 첫 번째 사용자 사용
+        // 추후 인증 시스템 구현 시 다음과 같이 변경:
+        // String currentUserId = jwtTokenProvider.getUserIdFromToken(authorization);
+        
+        // 임시: 첫 번째 사용자의 포스트잇 위치 수정 (테스트용)
+        // 실제로는 토큰에서 추출한 사용자 ID를 사용해야 함
+        String tempUserId = "TEMP_USER_FOR_TESTING"; // 실제 구현 시 토큰에서 추출
+        
+        PostitPositionUpdateResponse response = postitService.updatePostitPosition(tempUserId, postitId, updateRequest);
+        return ApiEntity.ok(response);
+    }
+    
+    /**
+     * 포스트잇 삭제
+     * 내 문에 붙어있거나 내가 작성한 포스트잇을 삭제
+     * 
+     * @param authorization 사용자 인증 토큰
+     * @param postitId 삭제할 포스트잇의 고유 ID
+     * @return 성공 시 본문 없이 상태 코드만 반환
+     */
+    @DeleteMapping("/mydoor/postits/{postitId}")
+    public ApiEntity<Void> deletePostit(
+            @RequestHeader("Authorization") String authorization,
+            @PathVariable("postitId") String postitId) {
+        
+        // TODO: Authorization 토큰에서 실제 사용자 ID를 추출해야 함
+        // 현재는 인증 구현이 안되어 있어서 임시로 첫 번째 사용자 사용
+        // 추후 인증 시스템 구현 시 다음과 같이 변경:
+        // String currentUserId = jwtTokenProvider.getUserIdFromToken(authorization);
+        
+        // 임시: 첫 번째 사용자의 포스트잇 삭제 (테스트용)
+        // 실제로는 토큰에서 추출한 사용자 ID를 사용해야 함
+        String tempUserId = "TEMP_USER_FOR_TESTING"; // 실제 구현 시 토큰에서 추출
+        
+        postitService.deletePostit(tempUserId, postitId);
+        return ApiEntity.ok(null);
     }
 }
