@@ -177,13 +177,45 @@ public class DoorDetailResponse {
     @Builder
     public static class AdInfo {
         /**
-         * 광고 ID
+         * 문에 붙은 광고의 고유 ID
          */
         private String id;
         
         /**
-         * 광고 이미지 URL
+         * 광고 이미지 마스터 데이터 ID
+         */
+        private String adImageId;
+        
+        /**
+         * 실제 표시될 광고 전단지 이미지 URL
          */
         private String imageUrl;
+        
+        /**
+         * 광고 클릭 시 이동할 외부 링크 (nullable)
+         */
+        private String linkUrl;
+        
+        /**
+         * 문 위에서의 상대 좌표
+         */
+        private Position position;
+        
+        /**
+         * 위치 정보 DTO
+         */
+        @Getter
+        @Builder
+        public static class Position {
+            /**
+             * x 좌표 (픽셀 단위)
+             */
+            private Integer positionX;
+            
+            /**
+             * y 좌표 (픽셀 단위)
+             */
+            private Integer positionY;
+        }
     }
 }
