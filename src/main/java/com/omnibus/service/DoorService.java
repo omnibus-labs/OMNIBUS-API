@@ -1,5 +1,6 @@
 package com.omnibus.service;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -270,9 +271,22 @@ public class DoorService {
             return postitDataList.stream()
                     .map(data -> DoorDetailResponse.PostitInfo.builder()
                             .id(data.getId())
+                            .authorUserId(data.getAuthorUserId())
                             .authorUserName(data.getAuthorUserName())
-                            .message(data.getMessage())
                             .authorUserProfileImageUrl(data.getAuthorUserProfileImageUrl())
+                            .message(data.getMessage())
+                            .color(data.getColor())
+                            .position(DoorDetailResponse.PostitInfo.Position.builder()
+                                    .dx(data.getPosition().getDx())
+                                    .dy(data.getPosition().getDy())
+                                    .build())
+                            .hiddenRanges(data.getHiddenRanges().stream()
+                                    .map(range -> DoorDetailResponse.PostitInfo.HiddenRange.builder()
+                                            .start(range.getStart())
+                                            .end(range.getEnd())
+                                            .build())
+                                    .toList())
+                            .createdAt(data.getCreatedAt())
                             .build())
                     .toList();
         } catch (Exception e) {
@@ -328,18 +342,57 @@ public class DoorService {
      */
     private static class PostitData {
         private String id;
+        private String doorOwnerId;
+        private String authorUserId;
         private String authorUserName;
-        private String message;
         private String authorUserProfileImageUrl;
+        private String message;
+        private String color;
+        private Position position;
+        private List<HiddenRange> hiddenRanges;
+        private LocalDateTime createdAt;
         
         public String getId() { return id; }
+        public String getDoorOwnerId() { return doorOwnerId; }
+        public String getAuthorUserId() { return authorUserId; }
         public String getAuthorUserName() { return authorUserName; }
-        public String getMessage() { return message; }
         public String getAuthorUserProfileImageUrl() { return authorUserProfileImageUrl; }
+        public String getMessage() { return message; }
+        public String getColor() { return color; }
+        public Position getPosition() { return position; }
+        public List<HiddenRange> getHiddenRanges() { return hiddenRanges; }
+        public LocalDateTime getCreatedAt() { return createdAt; }
+        
         public void setId(String id) { this.id = id; }
+        public void setDoorOwnerId(String doorOwnerId) { this.doorOwnerId = doorOwnerId; }
+        public void setAuthorUserId(String authorUserId) { this.authorUserId = authorUserId; }
         public void setAuthorUserName(String authorUserName) { this.authorUserName = authorUserName; }
-        public void setMessage(String message) { this.message = message; }
         public void setAuthorUserProfileImageUrl(String authorUserProfileImageUrl) { this.authorUserProfileImageUrl = authorUserProfileImageUrl; }
+        public void setMessage(String message) { this.message = message; }
+        public void setColor(String color) { this.color = color; }
+        public void setPosition(Position position) { this.position = position; }
+        public void setHiddenRanges(List<HiddenRange> hiddenRanges) { this.hiddenRanges = hiddenRanges; }
+        public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+        
+        public static class Position {
+            private Double dx;
+            private Double dy;
+            
+            public Double getDx() { return dx; }
+            public Double getDy() { return dy; }
+            public void setDx(Double dx) { this.dx = dx; }
+            public void setDy(Double dy) { this.dy = dy; }
+        }
+        
+        public static class HiddenRange {
+            private Integer start;
+            private Integer end;
+            
+            public Integer getStart() { return start; }
+            public Integer getEnd() { return end; }
+            public void setStart(Integer start) { this.start = start; }
+            public void setEnd(Integer end) { this.end = end; }
+        }
     }
     
     /**

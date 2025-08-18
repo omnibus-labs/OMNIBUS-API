@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import com.omnibus.dto.ApiEntity;
 import com.omnibus.dto.ErrorDto;
+import com.omnibus.exception.ForbiddenException;
 import com.omnibus.exception.NotFoundException;
 import com.omnibus.utils.ExceptionUtil;
 
@@ -29,5 +30,15 @@ public ApiEntity<?> defaultValidationExceptionHandle(MethodArgumentNotValidExcep
 @ResponseStatus(code = HttpStatus.NOT_FOUND)
 public ApiEntity<?> notFoundExceptionHandle(NotFoundException exception){
     return ApiEntity.fail(ErrorDto.of(exception.getMessage(), HttpStatus.NOT_FOUND));
+}
+
+/**
+ * ForbiddenException 처리
+ * 권한이 없는 요청에 대해 403 상태 코드 반환
+ */
+@ExceptionHandler(ForbiddenException.class)
+@ResponseStatus(code = HttpStatus.FORBIDDEN)
+public ApiEntity<?> forbiddenExceptionHandle(ForbiddenException exception){
+    return ApiEntity.fail(ErrorDto.of(exception.getMessage(), HttpStatus.FORBIDDEN));
 }
 }

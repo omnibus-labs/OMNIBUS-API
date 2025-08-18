@@ -107,4 +107,15 @@ public class Door extends BasicTime {
         }
         return this;
     }
+    
+    /**
+     * 포스트잇 정보 업데이트
+     * 
+     * @param postitsJson 새로운 포스트잇 JSON 데이터
+     * @return 업데이트된 문 엔티티
+     */
+    public Door updatePostits(String postitsJson) {
+        this.postitsJson = postitsJson;
+        return this;
+    }
 }
