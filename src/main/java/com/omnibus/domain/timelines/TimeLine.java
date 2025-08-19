@@ -2,6 +2,7 @@ package com.omnibus.domain.timelines;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.hibernate.annotations.BatchSize;
@@ -59,6 +60,19 @@ public class TimeLine extends BasicTime{
         this.date = timeLineRequest.getDate();
         this.keyword = timeLineRequest.keyword();
         this.content = timeLineRequest.content();
+        return this;
+    }
+
+    public TimeLine patch(TimeLineRequest timeLineRequest){
+        if(Objects.nonNull(timeLineRequest.date())){
+            this.date = timeLineRequest.getDate();
+        }
+        if(Objects.nonNull(timeLineRequest.keyword())){
+            this.keyword = timeLineRequest.keyword();
+        }
+        if(Objects.nonNull(timeLineRequest.content())){
+            this.content = timeLineRequest.content();
+        }
         return this;
     }
 
