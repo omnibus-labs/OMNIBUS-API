@@ -83,6 +83,13 @@ public class AdvertisementService {
             return null;
         }
 
+        // 사용자의 현재 활성화된 광고 개수 확인 (최대 30장 제한)
+        int activeAdCount = advertisementRepository.countByUserAndIsActiveTrue(user);
+        if (activeAdCount >= 30) {
+            log.info("User {} already has maximum advertisements ({})", user.getId(), activeAdCount);
+            return null;
+        }
+
         // 랜덤 광고 템플릿 선택
         String selectedTemplate = AD_TEMPLATES[random.nextInt(AD_TEMPLATES.length)];
         String selectedImage = AD_IMAGES[random.nextInt(AD_IMAGES.length)];
