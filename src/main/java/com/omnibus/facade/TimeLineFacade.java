@@ -3,6 +3,7 @@ package com.omnibus.facade;
 import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
@@ -25,10 +26,14 @@ public class TimeLineFacade {
     
     public TimeLine createTimeLine(final TimeLineRequest timeLineRequest){
         TimeLine timeLine = timeLineService.createTimeLine(timeLineRequest);
+        return setRelationShip(timeLine, timeLineRequest.assets());
+    }
 
-        if(Objects.nonNull(timeLineRequest.assets()) && !timeLineRequest.assets().isEmpty()){
-            List<Assets> assets = assetService.findAssets(timeLineRequest.assets());
-            assets.stream().forEach(asset -> asset.setRelationShip(timeLine));
+
+    private TimeLine setRelationShip(final TimeLine timeLine,final Set<String> assets){
+        if(Objects.nonNull(assets) && !assets.isEmpty()){
+            List<Assets> result = assetService.findAssets(assets);
+            result.stream().forEach(asset -> asset.setRelationShip(timeLine));
         }
 
         return timeLineService.updateTimeLine(timeLine);
@@ -68,7 +73,14 @@ public class TimeLineFacade {
     }
 
     public TimeLine patchTimeLine(final String id, final TimeLineRequest timeLineRequest){
-        return timeLineService.patchTimeLine(id, timeLineRequest);
+        TimeLine timeLine = timeLineService.findTimeLine(id);
+
+        if(Objects.nonNull(timeLineRequest.assets()) && !timeLineRequest.assets().isEmpty()){
+            timeLine.patch(timeLineRequest);
+            return setRelationShip(timeLine, timeLineRequest.assets());
+        }
+
+        return timeLineService.updateTimeLine(timeLine.patch(timeLineRequest));
     }
 
     public void deleteTimeLines(){
