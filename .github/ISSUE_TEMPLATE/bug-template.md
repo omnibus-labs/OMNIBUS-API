@@ -2,7 +2,7 @@
 name: Bug template
 about: 버그 전용 템플릿
 title: ''
-labels: bug
+labels: ''
 assignees: ''
 
 ---

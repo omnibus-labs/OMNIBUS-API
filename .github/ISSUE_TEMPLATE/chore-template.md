@@ -1,6 +1,6 @@
 ---
 name: Chore template
-about: chore 전용 템플릿
+about: 설정/기타 전용 템플릿
 title: ''
 labels: ''
 assignees: ''
