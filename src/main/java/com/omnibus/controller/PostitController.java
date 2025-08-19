@@ -129,9 +129,9 @@ public class PostitController {
             @Parameter(description = "포스트잇 생성 요청 데이터", required = true)
             @Valid @RequestBody PostitCreateRequest createRequest) {
         
-        // TODO: 실제 인증 시스템 구현 시 userIdHeader를 사용하여 현재 사용자 정보 조회
-        // 현재는 임시로 헤더 값을 작성자 ID로 사용
-        String authorUserId = userIdHeader;
+        // TODO: 실제 인증 시스템 구현 시 JWT 토큰에서 사용자 ID 추출
+        // 현재는 임시로 통일된 사용자 ID 사용
+        String authorUserId = "TEMP_USER_FOR_TESTING";
         
         PostitResponse response = postitService.createPostit(userId, authorUserId, createRequest);
         return ApiEntity.ok(response);

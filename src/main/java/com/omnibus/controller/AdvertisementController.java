@@ -99,9 +99,9 @@ public class AdvertisementController implements AdvertisementControllerSwagger {
         if (authorization != null && authorization.startsWith("Bearer ")) {
             String token = authorization.substring(7);
             // TODO: JWT 토큰 파싱 및 사용자 ID 추출
-            // 현재는 임시로 더미 사용자 ID 반환
+            // 현재는 임시로 통일된 사용자 ID 반환
             log.warn("임시 사용자 ID 사용 중 - JWT 토큰 파싱 로직 구현 필요");
-            return "dummy-user-id";
+            return "TEMP_USER_FOR_TESTING";
         }
         throw new IllegalArgumentException("유효하지 않은 Authorization 헤더입니다");
     }
