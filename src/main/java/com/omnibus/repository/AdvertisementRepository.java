@@ -82,4 +82,12 @@ public interface AdvertisementRepository extends JpaRepository<Advertisement, UU
      */
     @Query("SELECT COUNT(a) FROM Advertisement a WHERE a.isActive = true AND a.isWatched = false")
     long countWatchableAdvertisements();
+
+    /**
+     * 특정 사용자의 활성화된 광고 개수 조회
+     * 
+     * @param user 사용자
+     * @return 활성화된 광고 개수
+     */
+    int countByUserAndIsActiveTrue(User user);
 }
