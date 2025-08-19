@@ -54,11 +54,36 @@ public class AdvertisementService {
     };
 
     private static final String[] AD_IMAGES = {
-        "https://example.com/ad1.jpg",
-        "https://example.com/ad2.jpg", 
-        "https://example.com/ad3.jpg",
-        "https://example.com/ad4.jpg",
-        "https://example.com/ad5.jpg"
+            "https://example.com/ad1.jpg",
+            "https://example.com/ad2.jpg",
+            "https://example.com/ad3.jpg",
+            "https://example.com/ad4.jpg",
+            "https://example.com/ad5.jpg",
+            "https://example.com/ad6.jpg",
+            "https://example.com/ad7.jpg",
+            "https://example.com/ad8.jpg",
+            "https://example.com/ad9.jpg",
+            "https://example.com/ad10.jpg",
+            "https://example.com/ad11.jpg",
+            "https://example.com/ad12.jpg",
+            "https://example.com/ad13.jpg",
+            "https://example.com/ad14.jpg",
+            "https://example.com/ad15.jpg",
+            "https://example.com/ad16.jpg",
+            "https://example.com/ad17.jpg",
+            "https://example.com/ad18.jpg",
+            "https://example.com/ad19.jpg",
+            "https://example.com/ad20.jpg",
+            "https://example.com/ad21.jpg",
+            "https://example.com/ad22.jpg",
+            "https://example.com/ad23.jpg",
+            "https://example.com/ad24.jpg",
+            "https://example.com/ad25.jpg",
+            "https://example.com/ad26.jpg",
+            "https://example.com/ad27.jpg",
+            "https://example.com/ad28.jpg",
+            "https://example.com/ad29.jpg",
+            "https://example.com/ad30.jpg"
     };
 
     /**
