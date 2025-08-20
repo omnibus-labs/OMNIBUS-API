@@ -54,7 +54,8 @@ public class TimeLine extends BasicTime{
 
     @OneToMany(mappedBy = "timeLine", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @BatchSize(size = 10)
-    private final List<Assets> assets = new ArrayList<Assets>();
+    @Builder.Default
+    private List<Assets> assets = new ArrayList<Assets>();
 
     public TimeLine update(TimeLineRequest timeLineRequest){
         this.date = timeLineRequest.getDate();

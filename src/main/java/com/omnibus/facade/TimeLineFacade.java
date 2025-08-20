@@ -29,7 +29,6 @@ public class TimeLineFacade {
         return setRelationShip(timeLine, timeLineRequest.assets());
     }
 
-
     private TimeLine setRelationShip(final TimeLine timeLine,final Set<String> assets){
         if(Objects.nonNull(assets) && !assets.isEmpty()){
             List<Assets> result = assetService.findAssets(assets);
