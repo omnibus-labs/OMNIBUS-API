@@ -13,8 +13,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import lombok.Builder;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 
+@Builder
 public record TimeLineRequest(
     @JsonFormat(pattern = "yyyy-MM-dd")
     @NotNull(message = "값이 포함되어야 합니다.",
