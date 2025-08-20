@@ -17,6 +17,8 @@ import com.omnibus.domain.DoorPattern;
 import com.omnibus.dto.door.DecorationItemsResponse;
 import com.omnibus.dto.door.DoorDecorationUpdateRequest;
 import com.omnibus.dto.door.DoorDetailResponse;
+import com.omnibus.dto.doodle.DoodleResponseInfo;
+import com.omnibus.dto.doodle.DoodleCoordinate;
 import com.omnibus.exception.NotFoundException;
 import com.omnibus.repository.AdvertisementRepository;
 import com.omnibus.repository.DoorHandleRepository;
@@ -231,23 +233,39 @@ public class DoorService {
      * @param doodlesJson JSON 문자열
      * @return 낙서 정보 리스트
      */
-    private List<DoorDetailResponse.DoodleInfo> parseDoodles(String doodlesJson) {
+    private List<DoodleResponseInfo> parseDoodles(String doodlesJson) {
         if (doodlesJson == null || doodlesJson.trim().isEmpty()) {
             return new ArrayList<>();
         }
         
         try {
+            // Doodle 객체 배열로 파싱 (낙서 생성/수정 API에서 저장한 형태)
             List<DoodleData> doodleDataList = objectMapper.readValue(
                 doodlesJson, 
                 new TypeReference<List<DoodleData>>() {}
             );
             
-            return doodleDataList.stream()
-                    .map(data -> DoorDetailResponse.DoodleInfo.builder()
-                            .authorUserId(data.getAuthorUserId())
-                            .path(data.getPath())
-                            .build())
-                    .toList();
+            // 각 Doodle의 doodleLines를 개별 DoodleResponseInfo로 변환
+            List<DoodleResponseInfo> result = new ArrayList<>();
+            for (DoodleData doodle : doodleDataList) {
+                if (doodle.getDoodleLines() != null) {
+                    for (DoodleLineData line : doodle.getDoodleLines()) {
+                        // DoodleCoordinate 리스트로 변환
+                        List<DoodleCoordinate> coordinates = line.getPath().stream()
+                                .map(coord -> new DoodleCoordinate(coord.getDx(), coord.getDy()))
+                                .toList();
+                        
+                        result.add(new DoodleResponseInfo(
+                                doodle.getAuthorUserId(),
+                                coordinates,
+                                line.getColor(),
+                                line.getWidth()
+                        ));
+                    }
+                }
+            }
+            
+            return result;
         } catch (Exception e) {
             log.warn("낙서 JSON 파싱 실패: {}", e.getMessage());
             return new ArrayList<>();
@@ -337,13 +355,48 @@ public class DoorService {
      * JSON 파싱용 낙서 데이터 클래스
      */
     private static class DoodleData {
+        private String id;
         private String authorUserId;
-        private Object path;
+        private List<DoodleLineData> doodleLines;
+        private String createdAt;
         
+        public String getId() { return id; }
         public String getAuthorUserId() { return authorUserId; }
-        public Object getPath() { return path; }
+        public List<DoodleLineData> getDoodleLines() { return doodleLines; }
+        public String getCreatedAt() { return createdAt; }
+        public void setId(String id) { this.id = id; }
         public void setAuthorUserId(String authorUserId) { this.authorUserId = authorUserId; }
-        public void setPath(Object path) { this.path = path; }
+        public void setDoodleLines(List<DoodleLineData> doodleLines) { this.doodleLines = doodleLines; }
+        public void setCreatedAt(String createdAt) { this.createdAt = createdAt; }
+    }
+    
+    /**
+     * JSON 파싱용 낙서 선 데이터 클래스
+     */
+    private static class DoodleLineData {
+        private List<CoordinateData> path;
+        private String color;
+        private Double width;
+        
+        public List<CoordinateData> getPath() { return path; }
+        public String getColor() { return color; }
+        public Double getWidth() { return width; }
+        public void setPath(List<CoordinateData> path) { this.path = path; }
+        public void setColor(String color) { this.color = color; }
+        public void setWidth(Double width) { this.width = width; }
+    }
+    
+    /**
+     * JSON 파싱용 좌표 데이터 클래스
+     */
+    private static class CoordinateData {
+        private Double dx;
+        private Double dy;
+        
+        public Double getDx() { return dx; }
+        public Double getDy() { return dy; }
+        public void setDx(Double dx) { this.dx = dx; }
+        public void setDy(Double dy) { this.dy = dy; }
     }
     
     /**

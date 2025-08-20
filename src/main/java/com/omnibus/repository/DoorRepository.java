@@ -65,4 +65,16 @@ public interface DoorRepository extends JpaRepository<Door, UUID> {
      * @return 문 정보
      */
     Optional<Door> findByUser(User user);
+    
+    /**
+     * 사용자 공개 식별자로 문 조회
+     * 
+     * @param publicIdentifier 사용자의 공개 식별자
+     * @return 문 정보
+     */
+    @Query("SELECT d FROM Door d " +
+           "LEFT JOIN FETCH d.pattern p " +
+           "LEFT JOIN FETCH d.handle h " +
+           "WHERE d.user.publicIdentifier = :publicIdentifier")
+    Optional<Door> findByUser_PublicIdentifier(String publicIdentifier);
 }
