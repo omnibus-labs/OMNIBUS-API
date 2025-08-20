@@ -2,6 +2,7 @@ package com.omnibus.repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -38,4 +39,12 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     @Query("SELECT COUNT(u) FROM User u WHERE u.lastLoginAt BETWEEN :startDate AND :endDate")
     long countActiveUsersBetween(@Param("startDate") LocalDateTime startDate, 
                                 @Param("endDate") LocalDateTime endDate);
+    
+    /**
+     * 공개 식별자로 사용자 조회
+     * 
+     * @param publicIdentifier 사용자 공개 식별자
+     * @return 사용자 정보
+     */
+    Optional<User> findByPublicIdentifier(String publicIdentifier);
 }
