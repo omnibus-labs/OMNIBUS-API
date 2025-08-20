@@ -15,9 +15,12 @@ import com.omnibus.dto.ApiEntity;
 import com.omnibus.dto.door.DecorationItemsResponse;
 import com.omnibus.dto.door.DoorDecorationUpdateRequest;
 import com.omnibus.dto.door.DoorDetailResponse;
+import com.omnibus.dto.doodle.DoodleUpdateRequest;
+import com.omnibus.dto.doodle.DoodleUpdateResponse;
 import com.omnibus.dto.postit.PostitPositionUpdateRequest;
 import com.omnibus.dto.postit.PostitPositionUpdateResponse;
 import com.omnibus.service.DoorService;
+import com.omnibus.service.DoodleService;
 import com.omnibus.service.PostitService;
 
 import lombok.RequiredArgsConstructor;
@@ -32,6 +35,7 @@ import lombok.RequiredArgsConstructor;
 public class DoorController implements DoorControllerSwagger {
     
     private final DoorService doorService;
+    private final DoodleService doodleService;
     private final PostitService postitService;
     
     /**
@@ -178,5 +182,34 @@ public class DoorController implements DoorControllerSwagger {
         
         postitService.deletePostit(tempUserId, postitId);
         return ApiEntity.ok(null);
+    }
+    
+    /**
+     * 낙서 생성·수정
+     * 피드(Feed)에서 보이는 다른 사용자의 문에 낙서를 생성한 뒤,
+     * 해당 문의 전체 최신 낙서 데이터로 덮어씀
+     * 
+     * @param authorization 행위자(낙서하는 사람/지우는 사람)의 인증 토큰
+     * @param userId 문 주인의 사용자 ID
+     * @param request 최종적으로 저장될 문의 전체 낙서 데이터 배열
+     * @return 업데이트된 문의 전체 낙서 목록
+     */
+    @PutMapping("/{userId}/doodles")
+    public ApiEntity<DoodleUpdateResponse> updateDoodles(
+            @RequestHeader("Authorization") String authorization,
+            @PathVariable("userId") String userId,
+            @RequestBody DoodleUpdateRequest request) {
+        
+        // TODO: Authorization 토큰에서 실제 사용자 ID를 추출해야 함
+        // 현재는 인증 구현이 안되어 있어서 임시로 첫 번째 사용자 사용
+        // 추후 인증 시스템 구현 시 다음과 같이 변경:
+        // String currentUserId = jwtTokenProvider.getUserIdFromToken(authorization);
+        
+        // 임시: 첫 번째 사용자를 낙서 작성자로 사용 (테스트용)
+        // 실제로는 토큰에서 추출한 사용자 ID를 사용해야 함
+        String tempAuthorUserId = "TEMP_USER_FOR_TESTING"; // 실제 구현 시 토큰에서 추출
+        
+        DoodleUpdateResponse response = doodleService.updateDoodles(userId, tempAuthorUserId, request);
+        return ApiEntity.ok(response);
     }
 }

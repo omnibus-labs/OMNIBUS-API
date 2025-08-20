@@ -129,4 +129,15 @@ public class Door extends BasicTime {
         this.adsJson = adsJson;
         return this;
     }
+    
+    /**
+     * 낙서 정보 업데이트
+     * 
+     * @param doodlesJson 새로운 낙서 JSON 데이터
+     * @return 업데이트된 문 엔티티
+     */
+    public Door updateDoodles(String doodlesJson) {
+        this.doodlesJson = doodlesJson;
+        return this;
+    }
 }
