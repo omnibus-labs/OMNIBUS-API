@@ -8,6 +8,8 @@ import com.omnibus.dto.ApiEntity;
 import com.omnibus.dto.door.DecorationItemsResponse;
 import com.omnibus.dto.door.DoorDecorationUpdateRequest;
 import com.omnibus.dto.door.DoorDetailResponse;
+import com.omnibus.dto.doodle.DoodleUpdateRequest;
+import com.omnibus.dto.doodle.DoodleUpdateResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -92,5 +94,30 @@ public interface DoorControllerSwagger {
             
             @Parameter(description = "수정할 꾸미기 정보", required = true)
             @RequestBody DoorDecorationUpdateRequest updateRequest
+    );
+    
+    @Operation(
+        summary = "낙서 생성·수정",
+        description = "피드(Feed)에서 보이는 다른 사용자의 문에 낙서를 생성한 뒤, " +
+                     "해당 문의 전체 최신 낙서 데이터로 덮어씁니다. " +
+                     "서버는 클라이언트가 보내준 최종 doodleLines 배열을 받아 " +
+                     "데이터베이스의 doodles_json 컬럼에 통째로 덮어쓰기만 합니다."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "성공적으로 낙서를 업데이트했습니다."),
+        @ApiResponse(responseCode = "400", description = "잘못된 요청 데이터입니다."),
+        @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자입니다."),
+        @ApiResponse(responseCode = "404", description = "해당 사용자의 문을 찾을 수 없습니다."),
+        @ApiResponse(responseCode = "500", description = "서버 내부 오류가 발생했습니다.")
+    })
+    ApiEntity<DoodleUpdateResponse> updateDoodles(
+            @Parameter(description = "행위자(낙서하는 사람/지우는 사람)의 인증 토큰", required = true, example = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
+            @RequestHeader("Authorization") String authorization,
+            
+            @Parameter(description = "문 주인의 사용자 ID", required = true, example = "M8X9K3")
+            @PathVariable("userId") String userId,
+            
+            @Parameter(description = "최종적으로 저장될 문의 전체 낙서 데이터 배열", required = true)
+            @RequestBody DoodleUpdateRequest request
     );
 }
