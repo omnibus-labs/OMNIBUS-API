@@ -1,0 +1,52 @@
+package com.omnibus.repository;
+
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import com.omnibus.domain.ObituaryContact;
+import com.omnibus.domain.me.User;
+
+/**
+ * ObituaryContact 엔티티 Repository
+ * 부고 연락처 관련 데이터베이스 접근을 담당
+ */
+@Repository
+public interface ObituaryContactRepository extends JpaRepository<ObituaryContact, UUID> {
+    
+    /**
+     * 소유자별 부고 연락처 목록 조회
+     * 
+     * @param ownerUser 소유자 사용자
+     * @return 부고 연락처 목록
+     */
+    @Query("SELECT oc FROM ObituaryContact oc " +
+           "LEFT JOIN FETCH oc.targetUser tu " +
+           "WHERE oc.ownerUser = :ownerUser " +
+           "ORDER BY oc.createdAt DESC")
+    List<ObituaryContact> findByOwnerUserOrderByCreatedAtDesc(@Param("ownerUser") User ownerUser);
+    
+    /**
+     * 소유자와 대상 사용자로 부고 연락처 조회
+     * 중복 방지용
+     * 
+     * @param ownerUser 소유자 사용자
+     * @param targetUser 대상 사용자
+     * @return 부고 연락처 (있는 경우)
+     */
+    List<ObituaryContact> findByOwnerUserAndTargetUser(User ownerUser, User targetUser);
+    
+    /**
+     * 소유자와 전화번호로 부고 연락처 조회
+     * 중복 방지용
+     * 
+     * @param ownerUser 소유자 사용자
+     * @param phoneNumber 전화번호
+     * @return 부고 연락처 (있는 경우)
+     */
+    List<ObituaryContact> findByOwnerUserAndPhoneNumber(User ownerUser, String phoneNumber);
+}
