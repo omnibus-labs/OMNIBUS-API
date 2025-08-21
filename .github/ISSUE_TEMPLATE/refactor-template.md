@@ -1,8 +1,8 @@
 ---
 name: Refactor template
-about: 리팩터링 템플릿
+about: 리팩터링 전용 템플릿
 title: ''
-labels: ''
+labels: "♻️ refactor ♻️"
 assignees: ''
 
 ---

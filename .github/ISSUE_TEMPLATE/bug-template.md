@@ -2,7 +2,7 @@
 name: Bug template
 about: 버그 전용 템플릿
 title: ''
-labels: "\U0001F41B bug \U0001F41B"
+labels: ''
 assignees: ''
 
 ---
