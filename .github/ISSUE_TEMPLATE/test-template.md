@@ -1,7 +1,7 @@
 ---
 name: Test template
 about: 테스트 전용 템플릿
-title: ''
+title: "[Test] "
 labels: "\U0001F914 test \U0001F914"
 assignees: ''
 

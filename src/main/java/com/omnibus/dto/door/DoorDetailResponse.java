@@ -4,6 +4,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.omnibus.dto.doodle.DoodleResponseInfo;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -54,7 +55,7 @@ public class DoorDetailResponse {
     /**
      * 낙서 데이터 배열
      */
-    private List<DoodleInfo> doodles;
+    private List<DoodleResponseInfo> doodles;
     
     /**
      * 포스트잇 데이터 배열
@@ -65,23 +66,6 @@ public class DoorDetailResponse {
      * 광고 데이터 배열
      */
     private List<AdInfo> ads;
-    
-    /**
-     * 낙서 정보 DTO
-     */
-    @Getter
-    @Builder
-    public static class DoodleInfo {
-        /**
-         * 낙서 작성자 사용자 ID
-         */
-        private String authorUserId;
-        
-        /**
-         * 낙서 경로 데이터 (JSON 형태의 좌표 배열)
-         */
-        private Object path;
-    }
     
     /**
      * 포스트잇 정보 DTO

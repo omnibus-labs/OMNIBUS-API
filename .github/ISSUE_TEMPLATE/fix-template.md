@@ -1,8 +1,8 @@
 ---
 name: Fix template
 about: 수정 전용 템플릿
-title: ''
-labels: ''
+title: "[Fix] "
+labels: "\U0001F527 fix \U0001F527"
 assignees: ''
 
 ---
