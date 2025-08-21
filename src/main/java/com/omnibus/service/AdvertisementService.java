@@ -54,11 +54,36 @@ public class AdvertisementService {
     };
 
     private static final String[] AD_IMAGES = {
-        "https://example.com/ad1.jpg",
-        "https://example.com/ad2.jpg", 
-        "https://example.com/ad3.jpg",
-        "https://example.com/ad4.jpg",
-        "https://example.com/ad5.jpg"
+            "http://3.37.125.9:8808/ad1.jpg",
+            "http://3.37.125.9:8808/ad2.jpg",
+            "http://3.37.125.9:8808/ad3.jpg",
+            "http://3.37.125.9:8808/ad4.jpg",
+            "http://3.37.125.9:8808/ad5.jpg",
+            "http://3.37.125.9:8808/ad6.jpg",
+            "http://3.37.125.9:8808/ad7.jpg",
+            "http://3.37.125.9:8808/ad8.jpg",
+            "http://3.37.125.9:8808/ad9.jpg",
+            "http://3.37.125.9:8808/ad10.jpg",
+            "http://3.37.125.9:8808/ad11.jpg",
+            "http://3.37.125.9:8808/ad12.jpg",
+            "http://3.37.125.9:8808/ad13.jpg",
+            "http://3.37.125.9:8808/ad14.jpg",
+            "http://3.37.125.9:8808/ad15.jpg",
+            "http://3.37.125.9:8808/ad16.jpg",
+            "http://3.37.125.9:8808/ad17.jpg",
+            "http://3.37.125.9:8808/ad18.jpg",
+            "http://3.37.125.9:8808/ad19.jpg",
+            "http://3.37.125.9:8808/ad20.jpg",
+            "http://3.37.125.9:8808/ad21.jpg",
+            "http://3.37.125.9:8808/ad22.jpg",
+            "http://3.37.125.9:8808/ad23.jpg",
+            "http://3.37.125.9:8808/ad24.jpg",
+            "http://3.37.125.9:8808/ad25.jpg",
+            "http://3.37.125.9:8808/ad26.jpg",
+            "http://3.37.125.9:8808/ad27.jpg",
+            "http://3.37.125.9:8808/ad28.jpg",
+            "http://3.37.125.9:8808/ad29.jpg",
+            "http://3.37.125.9:8808/ad30.jpg"
     };
 
     /**

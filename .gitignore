@@ -41,3 +41,4 @@ src/main/resources/application.properties
 .env
 docker-compose.yml
 application.yml
+settings.local.json
