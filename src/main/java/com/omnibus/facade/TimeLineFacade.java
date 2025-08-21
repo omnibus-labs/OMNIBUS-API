@@ -75,11 +75,12 @@ public class TimeLineFacade {
         TimeLine timeLine = timeLineService.findTimeLine(id);
 
         if(Objects.nonNull(timeLineRequest.assets()) && !timeLineRequest.assets().isEmpty()){
-            timeLine.patch(timeLineRequest);
+            timeLineService.patchTimeLine(id, timeLineRequest);
             return setRelationShip(timeLine, timeLineRequest.assets());
         }
-
-        return timeLineService.updateTimeLine(timeLine.patch(timeLineRequest));
+        else{
+            return timeLineService.patchTimeLine(id, timeLineRequest);
+        }
     }
 
     public void deleteTimeLines(){

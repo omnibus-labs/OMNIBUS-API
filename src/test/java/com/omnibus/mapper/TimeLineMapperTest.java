@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,6 +38,7 @@ public class TimeLineMapperTest {
     @DisplayName("PUT 요청을 위한 Map")
     public void PUT_요청을_위한_MAP(){
         //given
+
         Set<String> assets = new HashSet<String>(){
             {
                 add("test1");
@@ -51,10 +53,12 @@ public class TimeLineMapperTest {
                                                          .assets(assets)
                                                          .build();
 
+
+        TimeLine timeLine = timeLineRequest.toEntity(10L);
         //when
-        TimeLine mappedTimeLine = timeLineMapper.putMap(timeLineRequest);
+        timeLineMapper.putMap(timeLine,timeLineRequest);
 
         //then
-        assertEquals(timeLineRequest.getDate(), mappedTimeLine.getDate());
+        assertEquals(timeLineRequest.getDate(), timeLine.getDate());
     }
 }
