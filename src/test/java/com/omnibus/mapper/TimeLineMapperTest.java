@@ -35,6 +35,34 @@ public class TimeLineMapperTest {
     }
 
     @Test
+    @DisplayName("PATCH 요청을 위한 MAP")
+    public void PATCH_요청을_위한_MAP(){
+        //given
+        Set<String> assets = new HashSet<String>(){
+            {
+                add("test1");
+                add("test2");
+            }
+        };
+
+        TimeLineRequest timeLineRequest = TimeLineRequest.builder()
+                                                         .date(LocalDate.now())
+                                                         .keyword("test keyword")
+                                                         .content("test content")
+                                                         .assets(assets)
+                                                         .build();
+
+        TimeLine timeLine = timeLineRequest.toEntity(10L);
+        
+        //when
+        timeLine.setContent("test content 2");
+        timeLineMapper.patchMap(timeLine, timeLineRequest);
+
+        //then
+        assertEquals(timeLineRequest.content(), timeLine.getContent());
+    }
+
+    @Test
     @DisplayName("PUT 요청을 위한 Map")
     public void PUT_요청을_위한_MAP(){
         //given
