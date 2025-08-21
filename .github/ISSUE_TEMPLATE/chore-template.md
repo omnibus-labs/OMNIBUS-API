@@ -1,7 +1,7 @@
 ---
 name: Chore template
 about: 설정/기타 전용 템플릿
-title: ''
+title: "[Chore] "
 labels: "\U0001F6E0 chore \U0001F6E0"
 assignees: ''
 

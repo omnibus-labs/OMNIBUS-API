@@ -1,7 +1,7 @@
 ---
 name: Feature template
 about: 기능 추가 템플릿
-title: ''
+title: "[Feature] "
 labels: "⭐ feature ⭐"
 assignees: ''
 
