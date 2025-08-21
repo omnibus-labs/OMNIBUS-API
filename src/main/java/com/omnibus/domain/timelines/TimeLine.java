@@ -26,6 +26,7 @@ import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import lombok.ToString;
 
 @Entity
@@ -34,6 +35,7 @@ import lombok.ToString;
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Getter
+@Setter(AccessLevel.PUBLIC)
 @Builder
 @ToString(exclude = {"assets"})
 public class TimeLine extends BasicTime{
@@ -54,14 +56,8 @@ public class TimeLine extends BasicTime{
 
     @OneToMany(mappedBy = "timeLine", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @BatchSize(size = 10)
-    private final List<Assets> assets = new ArrayList<Assets>();
-
-    public TimeLine update(TimeLineRequest timeLineRequest){
-        this.date = timeLineRequest.getDate();
-        this.keyword = timeLineRequest.keyword();
-        this.content = timeLineRequest.content();
-        return this;
-    }
+    @Builder.Default
+    private List<Assets> assets = new ArrayList<Assets>();
 
     public TimeLine patch(TimeLineRequest timeLineRequest){
         if(Objects.nonNull(timeLineRequest.date())){
@@ -73,12 +69,6 @@ public class TimeLine extends BasicTime{
         if(Objects.nonNull(timeLineRequest.content())){
             this.content = timeLineRequest.content();
         }
-        return this;
-    }
-
-    public TimeLine update(final Long order,final String date){
-        this.date = date;
-        this.order = order;
         return this;
     }
 }
