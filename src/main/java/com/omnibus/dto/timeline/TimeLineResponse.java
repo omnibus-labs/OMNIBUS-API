@@ -26,7 +26,6 @@ public final class TimeLineResponse {
     private final String updatedAt;
 
     public static TimeLineResponse of(final TimeLine timeline){
-        System.out.println(timeline.getAssets());
         return TimeLineResponse.builder()
                                .id(timeline.getId().toString())
                                .date(timeline.getDate())

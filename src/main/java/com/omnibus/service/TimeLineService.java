@@ -17,8 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.omnibus.domain.timelines.TimeLine;
 import com.omnibus.dto.timeline.TimeLineOrderRequest;
 import com.omnibus.dto.timeline.TimeLineRequest;
+import com.omnibus.mapper.timeline.TimeLineMapper;
 import com.omnibus.repository.TimeLineRepository;
-import com.omnibus.utils.PatchUtil;
 import com.omnibus.utils.timelines.TimeLineUtil;
 
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class TimeLineService {
+
     private final TimeLineRepository timeLineRepository;
+    private final TimeLineMapper timeLineMapper;
 
     public List<TimeLine> findTimeLines(){
         return timeLineRepository.findAll();      
@@ -85,7 +87,7 @@ public class TimeLineService {
         IntStream.range(0, orders.size())
                  .forEach((index) -> {
                     TimeLine timeLine = sortedTimeLines.get(index);
-                    timeLine.update(orders.get(index), timeLineOrderRequest.date());
+                    timeLineMapper.orderPutMap(timeLine, orders.get(index), timeLineOrderRequest.getDate());
         });
                 
         return sortedTimeLines;
@@ -93,12 +95,16 @@ public class TimeLineService {
 
     @Transactional
     public TimeLine updateTimeLine(final String id,final TimeLineRequest timeLineRequest){
-        return findTimeLine(id).update(timeLineRequest);
+        TimeLine timeLine = findTimeLine(id);
+        timeLineMapper.putMap(timeLine, timeLineRequest);
+        return timeLine;
     }
 
     @Transactional
     public TimeLine patchTimeLine(final String id, final TimeLineRequest timeLineRequest){
-        return PatchUtil.execute(findTimeLine(id), timeLineRequest);
+        TimeLine timeLine = findTimeLine(id);
+        timeLineMapper.patchMap(timeLine, timeLineRequest);
+        return timeLine;
     }
     
     @Transactional
