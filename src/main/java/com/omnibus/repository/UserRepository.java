@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -28,6 +30,16 @@ public interface UserRepository extends JpaRepository<User, UUID> {
      */
     @Query("SELECT u FROM User u WHERE u.lastLoginAt < :threshold OR u.lastLoginAt IS NULL")
     List<User> findUsersInactiveForDays(@Param("threshold") LocalDateTime threshold);
+    
+    /**
+     * 지정된 시간 이전에 마지막으로 로그인한 사용자들 조회 (페이징)
+     * 
+     * @param lastLoginThreshold 마지막 로그인 임계 시간
+     * @param pageable 페이징 정보
+     * @return 비활성 사용자 목록 (페이징)
+     */
+    @Query("SELECT u FROM User u WHERE u.lastLoginAt < :threshold OR u.lastLoginAt IS NULL")
+    Page<User> findUsersInactiveForDays(@Param("threshold") LocalDateTime threshold, Pageable pageable);
     
     /**
      * 특정 기간 내에 로그인한 사용자 수 조회
