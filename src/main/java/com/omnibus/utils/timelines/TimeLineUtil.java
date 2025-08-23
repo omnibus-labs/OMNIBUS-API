@@ -30,6 +30,7 @@ public class TimeLineUtil {
                             .keyword(createRandomSecureString(Number.KEYWORD.getNumber()))
                             .content(createRandomSecureString(Number.CONTENT.getNumber()))
                             .order(order)
+                            .isFavorite(false)
                             .build();       
     }
 }

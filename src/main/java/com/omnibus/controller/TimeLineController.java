@@ -12,6 +12,7 @@ import static com.omnibus.common.CrudGroup.*;
 
 import com.omnibus.controller.swagger.TimeLineControllerSwagger;
 import com.omnibus.dto.ApiEntity;
+import com.omnibus.dto.timeline.TimeLineFavoriteRequest;
 import com.omnibus.dto.timeline.TimeLineOrderRequest;
 import com.omnibus.dto.timeline.TimeLineRequest;
 import com.omnibus.dto.timeline.TimeLineResponse;
@@ -35,6 +36,17 @@ public class TimeLineController implements TimeLineControllerSwagger{
                            .map(TimeLineResponse::of)
                            .toList()
             );
+    }
+
+    @Override
+    @RequestMapping(value = "/favorites",method = RequestMethod.GET)
+    public ApiEntity<List<TimeLineResponse>> requestFindAllFavoriteTimeLines(){
+        return ApiEntity.ok(
+          timeLineFacade.findFavoriteTimeLine()
+                        .stream()
+                        .map(TimeLineResponse::of)
+                        .toList() 
+        );
     }
 
     @Override
@@ -64,6 +76,7 @@ public class TimeLineController implements TimeLineControllerSwagger{
         );
     }
 
+
     @Override
     @RequestMapping(value = "/{id}",method = RequestMethod.PUT)
     public ApiEntity<TimeLineResponse> requestUpdateTimeLine(@PathVariable(value = "id") final String id, @Validated(Update.class) @RequestBody TimeLineRequest timeLineRequest){
@@ -77,6 +90,17 @@ public class TimeLineController implements TimeLineControllerSwagger{
     public ApiEntity<List<TimeLineResponse>> requestUpdateTimeLines(@Validated(Update.class) @RequestBody TimeLineOrderRequest timeLineOrderRequest) {
         return ApiEntity.ok(
             timeLineFacade.updateTimeLines(timeLineOrderRequest)
+                          .stream()
+                          .map(TimeLineResponse::of)
+                          .toList()
+        );
+    }
+
+    @Override
+    @RequestMapping(value = "/favorites/order", method=RequestMethod.PUT)
+    public ApiEntity<List<TimeLineResponse>> requestUpdateFavoriteTimeLines(@Validated(Update.class) @RequestBody TimeLineFavoriteRequest timeLineFavoriteRequest) {
+        return ApiEntity.ok(
+            timeLineFacade.updateTimeLines(timeLineFavoriteRequest)
                           .stream()
                           .map(TimeLineResponse::of)
                           .toList()

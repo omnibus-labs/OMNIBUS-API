@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.domain.timelines.TimeLine;
+import com.omnibus.dto.timeline.TimeLineFavoriteRequest;
 import com.omnibus.dto.timeline.TimeLineOrderRequest;
 import com.omnibus.dto.timeline.TimeLineRequest;
 import com.omnibus.mapper.timeline.TimeLineMapper;
@@ -44,8 +45,16 @@ public class TimeLineService {
                                  .orElseThrow(() -> new UnsupportedOperationException("아직 구현중입니다!"));
     }
 
+    public List<TimeLine> findFavoriteTimeLine(){
+        return timeLineRepository.findByIsFavoriteTrue();
+    }
+
     public boolean existTimeLines(final Collection<UUID> timeLineIds ){
         return timeLineRepository.countByIdIn(timeLineIds).equals(timeLineIds.size());
+    }
+
+    public boolean existFavoriteTimeLines(final Collection<UUID> favoriteTimeLineIds){
+        return timeLineRepository.countByIsFavoriteTrueAndIdIn(favoriteTimeLineIds).equals(favoriteTimeLineIds.size());
     }
 
     @Transactional
@@ -92,6 +101,7 @@ public class TimeLineService {
                 
         return sortedTimeLines;
     }
+
 
     @Transactional
     public TimeLine updateTimeLine(final String id,final TimeLineRequest timeLineRequest){
