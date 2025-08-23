@@ -2,6 +2,7 @@ package com.omnibus.dto.timeline;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import com.omnibus.common.CrudGroup.Create;
@@ -51,6 +52,8 @@ public record TimeLineRequest(
     })
     String content,
 
+    Boolean isFavorite,
+
     @JsonProperty("assetIds")
     @JsonDeserialize(as = LinkedHashSet.class)  //순서 보장
     Set<String> assets
@@ -67,6 +70,7 @@ public record TimeLineRequest(
                        .content(content)
                        .keyword(keyword)
                        .order(order)
+                       .isFavorite(Objects.isNull(isFavorite)? false : isFavorite)                                                                                                                                                               
                        .build();
     }
 

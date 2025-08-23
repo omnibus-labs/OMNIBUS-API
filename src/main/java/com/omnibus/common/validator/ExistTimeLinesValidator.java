@@ -34,7 +34,12 @@ public class ExistTimeLinesValidator implements ConstraintValidator<ExistTimeLin
                .addConstraintViolation();
 
         if(Objects.nonNull(ids) && ids.size() > 1){
-            return timeLineFacade.existTimeLines(ids.stream().map(UUID::fromString).collect(Collectors.toList()));
+            if(existTimeLines.isFavorite()){
+                return timeLineFacade.existFavoriteTimeLines(ids.stream().map(UUID::fromString).collect(Collectors.toList()));
+            }
+            else{
+                return timeLineFacade.existTimeLines(ids.stream().map(UUID::fromString).collect(Collectors.toList()));
+            }
         }
         else{
             return false;

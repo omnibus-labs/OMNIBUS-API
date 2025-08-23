@@ -10,6 +10,7 @@ import org.springframework.stereotype.Component;
 
 import com.omnibus.domain.Assets;
 import com.omnibus.domain.timelines.TimeLine;
+import com.omnibus.dto.timeline.TimeLineFavoriteRequest;
 import com.omnibus.dto.timeline.TimeLineOrderRequest;
 import com.omnibus.dto.timeline.TimeLineRequest;
 import com.omnibus.service.AssetsService;
@@ -50,9 +51,16 @@ public class TimeLineFacade {
         return timeLineService.findTimeLine(id);
     }
 
+    public List<TimeLine> findFavoriteTimeLine(){
+        return timeLineService.findFavoriteTimeLine();
+    }
 
     public boolean existTimeLines(final Collection<UUID> timeLineIds){
         return timeLineService.existTimeLines(timeLineIds);
+    }
+
+    public boolean existFavoriteTimeLines(final Collection<UUID> timeLineIds){
+        return timeLineService.existFavoriteTimeLines(timeLineIds);
     }
 
     public TimeLine createTimeLine(final TimeLine timeLine){
@@ -65,6 +73,10 @@ public class TimeLineFacade {
 
     public List<TimeLine> updateTimeLines(final TimeLineOrderRequest timeLineOrderRequest){
         return timeLineService.updateTimeLines(timeLineOrderRequest);
+    }
+
+    public List<TimeLine> updateTimeLines(final TimeLineFavoriteRequest timeLineFavoriteRequest){
+        return timeLineService.updateTimeLines(timeLineFavoriteRequest.toTimeLineOrderRequest());
     }
 
     public TimeLine updateTimeLine(final String id,final TimeLineRequest timeLineRequest){
