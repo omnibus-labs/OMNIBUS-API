@@ -3,6 +3,7 @@ package com.omnibus.controller.swagger;
 import java.util.List;
 
 import com.omnibus.dto.ApiEntity;
+import com.omnibus.dto.timeline.TimeLineFavoriteRequest;
 import com.omnibus.dto.timeline.TimeLineOrderRequest;
 import com.omnibus.dto.timeline.TimeLineRequest;
 import com.omnibus.dto.timeline.TimeLineResponse;
@@ -16,6 +17,9 @@ public interface TimeLineControllerSwagger {
     @Operation(description = "모든 인생연혁을 조회합니다.", summary = "모든 인생연혁 조회")
     public ApiEntity<List<TimeLineResponse>> requestFindAllTimeLines();
 
+    @Operation(description = "즐겨찾기로 설정된 인생연혁을 조회합니다.", summary = "모든 인생연혁 조회(즐겨찾기)")
+    public ApiEntity<List<TimeLineResponse>> requestFindAllFavoriteTimeLines();
+
     @Operation(description = "모든 인생연혁을 ORDER를 기준으로 정렬하여 조회합니다.", summary = "모든 인생연혁 정렬 조회(ORDER)")
     public ApiEntity<List<TimeLineResponse>> requestFindAllOrderSorted();
 
@@ -28,8 +32,11 @@ public interface TimeLineControllerSwagger {
     @Operation(description = "인생연혁을 수정합니다.", summary = "인생연혁 수정")
     public ApiEntity<TimeLineResponse> requestUpdateTimeLine( final String id, TimeLineRequest timeLineRequest);
 
-    @Operation(description = "인생연혁 순서를 수정합니다.", summary = "인생연혁 순서 수정")
+    @Operation(description = "인생연혁 순서를 변경합니다.", summary = "인생연혁 순서 변경")
     public ApiEntity<List<TimeLineResponse>> requestUpdateTimeLines(TimeLineOrderRequest timeLineOrderRequest);
+
+    @Operation(description = "즐겨찾기로 등록된 인생연혁 순서를 변경합니다.", summary = "인생연혁 순서 변경(즐겨찾기)")
+    public ApiEntity<List<TimeLineResponse>> requestUpdateFavoriteTimeLines(TimeLineFavoriteRequest timeLineFavoriteRequest);
 
     @Operation(description = "인생연혁을 패치합니다.", summary = "인생연혁 패치")
     public ApiEntity<TimeLineResponse> requestPatchTimeLine(final String id,TimeLineRequest timeLineRequest);
