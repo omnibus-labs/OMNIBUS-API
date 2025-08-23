@@ -18,7 +18,9 @@ import com.omnibus.common.annotation.ExistTimeLines;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import lombok.Builder;
 
+@Builder
 public record TimeLineOrderRequest(
 
     @JsonFormat(pattern = "yyyy-MM-dd")
@@ -30,7 +32,7 @@ public record TimeLineOrderRequest(
     LocalDate date,
 
     @JsonDeserialize(as = LinkedHashSet.class)
-    @ExistTimeLines(message = "값이 하나거나, ID가 존재하지 않습니다", groups = Update.class)
+    @ExistTimeLines(message = "값이 단일이거나, 해당 ID가 존재하지 않습니다", groups = Update.class)
     @NotEmpty(message = "값이 빈 값입니다.", groups = Update.class)
     @NotNull(message = "값이 포함되어야 합니다.", groups = Update.class)
     Set<String> orderedTimeLineIds

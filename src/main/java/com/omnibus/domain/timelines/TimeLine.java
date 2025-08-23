@@ -59,16 +59,7 @@ public class TimeLine extends BasicTime{
     @Builder.Default
     private List<Assets> assets = new ArrayList<Assets>();
 
-    public TimeLine patch(TimeLineRequest timeLineRequest){
-        if(Objects.nonNull(timeLineRequest.date())){
-            this.date = timeLineRequest.getDate();
-        }
-        if(Objects.nonNull(timeLineRequest.keyword())){
-            this.keyword = timeLineRequest.keyword();
-        }
-        if(Objects.nonNull(timeLineRequest.content())){
-            this.content = timeLineRequest.content();
-        }
-        return this;
-    }
+    @Column(name = "is_favorite", columnDefinition = "boolean default false")
+    private Boolean isFavorite;
+
 }

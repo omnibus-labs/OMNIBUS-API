@@ -16,7 +16,10 @@ import jakarta.validation.Payload;
 public @interface ExistTimeLines {
     String message();
 
+    boolean isFavorite() default false;
+
     Class<?>[] groups() default {};
 
     Class<? extends Payload>[] payload() default {};
+
 }
