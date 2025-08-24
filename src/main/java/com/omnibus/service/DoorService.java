@@ -20,6 +20,7 @@ import com.omnibus.dto.door.DoorDetailResponse;
 import com.omnibus.dto.doodle.DoodleResponseInfo;
 import com.omnibus.dto.doodle.DoodleCoordinate;
 import com.omnibus.exception.NotFoundException;
+import com.omnibus.mapper.DoorMapper;
 import com.omnibus.repository.AdvertisementRepository;
 import com.omnibus.repository.DoorHandleRepository;
 import com.omnibus.repository.DoorPatternRepository;
@@ -43,6 +44,7 @@ public class DoorService {
     private final DoorHandleRepository doorHandleRepository;
     private final AdvertisementRepository advertisementRepository;
     private final ObjectMapper objectMapper;
+    private final DoorMapper doorMapper;
     
     /**
      * 사용자별 문 상세 정보 조회
@@ -91,13 +93,13 @@ public class DoorService {
         // 활성화된 패턴 목록 조회
         List<DoorPattern> activePatterns = doorPatternRepository.findActivePatterns();
         List<DecorationItemsResponse.PatternItem> patternItems = activePatterns.stream()
-                .map(this::convertToPatternItem)
+                .map(doorMapper::toPatternItem)
                 .toList();
         
         // 활성화된 손잡이 목록 조회
         List<DoorHandle> activeHandles = doorHandleRepository.findActiveHandles();
         List<DecorationItemsResponse.HandleItem> handleItems = activeHandles.stream()
-                .map(this::convertToHandleItem)
+                .map(doorMapper::toHandleItem)
                 .toList();
         
         return DecorationItemsResponse.builder()
@@ -176,35 +178,6 @@ public class DoorService {
         return convertToDoorDetailResponse(door);
     }
     
-    /**
-     * DoorPattern 엔티티를 PatternItem DTO로 변환
-     * 
-     * @param pattern DoorPattern 엔티티
-     * @return PatternItem DTO
-     */
-    private DecorationItemsResponse.PatternItem convertToPatternItem(DoorPattern pattern) {
-        return DecorationItemsResponse.PatternItem.builder()
-                .id(pattern.getId().toString())
-                .name(pattern.getName())
-                .imageUrl(pattern.getImageUrl())
-                .price(pattern.getPrice())
-                .build();
-    }
-    
-    /**
-     * DoorHandle 엔티티를 HandleItem DTO로 변환
-     * 
-     * @param handle DoorHandle 엔티티
-     * @return HandleItem DTO
-     */
-    private DecorationItemsResponse.HandleItem convertToHandleItem(DoorHandle handle) {
-        return DecorationItemsResponse.HandleItem.builder()
-                .id(handle.getId().toString())
-                .name(handle.getName())
-                .imageUrl(handle.getImageUrl())
-                .price(handle.getPrice())
-                .build();
-    }
     
     /**
      * Door 엔티티를 DoorDetailResponse DTO로 변환
@@ -213,14 +186,15 @@ public class DoorService {
      * @return DoorDetailResponse DTO
      */
     private DoorDetailResponse convertToDoorDetailResponse(Door door) {
+        DoorDetailResponse response = doorMapper.toDoorDetailResponse(door);
         return DoorDetailResponse.builder()
-                .userId(door.getUser().getId().toString())
-                .userName(door.getUser().getName())
-                .userCode(door.getUser().getPublicIdentifier())
-                .profileImageUrl(door.getUser().getProfileImageUrl())
-                .color(door.getColor())
-                .patternId(door.getPattern() != null ? door.getPattern().getId().toString() : null)
-                .handleId(door.getHandle() != null ? door.getHandle().getId().toString() : null)
+                .userId(response.getUserId())
+                .userName(response.getUserName())
+                .userCode(response.getUserCode())
+                .profileImageUrl(response.getProfileImageUrl())
+                .color(response.getColor())
+                .patternId(response.getPatternId())
+                .handleId(response.getHandleId())
                 .doodles(parseDoodles(door.getDoodlesJson()))
                 .postits(parsePostits(door.getPostitsJson()))
                 .ads(parseAds(door.getAdsJson()))
