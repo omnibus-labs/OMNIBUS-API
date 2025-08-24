@@ -3,6 +3,7 @@ package com.omnibus.controller;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,8 +12,10 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import com.omnibus.controller.swagger.AssetsControllerSwagger;
+import com.omnibus.domain.Assets;
 import com.omnibus.dto.assets.AssetsRequest;
 import com.omnibus.dto.assets.AssetsResponse;
 import com.omnibus.service.AssetsService;
@@ -45,8 +48,15 @@ public class AssetsController implements AssetsControllerSwagger{
     }
 
     @Override
+    @RequestMapping(value = "/streaming/{path}", method = RequestMethod.GET)
+    public ResponseEntity<StreamingResponseBody> requestStreamingFile(@PathVariable(value = "path") final String path){
+        Assets assets = assetService.findAssetsByEncryptFileName(path);
+        return ResponseEntity.ok().header(HttpHeaders.ACCEPT_RANGES, "bytes").contentType(MediaType.parseMediaType(assets.getContentType())).body(assetService.streamingAssets(assets, path));
+    }
+
+    @Override
     @RequestMapping(value = "/upload", method = RequestMethod.POST, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<AssetsResponse> requestUploadImage(final HttpServletRequest request , @RequestPart("file") MultipartFile file){
+    public ResponseEntity<AssetsResponse> requestUploadFile(final HttpServletRequest request , @RequestPart("file") MultipartFile file){
         return ResponseEntity.ok().body(
             AssetsResponse.of(assetService.createAssets(AssetsRequest.of(file,request)))
         );
