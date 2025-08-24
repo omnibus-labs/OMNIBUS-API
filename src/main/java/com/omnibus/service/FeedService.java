@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.omnibus.domain.Door;
 import com.omnibus.dto.feed.FeedDoorsResponse;
 import com.omnibus.dto.feed.FeedSequenceResponse;
+import com.omnibus.mapper.FeedMapper;
 import com.omnibus.repository.DoorRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -24,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 public class FeedService {
     
     private final DoorRepository doorRepository;
+    private final FeedMapper feedMapper;
     
     /** 피드용 문 목록 조회 */
     public FeedDoorsResponse getDoorsForFeed(Integer limit) {
@@ -40,7 +42,7 @@ public class FeedService {
         
         // Door 엔티티를 DTO로 변환
         List<FeedDoorsResponse.DoorInfo> doorInfos = doors.stream()
-                .map(this::convertToDoorInfo)
+                .map(feedMapper::toDoorInfo)
                 .collect(Collectors.toList());
         
         return FeedDoorsResponse.builder()
@@ -87,13 +89,4 @@ public class FeedService {
                 .build();
     }
     
-    /** Door 엔티티를 DTO로 변환 */
-    private FeedDoorsResponse.DoorInfo convertToDoorInfo(Door door) {
-        return FeedDoorsResponse.DoorInfo.builder()
-                .userId(door.getUser().getId().toString())
-                .color(door.getColor())
-                .patternImageUrl(door.getPattern() != null ? door.getPattern().getImageUrl() : null)
-                .handleImageUrl(door.getHandle() != null ? door.getHandle().getImageUrl() : null)
-                .build();
-    }
 }
