@@ -16,6 +16,7 @@ import com.omnibus.dto.advertisement.AdvertisementPositionUpdateRequest;
 import com.omnibus.dto.advertisement.AdvertisementPositionUpdateResponse;
 import com.omnibus.exception.ForbiddenException;
 import com.omnibus.exception.NotFoundException;
+import com.omnibus.mapper.AdvertisementMapper;
 import com.omnibus.repository.AdvertisementRepository;
 import com.omnibus.repository.UserRepository;
 import com.omnibus.service.AdMobRewardVerificationService;
@@ -35,6 +36,7 @@ public class AdvertisementService {
     private final AdvertisementRepository advertisementRepository;
     private final UserRepository userRepository;
     private final AdMobRewardVerificationService adMobVerificationService;
+    private final AdvertisementMapper advertisementMapper;
     private final Random random = new Random();
 
     /**

@@ -7,6 +7,7 @@ import com.omnibus.dto.obituary.ObituaryContactListResponse;
 import com.omnibus.dto.obituary.ObituaryContactResponse;
 import com.omnibus.dto.obituary.ObituaryContactUpdateRequest;
 import com.omnibus.exception.NotFoundException;
+import com.omnibus.mapper.ObituaryContactMapper;
 import com.omnibus.repository.ObituaryContactRepository;
 import com.omnibus.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,7 @@ public class ObituaryContactService {
     
     private final ObituaryContactRepository obituaryContactRepository;
     private final UserRepository userRepository;
+    private final ObituaryContactMapper obituaryContactMapper;
     
     /**
      * 부고 연락처 생성
@@ -67,7 +69,7 @@ public class ObituaryContactService {
         log.info("부고 연락처 생성 완료 - 소유자: {}, 연락처 ID: {}, 이름: {}", 
                 ownerUserId, savedContact.getId(), savedContact.getName());
         
-        return convertToResponse(savedContact);
+        return obituaryContactMapper.toResponse(savedContact);
     }
     
     /**
@@ -87,7 +89,7 @@ public class ObituaryContactService {
         
         // DTO로 변환
         List<ObituaryContactResponse> contactResponses = contacts.stream()
-                .map(this::convertToResponse)
+                .map(obituaryContactMapper::toResponse)
                 .toList();
         
         log.info("부고 연락처 목록 조회 완료 - 소유자: {}, 연락처 개수: {}", 
@@ -154,7 +156,7 @@ public class ObituaryContactService {
         log.info("부고 연락처 수정 완료 - 소유자: {}, 연락처 ID: {}, 이름: {}", 
                 ownerUserId, updatedContact.getId(), updatedContact.getName());
         
-        return convertToResponse(updatedContact);
+        return obituaryContactMapper.toResponse(updatedContact);
     }
     
     /**
@@ -193,31 +195,4 @@ public class ObituaryContactService {
                 ownerUserId, obituaryContact.getId(), obituaryContact.getName());
     }
     
-    /**
-     * ObituaryContact 엔티티를 ObituaryContactResponse DTO로 변환
-     * 
-     * @param obituaryContact 부고 연락처 엔티티
-     * @return 부고 연락처 응답 DTO
-     */
-    private ObituaryContactResponse convertToResponse(ObituaryContact obituaryContact) {
-        ObituaryContactResponse.UserInfo userInfo = null;
-        
-        // 대상 사용자가 있는 경우 사용자 정보 포함
-        if (obituaryContact.getTargetUser() != null) {
-            User targetUser = obituaryContact.getTargetUser();
-            userInfo = ObituaryContactResponse.UserInfo.builder()
-                    .id(targetUser.getId().toString())
-                    .name(targetUser.getName())
-                    .publicIdentifier(targetUser.getPublicIdentifier())
-                    .profileImageUrl(targetUser.getProfileImageUrl())
-                    .build();
-        }
-        
-        return ObituaryContactResponse.builder()
-                .id(obituaryContact.getId().toString())
-                .name(obituaryContact.getName())
-                .phoneNumber(obituaryContact.getPhoneNumber())
-                .user(userInfo)
-                .build();
-    }
 }
