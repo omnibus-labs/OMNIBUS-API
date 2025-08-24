@@ -20,6 +20,7 @@ import com.omnibus.dto.postit.PostitPositionUpdateResponse;
 import com.omnibus.dto.postit.PostitResponse;
 import com.omnibus.exception.ForbiddenException;
 import com.omnibus.exception.NotFoundException;
+import com.omnibus.mapper.PostitMapper;
 import com.omnibus.repository.DoorRepository;
 import com.omnibus.repository.UserRepository;
 
@@ -39,6 +40,7 @@ public class PostitService {
     private final DoorRepository doorRepository;
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
+    private final PostitMapper postitMapper;
     
     /**
      * 포스트잇 생성
@@ -239,25 +241,19 @@ public class PostitService {
         }
         
         // 응답 DTO 생성 후 반환
+        PostitResponse postitResponse = convertToPostitResponse(foundPostit);
+        PostitHiddenRangesUpdateResponse response = postitMapper.toHiddenRangesUpdateResponse(postitResponse);
         return PostitHiddenRangesUpdateResponse.builder()
-                .id(foundPostit.getId())
-                .doorOwnerId(foundPostit.getDoorOwnerId())
-                .authorUserId(foundPostit.getAuthorUserId())
-                .authorUserName(foundPostit.getAuthorUserName())
-                .authorUserProfileImageUrl(foundPostit.getAuthorUserProfileImageUrl())
-                .message(foundPostit.getMessage())
-                .color(foundPostit.getColor())
-                .position(PostitHiddenRangesUpdateResponse.Position.builder()
-                        .dx(foundPostit.getPosition().getDx())
-                        .dy(foundPostit.getPosition().getDy())
-                        .build())
-                .hiddenRanges(foundPostit.getHiddenRanges().stream()
-                        .map(range -> PostitHiddenRangesUpdateResponse.HiddenRange.builder()
-                                .start(range.getStart())
-                                .end(range.getEnd())
-                                .build())
-                        .toList())
-                .createdAt(foundPostit.getCreatedAt())
+                .id(response.getId())
+                .doorOwnerId(response.getDoorOwnerId())
+                .authorUserId(response.getAuthorUserId())
+                .authorUserName(response.getAuthorUserName())
+                .authorUserProfileImageUrl(response.getAuthorUserProfileImageUrl())
+                .message(response.getMessage())
+                .color(response.getColor())
+                .position(response.getPosition())
+                .hiddenRanges(response.getHiddenRanges())
+                .createdAt(response.getCreatedAt())
                 .updatedAt(LocalDateTime.now())
                 .build();
     }
