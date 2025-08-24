@@ -6,11 +6,12 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 import com.omnibus.domain.Assets;
 import com.omnibus.dto.assets.AssetsRequest;
 import com.omnibus.repository.AssetsRepository;
-import com.omnibus.utils.AssetsUtil;
+import com.omnibus.utils.assets.AssetsUtil;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -43,6 +44,15 @@ public class AssetsService {
     public Assets createAssets(final AssetsRequest assetsRequest){
         AssetsUtil.save(assetsRequest);
         return assetsRepository.save(assetsRequest.toEntity());
+    }
+
+    public Assets findAssetsByEncryptFileName(final String path){
+        return assetsRepository.findByEncryptFileName(path).get();
+    }
+
+    public StreamingResponseBody streamingAssets(final Assets assets,final String path){
+        String uuidFileName = assets.getFileName();
+        return AssetsUtil.streaming(uuidFileName);
     }
 
     public byte[] loadAssets(final String path){
