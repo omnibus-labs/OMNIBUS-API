@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.omnibus.controller.swagger.MyDoorControllerSwagger;
 import com.omnibus.dto.ApiEntity;
 import com.omnibus.dto.door.MyDoorResponse;
 import com.omnibus.service.MyDoorService;
@@ -18,7 +19,7 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping
-public class MyDoorController {
+public class MyDoorController implements MyDoorControllerSwagger {
     
     private final MyDoorService myDoorService;
     
@@ -29,6 +30,7 @@ public class MyDoorController {
      * @param authorization 사용자 인증 토큰
      * @return 내 문 정보
      */
+    @Override
     @GetMapping("/mydoor")
     public ApiEntity<MyDoorResponse> getMyDoor(
             @RequestHeader("Authorization") String authorization) {
