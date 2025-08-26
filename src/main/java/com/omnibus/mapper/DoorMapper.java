@@ -30,15 +30,4 @@ public interface DoorMapper {
     @Mapping(target = "ads", ignore = true)
     DoorDetailResponse toDoorDetailResponse(Door door);
 
-    @Mapping(target = "id", expression = "java(pattern.getId().toString())")
-    @Mapping(source = "name", target = "name")
-    @Mapping(source = "imageUrl", target = "imageUrl")
-    @Mapping(source = "price", target = "price")
-    DecorationItemsResponse.PatternItem toPatternItem(DoorPattern pattern);
-
-    @Mapping(target = "id", expression = "java(handle.getId().toString())")
-    @Mapping(source = "name", target = "name")
-    @Mapping(source = "imageUrl", target = "imageUrl")
-    @Mapping(source = "price", target = "price")
-    DecorationItemsResponse.HandleItem toHandleItem(DoorHandle handle);
 }

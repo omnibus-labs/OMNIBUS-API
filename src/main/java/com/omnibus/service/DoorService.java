@@ -3,6 +3,7 @@ package com.omnibus.service;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
@@ -85,27 +86,207 @@ public class DoorService {
     
     /**
      * 문 꾸미기 아이템 목록 조회
-     * 문 꾸미기 UI에 필요한 모든 선택 가능 아이템(패턴, 손잡이 등)의 목록을 조회
+     * 문 꾸미기 UI에 필요한 모든 선택 가능 아이템(페인트, 손잡이, 사인 등)의 목록을 조회
      * 
      * @return 꾸미기 아이템 목록
      */
     public DecorationItemsResponse getDecorationItems() {
-        // 활성화된 패턴 목록 조회
-        List<DoorPattern> activePatterns = doorPatternRepository.findActivePatterns();
-        List<DecorationItemsResponse.PatternItem> patternItems = activePatterns.stream()
-                .map(doorMapper::toPatternItem)
-                .toList();
+        // TODO: 실제 데이터베이스에서 조회하는 로직으로 교체 필요
+        // 현재는 하드코딩된 데이터를 반환
         
-        // 활성화된 손잡이 목록 조회
-        List<DoorHandle> activeHandles = doorHandleRepository.findActiveHandles();
-        List<DecorationItemsResponse.HandleItem> handleItems = activeHandles.stream()
-                .map(doorMapper::toHandleItem)
-                .toList();
+        // 페인트 아이템 목록 생성
+        List<DecorationItemsResponse.PaintItem> paintItems = createPaintItems();
+        
+        // 손잡이 아이템 목록 생성
+        List<DecorationItemsResponse.HandleItem> handleItems = createHandleItems();
+        
+        // 사인 아이템 목록 생성
+        List<DecorationItemsResponse.SignItem> signItems = createSignItems();
         
         return DecorationItemsResponse.builder()
-                .patterns(patternItems)
+                .paints(paintItems)
                 .handles(handleItems)
+                .signs(signItems)
                 .build();
+    }
+    
+    /**
+     * 페인트 아이템 목록 생성 (하드코딩)
+     */
+    private List<DecorationItemsResponse.PaintItem> createPaintItems() {
+        List<DecorationItemsResponse.PaintItem> paintItems = new ArrayList<>();
+        
+        // 퍼플 도어
+        paintItems.add(DecorationItemsResponse.PaintItem.builder()
+                .id("paint_purple")
+                .name("퍼플 도어")
+                .doorImageUrl("https://your-server.com/images/doors/door_purple.png")
+                .handleColorName("purple")
+                .gradient(DecorationItemsResponse.Gradient.builder()
+                        .begin(DecorationItemsResponse.Coordinate.builder().x(-1.0).y(-1.0).build())
+                        .end(DecorationItemsResponse.Coordinate.builder().x(1.0).y(1.0).build())
+                        .stops(List.of(0.0, 0.524038, 0.956731))
+                        .colors(List.of("#FFFFFFFF", "#FFE7EAFE", "#FFD9F3F2"))
+                        .build())
+                .isPaid(false)
+                .price(0)
+                .build());
+        
+        // 그린 도어
+        paintItems.add(DecorationItemsResponse.PaintItem.builder()
+                .id("paint_green")
+                .name("그린 도어")
+                .doorImageUrl("https://your-server.com/images/doors/door_green.png")
+                .handleColorName("green")
+                .gradient(DecorationItemsResponse.Gradient.builder()
+                        .begin(DecorationItemsResponse.Coordinate.builder().x(-1.0).y(-1.0).build())
+                        .end(DecorationItemsResponse.Coordinate.builder().x(1.0).y(1.0).build())
+                        .stops(List.of(0.0, 0.490385, 1.0))
+                        .colors(List.of("#FFF9FFFE", "#FFC9F7EB", "#FF7ADCC4"))
+                        .build())
+                .isPaid(false)
+                .price(0)
+                .build());
+        
+        // 우드 도어
+        paintItems.add(DecorationItemsResponse.PaintItem.builder()
+                .id("paint_wood")
+                .name("우드 도어")
+                .doorImageUrl("https://your-server.com/images/doors/door_wood.png")
+                .handleColorName("wood")
+                .gradient(DecorationItemsResponse.Gradient.builder()
+                        .begin(DecorationItemsResponse.Coordinate.builder().x(-1.0).y(-1.0).build())
+                        .end(DecorationItemsResponse.Coordinate.builder().x(1.0).y(1.0).build())
+                        .stops(List.of(0.0, 1.0))
+                        .colors(List.of("#FFFFC789", "#FFE9AA64"))
+                        .build())
+                .isPaid(false)
+                .price(0)
+                .build());
+        
+        return paintItems;
+    }
+    
+    /**
+     * 손잡이 아이템 목록 생성 (하드코딩)
+     */
+    private List<DecorationItemsResponse.HandleItem> createHandleItems() {
+        List<DecorationItemsResponse.HandleItem> handleItems = new ArrayList<>();
+        
+        // 클래식 손잡이
+        handleItems.add(DecorationItemsResponse.HandleItem.builder()
+                .id("handle_0")
+                .name("클래식 손잡이")
+                .previewImageUrl("https://your-server.com/images/handles/previews/handle_0_grey.svg")
+                .variants(Map.of(
+                        "purple", "https://your-server.com/images/handles/variants/handle_0_purple.svg",
+                        "green", "https://your-server.com/images/handles/variants/handle_0_green.svg",
+                        "wood", "https://your-server.com/images/handles/variants/handle_0_wood.svg"
+                ))
+                .position(DecorationItemsResponse.Position.builder().top(0.508).left(0.10).build())
+                .size(DecorationItemsResponse.Size.builder().width(0.2187).build())
+                .uiProperties(DecorationItemsResponse.UiProperties.builder().bottomSheetPadding(12.0).build())
+                .isPaid(false)
+                .price(0)
+                .build());
+        
+        // 모던 바 손잡이
+        handleItems.add(DecorationItemsResponse.HandleItem.builder()
+                .id("handle_1")
+                .name("모던 바 손잡이")
+                .previewImageUrl("https://your-server.com/images/handles/previews/handle_1_grey.svg")
+                .variants(Map.of(
+                        "purple", "https://your-server.com/images/handles/variants/handle_1_purple.svg",
+                        "green", "https://your-server.com/images/handles/variants/handle_1_green.svg",
+                        "wood", "https://your-server.com/images/handles/variants/handle_1_wood.svg"
+                ))
+                .position(DecorationItemsResponse.Position.builder().top(0.512).left(0.10).build())
+                .size(DecorationItemsResponse.Size.builder().width(0.1983).build())
+                .uiProperties(DecorationItemsResponse.UiProperties.builder().bottomSheetPadding(8.0).build())
+                .isPaid(false)
+                .price(0)
+                .build());
+        
+        // 작은 손잡이
+        handleItems.add(DecorationItemsResponse.HandleItem.builder()
+                .id("handle_2")
+                .name("작은 손잡이")
+                .previewImageUrl("https://your-server.com/images/handles/previews/handle_2_grey.svg")
+                .variants(Map.of(
+                        "purple", "https://your-server.com/images/handles/variants/handle_2_purple.svg",
+                        "green", "https://your-server.com/images/handles/variants/handle_2_green.svg",
+                        "wood", "https://your-server.com/images/handles/variants/handle_2_wood.svg"
+                ))
+                .position(DecorationItemsResponse.Position.builder().top(0.51).left(0.095).build())
+                .size(DecorationItemsResponse.Size.builder().width(0.0933).build())
+                .uiProperties(DecorationItemsResponse.UiProperties.builder().bottomSheetPadding(20.0).build())
+                .isPaid(false)
+                .price(0)
+                .build());
+        
+        // 장식 손잡이
+        handleItems.add(DecorationItemsResponse.HandleItem.builder()
+                .id("handle_3")
+                .name("장식 손잡이")
+                .previewImageUrl("https://your-server.com/images/handles/previews/handle_3_grey.svg")
+                .variants(Map.of(
+                        "purple", "https://your-server.com/images/handles/variants/handle_3_purple.svg",
+                        "green", "https://your-server.com/images/handles/variants/handle_3_green.svg",
+                        "wood", "https://your-server.com/images/handles/variants/handle_3_wood.svg"
+                ))
+                .position(DecorationItemsResponse.Position.builder().top(0.428).left(0.10).build())
+                .size(DecorationItemsResponse.Size.builder().width(0.2128).build())
+                .uiProperties(DecorationItemsResponse.UiProperties.builder().bottomSheetPadding(15.0).build())
+                .isPaid(false)
+                .price(0)
+                .build());
+        
+        return handleItems;
+    }
+    
+    /**
+     * 사인 아이템 목록 생성 (하드코딩)
+     */
+    private List<DecorationItemsResponse.SignItem> createSignItems() {
+        List<DecorationItemsResponse.SignItem> signItems = new ArrayList<>();
+        
+        // 표지판 A
+        signItems.add(DecorationItemsResponse.SignItem.builder()
+                .id("sign_0")
+                .name("표지판 A")
+                .previewImageUrl("https://your-server.com/images/signs/previews/sign_0.png")
+                .assetUrl("https://your-server.com/images/signs/variants/sign_0.png")
+                .width(0.2685)
+                .aspectRatio(2.3149032419703443)
+                .isPaid(false)
+                .price(0)
+                .build());
+        
+        // 표지판 B
+        signItems.add(DecorationItemsResponse.SignItem.builder()
+                .id("sign_1")
+                .name("표지판 B")
+                .previewImageUrl("https://your-server.com/images/signs/previews/sign_1.png")
+                .assetUrl("https://your-server.com/images/signs/variants/sign_1.png")
+                .width(0.1043)
+                .aspectRatio(0.7154)
+                .isPaid(false)
+                .price(0)
+                .build());
+        
+        // 표지판 C
+        signItems.add(DecorationItemsResponse.SignItem.builder()
+                .id("sign_2")
+                .name("표지판 C")
+                .previewImageUrl("https://your-server.com/images/signs/previews/sign_2.png")
+                .assetUrl("https://your-server.com/images/signs/variants/sign_2.png")
+                .width(0.3425)
+                .aspectRatio(0.6710243407672205)
+                .isPaid(false)
+                .price(0)
+                .build());
+        
+        return signItems;
     }
     
     /**
