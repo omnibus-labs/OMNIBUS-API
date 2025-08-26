@@ -179,7 +179,7 @@ public class ObituaryContactService {
             throw new NotFoundException("잘못된 부고 연락처 ID 형식입니다: " + contactId);
         }
         
-        // 부고 연락처 조회 및 소유자 검증
+        // 부고 연락처 조회 및 소유자 검증c
         ObituaryContact obituaryContact = obituaryContactRepository.findById(contactUuid)
                 .orElseThrow(() -> new NotFoundException("부고 연락처를 찾을 수 없습니다: " + contactId));
         
