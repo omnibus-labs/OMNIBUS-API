@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 import com.omnibus.domain.items.InteriorItem;
-import com.omnibus.dto.nested.RoomItem;
+import com.omnibus.dto.items.nested.RoomItem;
 
 import lombok.Builder;
 import lombok.Getter;

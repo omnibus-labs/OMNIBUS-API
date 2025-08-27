@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.omnibus.domain.timelines.TimeLine;
 import com.omnibus.dto.timeline.TimeLineOrderRequest;
 import com.omnibus.dto.timeline.TimeLineRequest;
+import com.omnibus.exception.BadRequestException;
 import com.omnibus.mapper.timeline.TimeLineMapper;
 import com.omnibus.repository.TimeLineRepository;
 import com.omnibus.utils.timelines.TimeLineUtil;
@@ -41,7 +42,7 @@ public class TimeLineService {
 
     public TimeLine findTimeLine(final String id){
         return timeLineRepository.findById(UUID.fromString(id))
-                                 .orElseThrow(() -> new UnsupportedOperationException("아직 구현중입니다!"));
+                                 .orElseThrow(() -> new BadRequestException("등록된 인생 연혁이 아닙니다"));
     }
 
     public List<TimeLine> findFavoriteTimeLine(){
