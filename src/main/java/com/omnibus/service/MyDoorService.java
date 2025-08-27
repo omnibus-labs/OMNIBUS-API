@@ -38,13 +38,37 @@ public class MyDoorService {
                 .userCode("F8X9K3")
                 .profileImageUrl("https://.../profiles/door-owner.jpg")
                 .isInyeon(true)
-                .paintIndex(2)
-                .handleIndex(1)
+                .currentPaint(createCurrentPaint())
+                .currentHandle(createCurrentHandle())
+                .freeEraserCount(3)
                 .signs(createSigns())
                 .doodles(createDoodles())
                 .postits(createPostits())
                 .ads(createAds())
                 .ownedItemIds(createOwnedItemIds())
+                .build();
+    }
+    
+    /**
+     * 현재 페인트 정보 생성 (하드코딩)
+     */
+    private MyDoorResponse.CurrentPaint createCurrentPaint() {
+        return MyDoorResponse.CurrentPaint.builder()
+                .id("paint_purple")
+                .doorImageUrl("https://.../door_purple.png")
+                .handleColorName("purple")
+                .build();
+    }
+    
+    /**
+     * 현재 손잡이 정보 생성 (하드코딩)
+     */
+    private MyDoorResponse.CurrentHandle createCurrentHandle() {
+        return MyDoorResponse.CurrentHandle.builder()
+                .id("handle_0")
+                .imageUrl("https://.../handle_0_purple.svg")
+                .position(MyDoorResponse.Position.builder().top(0.508).left(0.10).build())
+                .size(MyDoorResponse.Size.builder().width(0.2187).build())
                 .build();
     }
     
