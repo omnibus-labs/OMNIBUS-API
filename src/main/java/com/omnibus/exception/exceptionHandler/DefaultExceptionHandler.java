@@ -5,9 +5,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-
 import com.omnibus.dto.ApiEntity;
 import com.omnibus.dto.ErrorDto;
+import com.omnibus.exception.BasicException;
 import com.omnibus.exception.ForbiddenException;
 import com.omnibus.exception.NotFoundException;
 import com.omnibus.utils.ExceptionUtil;
@@ -21,6 +21,17 @@ public ApiEntity<?> defaultValidationExceptionHandle(MethodArgumentNotValidExcep
     
     return ApiEntity.fail(ErrorDto.of(ExceptionUtil.toMap(exceptionInformation.getBindingResult()), HttpStatus.BAD_REQUEST));
 }
+
+@ExceptionHandler(BasicException.class)
+public ApiEntity<?> badRequestExceptionHandle(BasicException basicException){
+    return ApiEntity.fail(basicException.errorDto());
+}
+
+@ExceptionHandler(Exception.class)
+public ApiEntity<?> globalExceptionHandle(Exception exception){
+    return ApiEntity.fail(ErrorDto.of("예기치 않은 오류가 발생했습니다", HttpStatus.INTERNAL_SERVER_ERROR));
+}
+
 
 /**
  * NotFoundException 처리

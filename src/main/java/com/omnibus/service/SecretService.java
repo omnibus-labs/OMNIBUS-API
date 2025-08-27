@@ -10,6 +10,7 @@ import com.omnibus.domain.secrets.Secrets;
 import com.omnibus.repository.SecretsRepository;
 import com.omnibus.utils.secrets.SecretsUtil;
 import com.omnibus.dto.secrets.SecretsRequest;
+import com.omnibus.exception.BadRequestException;
 import com.omnibus.mapper.secrets.SecretsMapper;
 
 import lombok.RequiredArgsConstructor;
@@ -28,7 +29,7 @@ public class SecretService {
 
     public Secrets findSecrets(final String id){
         return secretsRepository.findById(UUID.fromString(id))
-                                 .orElseThrow(() -> new UnsupportedOperationException("아직 구현중입니다!"));
+                                 .orElseThrow(() -> new BadRequestException("등록된 비밀이 아닙니다"));
     }
 
     public boolean existSecrets(final Collection<UUID> secretsIds){
