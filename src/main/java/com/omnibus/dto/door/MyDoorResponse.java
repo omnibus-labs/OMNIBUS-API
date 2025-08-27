@@ -39,14 +39,19 @@ public class MyDoorResponse {
     private Boolean isInyeon;
     
     /**
-     * 페인트 인덱스
+     * 현재 적용된 페인트 정보
      */
-    private Integer paintIndex;
+    private CurrentPaint currentPaint;
     
     /**
-     * 손잡이 인덱스
+     * 현재 적용된 손잡이 정보
      */
-    private Integer handleIndex;
+    private CurrentHandle currentHandle;
+    
+    /**
+     * 무료 지우개 개수
+     */
+    private Integer freeEraserCount;
     
     /**
      * 사인 아이템 배열
@@ -72,6 +77,84 @@ public class MyDoorResponse {
      * 소유한 아이템 ID 배열
      */
     private List<String> ownedItemIds;
+    
+    /**
+     * 현재 페인트 정보 DTO
+     */
+    @Getter
+    @Builder
+    public static class CurrentPaint {
+        /**
+         * 페인트 ID
+         */
+        private String id;
+        
+        /**
+         * 문 이미지 URL
+         */
+        private String doorImageUrl;
+        
+        /**
+         * 손잡이 색상 이름
+         */
+        private String handleColorName;
+    }
+    
+    /**
+     * 현재 손잡이 정보 DTO
+     */
+    @Getter
+    @Builder
+    public static class CurrentHandle {
+        /**
+         * 손잡이 ID
+         */
+        private String id;
+        
+        /**
+         * 현재 문 색상에 맞는 이미지 URL
+         */
+        private String imageUrl;
+        
+        /**
+         * 위치 정보
+         */
+        private Position position;
+        
+        /**
+         * 크기 정보
+         */
+        private Size size;
+    }
+    
+    /**
+     * 위치 정보 DTO
+     */
+    @Getter
+    @Builder
+    public static class Position {
+        /**
+         * 상단 위치 (비율)
+         */
+        private Double top;
+        
+        /**
+         * 좌측 위치 (비율)
+         */
+        private Double left;
+    }
+    
+    /**
+     * 크기 정보 DTO
+     */
+    @Getter
+    @Builder
+    public static class Size {
+        /**
+         * 너비 (비율)
+         */
+        private Double width;
+    }
     
     /**
      * 사인 정보 DTO
