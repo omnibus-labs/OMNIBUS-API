@@ -8,7 +8,7 @@ import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Optional;
+
 
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
@@ -31,8 +31,7 @@ public class AssetsUtil {
         return basicUrl.concat("/assets/streaming/");
     }
     
-    public static StreamingResponseBody streaming(final String uuidFileName){
-        try{
+    public static StreamingResponseBody streaming(final String uuidFileName) throws IOException{
             Path path = Paths.get(FILE_PATH).resolve(uuidFileName);
             
             InputStream is = new FileInputStream(path.toFile());
@@ -40,11 +39,6 @@ public class AssetsUtil {
             return os ->{
                 streamingData(is, os);
             };
-        }
-        catch(Exception exception){
-            exception.printStackTrace();
-            throw new UnsupportedOperationException("구현중입니다!");
-        }
     }
 
     private static void streamingData(InputStream is, OutputStream os) throws IOException{
@@ -55,9 +49,7 @@ public class AssetsUtil {
         }
     }
 
-    public static void save(final AssetsRequest assetsRequest){
-        log.info(FILE_PATH);
-        try{
+    public static void save(final AssetsRequest assetsRequest) throws IOException{
             Path path = Paths.get(FILE_PATH);
 
             if(!Files.exists(path)){
@@ -67,22 +59,12 @@ public class AssetsUtil {
             Path filePath = Paths.get(FILE_PATH).resolve(assetsRequest.getUuidFileName());
             
             assetsRequest.getFile().transferTo(filePath);
-        }
-        catch(Exception exception){
-            throw new UnsupportedOperationException("아직 구현중입니다.");
-        }
     }
 
-    public static Optional<byte[]> load(final String uuidFileName){
-        try{
+    public static byte[] load(final String uuidFileName) throws IOException{
             Path path = Paths.get(FILE_PATH).resolve(uuidFileName);
             
-            return Optional.of(Files.readAllBytes(path));
-        }
-        catch(Exception exception){
-            exception.printStackTrace();
-            return Optional.empty();
-        }
+            return Files.readAllBytes(path);
     }
 
 }

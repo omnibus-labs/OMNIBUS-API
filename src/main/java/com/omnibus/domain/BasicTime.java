@@ -24,8 +24,6 @@ import lombok.Getter;
 @SQLRestriction(value = "delete_at is null")
 public abstract class BasicTime {
 
-
-
     @CreatedDate
     @Column(name = "CREATED_AT", nullable = false, updatable = false )
     private Timestamp createdAt;
