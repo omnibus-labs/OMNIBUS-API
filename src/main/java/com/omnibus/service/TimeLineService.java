@@ -15,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.domain.timelines.TimeLine;
-import com.omnibus.dto.timeline.TimeLineFavoriteRequest;
 import com.omnibus.dto.timeline.TimeLineOrderRequest;
 import com.omnibus.dto.timeline.TimeLineRequest;
 import com.omnibus.mapper.timeline.TimeLineMapper;
@@ -69,7 +68,7 @@ public class TimeLineService {
 
     @Transactional
     public TimeLine createDummyTimeLine(){
-        return timeLineRepository.save(TimeLineUtil.createDummyInteriorItem(timeLineRepository.count()));
+        return timeLineRepository.save(TimeLineUtil.createDummyTimeLine(timeLineRepository.count()));
     }
 
     @Transactional
