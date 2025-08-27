@@ -2,6 +2,7 @@ package com.omnibus.domain;
 
 import java.util.UUID;
 
+import com.omnibus.domain.secrets.Secrets;
 import com.omnibus.domain.timelines.TimeLine;
 
 import jakarta.persistence.Column;
@@ -31,6 +32,7 @@ public class Assets {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "assets_id")
     private UUID id;
     
     private String contentType;
@@ -48,8 +50,17 @@ public class Assets {
     @JoinColumn(name = "timeline_pk", referencedColumnName = "timeline_id", nullable = true)
     private TimeLine timeLine;
 
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "secrets_pk", referencedColumnName = "secrets_id", nullable = true)
+    private Secrets secrets;
+
     public void setRelationShip(final TimeLine timeLine){
         this.timeLine = timeLine;
-        timeLine.getAssets().add(this);
+        this.timeLine.getAssets().add(this);
+    }
+
+    public void setRelationShip(final Secrets secrets){
+        this.secrets = secrets;
+        this.secrets.getAssets().add(this);
     }
 }
