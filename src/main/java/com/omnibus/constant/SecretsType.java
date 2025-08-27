@@ -3,6 +3,7 @@ package com.omnibus.constant;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.omnibus.exception.BadRequestException;
 
 import lombok.Getter;
 
@@ -27,7 +28,7 @@ public enum SecretsType {
         return Stream.of(values())
               .filter(secretsType -> secretsType.getType().equalsIgnoreCase(type))
               .findAny()
-              .orElseThrow(() -> new UnsupportedOperationException("구현중입니다!"));
+              .orElseThrow(() -> new BadRequestException("해당 값은 지원하지 않습니다"));
     }
 
     @JsonCreator

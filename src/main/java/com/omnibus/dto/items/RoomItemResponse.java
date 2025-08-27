@@ -1,7 +1,7 @@
 package com.omnibus.dto.items;
 
 import com.omnibus.domain.items.RoomItem;
-import com.omnibus.dto.nested.InteriorItem;
+import com.omnibus.dto.items.nested.InteriorItem;
 
 import lombok.Builder;
 import lombok.Getter;

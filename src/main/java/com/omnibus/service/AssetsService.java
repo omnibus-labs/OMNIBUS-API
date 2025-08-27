@@ -1,6 +1,8 @@
 package com.omnibus.service;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -10,6 +12,8 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 
 import com.omnibus.domain.Assets;
 import com.omnibus.dto.assets.AssetsRequest;
+import com.omnibus.exception.BadRequestException;
+import com.omnibus.exception.InternalServerErrorException;
 import com.omnibus.repository.AssetsRepository;
 import com.omnibus.utils.assets.AssetsUtil;
 
@@ -29,7 +33,7 @@ public class AssetsService {
     
     public Assets findAssets(final String id){
         return assetsRepository.findById(UUID.fromString(id))
-                               .orElseThrow(()-> new UnsupportedOperationException("아직 구현중입니다!"));
+                               .orElseThrow(()-> new BadRequestException("등록된 파일이 아닙니다"));
     }
 
     public List<Assets> findAssets(final Set<String> assets){
@@ -42,7 +46,11 @@ public class AssetsService {
     }
 
     public Assets createAssets(final AssetsRequest assetsRequest){
-        AssetsUtil.save(assetsRequest);
+        try {
+            AssetsUtil.save(assetsRequest);
+        } catch (IOException e) {
+            throw new InternalServerErrorException("파일 저장 중 오류가 발생했습니다");
+        }
         return assetsRepository.save(assetsRequest.toEntity());
     }
 
@@ -52,12 +60,19 @@ public class AssetsService {
 
     public StreamingResponseBody streamingAssets(final Assets assets,final String path){
         String uuidFileName = assets.getFileName();
-        return AssetsUtil.streaming(uuidFileName);
+        try {
+            return AssetsUtil.streaming(uuidFileName);
+        } catch (IOException e) {
+            throw new InternalServerErrorException("파일 스트리밍 중 오류가 발생했습니다");
+        }
     }
 
     public byte[] loadAssets(final String path){
-        return AssetsUtil.load(assetsRepository.findByEncryptFileName(path).get().getFileName())
-                         .orElseThrow(()-> new UnsupportedOperationException("아직 구현중입니다!"));
+        try {
+            return AssetsUtil.load(assetsRepository.findByEncryptFileName(path).orElseThrow().getFileName());
+        } catch ( NoSuchElementException |IOException e) {
+            throw new InternalServerErrorException("파일 로딩 중 오류가 발생했습니다");
+        }
 
     }
 }

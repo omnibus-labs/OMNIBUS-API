@@ -3,6 +3,8 @@ package com.omnibus.utils;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
+import com.omnibus.exception.InternalServerErrorException;
+
 public class Sha256Util {
 
     public static String encrypt(final String data){
@@ -19,7 +21,7 @@ public class Sha256Util {
 
             return sb.toString();
         } catch (Exception exception) {
-            throw new UnsupportedOperationException("아직 구현중입니다.");
+            throw new InternalServerErrorException("암호화 중 오류가 발생했습니다");
         }
     }
 }
