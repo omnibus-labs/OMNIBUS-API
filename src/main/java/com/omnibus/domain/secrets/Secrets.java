@@ -1,0 +1,85 @@
+package com.omnibus.domain.secrets;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import org.hibernate.annotations.BatchSize;
+
+import com.omnibus.common.converter.SecretsTypeConverter;
+import com.omnibus.constant.SecretsType;
+import com.omnibus.domain.Assets;
+import com.omnibus.domain.BasicTime;
+import com.omnibus.domain.nested.Position;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "secrets", schema = "omnibus")
+@AllArgsConstructor(access = AccessLevel.PUBLIC)
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@EqualsAndHashCode(of = "id", callSuper = false)
+@Getter
+@Setter(AccessLevel.PUBLIC)
+@Builder
+
+/**
+ *  비밀 관련 엔티티
+ */
+public class Secrets extends BasicTime{
+
+    /**
+     * 비밀의 고유 ID
+     */
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "secrets_id")
+    private UUID id;
+
+    /**
+     * 전체 텍스트 내용
+     */
+    @Column(nullable = true)
+    private String text;
+
+    /**
+     * 방 안에서의 비밀 원형(Orb) 상대 좌표
+     */
+    @Embedded
+    private Position position;
+
+    /**
+     * 대표 콘텐츠 타입 
+     */
+    @Enumerated(EnumType.STRING)
+    @Convert(converter = SecretsTypeConverter.class)
+    private SecretsType type;
+
+    /**
+     * 포함된 모든 미디어 에셋 목록
+     */
+    @OneToMany(mappedBy = "secrets",fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @BatchSize(size = 10)
+    @Builder.Default
+    private List<Assets> assets = new ArrayList<Assets>();
+}
