@@ -24,7 +24,7 @@ public class TimeLineUtil {
         }
     }
 
-    public static TimeLine createDummyInteriorItem(final Long order){
+    public static TimeLine createDummyTimeLine(final Long order){
         return TimeLine.builder()
                             .date("2024-12-30")
                             .keyword(createRandomSecureString(Number.KEYWORD.getNumber()))

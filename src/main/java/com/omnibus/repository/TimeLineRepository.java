@@ -13,5 +13,6 @@ public interface TimeLineRepository extends JpaRepository<TimeLine, UUID>{
     Integer countByIdIn(Collection<UUID> ids);
 
     Integer countByIsFavoriteTrueAndIdIn(Collection<UUID> ids);
+    
     List<TimeLine> findByIsFavoriteTrue();
 }
