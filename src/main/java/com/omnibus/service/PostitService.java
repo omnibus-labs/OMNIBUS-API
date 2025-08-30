@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.omnibus.domain.Door;
-import com.omnibus.domain.me.User;
+import com.omnibus.domain.users.Users;
 import com.omnibus.dto.postit.PostitCreateRequest;
 import com.omnibus.dto.postit.PostitHiddenRangesUpdateRequest;
 import com.omnibus.dto.postit.PostitHiddenRangesUpdateResponse;
@@ -77,7 +77,7 @@ public class PostitService {
         }
         
         // 작성자 정보 조회
-        User author = userRepository.findById(authorUuid)
+        Users author = userRepository.findById(authorUuid)
                 .orElseThrow(() -> new NotFoundException("작성자를 찾을 수 없습니다: " + authorUserId));
         
         // 새로운 포스트잇 데이터 생성
@@ -331,7 +331,7 @@ public class PostitService {
      * @param createRequest 생성 요청 데이터
      * @return 생성된 포스트잇 데이터
      */
-    private PostitData createNewPostit(User doorOwner, User author, PostitCreateRequest createRequest) {
+    private PostitData createNewPostit(Users doorOwner, Users author, PostitCreateRequest createRequest) {
         return PostitData.builder()
                 .id(UUID.randomUUID().toString())
                 .doorOwnerId(doorOwner.getId().toString())

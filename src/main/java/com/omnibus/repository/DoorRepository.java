@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.omnibus.domain.Door;
-import com.omnibus.domain.me.User;
+import com.omnibus.domain.users.Users;
 
 /**
  * Door 엔티티 Repository
@@ -30,7 +30,7 @@ public interface DoorRepository extends JpaRepository<Door, UUID> {
            "LEFT JOIN FETCH d.user u " +
            "LEFT JOIN FETCH d.pattern p " +
            "LEFT JOIN FETCH d.handle h " +
-           "WHERE u.isDeceased = false " +
+           "WHERE u.primarySetting.isDeceased = false " +
            "ORDER BY d.createdAt DESC")
     List<Door> findDoorsForFeed(Pageable pageable);
     
@@ -54,7 +54,7 @@ public interface DoorRepository extends JpaRepository<Door, UUID> {
      */
     @Query("SELECT CAST(u.id AS string) FROM Door d " +
            "JOIN d.user u " +
-           "WHERE u.isDeceased = false " +
+           "WHERE u.primarySetting.isDeceased = false " +
            "ORDER BY d.createdAt DESC")
     List<String> findAllActiveUserIds();
     
@@ -64,7 +64,7 @@ public interface DoorRepository extends JpaRepository<Door, UUID> {
      * @param user 사용자
      * @return 문 정보
      */
-    Optional<Door> findByUser(User user);
+    Optional<Door> findByUser(Users user);
     
     /**
      * 사용자 공개 식별자로 문 조회

@@ -10,7 +10,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.omnibus.domain.Advertisement;
-import com.omnibus.domain.me.User;
+import com.omnibus.domain.users.Users;
 
 /**
  * 광고 전단지 Repository
@@ -24,7 +24,7 @@ public interface AdvertisementRepository extends JpaRepository<Advertisement, UU
      * @param user 사용자
      * @return 활성화된 광고 목록
      */
-    List<Advertisement> findByUserAndIsActiveTrueOrderByPriorityDesc(User user);
+    List<Advertisement> findByUserAndIsActiveTrueOrderByPriorityDesc(Users user);
 
     /**
      * 만료된 광고 목록 조회
@@ -43,7 +43,7 @@ public interface AdvertisementRepository extends JpaRepository<Advertisement, UU
      * @return 오늘 생성된 광고 존재 여부
      */
     @Query("SELECT COUNT(a) > 0 FROM Advertisement a WHERE a.user = :user AND a.createdAt BETWEEN :startOfDay AND :endOfDay")
-    boolean existsByUserAndCreatedAtBetween(@Param("user") User user, 
+    boolean existsByUserAndCreatedAtBetween(@Param("user") Users user, 
                                           @Param("startOfDay") java.sql.Timestamp startOfDay, 
                                           @Param("endOfDay") java.sql.Timestamp endOfDay);
 
@@ -73,7 +73,7 @@ public interface AdvertisementRepository extends JpaRepository<Advertisement, UU
      * @param user 사용자
      * @return 시청한 광고 목록
      */
-    List<Advertisement> findByWatchedByUserAndIsWatchedTrueOrderByWatchedAtDesc(User user);
+    List<Advertisement> findByWatchedByUserAndIsWatchedTrueOrderByWatchedAtDesc(Users user);
 
     /**
      * 시청되지 않은 활성 광고 개수 조회
@@ -89,5 +89,5 @@ public interface AdvertisementRepository extends JpaRepository<Advertisement, UU
      * @param user 사용자
      * @return 활성화된 광고 개수
      */
-    int countByUserAndIsActiveTrue(User user);
+    int countByUserAndIsActiveTrue(Users user);
 }

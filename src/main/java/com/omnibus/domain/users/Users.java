@@ -1,13 +1,21 @@
-package com.omnibus.domain.me;
+package com.omnibus.domain.users;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import com.omnibus.common.converter.GenderTypeConverter;
+import com.omnibus.constant.Gender;
 import com.omnibus.domain.BasicTime;
+import com.omnibus.domain.users.nested.PrimarySetting;
+import com.omnibus.domain.users.nested.Setting;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -30,7 +38,7 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Getter
 @Builder
-public class User extends BasicTime {
+public class Users extends BasicTime {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -58,8 +66,14 @@ public class User extends BasicTime {
     private String phoneNumber;
 
     /** 성별 */
-    @Column(name = "gender")
-    private String gender;
+    @Column(name = "gender", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Convert(converter = GenderTypeConverter.class) 
+    private Gender gender;
+
+    /** 동명이인 사용자 구분 */
+    @Column(name = "user_code")
+    private String userCode;
 
     /** 공개용 고유 식별자 (예: M8X9K3) */
     @Column(name = "public_identifier", unique = true)
@@ -73,15 +87,9 @@ public class User extends BasicTime {
     @Column(name = "used_storage")
     private Long usedStorage;
 
-    /** 유료 플랜 여부 */
-    @Column(name = "is_premium")
-    @Builder.Default
-    private Boolean isPremium = false;
-
-    /** 사망 여부 */
-    @Column(name = "is_deceased")
-    @Builder.Default
-    private Boolean isDeceased = false;
+    /** 현재 사용한 총 저장 용량 (byte) */
+    @Column(name = "total_storage")
+    private Long totalStroage;
 
     /** 사망 검증 시점 */
     @Column(name = "death_verified_at")
@@ -91,13 +99,15 @@ public class User extends BasicTime {
     @Column(name = "door_open_at")
     private LocalDateTime doorOpenAt;
 
-    /** 관리자 권한 여부 */
-    @Column(name = "is_admin")
-    @Builder.Default
-    private Boolean isAdmin = false;
-
     /** 마지막 로그인 시각 */
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
-    
+
+    /** 사용자 중요 설정 */ 
+    @Embedded
+    private PrimarySetting primarySetting;
+
+    /** 사용자 설정*/
+    @Embedded
+    private Setting setting;
 }

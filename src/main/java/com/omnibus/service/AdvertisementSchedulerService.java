@@ -11,7 +11,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.omnibus.domain.me.User;
+import com.omnibus.domain.users.Users;
 import com.omnibus.repository.UserRepository;
 import com.omnibus.service.DoorAdvertisementService;
 
@@ -52,7 +52,7 @@ public class AdvertisementSchedulerService {
             int totalProcessedUsers = 0;
             int totalFailedUsers = 0;
             int pageNumber = 0;
-            Page<User> inactiveUsersPage = null;
+            Page<Users> inactiveUsersPage = null;
             
             do {
                 Pageable pageable = PageRequest.of(pageNumber, batchSize);
@@ -103,11 +103,11 @@ public class AdvertisementSchedulerService {
     }
     
     @Transactional
-    private BatchResult processBatch(List<User> users) {
+    private BatchResult processBatch(List<Users> users) {
         int createdCount = 0;
         int failedCount = 0;
         
-        for (User user : users) {
+        for (Users user : users) {
             try {
                 if (advertisementService.createAdvertisementForUser(user) != null) {
                     // 광고 생성 후 Door의 ads_json 업데이트
