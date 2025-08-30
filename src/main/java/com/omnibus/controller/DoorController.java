@@ -42,18 +42,16 @@ public class DoorController implements DoorControllerSwagger {
      * 피드 상세 정보 조회
      * 피드에서 특정 사용자의 문에 대한 모든 상세 정보를 조회
      * 
-     * @param authorization 조회하는 사람(나)의 인증 토큰
      * @param userId 조회할 문 주인의 사용자 ID
      * @return 문 상세 정보
      */
     @Override
     @GetMapping("/by-user/{userId}")
     public ApiEntity<DoorDetailResponse> getDoorDetailByUserId(
-            @RequestHeader("Authorization") String authorization,
             @PathVariable("userId") String userId) {
         
-        // TODO: Authorization 토큰 검증 로직 추가 필요
-        // 현재는 인증 구현이 안되어 있어서 토큰 검증 생략
+        // TODO: SecurityContextHolder에서 현재 로그인한 사용자 ID 추출 (필요시)
+        // String currentUserId = SecurityContextHolder.getContext().getAuthentication().getName();
         
         DoorDetailResponse response = doorService.getDoorDetailByUserId(userId);
         return ApiEntity.ok(response);
@@ -61,18 +59,16 @@ public class DoorController implements DoorControllerSwagger {
     
     /**
      * 문 꾸미기 아이템 목록 조회
-     * 문 꾸미기 UI에 필요한 모든 선택 가능 아이템(패턴, 손잡이 등)의 목록을 조회
+     * 문 꾸미기 UI에 필요한 모든 선택 가능 아이템(페인트, 손잡이, 사인 등)의 목록을 조회
      * 
-     * @param authorization 사용자 인증 토큰
      * @return 꾸미기 아이템 목록
      */
     @Override
     @GetMapping("/decoration-items")
-    public ApiEntity<DecorationItemsResponse> getDecorationItems(
-            @RequestHeader("Authorization") String authorization) {
+    public ApiEntity<DecorationItemsResponse> getDecorationItems() {
         
-        // TODO: Authorization 토큰 검증 로직 추가 필요
-        // 현재는 인증 구현이 안되어 있어서 토큰 검증 생략
+        // TODO: SecurityContextHolder에서 현재 로그인한 사용자 ID 추출 (필요시)
+        // String currentUserId = SecurityContextHolder.getContext().getAuthentication().getName();
         
         DecorationItemsResponse response = doorService.getDecorationItems();
         return ApiEntity.ok(response);
@@ -83,20 +79,16 @@ public class DoorController implements DoorControllerSwagger {
      * 내 문 꾸미기 수정
      * 내 문의 기본 꾸미기 정보(색상, 패턴, 손잡이)를 업데이트
      * 
-     * @param authorization 사용자 인증 토큰
      * @param updateRequest 수정할 꾸미기 정보
      * @return 수정된 문 상세 정보
      */
     @Override
     @PutMapping("/mydoor/decoration")
     public ApiEntity<DoorDetailResponse> updateMyDoorDecoration(
-            @RequestHeader("Authorization") String authorization,
             @RequestBody DoorDecorationUpdateRequest updateRequest) {
         
-        // TODO: Authorization 토큰에서 실제 사용자 ID를 추출해야 함
-        // 현재는 인증 구현이 안되어 있어서 임시로 첫 번째 사용자 사용
-        // 추후 인증 시스템 구현 시 다음과 같이 변경:
-        // String currentUserId = jwtTokenProvider.getUserIdFromToken(authorization);
+        // TODO: SecurityContextHolder에서 현재 로그인한 사용자 ID 추출
+        // String currentUserId = SecurityContextHolder.getContext().getAuthentication().getName();
         
         // 임시: 첫 번째 사용자의 문 수정 (테스트용)
         // 실제로는 토큰에서 추출한 사용자 ID를 사용해야 함

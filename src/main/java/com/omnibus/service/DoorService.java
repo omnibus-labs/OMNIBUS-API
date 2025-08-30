@@ -26,6 +26,7 @@ import com.omnibus.repository.AdvertisementRepository;
 import com.omnibus.repository.DoorHandleRepository;
 import com.omnibus.repository.DoorPatternRepository;
 import com.omnibus.repository.DoorRepository;
+import com.omnibus.service.AssetsService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -46,6 +47,7 @@ public class DoorService {
     private final AdvertisementRepository advertisementRepository;
     private final ObjectMapper objectMapper;
     private final DoorMapper doorMapper;
+    private final AssetsService assetsService;
     
     /**
      * 사용자별 문 상세 정보 조회
@@ -120,7 +122,7 @@ public class DoorService {
         paintItems.add(DecorationItemsResponse.PaintItem.builder()
                 .id("paint_purple")
                 .name("퍼플 도어")
-                .doorImageUrl("https://your-server.com/images/doors/door_purple.png")
+                .doorImageUrl(generateAssetsUrl("door_purple.png"))
                 .handleColorName("purple")
                 .gradient(DecorationItemsResponse.Gradient.builder()
                         .begin(DecorationItemsResponse.Coordinate.builder().x(-1.0).y(-1.0).build())
@@ -136,7 +138,7 @@ public class DoorService {
         paintItems.add(DecorationItemsResponse.PaintItem.builder()
                 .id("paint_green")
                 .name("그린 도어")
-                .doorImageUrl("https://your-server.com/images/doors/door_green.png")
+                .doorImageUrl(generateAssetsUrl("door_green.png"))
                 .handleColorName("green")
                 .gradient(DecorationItemsResponse.Gradient.builder()
                         .begin(DecorationItemsResponse.Coordinate.builder().x(-1.0).y(-1.0).build())
@@ -152,7 +154,7 @@ public class DoorService {
         paintItems.add(DecorationItemsResponse.PaintItem.builder()
                 .id("paint_wood")
                 .name("우드 도어")
-                .doorImageUrl("https://your-server.com/images/doors/door_wood.png")
+                .doorImageUrl(generateAssetsUrl("door_wood.png"))
                 .handleColorName("wood")
                 .gradient(DecorationItemsResponse.Gradient.builder()
                         .begin(DecorationItemsResponse.Coordinate.builder().x(-1.0).y(-1.0).build())
@@ -177,11 +179,11 @@ public class DoorService {
         handleItems.add(DecorationItemsResponse.HandleItem.builder()
                 .id("handle_0")
                 .name("클래식 손잡이")
-                .previewImageUrl("https://your-server.com/images/handles/previews/handle_0_grey.svg")
+                .previewImageUrl(generateAssetsUrl("handle_0_grey.svg"))
                 .variants(Map.of(
-                        "purple", "https://your-server.com/images/handles/variants/handle_0_purple.svg",
-                        "green", "https://your-server.com/images/handles/variants/handle_0_green.svg",
-                        "wood", "https://your-server.com/images/handles/variants/handle_0_wood.svg"
+                        "purple", generateAssetsUrl("handle_0_purple.svg"),
+                        "green", generateAssetsUrl("handle_0_green.svg"),
+                        "wood", generateAssetsUrl("handle_0_wood.svg")
                 ))
                 .position(DecorationItemsResponse.Position.builder().top(0.508).left(0.10).build())
                 .size(DecorationItemsResponse.Size.builder().width(0.2187).build())
@@ -194,11 +196,11 @@ public class DoorService {
         handleItems.add(DecorationItemsResponse.HandleItem.builder()
                 .id("handle_1")
                 .name("모던 바 손잡이")
-                .previewImageUrl("https://your-server.com/images/handles/previews/handle_1_grey.svg")
+                .previewImageUrl(generateAssetsUrl("handle_1_grey.svg"))
                 .variants(Map.of(
-                        "purple", "https://your-server.com/images/handles/variants/handle_1_purple.svg",
-                        "green", "https://your-server.com/images/handles/variants/handle_1_green.svg",
-                        "wood", "https://your-server.com/images/handles/variants/handle_1_wood.svg"
+                        "purple", generateAssetsUrl("handle_1_purple.svg"),
+                        "green", generateAssetsUrl("handle_1_green.svg"),
+                        "wood", generateAssetsUrl("handle_1_wood.svg")
                 ))
                 .position(DecorationItemsResponse.Position.builder().top(0.512).left(0.10).build())
                 .size(DecorationItemsResponse.Size.builder().width(0.1983).build())
@@ -211,11 +213,11 @@ public class DoorService {
         handleItems.add(DecorationItemsResponse.HandleItem.builder()
                 .id("handle_2")
                 .name("작은 손잡이")
-                .previewImageUrl("https://your-server.com/images/handles/previews/handle_2_grey.svg")
+                .previewImageUrl(generateAssetsUrl("handle_2_grey.svg"))
                 .variants(Map.of(
-                        "purple", "https://your-server.com/images/handles/variants/handle_2_purple.svg",
-                        "green", "https://your-server.com/images/handles/variants/handle_2_green.svg",
-                        "wood", "https://your-server.com/images/handles/variants/handle_2_wood.svg"
+                        "purple", generateAssetsUrl("handle_2_purple.svg"),
+                        "green", generateAssetsUrl("handle_2_green.svg"),
+                        "wood", generateAssetsUrl("handle_2_wood.svg")
                 ))
                 .position(DecorationItemsResponse.Position.builder().top(0.51).left(0.095).build())
                 .size(DecorationItemsResponse.Size.builder().width(0.0933).build())
@@ -228,11 +230,11 @@ public class DoorService {
         handleItems.add(DecorationItemsResponse.HandleItem.builder()
                 .id("handle_3")
                 .name("장식 손잡이")
-                .previewImageUrl("https://your-server.com/images/handles/previews/handle_3_grey.svg")
+                .previewImageUrl(generateAssetsUrl("handle_3_grey.svg"))
                 .variants(Map.of(
-                        "purple", "https://your-server.com/images/handles/variants/handle_3_purple.svg",
-                        "green", "https://your-server.com/images/handles/variants/handle_3_green.svg",
-                        "wood", "https://your-server.com/images/handles/variants/handle_3_wood.svg"
+                        "purple", generateAssetsUrl("handle_3_purple.svg"),
+                        "green", generateAssetsUrl("handle_3_green.svg"),
+                        "wood", generateAssetsUrl("handle_3_wood.svg")
                 ))
                 .position(DecorationItemsResponse.Position.builder().top(0.428).left(0.10).build())
                 .size(DecorationItemsResponse.Size.builder().width(0.2128).build())
@@ -254,8 +256,8 @@ public class DoorService {
         signItems.add(DecorationItemsResponse.SignItem.builder()
                 .id("sign_0")
                 .name("표지판 A")
-                .previewImageUrl("https://your-server.com/images/signs/previews/sign_0.png")
-                .assetUrl("https://your-server.com/images/signs/variants/sign_0.png")
+                .previewImageUrl(generateAssetsUrl("sign_0.png"))
+                .assetUrl(generateAssetsUrl("sign_0.png"))
                 .width(0.2685)
                 .aspectRatio(2.3149032419703443)
                 .isPaid(false)
@@ -266,8 +268,8 @@ public class DoorService {
         signItems.add(DecorationItemsResponse.SignItem.builder()
                 .id("sign_1")
                 .name("표지판 B")
-                .previewImageUrl("https://your-server.com/images/signs/previews/sign_1.png")
-                .assetUrl("https://your-server.com/images/signs/variants/sign_1.png")
+                .previewImageUrl(generateAssetsUrl("sign_1.png"))
+                .assetUrl(generateAssetsUrl("sign_1.png"))
                 .width(0.1043)
                 .aspectRatio(0.7154)
                 .isPaid(false)
@@ -278,8 +280,8 @@ public class DoorService {
         signItems.add(DecorationItemsResponse.SignItem.builder()
                 .id("sign_2")
                 .name("표지판 C")
-                .previewImageUrl("https://your-server.com/images/signs/previews/sign_2.png")
-                .assetUrl("https://your-server.com/images/signs/variants/sign_2.png")
+                .previewImageUrl(generateAssetsUrl("sign_2.png"))
+                .assetUrl(generateAssetsUrl("sign_2.png"))
                 .width(0.3425)
                 .aspectRatio(0.6710243407672205)
                 .isPaid(false)
@@ -287,6 +289,20 @@ public class DoorService {
                 .build());
         
         return signItems;
+    }
+    
+    /**
+     * Assets URL 생성
+     * 파일명을 기반으로 assets 시스템을 통한 URL을 생성
+     * 
+     * @param fileName 파일명 (예: "door_purple.png")
+     * @return assets URL (예: "/assets/encrypted_file_name")
+     */
+    private String generateAssetsUrl(String fileName) {
+        // TODO: 실제 구현에서는 fileName을 기반으로 Assets 엔티티를 조회하고
+        // encryptFileName을 사용하여 URL을 생성해야 함
+        // 현재는 임시로 기존 URL 패턴을 유지
+        return "/assets/" + fileName.replace(".", "_");
     }
     
     /**

@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.dto.door.MyDoorResponse;
+import com.omnibus.service.AssetsService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -20,6 +21,8 @@ import lombok.extern.slf4j.Slf4j;
 @Transactional(readOnly = true)
 @Slf4j
 public class MyDoorService {
+    
+    private final AssetsService assetsService;
     
     /**
      * 내 문 정보 조회
@@ -55,7 +58,7 @@ public class MyDoorService {
     private MyDoorResponse.CurrentPaint createCurrentPaint() {
         return MyDoorResponse.CurrentPaint.builder()
                 .id("paint_purple")
-                .doorImageUrl("https://.../door_purple.png")
+                .doorImageUrl(generateAssetsUrl("door_purple.png"))
                 .handleColorName("purple")
                 .build();
     }
@@ -66,7 +69,7 @@ public class MyDoorService {
     private MyDoorResponse.CurrentHandle createCurrentHandle() {
         return MyDoorResponse.CurrentHandle.builder()
                 .id("handle_0")
-                .imageUrl("https://.../handle_0_purple.svg")
+                .imageUrl(generateAssetsUrl("handle_0_purple.svg"))
                 .position(MyDoorResponse.Position.builder().top(0.508).left(0.10).build())
                 .size(MyDoorResponse.Size.builder().width(0.2187).build())
                 .build();
@@ -120,7 +123,7 @@ public class MyDoorService {
                 .postItId("postit-uuid-456")
                 .senderUserId("sender-uuid-789")
                 .senderUsername("김이웃")
-                .senderUserProfileImageUrl("https://.../profiles/neighbor.jpg")
+                .senderUserProfileImageUrl(generateAssetsUrl("neighbor.jpg"))
                 .content("문이 정말 예쁘네요!")
                 .postItColorName("pink")
                 .positionX(0.7)
@@ -139,7 +142,7 @@ public class MyDoorService {
         
         ads.add(MyDoorResponse.AdInfo.builder()
                 .adId("ad-uuid-abc")
-                .imageUrl("https://.../ads/ad_image.png")
+                .imageUrl(generateAssetsUrl("ad_image.png"))
                 .linkUrl("https://omnibus.com/event")
                 .positionX(0.8)
                 .positionY(0.8)
@@ -156,5 +159,19 @@ public class MyDoorService {
         ownedItemIds.add("handle_premium_gold");
         ownedItemIds.add("sign_neon_hello");
         return ownedItemIds;
+    }
+    
+    /**
+     * Assets URL 생성
+     * 파일명을 기반으로 assets 시스템을 통한 URL을 생성
+     * 
+     * @param fileName 파일명 (예: "door_purple.png")
+     * @return assets URL (예: "/assets/encrypted_file_name")
+     */
+    private String generateAssetsUrl(String fileName) {
+        // TODO: 실제 구현에서는 fileName을 기반으로 Assets 엔티티를 조회하고
+        // encryptFileName을 사용하여 URL을 생성해야 함
+        // 현재는 임시로 기존 URL 패턴을 유지
+        return "/assets/" + fileName.replace(".", "_");
     }
 }
