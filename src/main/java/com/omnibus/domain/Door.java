@@ -2,7 +2,7 @@ package com.omnibus.domain;
 
 import java.util.UUID;
 
-import com.omnibus.domain.me.User;
+import com.omnibus.domain.users.Users;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -44,7 +44,7 @@ public class Door extends BasicTime {
      */
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", unique = true, nullable = false)
-    private User user;
+    private Users user;
 
     /**
      * 문 색상 (HEX 코드)

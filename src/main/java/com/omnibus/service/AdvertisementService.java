@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.domain.Advertisement;
-import com.omnibus.domain.me.User;
+import com.omnibus.domain.users.Users;
 import com.omnibus.dto.advertisement.AdvertisementDeleteRequest;
 import com.omnibus.dto.advertisement.AdvertisementPositionUpdateRequest;
 import com.omnibus.dto.advertisement.AdvertisementPositionUpdateResponse;
@@ -95,7 +95,7 @@ public class AdvertisementService {
      * @return 생성된 광고
      */
     @Transactional
-    public Advertisement createAdvertisementForUser(User user) {
+    public Advertisement createAdvertisementForUser(Users user) {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime startOfDay = now.toLocalDate().atStartOfDay();
         LocalDateTime endOfDay = now.toLocalDate().atTime(23, 59, 59);
@@ -151,7 +151,7 @@ public class AdvertisementService {
      * @param user 사용자
      * @return 활성화된 광고 목록
      */
-    public List<Advertisement> getActiveAdvertisements(User user) {
+    public List<Advertisement> getActiveAdvertisements(Users user) {
         return advertisementRepository.findByUserAndIsActiveTrueOrderByPriorityDesc(user);
     }
 
@@ -271,7 +271,7 @@ public class AdvertisementService {
         }
 
         // 현재 사용자 조회
-        User currentUser = userRepository.findById(userUuid)
+        Users currentUser = userRepository.findById(userUuid)
                 .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + currentUserId));
 
         // AdMob 리워드 토큰 검증
@@ -305,7 +305,7 @@ public class AdvertisementService {
             throw new NotFoundException("잘못된 사용자 ID 형식입니다");
         }
 
-        User user = userRepository.findById(userUuid)
+        Users user = userRepository.findById(userUuid)
                 .orElseThrow(() -> new NotFoundException("사용자를 찾을 수 없습니다: " + userId));
 
         // 활성화되어 있고 아직 시청되지 않은 광고들 조회

@@ -9,7 +9,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.omnibus.domain.Advertisement;
 import com.omnibus.domain.Door;
-import com.omnibus.domain.me.User;
+import com.omnibus.domain.users.Users;
 import com.omnibus.repository.AdvertisementRepository;
 import com.omnibus.repository.DoorRepository;
 
@@ -36,7 +36,7 @@ public class DoorAdvertisementService {
      * @param user 사용자
      */
     @Transactional
-    public void updateDoorAdvertisements(User user) {
+    public void updateDoorAdvertisements(Users user) {
         try {
             // 사용자의 문 조회
             Door door = doorRepository.findByUser(user)

@@ -9,7 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import com.omnibus.domain.ObituaryContact;
-import com.omnibus.domain.me.User;
+import com.omnibus.domain.users.Users;
 
 /**
  * ObituaryContact 엔티티 Repository
@@ -28,7 +28,7 @@ public interface ObituaryContactRepository extends JpaRepository<ObituaryContact
            "LEFT JOIN FETCH oc.targetUser tu " +
            "WHERE oc.ownerUser = :ownerUser " +
            "ORDER BY oc.createdAt DESC")
-    List<ObituaryContact> findByOwnerUserOrderByCreatedAtDesc(@Param("ownerUser") User ownerUser);
+    List<ObituaryContact> findByOwnerUserOrderByCreatedAtDesc(@Param("ownerUser") Users ownerUser);
     
     /**
      * 소유자와 대상 사용자로 부고 연락처 조회
@@ -38,7 +38,7 @@ public interface ObituaryContactRepository extends JpaRepository<ObituaryContact
      * @param targetUser 대상 사용자
      * @return 부고 연락처 (있는 경우)
      */
-    List<ObituaryContact> findByOwnerUserAndTargetUser(User ownerUser, User targetUser);
+    List<ObituaryContact> findByOwnerUserAndTargetUser(Users ownerUser, Users targetUser);
     
     /**
      * 소유자와 전화번호로 부고 연락처 조회
@@ -48,5 +48,5 @@ public interface ObituaryContactRepository extends JpaRepository<ObituaryContact
      * @param phoneNumber 전화번호
      * @return 부고 연락처 (있는 경우)
      */
-    List<ObituaryContact> findByOwnerUserAndPhoneNumber(User ownerUser, String phoneNumber);
+    List<ObituaryContact> findByOwnerUserAndPhoneNumber(Users ownerUser, String phoneNumber);
 }
