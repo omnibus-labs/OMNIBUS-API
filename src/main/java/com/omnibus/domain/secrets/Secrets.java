@@ -10,7 +10,7 @@ import com.omnibus.common.converter.SecretsTypeConverter;
 import com.omnibus.constant.SecretsType;
 import com.omnibus.domain.Assets;
 import com.omnibus.domain.BasicTime;
-import com.omnibus.domain.nested.Position;
+import com.omnibus.domain.secrets.nested.Position;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -23,7 +23,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;

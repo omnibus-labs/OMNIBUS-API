@@ -20,6 +20,6 @@ public interface SecretsMapper {
     @Mapping(target = "assets", ignore = true)
     void patchMap(@MappingTarget Secrets secrets, SecretsRequest secretsRequest);
 
-    com.omnibus.domain.nested.Position map(com.omnibus.dto.secrets.nested.Position position);
+    com.omnibus.domain.secrets.nested.Position map(com.omnibus.dto.secrets.nested.Position position);
 
 } 

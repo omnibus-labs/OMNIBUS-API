@@ -2,7 +2,7 @@ package com.omnibus.domain;
 
 import java.util.UUID;
 
-import com.omnibus.domain.me.User;
+import com.omnibus.domain.users.Users;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -43,7 +43,7 @@ public class ObituaryContact extends BasicTime {
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_user_id", nullable = false)
-    private User ownerUser;
+    private Users ownerUser;
 
     /**
      * 수신자의 이름
@@ -64,7 +64,7 @@ public class ObituaryContact extends BasicTime {
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "target_user_id")
-    private User targetUser;
+    private Users targetUser;
     
     /**
      * 부고 연락처 정보 업데이트
@@ -74,7 +74,7 @@ public class ObituaryContact extends BasicTime {
      * @param targetUser 새로운 대상 사용자 (옵션)
      * @return 업데이트된 부고 연락처 엔티티
      */
-    public ObituaryContact updateContact(String name, String phoneNumber, User targetUser) {
+    public ObituaryContact updateContact(String name, String phoneNumber, Users targetUser) {
         if (name != null && !name.trim().isEmpty()) {
             this.name = name.trim();
         }

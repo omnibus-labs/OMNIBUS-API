@@ -2,14 +2,12 @@ package com.omnibus.domain.timelines;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.UUID;
 
 import org.hibernate.annotations.BatchSize;
 
 import com.omnibus.domain.Assets;
 import com.omnibus.domain.BasicTime;
-import com.omnibus.dto.timeline.TimeLineRequest;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;

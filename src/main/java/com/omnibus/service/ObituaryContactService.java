@@ -1,7 +1,7 @@
 package com.omnibus.service;
 
 import com.omnibus.domain.ObituaryContact;
-import com.omnibus.domain.me.User;
+import com.omnibus.domain.users.Users;
 import com.omnibus.dto.obituary.ObituaryContactCreateRequest;
 import com.omnibus.dto.obituary.ObituaryContactListResponse;
 import com.omnibus.dto.obituary.ObituaryContactResponse;
@@ -45,11 +45,11 @@ public class ObituaryContactService {
         }
         
         // 소유자 사용자 조회 (임시로 공개 식별자로 조회)
-        User ownerUser = userRepository.findByPublicIdentifier(ownerUserId)
+        Users ownerUser = userRepository.findByPublicIdentifier(ownerUserId)
                 .orElseThrow(() -> new NotFoundException("소유자 사용자를 찾을 수 없습니다: " + ownerUserId));
         
         // 대상 사용자 조회 (targetUserId가 있는 경우)
-        User targetUser = null;
+        Users targetUser = null;
         if (request.getTargetUserId() != null && !request.getTargetUserId().trim().isEmpty()) {
             targetUser = userRepository.findByPublicIdentifier(request.getTargetUserId().trim())
                     .orElseThrow(() -> new NotFoundException("대상 사용자를 찾을 수 없습니다: " + request.getTargetUserId()));
@@ -81,7 +81,7 @@ public class ObituaryContactService {
     @Transactional(readOnly = true)
     public ObituaryContactListResponse getObituaryContacts(String ownerUserId) {
         // 소유자 사용자 조회 (임시로 공개 식별자로 조회)
-        User ownerUser = userRepository.findByPublicIdentifier(ownerUserId)
+        Users ownerUser = userRepository.findByPublicIdentifier(ownerUserId)
                 .orElseThrow(() -> new NotFoundException("소유자 사용자를 찾을 수 없습니다: " + ownerUserId));
         
         // 부고 연락처 목록 조회 (생성일시 내림차순)
@@ -116,7 +116,7 @@ public class ObituaryContactService {
         }
         
         // 소유자 사용자 조회 (임시로 공개 식별자로 조회)
-        User ownerUser = userRepository.findByPublicIdentifier(ownerUserId)
+        Users ownerUser = userRepository.findByPublicIdentifier(ownerUserId)
                 .orElseThrow(() -> new NotFoundException("소유자 사용자를 찾을 수 없습니다: " + ownerUserId));
         
         // 부고 연락처 ID를 UUID로 변환
@@ -137,7 +137,7 @@ public class ObituaryContactService {
         }
         
         // 대상 사용자 조회 (targetUserId가 있는 경우)
-        User targetUser = null;
+        Users targetUser = null;
         if (request.getTargetUserId() != null && !request.getTargetUserId().trim().isEmpty()) {
             targetUser = userRepository.findByPublicIdentifier(request.getTargetUserId().trim())
                     .orElseThrow(() -> new NotFoundException("대상 사용자를 찾을 수 없습니다: " + request.getTargetUserId()));
@@ -168,7 +168,7 @@ public class ObituaryContactService {
     @Transactional
     public void deleteObituaryContact(String ownerUserId, String contactId) {
         // 소유자 사용자 조회 (임시로 공개 식별자로 조회)
-        User ownerUser = userRepository.findByPublicIdentifier(ownerUserId)
+        Users ownerUser = userRepository.findByPublicIdentifier(ownerUserId)
                 .orElseThrow(() -> new NotFoundException("소유자 사용자를 찾을 수 없습니다: " + ownerUserId));
         
         // 부고 연락처 ID를 UUID로 변환
