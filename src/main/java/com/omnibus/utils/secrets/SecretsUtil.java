@@ -4,8 +4,8 @@ package com.omnibus.utils.secrets;
 import static com.omnibus.utils.RandomUtil.*;
 
 import com.omnibus.constant.SecretsType;
-import com.omnibus.domain.nested.Position;
 import com.omnibus.domain.secrets.Secrets;
+import com.omnibus.domain.secrets.nested.Position;
 
 import lombok.Getter;
 

@@ -1,6 +1,7 @@
 package com.omnibus.exception.exceptionHandler;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -18,16 +19,16 @@ public class DefaultExceptionHandler {
 @ExceptionHandler(MethodArgumentNotValidException.class)
 @ResponseStatus(code = HttpStatus.BAD_REQUEST)
 public ApiEntity<?> defaultValidationExceptionHandle(MethodArgumentNotValidException exceptionInformation){
-    
     return ApiEntity.fail(ErrorDto.of(ExceptionUtil.toMap(exceptionInformation.getBindingResult()), HttpStatus.BAD_REQUEST));
 }
 
 @ExceptionHandler(BasicException.class)
-public ApiEntity<?> badRequestExceptionHandle(BasicException basicException){
-    return ApiEntity.fail(basicException.errorDto());
+public ResponseEntity<ApiEntity<?>> badRequestExceptionHandle(BasicException basicException){
+    return ResponseEntity.status(basicException.getHttpStatus()).body(ApiEntity.fail(basicException.errorDto()));
 }
 
 @ExceptionHandler(Exception.class)
+@ResponseStatus(code = HttpStatus.INTERNAL_SERVER_ERROR)
 public ApiEntity<?> globalExceptionHandle(Exception exception){
     return ApiEntity.fail(ErrorDto.of("예기치 않은 오류가 발생했습니다", HttpStatus.INTERNAL_SERVER_ERROR));
 }

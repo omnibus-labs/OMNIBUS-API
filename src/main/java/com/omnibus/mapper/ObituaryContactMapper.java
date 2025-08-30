@@ -6,7 +6,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
 import com.omnibus.domain.ObituaryContact;
-import com.omnibus.domain.me.User;
+import com.omnibus.domain.users.Users;
 import com.omnibus.dto.obituary.ObituaryContactResponse;
 
 @Mapper(
@@ -26,5 +26,5 @@ public interface ObituaryContactMapper {
     @Mapping(source = "name", target = "name")
     @Mapping(source = "publicIdentifier", target = "publicIdentifier")
     @Mapping(source = "profileImageUrl", target = "profileImageUrl")
-    ObituaryContactResponse.UserInfo toUserInfo(User user);
+    ObituaryContactResponse.UserInfo toUserInfo(Users user);
 }

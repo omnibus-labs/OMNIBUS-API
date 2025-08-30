@@ -5,6 +5,9 @@ import org.springframework.http.HttpStatus;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.omnibus.dto.ErrorDto;
 
+import lombok.Getter;
+
+@Getter
 public class BasicException extends RuntimeException{
 
     @JsonIgnore

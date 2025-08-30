@@ -3,7 +3,7 @@ package com.omnibus.domain;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import com.omnibus.domain.me.User;
+import com.omnibus.domain.users.Users;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -44,7 +44,7 @@ public class Advertisement extends BasicTime {
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private Users user;
 
     /**
      * 광고 이미지 URL
@@ -123,7 +123,7 @@ public class Advertisement extends BasicTime {
      */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "watched_by_user_id")
-    private User watchedByUser;
+    private Users watchedByUser;
 
     /**
      * 광고 시청 완료 시점
@@ -162,7 +162,7 @@ public class Advertisement extends BasicTime {
      * @param watchedByUser 광고를 시청한 사용자
      * @return 업데이트된 광고 엔티티
      */
-    public Advertisement markAsWatched(User watchedByUser) {
+    public Advertisement markAsWatched(Users watchedByUser) {
         this.isWatched = true;
         this.watchedByUser = watchedByUser;
         this.watchedAt = LocalDateTime.now();
