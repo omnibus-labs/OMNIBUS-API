@@ -36,9 +36,6 @@ public interface DoorControllerSwagger {
         @ApiResponse(responseCode = "500", description = "서버 내부 오류가 발생했습니다.")
     })
     ApiEntity<DoorDetailResponse> getDoorDetailByUserId(
-            @Parameter(description = "조회하는 사람(나)의 인증 토큰", required = true, example = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
-            @RequestHeader("Authorization") String authorization,
-            
             @Parameter(description = "조회할 문 주인의 사용자 ID", required = true, example = "door-owner-uuid")
             @PathVariable("userId") String userId
     );
@@ -53,10 +50,7 @@ public interface DoorControllerSwagger {
         @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자입니다."),
         @ApiResponse(responseCode = "500", description = "서버 내부 오류가 발생했습니다.")
     })
-    ApiEntity<DecorationItemsResponse> getDecorationItems(
-            @Parameter(description = "사용자 인증 토큰", required = true, example = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
-            @RequestHeader("Authorization") String authorization
-    );
+    ApiEntity<DecorationItemsResponse> getDecorationItems();
     
     
     @Operation(
@@ -73,9 +67,6 @@ public interface DoorControllerSwagger {
         @ApiResponse(responseCode = "500", description = "서버 내부 오류가 발생했습니다.")
     })
     ApiEntity<DoorDetailResponse> updateMyDoorDecoration(
-            @Parameter(description = "사용자 인증 토큰", required = true, example = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
-            @RequestHeader("Authorization") String authorization,
-            
             @Parameter(description = "수정할 꾸미기 정보", required = true)
             @RequestBody DoorDecorationUpdateRequest updateRequest
     );

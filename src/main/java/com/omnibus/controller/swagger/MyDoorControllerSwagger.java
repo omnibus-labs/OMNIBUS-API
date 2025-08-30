@@ -1,6 +1,5 @@
 package com.omnibus.controller.swagger;
 
-import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.omnibus.dto.ApiEntity;
 import com.omnibus.dto.door.MyDoorResponse;
@@ -30,8 +29,5 @@ public interface MyDoorControllerSwagger {
         @ApiResponse(responseCode = "404", description = "해당 사용자의 문을 찾을 수 없습니다."),
         @ApiResponse(responseCode = "500", description = "서버 내부 오류가 발생했습니다.")
     })
-    ApiEntity<MyDoorResponse> getMyDoor(
-            @Parameter(description = "사용자 인증 토큰", required = true, example = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
-            @RequestHeader("Authorization") String authorization
-    );
+    ApiEntity<MyDoorResponse> getMyDoor();
 }
