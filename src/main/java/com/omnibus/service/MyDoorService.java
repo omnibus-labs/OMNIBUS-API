@@ -40,7 +40,7 @@ public class MyDoorService {
                 .userName("강모나")
                 .userCode("F8X9K3")
                 .profileImageUrl("https://.../profiles/door-owner.jpg")
-                .isInyeon(true)
+                .isInyeon(false)
                 .currentPaint(createCurrentPaint())
                 .currentHandle(createCurrentHandle())
                 .freeEraserCount(3)
