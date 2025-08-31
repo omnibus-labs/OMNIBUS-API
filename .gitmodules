@@ -1,0 +1,3 @@
+[submodule "OMNIBUS-BE-GATEWAY"]
+	path = OMNIBUS-BE-GATEWAY
+	url = https://github.com/NCSUAL/OMNIBUS-BE-GATEWAY.git
