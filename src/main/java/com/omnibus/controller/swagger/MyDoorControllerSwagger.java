@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
 /**
@@ -21,7 +22,8 @@ public interface MyDoorControllerSwagger {
         summary = "내 문(My Door) 정보 조회",
         description = "현재 로그인한 사용자의 문에 대한 모든 정보를 조회합니다. " +
                      "문 주인의 기본 정보, 인연 여부, 페인트/손잡이 인덱스, " +
-                     "사인 아이템, 낙서, 포스트잇, 광고 정보와 소유한 아이템 목록을 포함합니다."
+                     "사인 아이템, 낙서, 포스트잇, 광고 정보와 소유한 아이템 목록을 포함합니다.",
+        security = @SecurityRequirement(name = "")
     )
     @ApiResponses(value = {
         @ApiResponse(responseCode = "200", description = "성공적으로 내 문 정보를 조회했습니다."),
