@@ -19,12 +19,10 @@ public interface ObituaryContactMapper {
     @Mapping(target = "id", expression = "java(obituaryContact.getId().toString())")
     @Mapping(source = "name", target = "name")
     @Mapping(source = "phoneNumber", target = "phoneNumber")
-    @Mapping(source = "targetUser", target = "user")
+    @Mapping(source = "targetUser", target = "omnibusUser")
     ObituaryContactResponse toResponse(ObituaryContact obituaryContact);
 
-    @Mapping(target = "id", expression = "java(user.getId().toString())")
-    @Mapping(source = "name", target = "name")
-    @Mapping(source = "publicIdentifier", target = "publicIdentifier")
-    @Mapping(source = "profileImageUrl", target = "profileImageUrl")
-    ObituaryContactResponse.UserInfo toUserInfo(Users user);
+    @Mapping(target = "userId", expression = "java(user.getId().toString())")
+    @Mapping(source = "userCode", target = "userCode")
+    ObituaryContactResponse.OmnibusUser toOmnibusUser(Users user);
 }
