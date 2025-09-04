@@ -32,7 +32,7 @@ public class ObituaryContactResponse {
     /**
      * 옴니버스 회원 정보
      */
-    private UserInfo user;
+    private OmnibusUser omnibusUser;
     
     /**
      * 옴니버스 회원 정보 DTO
@@ -41,25 +41,15 @@ public class ObituaryContactResponse {
     @NoArgsConstructor
     @AllArgsConstructor
     @Builder
-    public static class UserInfo {
+    public static class OmnibusUser {
         /**
          * 사용자 ID
          */
-        private String id;
+        private String userId;
         
         /**
-         * 사용자 이름
+         * 사용자 코드
          */
-        private String name;
-        
-        /**
-         * 사용자 공개 식별자
-         */
-        private String publicIdentifier;
-        
-        /**
-         * 프로필 이미지 URL
-         */
-        private String profileImageUrl;
+        private String userCode;
     }
 }
