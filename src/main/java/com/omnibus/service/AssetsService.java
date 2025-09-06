@@ -57,6 +57,21 @@ public class AssetsService {
     public Assets findAssetsByEncryptFileName(final String path){
         return assetsRepository.findByEncryptFileName(path).get();
     }
+    
+    public Assets findAssetsByFileName(final String fileName){
+        return assetsRepository.findByFileName(fileName)
+                               .orElseThrow(() -> new BadRequestException("파일을 찾을 수 없습니다: " + fileName));
+    }
+    
+    /**
+     * 파일명으로 Assets URL을 바로 반환하는 편의 메서드
+     * 
+     * @param fileName 파일명
+     * @return 암호화된 전체 URL
+     */
+    public String getAssetUrl(final String fileName) {
+        return findAssetsByFileName(fileName).getFullUrl();
+    }
 
     public StreamingResponseBody streamingAssets(final Assets assets,final String path){
         String uuidFileName = assets.getFileName();
