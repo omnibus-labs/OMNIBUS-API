@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.domain.Advertisement;
+import com.omnibus.domain.Assets;
 import com.omnibus.domain.users.Users;
 import com.omnibus.dto.advertisement.AdvertisementDeleteRequest;
 import com.omnibus.dto.advertisement.AdvertisementPositionUpdateRequest;
@@ -20,6 +21,7 @@ import com.omnibus.mapper.AdvertisementMapper;
 import com.omnibus.repository.AdvertisementRepository;
 import com.omnibus.repository.UserRepository;
 import com.omnibus.service.AdMobRewardVerificationService;
+import com.omnibus.service.AssetsService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +39,7 @@ public class AdvertisementService {
     private final UserRepository userRepository;
     private final AdMobRewardVerificationService adMobVerificationService;
     private final AdvertisementMapper advertisementMapper;
+    private final AssetsService assetsService;
     private final Random random = new Random();
 
     /**
@@ -55,37 +58,37 @@ public class AdvertisementService {
         "🎵 음악 스트리밍 3개월 무료!"
     };
 
-    private static final String[] AD_IMAGES = {
-            "http://3.37.125.9:8808/ad1.jpg",
-            "http://3.37.125.9:8808/ad2.jpg",
-            "http://3.37.125.9:8808/ad3.jpg",
-            "http://3.37.125.9:8808/ad4.jpg",
-            "http://3.37.125.9:8808/ad5.jpg",
-            "http://3.37.125.9:8808/ad6.jpg",
-            "http://3.37.125.9:8808/ad7.jpg",
-            "http://3.37.125.9:8808/ad8.jpg",
-            "http://3.37.125.9:8808/ad9.jpg",
-            "http://3.37.125.9:8808/ad10.jpg",
-            "http://3.37.125.9:8808/ad11.jpg",
-            "http://3.37.125.9:8808/ad12.jpg",
-            "http://3.37.125.9:8808/ad13.jpg",
-            "http://3.37.125.9:8808/ad14.jpg",
-            "http://3.37.125.9:8808/ad15.jpg",
-            "http://3.37.125.9:8808/ad16.jpg",
-            "http://3.37.125.9:8808/ad17.jpg",
-            "http://3.37.125.9:8808/ad18.jpg",
-            "http://3.37.125.9:8808/ad19.jpg",
-            "http://3.37.125.9:8808/ad20.jpg",
-            "http://3.37.125.9:8808/ad21.jpg",
-            "http://3.37.125.9:8808/ad22.jpg",
-            "http://3.37.125.9:8808/ad23.jpg",
-            "http://3.37.125.9:8808/ad24.jpg",
-            "http://3.37.125.9:8808/ad25.jpg",
-            "http://3.37.125.9:8808/ad26.jpg",
-            "http://3.37.125.9:8808/ad27.jpg",
-            "http://3.37.125.9:8808/ad28.jpg",
-            "http://3.37.125.9:8808/ad29.jpg",
-            "http://3.37.125.9:8808/ad30.jpg"
+    private static final String[] AD_IMAGE_FILES = {
+            "ad1.jpg",
+            "ad2.jpg",
+            "ad3.jpg",
+            "ad4.jpg",
+            "ad5.jpg",
+            "ad6.jpg",
+            "ad7.jpg",
+            "ad8.jpg",
+            "ad9.jpg",
+            "ad10.jpg",
+            "ad11.jpg",
+            "ad12.jpg",
+            "ad13.jpg",
+            "ad14.jpg",
+            "ad15.jpg",
+            "ad16.jpg",
+            "ad17.jpg",
+            "ad18.jpg",
+            "ad19.jpg",
+            "ad20.jpg",
+            "ad21.jpg",
+            "ad22.jpg",
+            "ad23.jpg",
+            "ad24.jpg",
+            "ad25.jpg",
+            "ad26.jpg",
+            "ad27.jpg",
+            "ad28.jpg",
+            "ad29.jpg",
+            "ad30.jpg"
     };
 
     /**
@@ -119,7 +122,7 @@ public class AdvertisementService {
 
         // 랜덤 광고 템플릿 선택
         String selectedTemplate = AD_TEMPLATES[random.nextInt(AD_TEMPLATES.length)];
-        String selectedImage = AD_IMAGES[random.nextInt(AD_IMAGES.length)];
+        String selectedImage = generateAssetsUrl(AD_IMAGE_FILES[random.nextInt(AD_IMAGE_FILES.length)]);
 
         // 랜덤 위치 생성 (문 영역 내)
         int positionX = random.nextInt(300) + 50; // 50-350 범위
@@ -310,5 +313,23 @@ public class AdvertisementService {
 
         // 활성화되어 있고 아직 시청되지 않은 광고들 조회
         return advertisementRepository.findWatchableAdvertisements();
+    }
+    
+    /**
+     * Assets URL 생성 헬퍼 메서드
+     * 파일명을 받아서 실제 암호화된 assets URL을 반환
+     * 
+     * @param fileName 원본 파일명 (예: "ad1.jpg")
+     * @return 실제 암호화된 assets URL
+     */
+    private String generateAssetsUrl(String fileName) {
+        try {
+            Assets asset = assetsService.findAssetsByFileName(fileName);
+            return asset.getFullUrl();
+        } catch (Exception e) {
+            // Assets에 없는 경우 기본 URL 반환 (개발 단계용)
+            log.warn("Assets에서 파일을 찾을 수 없습니다: {}. 기본 URL을 사용합니다.", fileName);
+            return "http://3.37.125.9:8808/" + fileName;
+        }
     }
 }

@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.omnibus.domain.Advertisement;
+import com.omnibus.domain.Assets;
 import com.omnibus.domain.Door;
 import com.omnibus.domain.DoorHandle;
 import com.omnibus.domain.DoorPattern;
@@ -299,10 +300,14 @@ public class DoorService {
      * @return assets URL (예: "/assets/encrypted_file_name")
      */
     private String generateAssetsUrl(String fileName) {
-        // TODO: 실제 구현에서는 fileName을 기반으로 Assets 엔티티를 조회하고
-        // encryptFileName을 사용하여 URL을 생성해야 함
-        // 현재는 임시로 기존 URL 패턴을 유지
-        return "/assets/" + fileName.replace(".", "_");
+        try {
+            Assets asset = assetsService.findAssetsByFileName(fileName);
+            return asset.getFullUrl();
+        } catch (Exception e) {
+            // Assets에 없는 경우 기본 URL 반환 (개발 단계용)
+            log.warn("Assets에서 파일을 찾을 수 없습니다: {}. 기본 URL을 사용합니다.", fileName);
+            return "/assets/" + fileName.replace(".", "_");
+        }
     }
     
     /**
