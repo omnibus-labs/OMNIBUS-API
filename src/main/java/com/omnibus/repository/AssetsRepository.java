@@ -12,6 +12,8 @@ import com.omnibus.domain.Assets;
 public interface AssetsRepository extends JpaRepository<Assets, UUID>{
     
     Optional<Assets> findByEncryptFileName(final String encryptFileName);
+    
+    Optional<Assets> findByFileName(final String fileName);
 
     List<Assets> findByIdIn(Collection<UUID> ids);
 }
