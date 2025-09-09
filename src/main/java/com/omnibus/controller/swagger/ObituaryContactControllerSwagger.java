@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 
 import com.omnibus.dto.ApiEntity;
 import com.omnibus.dto.obituary.ObituaryContactCreateRequest;
+import com.omnibus.dto.obituary.ObituaryContactCountResponse;
 import com.omnibus.dto.obituary.ObituaryContactListResponse;
 import com.omnibus.dto.obituary.ObituaryContactResponse;
 import com.omnibus.dto.obituary.ObituaryContactUpdateRequest;
@@ -100,5 +101,19 @@ public interface ObituaryContactControllerSwagger {
             
             @Parameter(description = "삭제할 부고 연락처 ID", required = true, example = "contact-uuid-123")
             @PathVariable("contactId") String contactId
+    );
+    
+    @Operation(
+        summary = "부고 연락처 개수 조회",
+        description = "내가 등록한 부고 연락처의 총 개수를 조회합니다."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(responseCode = "200", description = "성공적으로 부고 연락처 개수를 조회했습니다."),
+        @ApiResponse(responseCode = "401", description = "인증되지 않은 사용자입니다."),
+        @ApiResponse(responseCode = "500", description = "서버 내부 오류가 발생했습니다.")
+    })
+    ApiEntity<ObituaryContactCountResponse> getObituaryContactCount(
+            @Parameter(description = "사용자 인증 토큰", required = true, example = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
+            @RequestHeader("Authorization") String authorization
     );
 }
