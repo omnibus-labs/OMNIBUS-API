@@ -1,7 +1,9 @@
-package com.omnibus.service;
+package com.omnibus.service.door;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +27,14 @@ public class MyDoorService {
     
     private final AssetsService assetsService;
     
+    private final Map<String, String> urls = new HashMap<String,String>(){
+        {
+            put("door_purple.png", "http://3.37.125.9:8088/assets/d90bec8bcc7bb03d227ad28fc3e8163f875f2d170e583dd349ea631d7e7109c5");
+            put("sign_0.png","http://3.37.125.9:8088/assets/37d55b70f7380a10265f388c9e75c86d0d927cb56e3fedf8e4ae4944abc1b458");
+            put("ad_image.png","http://3.37.125.9:8088/assets/37d55b70f7380a10265f388c9e75c86d0d927cb56e3fedf8e4ae4944abc1b458");
+        }
+    };
+
     /**
      * 내 문 정보 조회
      * 현재 로그인한 사용자의 문에 대한 모든 정보를 반환
@@ -40,7 +50,7 @@ public class MyDoorService {
                 .userId("door-owner-uuid")
                 .userName("강모나")
                 .userCode("F8X9K3")
-                .profileImageUrl(generateAssetsUrl("door-owner.jpg"))
+                .profileImageUrl(urls.get("door_purple.png"))
                 .isInyeon(false)
                 .currentPaint(createCurrentPaint())
                 .currentHandle(createCurrentHandle())
@@ -59,7 +69,7 @@ public class MyDoorService {
     private MyDoorResponse.CurrentPaint createCurrentPaint() {
         return MyDoorResponse.CurrentPaint.builder()
                 .id("paint_purple")
-                .doorImageUrl(generateAssetsUrl("door_purple.png"))
+                .doorImageUrl(urls.get("door_purple.png"))
                 .handleColorName("purple")
                 .build();
     }
@@ -70,7 +80,7 @@ public class MyDoorService {
     private MyDoorResponse.CurrentHandle createCurrentHandle() {
         return MyDoorResponse.CurrentHandle.builder()
                 .id("handle_0")
-                .imageUrl(generateAssetsUrl("handle_0_purple.svg"))
+                .imageUrl(urls.get("door_purple.png"))
                 .position(MyDoorResponse.Position.builder().top(0.508).left(0.10).build())
                 .size(MyDoorResponse.Size.builder().width(0.2187).build())
                 .build();
@@ -124,7 +134,7 @@ public class MyDoorService {
                 .postItId("postit-uuid-456")
                 .senderUserId("sender-uuid-789")
                 .senderUsername("김이웃")
-                .senderUserProfileImageUrl(generateAssetsUrl("neighbor.jpg"))
+                .senderUserProfileImageUrl(urls.get("ad_image.png"))
                 .content("문이 정말 예쁘네요!")
                 .postItColorName("pink")
                 .positionX(0.7)
@@ -143,7 +153,7 @@ public class MyDoorService {
         
         ads.add(MyDoorResponse.AdInfo.builder()
                 .adId("ad-uuid-abc")
-                .imageUrl(generateAssetsUrl("ad_image.png"))
+                .imageUrl(urls.get("ad_image.png"))
                 .linkUrl("https://omnibus.com/event")
                 .positionX(0.8)
                 .positionY(0.8)
