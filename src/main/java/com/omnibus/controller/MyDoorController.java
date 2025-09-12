@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.omnibus.controller.swagger.MyDoorControllerSwagger;
 import com.omnibus.dto.ApiEntity;
 import com.omnibus.dto.door.MyDoorResponse;
-import com.omnibus.service.MyDoorService;
+import com.omnibus.service.door.MyDoorService;
 
 import lombok.RequiredArgsConstructor;
 

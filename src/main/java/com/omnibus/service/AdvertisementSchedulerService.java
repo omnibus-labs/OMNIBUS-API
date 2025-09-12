@@ -13,7 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.domain.users.Users;
 import com.omnibus.repository.UserRepository;
-import com.omnibus.service.DoorAdvertisementService;
+import com.omnibus.service.door.DoorAdvertisementService;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

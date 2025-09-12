@@ -2,6 +2,7 @@ package com.omnibus.domain;
 
 import java.util.UUID;
 
+import com.omnibus.domain.doors.DoorElement;
 import com.omnibus.domain.secrets.Secrets;
 import com.omnibus.domain.timelines.TimeLine;
 
@@ -13,6 +14,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -46,11 +48,11 @@ public class Assets {
     @Column(unique = true, name = "full_url")
     private String fullUrl;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "timeline_pk", referencedColumnName = "timeline_id", nullable = true)
     private TimeLine timeLine;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "secrets_pk", referencedColumnName = "secrets_id", nullable = true)
     private Secrets secrets;
 
