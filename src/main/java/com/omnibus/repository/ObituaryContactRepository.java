@@ -49,4 +49,12 @@ public interface ObituaryContactRepository extends JpaRepository<ObituaryContact
      * @return 부고 연락처 (있는 경우)
      */
     List<ObituaryContact> findByOwnerUserAndPhoneNumber(Users ownerUser, String phoneNumber);
+    
+    /**
+     * 소유자별 부고 연락처 개수 조회
+     * 
+     * @param ownerUser 소유자 사용자
+     * @return 부고 연락처 개수
+     */
+    int countByOwnerUser(Users ownerUser);
 }

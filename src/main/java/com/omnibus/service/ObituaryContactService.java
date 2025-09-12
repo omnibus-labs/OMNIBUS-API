@@ -195,4 +195,24 @@ public class ObituaryContactService {
                 ownerUserId, obituaryContact.getId(), obituaryContact.getName());
     }
     
+    /**
+     * 부고 연락처 개수 조회
+     * 
+     * @param ownerUserId 부고 연락처 소유자의 사용자 ID
+     * @return 부고 연락처 개수
+     */
+    @Transactional(readOnly = true)
+    public int getObituaryContactCount(String ownerUserId) {
+        // 소유자 사용자 조회 (임시로 공개 식별자로 조회)
+        Users ownerUser = userRepository.findByPublicIdentifier(ownerUserId)
+                .orElseThrow(() -> new NotFoundException("소유자 사용자를 찾을 수 없습니다: " + ownerUserId));
+        
+        // 부고 연락처 개수 조회
+        int count = obituaryContactRepository.countByOwnerUser(ownerUser);
+        
+        log.info("부고 연락처 개수 조회 완료 - 소유자: {}, 개수: {}", ownerUserId, count);
+        
+        return count;
+    }
+    
 }
