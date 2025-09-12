@@ -26,7 +26,7 @@ public class AssetsRequest {
     private final String fullUrl;
 
     public static AssetsRequest of(MultipartFile file, final HttpServletRequest request){
-        final String createUuidFileName = UUID.randomUUID().toString().concat(file.getName());
+        final String createUuidFileName = UUID.randomUUID().toString().concat(file.getOriginalFilename());
         final String encryptFileName = Sha256Util.encrypt(createUuidFileName);
         return AssetsRequest.builder()
                            .file(file)
