@@ -86,8 +86,8 @@ public interface DoorControllerSwagger {
         @ApiResponse(responseCode = "500", description = "서버 내부 오류가 발생했습니다.")
     })
     ApiEntity<DoodleUpdateResponse> updateDoodles(
-            @Parameter(description = "행위자(낙서하는 사람/지우는 사람)의 인증 토큰", required = true, example = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
-            @RequestHeader("Authorization") String authorization,
+            // @Parameter(description = "행위자(낙서하는 사람/지우는 사람)의 인증 토큰", required = true, example = "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...")
+            // @RequestHeader("Authorization") String authorization,
             
             @Parameter(description = "문 주인의 사용자 ID", required = true, example = "M8X9K3")
             @PathVariable("userId") String userId,

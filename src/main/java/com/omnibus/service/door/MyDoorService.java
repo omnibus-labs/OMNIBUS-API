@@ -1,4 +1,4 @@
-package com.omnibus.service;
+package com.omnibus.service.door;
 
 import java.util.ArrayList;
 import java.util.List;

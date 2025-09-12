@@ -19,9 +19,9 @@ import com.omnibus.dto.doodle.DoodleUpdateRequest;
 import com.omnibus.dto.doodle.DoodleUpdateResponse;
 import com.omnibus.dto.postit.PostitPositionUpdateRequest;
 import com.omnibus.dto.postit.PostitPositionUpdateResponse;
-import com.omnibus.service.DoorService;
 import com.omnibus.service.DoodleService;
 import com.omnibus.service.PostitService;
+import com.omnibus.service.door.DoorService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -109,7 +109,7 @@ public class DoorController implements DoorControllerSwagger {
      */
     @PatchMapping("/mydoor/postits/{postitId}/position")
     public ApiEntity<PostitPositionUpdateResponse> updatePostitPosition(
-            @RequestHeader("Authorization") String authorization,
+            //@RequestHeader("Authorization") String authorization,
             @PathVariable("postitId") String postitId,
             @RequestBody PostitPositionUpdateRequest updateRequest) {
         
@@ -164,7 +164,7 @@ public class DoorController implements DoorControllerSwagger {
      */
     @PutMapping("/{userId}/doodles")
     public ApiEntity<DoodleUpdateResponse> updateDoodles(
-            @RequestHeader("Authorization") String authorization,
+            //@RequestHeader("Authorization") String authorization,
             @PathVariable("userId") String userId,
             @RequestBody DoodleUpdateRequest request) {
         

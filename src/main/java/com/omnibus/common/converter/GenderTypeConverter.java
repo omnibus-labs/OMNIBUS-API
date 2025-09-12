@@ -3,7 +3,9 @@ package com.omnibus.common.converter;
 import com.omnibus.constant.Gender;
 
 import jakarta.persistence.AttributeConverter;
+import jakarta.persistence.Converter;
 
+@Converter
 public class GenderTypeConverter implements AttributeConverter<Gender, String>{
 
     @Override
