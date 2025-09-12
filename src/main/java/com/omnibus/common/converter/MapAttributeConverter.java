@@ -17,12 +17,12 @@ import lombok.RequiredArgsConstructor;
 @Converter(autoApply = true)
 @Component
 @RequiredArgsConstructor
-public class StringMapAttributeConverter implements AttributeConverter<Map<String,String>, String>{
+public class MapAttributeConverter implements AttributeConverter<Map<String,Object>, String>{
 
     private final ObjectMapper objectMapper;
 
     @Override
-    public String convertToDatabaseColumn(Map<String, String> attribute) {
+    public String convertToDatabaseColumn(Map<String, Object> attribute) {
         try {
             return objectMapper.writeValueAsString(attribute);
         } catch (JsonProcessingException e) {
@@ -31,9 +31,9 @@ public class StringMapAttributeConverter implements AttributeConverter<Map<Strin
     }
 
     @Override
-    public Map<String, String> convertToEntityAttribute(String dbData) {
+    public Map<String, Object> convertToEntityAttribute(String dbData) {
         try {
-            return objectMapper.readValue(dbData, new TypeReference<Map<String,String>>() {});
+            return objectMapper.readValue(dbData, new TypeReference<Map<String,Object>>() {});
 
         } catch (JsonProcessingException e) {
             throw new InternalServerErrorException("예기지 않은 오류가 발생했습니다.");
