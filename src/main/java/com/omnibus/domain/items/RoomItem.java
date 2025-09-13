@@ -1,8 +1,9 @@
 package com.omnibus.domain.items;
 
 import java.util.UUID;
-import com.omnibus.domain.BasicTime;
-import com.omnibus.dto.items.RoomItemRequest;
+
+import com.omnibus.domain.common.BasicTime;
+import com.omnibus.web.rest.items.dto.RoomItemRequest;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

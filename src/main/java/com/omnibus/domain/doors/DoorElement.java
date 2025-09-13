@@ -2,8 +2,8 @@ package com.omnibus.domain.doors;
 
 import java.util.UUID;
 
-import com.omnibus.domain.Assets;
-import com.omnibus.domain.BasicTime;
+import com.omnibus.domain.assets.Assets;
+import com.omnibus.domain.common.BasicTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;

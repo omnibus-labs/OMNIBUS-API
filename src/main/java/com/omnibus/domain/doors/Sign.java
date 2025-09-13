@@ -1,6 +1,6 @@
 package com.omnibus.domain.doors;
 
-import com.omnibus.domain.Assets;
+import com.omnibus.domain.assets.Assets;
 
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
