@@ -4,9 +4,9 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import com.omnibus.common.converter.GenderTypeConverter;
-import com.omnibus.constant.Gender;
-import com.omnibus.domain.BasicTime;
+import com.omnibus.domain.common.BasicTime;
+import com.omnibus.domain.converter.GenderTypeConverter;
+import com.omnibus.domain.users.constant.Gender;
 import com.omnibus.domain.users.nested.PrimarySetting;
 import com.omnibus.domain.users.nested.Setting;
 

@@ -3,8 +3,9 @@ package com.omnibus.domain.items;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import com.omnibus.domain.BasicTime;
-import com.omnibus.dto.items.InteriorItemRequest;
+
+import com.omnibus.domain.common.BasicTime;
+import com.omnibus.web.rest.items.dto.InteriorItemRequest;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;

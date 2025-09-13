@@ -3,7 +3,7 @@ package com.omnibus.domain.doors;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.omnibus.domain.Assets;
+import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.doors.nested.Position;
 
 import jakarta.persistence.AttributeOverride;

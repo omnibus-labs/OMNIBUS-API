@@ -6,10 +6,10 @@ import java.util.UUID;
 
 import org.hibernate.annotations.BatchSize;
 
-import com.omnibus.common.converter.SecretsTypeConverter;
-import com.omnibus.constant.SecretsType;
-import com.omnibus.domain.Assets;
-import com.omnibus.domain.BasicTime;
+import com.omnibus.domain.assets.Assets;
+import com.omnibus.domain.common.BasicTime;
+import com.omnibus.domain.converter.SecretsTypeConverter;
+import com.omnibus.domain.secrets.constant.SecretsType;
 import com.omnibus.domain.secrets.nested.Position;
 
 import jakarta.persistence.CascadeType;

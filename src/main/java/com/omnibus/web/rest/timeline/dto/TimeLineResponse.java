@@ -1,0 +1,47 @@
+package com.omnibus.web.rest.timeline.dto;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+import com.omnibus.core.TimeUtil;
+import com.omnibus.domain.common.BasicTime;
+import com.omnibus.domain.timelines.TimeLine;
+import com.omnibus.web.rest.assets.dto.AssetsResponse;
+
+import lombok.Builder;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
+@Builder
+public final class TimeLineResponse {
+    private final String id;
+    private final String date;
+    private final String keyword;
+    private final String content;
+    private final List<AssetsResponse> assets;
+    private final Long order;
+    private final String createdAt;
+    private final String updatedAt;
+    private final Boolean isFavorite;
+
+    public static TimeLineResponse of(final TimeLine timeline){
+        return TimeLineResponse.builder()
+                               .id(timeline.getId().toString())
+                               .date(timeline.getDate())
+                               .keyword(timeline.getKeyword())
+                               .content(timeline.getContent())
+                               .assets(
+                                    timeline.getAssets()
+                                    .stream()
+                                    .map(AssetsResponse::of)
+                                    .collect(Collectors.toList())
+                                )
+                                .order(timeline.getOrder())
+                                .isFavorite(timeline.getIsFavorite())
+                                .createdAt(TimeUtil.getHangulDate(((BasicTime)timeline).getCreatedAt()))
+                                .updatedAt(TimeUtil.getHangulDate(((BasicTime)timeline).getUpdatedAt()))
+                                .build();
+    }
+}
