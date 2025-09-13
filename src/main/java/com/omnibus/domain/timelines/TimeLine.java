@@ -6,8 +6,8 @@ import java.util.UUID;
 
 import org.hibernate.annotations.BatchSize;
 
-import com.omnibus.domain.Assets;
-import com.omnibus.domain.BasicTime;
+import com.omnibus.domain.assets.Assets;
+import com.omnibus.domain.common.BasicTime;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;

@@ -1,0 +1,39 @@
+package com.omnibus.domain.secrets.constant;
+
+import java.util.stream.Stream;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.omnibus.infra.exception.BadRequestException;
+
+import lombok.Getter;
+
+@Getter
+public enum SecretsType {
+    
+    TEXT("text","텍스트"),
+    IMAGE("image","이미지"),
+    AUDIO("audio","오디오"),
+    VIDEO("video","비디오");
+
+    private final String type;
+
+    private final String description;
+
+    SecretsType(final String type, final String description){
+        this.type = type;
+        this.description = description;
+    }
+
+    public static SecretsType of(final String type){
+        return Stream.of(values())
+              .filter(secretsType -> secretsType.getType().equalsIgnoreCase(type))
+              .findAny()
+              .orElseThrow(() -> new BadRequestException("해당 값은 지원하지 않습니다"));
+    }
+
+    @JsonCreator
+    public static SecretsType execute(final String type){
+        return SecretsType.of(type);
+    }
+
+}
