@@ -2,8 +2,8 @@ package com.omnibus.domain.doors;
 
 import java.util.UUID;
 
-import com.omnibus.domain.Assets;
-import com.omnibus.domain.BasicTime;
+import com.omnibus.domain.assets.Assets;
+import com.omnibus.domain.common.BasicTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -27,7 +27,7 @@ import lombok.NoArgsConstructor;
  * 문 꾸미기 아이템
  */
 @Entity
-@Table(name = "DoorElement", schema = "omnibus")
+@Table(name = "door_element", schema = "omnibus")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @DiscriminatorColumn(name = "DOORELEMENT_TYPE", discriminatorType = DiscriminatorType.STRING)
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)

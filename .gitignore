@@ -27,7 +27,6 @@ out/
 !**/src/test/**/out/
 src/main/resources/application.properties
 omnibus-assets
-assets
 
 ### NetBeans ###
 /nbproject/private/
