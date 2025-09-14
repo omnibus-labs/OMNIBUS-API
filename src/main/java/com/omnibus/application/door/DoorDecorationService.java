@@ -6,7 +6,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 
 import com.omnibus.domain.doorDecoration.DoorDecoration;
+import com.omnibus.domain.doorDecoration.Handle;
 import com.omnibus.domain.doorDecoration.Paint;
+import com.omnibus.domain.doorDecoration.Sign;
 import com.omnibus.domain.doorDecoration.mapper.DoorDecorationMapper;
 import com.omnibus.infra.exception.BadRequestException;
 import com.omnibus.infra.exception.InternalServerErrorException;
@@ -39,11 +41,18 @@ public class DoorDecorationService {
         }
     }
 
-    public DoorDecoration patchDoorDecoration(final String doorDecorationId, DoorDecorationPatchRequest doorDecorationRequest){
-        DoorDecoration findDoorDecoration = findDoorDecoration(doorDecorationId);
+    public DoorDecoration patchDoorDecoration(final DoorDecoration findDoorDecoration, DoorDecorationPatchRequest doorDecorationRequest){
 
         if(findDoorDecoration instanceof Paint){
             doorDecorationMapper.paintPatchMap((Paint)findDoorDecoration, doorDecorationRequest);
+            return findDoorDecoration;
+        }
+        else if(findDoorDecoration instanceof Handle){
+            doorDecorationMapper.handlePatchMap((Handle)findDoorDecoration, doorDecorationRequest);
+            return findDoorDecoration;
+        }
+        else if(findDoorDecoration instanceof Sign){
+            doorDecorationMapper.signPatchMap((Sign)findDoorDecoration, doorDecorationRequest);
             return findDoorDecoration;
         }
         else{
