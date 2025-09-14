@@ -1,8 +1,8 @@
 package com.omnibus.core.timelines;
 
-import com.omnibus.domain.timelines.TimeLine;
 import static com.omnibus.core.RandomUtil.*;
 
+import com.omnibus.domain.timeline.TimeLine;
 
 import lombok.Getter;
 

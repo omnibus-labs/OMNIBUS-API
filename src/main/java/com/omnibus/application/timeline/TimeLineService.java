@@ -15,8 +15,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.core.timelines.TimeLineUtil;
-import com.omnibus.domain.timelines.TimeLine;
-import com.omnibus.domain.timelines.mapper.TimeLineMapper;
+import com.omnibus.domain.timeline.TimeLine;
+import com.omnibus.domain.timeline.mapper.TimeLineMapper;
 import com.omnibus.infra.exception.BadRequestException;
 import com.omnibus.infra.repository.TimeLineRepository;
 import com.omnibus.web.rest.timeline.dto.TimeLineOrderRequest;

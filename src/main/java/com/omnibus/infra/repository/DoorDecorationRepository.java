@@ -1,0 +1,12 @@
+package com.omnibus.infra.repository;
+
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.omnibus.domain.doorDecoration.DoorDecoration;
+
+public interface DoorDecorationRepository extends JpaRepository<DoorDecoration, UUID>{
+
+    
+} 

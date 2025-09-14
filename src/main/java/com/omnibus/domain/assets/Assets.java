@@ -3,7 +3,7 @@ package com.omnibus.domain.assets;
 import java.util.UUID;
 
 import com.omnibus.domain.secrets.Secrets;
-import com.omnibus.domain.timelines.TimeLine;
+import com.omnibus.domain.timeline.TimeLine;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

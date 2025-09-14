@@ -1,4 +1,4 @@
-package com.omnibus.domain.doors.nested;
+package com.omnibus.domain.doorDecoration.nested;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +36,7 @@ public class Gradient {
     private Position end;
 
     @Builder.Default
-    private List<String> stops = new ArrayList<String>();
+    private List<Double> stops = new ArrayList<Double>();
 
     @Builder.Default
     private List<String> colors = new ArrayList<String>();;

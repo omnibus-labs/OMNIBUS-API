@@ -32,17 +32,27 @@ public class AssetsService {
     }
     
     public Assets findAssets(final String id){
-        return assetsRepository.findById(UUID.fromString(id))
+        try{
+            return assetsRepository.findById(UUID.fromString(id))
                                .orElseThrow(()-> new BadRequestException("등록된 파일이 아닙니다"));
+        }
+        catch(Exception exception){
+            throw new BadRequestException("올바른 ID값이 아닙니다.");
+        }
     }
 
     public List<Assets> findAssets(final Set<String> assets){
-        return assetsRepository.findByIdIn(
-            assets
-            .stream()
-            .map(UUID::fromString)
-            .collect(Collectors.toList())
-        );
+        try{
+            return assetsRepository.findByIdIn(
+                assets
+                .stream()
+                .map(UUID::fromString)
+                .collect(Collectors.toList())
+            );
+        }
+        catch(Exception exception){
+            throw new BadRequestException("올바르지 않는 ID값이 존재합니다.");
+        }
     }
 
     public Assets createAssets(final AssetsRequest assetsRequest){

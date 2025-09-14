@@ -14,8 +14,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
-import com.omnibus.domain.timelines.TimeLine;
-import com.omnibus.domain.timelines.mapper.TimeLineMapper;
+import com.omnibus.domain.timeline.TimeLine;
+import com.omnibus.domain.timeline.mapper.TimeLineMapper;
 import com.omnibus.web.rest.timeline.dto.TimeLineRequest;
 
 import jakarta.annotation.PostConstruct;

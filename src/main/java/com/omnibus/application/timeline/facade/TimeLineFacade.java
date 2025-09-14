@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import com.omnibus.application.assets.AssetsService;
 import com.omnibus.application.timeline.TimeLineService;
 import com.omnibus.domain.assets.Assets;
-import com.omnibus.domain.timelines.TimeLine;
+import com.omnibus.domain.timeline.TimeLine;
 import com.omnibus.web.rest.timeline.dto.TimeLineFavoriteRequest;
 import com.omnibus.web.rest.timeline.dto.TimeLineOrderRequest;
 import com.omnibus.web.rest.timeline.dto.TimeLineRequest;
