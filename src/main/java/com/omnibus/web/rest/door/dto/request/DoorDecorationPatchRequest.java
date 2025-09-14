@@ -33,10 +33,9 @@ public record DoorDecorationPatchRequest(
      Map<String, String> uiProperties,
 
      //signs
-     String assetUrl,
+     String signAssetsId,
 
      Double width,
 
      Double aspectRatio
-) {
-} 
+) {} 
