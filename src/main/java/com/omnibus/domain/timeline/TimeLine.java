@@ -1,4 +1,4 @@
-package com.omnibus.domain.timelines;
+package com.omnibus.domain.timeline;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +30,7 @@ import lombok.ToString;
 @Entity
 @Table(name = "timeline", schema = "omnibus")
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Getter
 @Setter(AccessLevel.PUBLIC)

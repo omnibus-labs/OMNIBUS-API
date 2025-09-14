@@ -1,7 +1,6 @@
-package com.omnibus.domain.converter;
+package com.omnibus.domain.common.converter;
 
 import java.util.List;
-import java.util.Map;
 
 import org.springframework.stereotype.Component;
 
@@ -17,12 +16,12 @@ import lombok.RequiredArgsConstructor;
 @Converter(autoApply = true)
 @Component
 @RequiredArgsConstructor
-public class MapAttributeConverter implements AttributeConverter<Map<String,Object>, String>{
+public class StringListAttributeConverter implements AttributeConverter<List<String>, String>{
 
     private final ObjectMapper objectMapper;
 
     @Override
-    public String convertToDatabaseColumn(Map<String, Object> attribute) {
+    public String convertToDatabaseColumn(List<String> attribute) {
         try {
             return objectMapper.writeValueAsString(attribute);
         } catch (JsonProcessingException e) {
@@ -31,11 +30,11 @@ public class MapAttributeConverter implements AttributeConverter<Map<String,Obje
     }
 
     @Override
-    public Map<String, Object> convertToEntityAttribute(String dbData) {
-        try {
-            return objectMapper.readValue(dbData, new TypeReference<Map<String,Object>>() {});
-
-        } catch (JsonProcessingException e) {
+    public List<String> convertToEntityAttribute(String dbData) {
+        try{
+            return objectMapper.readValue(dbData, new TypeReference<List<String>>() {});
+        }
+        catch (Exception e) {
             throw new InternalServerErrorException("예기지 않은 오류가 발생했습니다.");
         }
     }

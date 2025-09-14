@@ -1,0 +1,71 @@
+package com.omnibus.application.door;
+
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.stereotype.Service;
+
+import com.omnibus.domain.doorDecoration.DoorDecoration;
+import com.omnibus.domain.doorDecoration.Paint;
+import com.omnibus.domain.doorDecoration.mapper.DoorDecorationMapper;
+import com.omnibus.infra.exception.BadRequestException;
+import com.omnibus.infra.exception.InternalServerErrorException;
+import com.omnibus.infra.repository.DoorDecorationRepository;
+import com.omnibus.web.rest.door.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.web.rest.door.dto.request.DoorDecorationRequest;
+
+import jakarta.transaction.Transactional;
+import lombok.RequiredArgsConstructor;
+
+@RequiredArgsConstructor
+@Service
+@Transactional
+public class DoorDecorationService {
+
+    private final DoorDecorationRepository doorDecorationRepository;
+    private final DoorDecorationMapper doorDecorationMapper;
+
+    public List<DoorDecoration> findAllDoorDecorations(){
+        return doorDecorationRepository.findAll();
+    }
+
+    public DoorDecoration findDoorDecoration(final String doorDecorationId){
+        try{
+            return doorDecorationRepository.findById(UUID.fromString(doorDecorationId))
+                                           .orElseThrow(() -> new BadRequestException("등록된 문 꾸미기 아이템이 아닙니다."));
+        }
+        catch(Exception exception){
+            throw new BadRequestException("올바른 ID값이 아닙니다.");
+        }
+    }
+
+    public DoorDecoration patchDoorDecoration(final String doorDecorationId, DoorDecorationPatchRequest doorDecorationRequest){
+        DoorDecoration findDoorDecoration = findDoorDecoration(doorDecorationId);
+
+        if(findDoorDecoration instanceof Paint){
+            doorDecorationMapper.paintPatchMap((Paint)findDoorDecoration, doorDecorationRequest);
+            return findDoorDecoration;
+        }
+        else{
+            throw new InternalServerErrorException("예기치 못한 오류가 발생했어요. [service]");
+        }
+    }
+
+    public DoorDecoration createDoorDecoration(DoorDecoration doorDecoration){
+        return doorDecorationRepository.save(doorDecoration);
+    }
+
+    public DoorDecoration createDoorDecoration(DoorDecorationRequest doorDecorationRequest){
+        return doorDecorationRepository.save(doorDecorationRequest.toEntity());
+    }
+    
+    public void deleteDoorDecorations(){
+        doorDecorationRepository.deleteAll();
+    }
+
+    public void deleteDoorDecoration(final String id){
+        DoorDecoration doorDecoration = findDoorDecoration(id);
+        doorDecorationRepository.delete(doorDecoration);
+    }
+    
+}

@@ -1,0 +1,86 @@
+package com.omnibus.application.door.facade;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import org.springframework.stereotype.Component;
+
+import com.omnibus.application.assets.AssetsService;
+import com.omnibus.application.door.DoorDecorationService;
+import com.omnibus.domain.assets.Assets;
+import com.omnibus.domain.doorDecoration.DoorDecoration;
+import com.omnibus.domain.doorDecoration.Handle;
+import com.omnibus.domain.doorDecoration.Sign;
+import com.omnibus.infra.exception.InternalServerErrorException;
+import com.omnibus.web.rest.door.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.web.rest.door.dto.request.DoorDecorationRequest;
+
+import lombok.RequiredArgsConstructor;
+
+@Component
+@RequiredArgsConstructor
+public class DoorDecorationFacade {
+
+    private final DoorDecorationService doorDecorationService;
+
+    private final AssetsService assetsService;
+
+    public DoorDecoration findDoorDecoration(final String doorDecorationId){
+        return doorDecorationService.findDoorDecoration(doorDecorationId);
+    }
+    
+    public List<DoorDecoration> findAllDoorDecorations(){
+        return doorDecorationService.findAllDoorDecorations();
+    }
+
+    public DoorDecoration patchDoorDecoration(final String doorDecorationId, DoorDecorationPatchRequest doorDecorationRequest){
+        return doorDecorationService.patchDoorDecoration(doorDecorationId,doorDecorationRequest);
+    }
+
+    public DoorDecoration createDoorDecoration(DoorDecorationRequest doorDecorationRequest){
+
+        DoorDecoration doorDecoration = doorDecorationRequest.toEntity();
+        
+        Assets findasset = assetsService.findAssets(doorDecorationRequest.previewAssetsId());
+
+        //단방향
+        doorDecoration.setImage(findasset);
+
+        if(Objects.nonNull(doorDecorationRequest.variants()) && !doorDecorationRequest.variants().isEmpty() && doorDecoration instanceof Handle handle){
+            
+            List<Assets> findAssets = assetsService.findAssets(doorDecorationRequest.variants().values().stream().collect(Collectors.toSet()));
+            List<String> resultAssetsIds = findAssets.stream().map(asset -> asset.getId().toString()).collect(Collectors.toList());
+
+            Map<String,Assets> variants = doorDecorationRequest.variants()
+                                                               .entrySet()
+                                                               .stream()
+                                                               .filter(entry -> resultAssetsIds.contains(entry.getValue()))
+                                                               .collect(Collectors.toMap(
+                                                                entry -> entry.getKey(),
+                                                                entry -> findAssets.stream()
+                                                                                   .filter(asset -> asset.getId().toString().equals(entry.getValue()))
+                                                                                   .findFirst()
+                                                                                   .orElseThrow(() -> new InternalServerErrorException("전산 오류가 발생했어요."))
+                                                                ));
+            
+           handle.setVariants(variants);
+        }
+        else if(Objects.nonNull(doorDecorationRequest.signAssetsId()) && doorDecoration instanceof Sign sign){
+            sign.setAssetUrl(assetsService.findAssets(doorDecorationRequest.signAssetsId()));
+        }
+        
+        return doorDecorationService.createDoorDecoration(doorDecoration);
+    }
+
+    public void deleteDoorDecoration(final String id){
+        doorDecorationService.deleteDoorDecoration(id);
+    }
+
+    public void deleteDoorDecorations(){
+        doorDecorationService.deleteDoorDecorations();
+    }
+
+}

@@ -1,4 +1,4 @@
-package com.omnibus.domain.timelines.mapper;
+package com.omnibus.domain.timeline.mapper;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -7,7 +7,7 @@ import org.mapstruct.Mappings;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
-import com.omnibus.domain.timelines.TimeLine;
+import com.omnibus.domain.timeline.TimeLine;
 import com.omnibus.web.rest.timeline.dto.TimeLineRequest;
 
 

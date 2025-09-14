@@ -1,4 +1,4 @@
-package com.omnibus.domain.doors;
+package com.omnibus.domain.doorDecoration;
 
 import com.omnibus.domain.assets.Assets;
 
@@ -6,23 +6,25 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.OneToOne;
+import jakarta.persistence.ManyToOne;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
+import lombok.experimental.SuperBuilder;
 
 @Getter
-@Builder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
+@SuperBuilder(toBuilder = true)
+@Setter(AccessLevel.PUBLIC)
 @Entity
 @DiscriminatorValue(value = "sign")
-public class Sign extends DoorElement{
+public class Sign extends DoorDecoration{
 
-    @OneToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "asset_url", nullable = false, referencedColumnName = "assets_id")
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "sign_assets_pk", nullable = true, referencedColumnName = "assets_id")
     private Assets assetUrl;
 
     private Double width;
