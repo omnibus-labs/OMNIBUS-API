@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.omnibus.application.door.DoorDecorationService;
-import com.omnibus.application.door.facade.DoorDecorationFacade;
+import com.omnibus.application.doorDecoration.DoorDecorationService;
+import com.omnibus.application.doorDecoration.facade.DoorDecorationFacade;
 import com.omnibus.core.dto.ApiEntity;
 
 import static com.omnibus.infra.validator.CrudGroup.*;

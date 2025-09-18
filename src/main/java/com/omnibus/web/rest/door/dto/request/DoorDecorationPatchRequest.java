@@ -5,6 +5,9 @@ import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.web.rest.door.dto.request.nested.GradientRequest;
 
+import lombok.Builder;
+
+@Builder
 public record DoorDecorationPatchRequest(
     String name,
 

@@ -6,14 +6,13 @@ import java.util.Map;
 import org.hibernate.annotations.BatchSize;
 
 import com.omnibus.domain.assets.Assets;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.MapKeyColumn;
+import jakarta.persistence.OneToMany;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -31,7 +30,7 @@ public class Handle extends DoorDecoration{
     
     private Map<String,Double> position;
 
-    @ManyToMany(fetch = FetchType.LAZY)
+    @OneToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "handle_variants",
         joinColumns = @JoinColumn(name = "handle_pk", referencedColumnName = "doorElement_id"),
