@@ -1,15 +1,14 @@
-package com.omnibus.application.door.facade;
+package com.omnibus.application.doorDecoration.facade;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Component;
 
 import com.omnibus.application.assets.AssetsService;
-import com.omnibus.application.door.DoorDecorationService;
+import com.omnibus.application.doorDecoration.DoorDecorationService;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.doorDecoration.DoorDecoration;
 import com.omnibus.domain.doorDecoration.Handle;
