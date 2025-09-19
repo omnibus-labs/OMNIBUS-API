@@ -1,4 +1,4 @@
-package com.omnibus.application.doorDecoration.facade;
+package com.omnibus.application.door_decoration.facade;
 
 import java.util.List;
 import java.util.Map;
@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 import com.omnibus.application.assets.AssetsService;
-import com.omnibus.application.doorDecoration.DoorDecorationService;
+import com.omnibus.application.door_decoration.DoorDecorationService;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.doorDecoration.DoorDecoration;
 import com.omnibus.domain.doorDecoration.Handle;
@@ -45,7 +45,7 @@ public class DoorDecorationFacade {
         return doorDecorationService.createDoorDecoration(assets(doorDecorationRequest.toEntity(),DecorationAssets.of(doorDecorationRequest)));
     }
 
-    private DoorDecoration assets(DoorDecoration doorDecoration, DecorationAssets doorDecorationRequest){
+    public DoorDecoration assets(DoorDecoration doorDecoration, DecorationAssets doorDecorationRequest){
 
         if(Objects.nonNull(doorDecorationRequest.getPreviewAssetsId())){
             Assets findasset = assetsService.findAssets(doorDecorationRequest.getPreviewAssetsId());
