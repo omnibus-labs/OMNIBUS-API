@@ -24,6 +24,7 @@ public ApiEntity<?> defaultValidationExceptionHandle(MethodArgumentNotValidExcep
 }
 
 @ExceptionHandler(BasicException.class)
+@ResponseStatus(code = HttpStatus.BAD_REQUEST)
 public ResponseEntity<ApiEntity<?>> badRequestExceptionHandle(BasicException basicException){
     return ResponseEntity.status(basicException.getHttpStatus()).body(ApiEntity.fail(basicException.errorDto()));
 }
