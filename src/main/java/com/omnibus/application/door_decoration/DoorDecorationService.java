@@ -1,4 +1,4 @@
-package com.omnibus.application.doorDecoration;
+package com.omnibus.application.door_decoration;
 
 import java.util.List;
 import java.util.UUID;
