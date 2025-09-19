@@ -5,7 +5,7 @@ import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 
-import com.omnibus.domain.timelines.TimeLine;
+import com.omnibus.domain.timeline.TimeLine;
 import com.omnibus.infra.validator.CrudGroup.Create;
 import com.omnibus.infra.validator.CrudGroup.Update;
 import com.fasterxml.jackson.annotation.JsonProperty;

@@ -6,7 +6,7 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.omnibus.domain.timelines.TimeLine;
+import com.omnibus.domain.timeline.TimeLine;
 
 public interface TimeLineRepository extends JpaRepository<TimeLine, UUID>{
 

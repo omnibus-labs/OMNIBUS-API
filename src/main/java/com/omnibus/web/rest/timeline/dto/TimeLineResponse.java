@@ -5,7 +5,7 @@ import java.util.stream.Collectors;
 
 import com.omnibus.core.TimeUtil;
 import com.omnibus.domain.common.BasicTime;
-import com.omnibus.domain.timelines.TimeLine;
+import com.omnibus.domain.timeline.TimeLine;
 import com.omnibus.web.rest.assets.dto.AssetsResponse;
 
 import lombok.Builder;
