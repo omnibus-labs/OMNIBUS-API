@@ -35,6 +35,7 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "secrets", schema = "omnibus")
+
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @EqualsAndHashCode(of = "id", callSuper = false)
