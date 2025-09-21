@@ -19,7 +19,7 @@ import com.omnibus.application.assets.AssetsService;
 import com.omnibus.application.door_decoration.facade.DoorDecorationFacade;
 import com.omnibus.config.ResultWatcher;
 import com.omnibus.domain.assets.Assets;
-import com.omnibus.domain.doorDecoration.DoorDecoration;
+import com.omnibus.domain.door_decoration.DoorDecoration;
 import com.omnibus.web.rest.door.constant.DoorDecorationType;
 import com.omnibus.web.rest.door.dto.DecorationAssets;
 import com.omnibus.web.rest.door.dto.request.DoorDecorationRequest;

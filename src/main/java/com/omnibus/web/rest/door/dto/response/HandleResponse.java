@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import com.omnibus.domain.doorDecoration.Handle;
+import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.web.rest.door.dto.response.nested.DoorDecorationResponse;
 
 import lombok.Getter;

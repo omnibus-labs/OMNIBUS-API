@@ -4,10 +4,10 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.omnibus.domain.doorDecoration.DoorDecoration;
-import com.omnibus.domain.doorDecoration.Handle;
-import com.omnibus.domain.doorDecoration.Paint;
-import com.omnibus.domain.doorDecoration.Sign;
+import com.omnibus.domain.door_decoration.DoorDecoration;
+import com.omnibus.domain.door_decoration.Handle;
+import com.omnibus.domain.door_decoration.Paint;
+import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.infra.exception.InternalServerErrorException;
 import com.omnibus.infra.serializer.NullToEmptyListSerializer;
 import com.omnibus.web.rest.door.dto.response.HandleResponse;

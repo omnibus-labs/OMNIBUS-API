@@ -4,7 +4,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.omnibus.domain.doorDecoration.Sign;
+import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.infra.serializer.NullToEmptyListSerializer;
 import com.omnibus.web.rest.door.dto.response.nested.DoorDecorationResponse;
 
