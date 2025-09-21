@@ -47,11 +47,11 @@ public class Assets {
     private String fullUrl;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "timeline_id", referencedColumnName = "timeline_id", nullable = true)
+    @JoinColumn(name = "timeline_pk", referencedColumnName = "timeline_id", nullable = true)
     private TimeLine timeLine;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "secrets_id", referencedColumnName = "secrets_id", nullable = true)
+    @JoinColumn(name = "secrets_pk", referencedColumnName = "secrets_id", nullable = true)
     private Secrets secrets;
 
     public void setRelationShip(final TimeLine timeLine){
