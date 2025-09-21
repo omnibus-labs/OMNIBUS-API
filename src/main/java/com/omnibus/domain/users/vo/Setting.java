@@ -1,4 +1,4 @@
-package com.omnibus.domain.users.nested;
+package com.omnibus.domain.users.vo;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

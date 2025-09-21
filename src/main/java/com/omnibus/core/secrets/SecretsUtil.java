@@ -5,7 +5,7 @@ import static com.omnibus.core.RandomUtil.*;
 
 import com.omnibus.domain.secrets.Secrets;
 import com.omnibus.domain.secrets.constant.SecretsType;
-import com.omnibus.domain.secrets.nested.Position;
+import com.omnibus.domain.secrets.vo.Position;
 
 import lombok.Getter;
 

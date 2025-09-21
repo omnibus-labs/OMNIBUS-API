@@ -1,4 +1,4 @@
-package com.omnibus.domain.secrets.nested;
+package com.omnibus.domain.secrets.vo;
 
 import jakarta.persistence.Embeddable;
 import lombok.AccessLevel;

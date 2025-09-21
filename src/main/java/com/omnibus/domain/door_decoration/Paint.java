@@ -1,6 +1,6 @@
 package com.omnibus.domain.door_decoration;
 
-import com.omnibus.domain.door_decoration.nested.Gradient;
+import com.omnibus.domain.door_decoration.vo.Gradient;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;

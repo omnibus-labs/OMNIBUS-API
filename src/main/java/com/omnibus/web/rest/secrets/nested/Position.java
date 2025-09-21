@@ -10,14 +10,14 @@ public record Position(
     Double dy
 ) {
 
-    public com.omnibus.domain.secrets.nested.Position toEntity(){
-        return com.omnibus.domain.secrets.nested.Position.builder()
+    public com.omnibus.domain.secrets.vo.Position toEntity(){
+        return com.omnibus.domain.secrets.vo.Position.builder()
                                                  .dx(dx)
                                                  .dy(dy)
                                                  .build();
     }
 
-    public static Position of(com.omnibus.domain.secrets.nested.Position position){
+    public static Position of(com.omnibus.domain.secrets.vo.Position position){
         return Position.builder()
                        .dx(position.getDx())
                        .dy(position.getDy())

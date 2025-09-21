@@ -1,13 +1,17 @@
-package com.omnibus.domain.domain;
+package com.omnibus.domain.door;
 
 import java.util.List;
 import java.util.UUID;
 import com.omnibus.domain.common.BasicTime;
+import com.omnibus.domain.door.vo.CurrentHandle;
+import com.omnibus.domain.door.vo.CurrentPaint;
+import com.omnibus.domain.door.vo.CurrentSign;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.domain.users.Users;
 import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -49,32 +53,20 @@ public class Door extends BasicTime{
     private Users users;
 
     //decoration
-    @OneToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "paint_doorElement_id", referencedColumnName = "doorElement_id", nullable = true)
-    private Paint paint;
+    @Embedded
+    private CurrentPaint currentPaint;
 
-    @OneToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "handle_doorElement_id", referencedColumnName = "doorElement_id", nullable = true)
-    private Handle handle;
+    @Embedded
+    private CurrentHandle currentHandle;
 
-    //연관관계 설정
-    /**
-     * Door -> Decoration 단방향 참조(역방향 X)
-     * 더 좋은 개발 방향이 있으면 알려주세요.
-     */
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JoinTable(
-        name = "door_door_decoration",
-        joinColumns = @JoinColumn(name = "door_id", referencedColumnName = "door_id", nullable = false),
-        inverseJoinColumns = @JoinColumn(name = "door_decoration", referencedColumnName = "door_decoration", nullable = false)
-    )
-    private List<Sign> signs;
+    @Embedded
+    private CurrentSign currentSign;
 
     @Column(name = "is_inyeon", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
     private Boolean isInyeon = false;
 
-    @Column(name ="eraser_count", columnDefinition = "INTEGER DEFULT 3")
+    @Column(name ="eraser_count", columnDefinition = "INTEGER DEFAULT 3")
     @Builder.Default
     private Integer eraserCount = 3;
 

@@ -43,7 +43,7 @@ import lombok.experimental.SuperBuilder;
 public abstract class DoorDecoration extends BasicTime{
 
     @Id
-    @Column(name = "doorElement_id")
+    @Column(name = "door_element_id")
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
