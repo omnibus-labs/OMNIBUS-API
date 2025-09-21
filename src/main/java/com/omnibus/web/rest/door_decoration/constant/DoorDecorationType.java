@@ -1,4 +1,4 @@
-package com.omnibus.web.rest.door.constant;
+package com.omnibus.web.rest.door_decoration.constant;
 
 import java.util.stream.Stream;
 

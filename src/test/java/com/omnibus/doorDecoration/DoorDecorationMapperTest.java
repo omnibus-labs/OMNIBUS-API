@@ -17,8 +17,8 @@ import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.domain.door_decoration.mapper.DoorDecorationMapper;
-import com.omnibus.web.rest.door.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.web.rest.door.dto.request.nested.GradientRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.nested.GradientRequest;
 
 import lombok.extern.slf4j.Slf4j;
 

@@ -1,4 +1,4 @@
-package com.omnibus.web.rest.door.dto.response;
+package com.omnibus.web.rest.door_decoration.dto.response;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -6,7 +6,7 @@ import java.util.Optional;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.infra.serializer.NullToEmptyListSerializer;
-import com.omnibus.web.rest.door.dto.response.nested.DoorDecorationResponse;
+import com.omnibus.web.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
 
 import lombok.Getter;
 import lombok.experimental.SuperBuilder;

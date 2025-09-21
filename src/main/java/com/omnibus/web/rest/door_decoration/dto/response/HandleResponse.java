@@ -1,4 +1,4 @@
-package com.omnibus.web.rest.door.dto.response;
+package com.omnibus.web.rest.door_decoration.dto.response;
 
 import java.util.Collections;
 import java.util.Map;
@@ -7,7 +7,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 import com.omnibus.domain.door_decoration.Handle;
-import com.omnibus.web.rest.door.dto.response.nested.DoorDecorationResponse;
+import com.omnibus.web.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
 
 import lombok.Getter;
 import lombok.experimental.SuperBuilder;

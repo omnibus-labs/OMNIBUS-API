@@ -3,7 +3,7 @@ package com.omnibus.web.rest.timeline.dto;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.omnibus.domain.annotation.ExistTimeLines;
+import com.omnibus.infra.annotation.ExistTimeLines;
 import com.omnibus.infra.validator.CrudGroup.Update;
 
 import jakarta.validation.constraints.NotEmpty;
