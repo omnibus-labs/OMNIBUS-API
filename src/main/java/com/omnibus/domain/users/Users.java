@@ -45,14 +45,6 @@ public class Users extends BasicTime {
     @Column(name = "id")
     private UUID id;
 
-    /** 본인인증 CI 해시값 */
-    @Column(name = "ci_hash", unique = true)
-    private String ciHash;
-
-    /** 본인인증 DI 해시값 */
-    @Column(name = "di_hash", unique = true)
-    private String diHash;
-
     /** 사용자 이름 */
     @Column(name = "name")
     private String name;
@@ -71,17 +63,9 @@ public class Users extends BasicTime {
     @Convert(converter = GenderTypeConverter.class) 
     private Gender gender;
 
-    /** 동명이인 사용자 구분 */
+    /** 사용자 고유 코드  */
     @Column(name = "user_code")
     private String userCode;
-
-    /** 공개용 고유 식별자 (예: M8X9K3) */
-    @Column(name = "public_identifier", unique = true)
-    private String publicIdentifier;
-
-    /** 프로필 이미지 URL */
-    @Column(name = "profile_image_url", columnDefinition = "TEXT")
-    private String profileImageUrl;
 
     /** 현재 사용한 총 저장 용량 (byte) */
     @Column(name = "used_storage")

@@ -3,7 +3,7 @@ package com.omnibus.web.rest.door.dto.response;
 import java.util.Objects;
 import java.util.Optional;
 
-import com.omnibus.domain.doorDecoration.Paint;
+import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.web.rest.door.dto.response.nested.DoorDecorationResponse;
 import com.omnibus.web.rest.door.dto.response.nested.GradientResponse;
 

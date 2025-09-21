@@ -7,10 +7,10 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.omnibus.domain.doorDecoration.DoorDecoration;
-import com.omnibus.domain.doorDecoration.Handle;
-import com.omnibus.domain.doorDecoration.Paint;
-import com.omnibus.domain.doorDecoration.Sign;
+import com.omnibus.domain.door_decoration.DoorDecoration;
+import com.omnibus.domain.door_decoration.Handle;
+import com.omnibus.domain.door_decoration.Paint;
+import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.infra.exception.InternalServerErrorException;
 import com.omnibus.web.rest.door.constant.DoorDecorationType;
 import com.omnibus.web.rest.door.dto.request.nested.GradientRequest;

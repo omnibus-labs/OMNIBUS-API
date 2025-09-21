@@ -5,11 +5,11 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
-import com.omnibus.domain.doorDecoration.DoorDecoration;
-import com.omnibus.domain.doorDecoration.Handle;
-import com.omnibus.domain.doorDecoration.Paint;
-import com.omnibus.domain.doorDecoration.Sign;
-import com.omnibus.domain.doorDecoration.mapper.DoorDecorationMapper;
+import com.omnibus.domain.door_decoration.DoorDecoration;
+import com.omnibus.domain.door_decoration.Handle;
+import com.omnibus.domain.door_decoration.Paint;
+import com.omnibus.domain.door_decoration.Sign;
+import com.omnibus.domain.door_decoration.mapper.DoorDecorationMapper;
 import com.omnibus.infra.exception.BadRequestException;
 import com.omnibus.infra.exception.InternalServerErrorException;
 import com.omnibus.infra.repository.DoorDecorationRepository;

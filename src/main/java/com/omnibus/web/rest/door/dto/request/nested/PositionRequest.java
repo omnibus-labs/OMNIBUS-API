@@ -1,6 +1,6 @@
 package com.omnibus.web.rest.door.dto.request.nested;
 
-import com.omnibus.domain.doorDecoration.nested.Position;
+import com.omnibus.domain.door_decoration.nested.Position;
 
 import lombok.Builder;
 
