@@ -50,7 +50,7 @@ public abstract class DoorDecoration extends BasicTime{
     private String name;
 
     @OneToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "assets_id", nullable = true, referencedColumnName = "assets_id", unique = false)
+    @JoinColumn(name = "default_assets_pk", nullable = true, referencedColumnName = "assets_id", unique = false)
     private Assets image;
 
     @Column(name = "is_paid", columnDefinition = "BOOLEAN DEFAULT FALSE")
