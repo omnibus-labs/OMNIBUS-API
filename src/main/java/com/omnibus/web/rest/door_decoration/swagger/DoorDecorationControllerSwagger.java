@@ -1,11 +1,11 @@
-package com.omnibus.web.rest.door.swagger;
+package com.omnibus.web.rest.door_decoration.swagger;
 
 import java.util.List;
 
 import com.omnibus.core.dto.ApiEntity;
-import com.omnibus.web.rest.door.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.web.rest.door.dto.request.DoorDecorationRequest;
-import com.omnibus.web.rest.door.dto.response.nested.DoorDecorationResponse;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.web.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

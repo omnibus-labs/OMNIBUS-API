@@ -1,4 +1,4 @@
-package com.omnibus.web.rest.door.dto.request;
+package com.omnibus.web.rest.door_decoration.dto.request;
 
 import static com.omnibus.infra.validator.CrudGroup.*;
 
@@ -12,8 +12,8 @@ import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.infra.exception.InternalServerErrorException;
-import com.omnibus.web.rest.door.constant.DoorDecorationType;
-import com.omnibus.web.rest.door.dto.request.nested.GradientRequest;
+import com.omnibus.web.rest.door_decoration.constant.DoorDecorationType;
+import com.omnibus.web.rest.door_decoration.dto.request.nested.GradientRequest;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

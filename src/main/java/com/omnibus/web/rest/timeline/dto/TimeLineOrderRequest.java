@@ -12,7 +12,7 @@ import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.omnibus.domain.annotation.ExistTimeLines;
+import com.omnibus.infra.annotation.ExistTimeLines;
 import com.omnibus.infra.validator.CrudGroup.Create;
 import com.omnibus.infra.validator.CrudGroup.Update;
 

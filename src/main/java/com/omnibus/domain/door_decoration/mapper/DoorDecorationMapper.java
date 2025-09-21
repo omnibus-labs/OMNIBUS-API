@@ -11,9 +11,9 @@ import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.domain.door_decoration.vo.Gradient;
 import com.omnibus.domain.door_decoration.vo.Position;
-import com.omnibus.web.rest.door.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.web.rest.door.dto.request.nested.GradientRequest;
-import com.omnibus.web.rest.door.dto.request.nested.PositionRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.nested.GradientRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.nested.PositionRequest;
 
 @Mapper(componentModel = "spring",
         unmappedTargetPolicy = ReportingPolicy.IGNORE,

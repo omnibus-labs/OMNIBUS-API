@@ -1,4 +1,4 @@
-package com.omnibus.web.rest.door.dto.request.nested;
+package com.omnibus.web.rest.door_decoration.dto.request.nested;
 
 import com.omnibus.domain.door_decoration.vo.Position;
 

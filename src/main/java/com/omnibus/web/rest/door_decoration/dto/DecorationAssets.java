@@ -1,9 +1,9 @@
-package com.omnibus.web.rest.door.dto;
+package com.omnibus.web.rest.door_decoration.dto;
 
 import java.util.Map;
 
-import com.omnibus.web.rest.door.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.web.rest.door.dto.request.DoorDecorationRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationRequest;
 
 import lombok.Builder;
 import lombok.Getter;

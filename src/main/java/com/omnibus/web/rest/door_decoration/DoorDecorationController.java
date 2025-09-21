@@ -1,4 +1,4 @@
-package com.omnibus.web.rest.door;
+package com.omnibus.web.rest.door_decoration;
 
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -6,7 +6,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.omnibus.application.door_decoration.DoorDecorationService;
 import com.omnibus.application.door_decoration.facade.DoorDecorationFacade;
 import com.omnibus.core.dto.ApiEntity;
 
@@ -14,10 +13,10 @@ import static com.omnibus.infra.validator.CrudGroup.*;
 
 import java.util.List;
 
-import com.omnibus.web.rest.door.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.web.rest.door.dto.request.DoorDecorationRequest;
-import com.omnibus.web.rest.door.dto.response.nested.DoorDecorationResponse;
-import com.omnibus.web.rest.door.swagger.DoorDecorationControllerSwagger;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.web.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
+import com.omnibus.web.rest.door_decoration.swagger.DoorDecorationControllerSwagger;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -32,13 +31,13 @@ import org.springframework.web.bind.annotation.RequestMethod;
 @RequestMapping("/doors/decoration")
 public class DoorDecorationController implements DoorDecorationControllerSwagger{
 
-    private final DoorDecorationFacade doorDecorationService;
+    private final DoorDecorationFacade doorDecorationFacade;
 
     @Override
     @RequestMapping(method = RequestMethod.GET)
     public ApiEntity<List<DoorDecorationResponse>> requestFindAllDoorDecorations(){
         return ApiEntity.ok(
-            doorDecorationService.findAllDoorDecorations().stream()
+            doorDecorationFacade.findAllDoorDecorations().stream()
                                                           .map(DoorDecorationResponse::of)
                                                           .toList()
         );
@@ -47,32 +46,32 @@ public class DoorDecorationController implements DoorDecorationControllerSwagger
     @Override
     @RequestMapping(value = "/{id}",method = RequestMethod.GET)
     public ApiEntity<DoorDecorationResponse> requestFindDoorDecoration(@PathVariable(value = "id") String id){
-        return ApiEntity.ok(DoorDecorationResponse.of(doorDecorationService.findDoorDecoration(id)));
+        return ApiEntity.ok(DoorDecorationResponse.of(doorDecorationFacade.findDoorDecoration(id)));
     }
 
     @Override
     @RequestMapping(method = RequestMethod.POST)
     public ApiEntity<DoorDecorationResponse> requestCreateDoorDecoration(@Validated(Create.class) @RequestBody DoorDecorationRequest decorationRequest) {
-        return ApiEntity.ok(DoorDecorationResponse.of(doorDecorationService.createDoorDecoration(decorationRequest)));
+        return ApiEntity.ok(DoorDecorationResponse.of(doorDecorationFacade.createDoorDecoration(decorationRequest)));
     }
 
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.PATCH)
     public ApiEntity<DoorDecorationResponse> requestPatchDoorDecoration(@PathVariable(value = "id") String id, @RequestBody DoorDecorationPatchRequest decorationRequest ){
-        return ApiEntity.ok(DoorDecorationResponse.of(doorDecorationService.patchDoorDecoration(id, decorationRequest)));
+        return ApiEntity.ok(DoorDecorationResponse.of(doorDecorationFacade.patchDoorDecoration(id, decorationRequest)));
     }
 
     @Override
     @RequestMapping(value = "/{id}",method = RequestMethod.DELETE)
     public ApiEntity<String> requestDeleteDoorDecoration(@PathVariable(value = "id") String id) {
-        doorDecorationService.deleteDoorDecoration(id);
+        doorDecorationFacade.deleteDoorDecoration(id);
         return ApiEntity.ok("해당 엔티티를 삭제했습니다");
     }
 
     @Override
     @RequestMapping(method = RequestMethod.DELETE)
     public ApiEntity<String> requestDeleteDoorDecorations() {
-        doorDecorationService.deleteDoorDecorations();
+        doorDecorationFacade.deleteDoorDecorations();
         return ApiEntity.ok("모든 엔티티를 삭제했습니다");
     }
 }

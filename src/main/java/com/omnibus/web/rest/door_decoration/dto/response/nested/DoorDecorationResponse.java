@@ -1,4 +1,4 @@
-package com.omnibus.web.rest.door.dto.response.nested;
+package com.omnibus.web.rest.door_decoration.dto.response.nested;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -10,9 +10,9 @@ import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.infra.exception.InternalServerErrorException;
 import com.omnibus.infra.serializer.NullToEmptyListSerializer;
-import com.omnibus.web.rest.door.dto.response.HandleResponse;
-import com.omnibus.web.rest.door.dto.response.PaintResponse;
-import com.omnibus.web.rest.door.dto.response.SignResponse;
+import com.omnibus.web.rest.door_decoration.dto.response.HandleResponse;
+import com.omnibus.web.rest.door_decoration.dto.response.PaintResponse;
+import com.omnibus.web.rest.door_decoration.dto.response.SignResponse;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

@@ -1,9 +1,9 @@
-package com.omnibus.web.rest.door.dto.request;
+package com.omnibus.web.rest.door_decoration.dto.request;
 
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.omnibus.web.rest.door.dto.request.nested.GradientRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.nested.GradientRequest;
 
 import lombok.Builder;
 
