@@ -1,4 +1,4 @@
-package com.omnibus.domain.door_decoration.nested;
+package com.omnibus.domain.door_decoration.vo;
 
 import jakarta.persistence.Embeddable;
 import lombok.AccessLevel;

@@ -24,7 +24,7 @@ import lombok.experimental.SuperBuilder;
 public class Sign extends DoorDecoration{
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "sign_assets_pk", nullable = true, referencedColumnName = "assets_id")
+    @JoinColumn(name = "sign_assets_id", nullable = true, referencedColumnName = "assets_id")
     private Assets assetUrl;
 
     private Double width;

@@ -7,10 +7,10 @@ import java.util.UUID;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.common.converter.GenderTypeConverter;
-import com.omnibus.domain.domain.Door;
+import com.omnibus.domain.door.Door;
 import com.omnibus.domain.users.constant.Gender;
-import com.omnibus.domain.users.nested.PrimarySetting;
-import com.omnibus.domain.users.nested.Setting;
+import com.omnibus.domain.users.vo.PrimarySetting;
+import com.omnibus.domain.users.vo.Setting;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;

@@ -33,8 +33,8 @@ public class Handle extends DoorDecoration{
     @OneToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "handle_variants",
-        joinColumns = @JoinColumn(name = "handle_pk", referencedColumnName = "doorElement_id"),
-        inverseJoinColumns = @JoinColumn(name = "assets_pk", referencedColumnName = "assets_id")
+        joinColumns = @JoinColumn(name = "door_element_id", referencedColumnName = "door_element_id"),
+        inverseJoinColumns = @JoinColumn(name = "assets_id", referencedColumnName = "assets_id")
     )
     @BatchSize(size = 10)
     @MapKeyColumn(name = "slot")

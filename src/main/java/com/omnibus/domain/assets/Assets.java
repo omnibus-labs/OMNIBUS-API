@@ -2,6 +2,8 @@ package com.omnibus.domain.assets;
 
 import java.util.UUID;
 
+import org.hibernate.annotations.BatchSize;
+
 import com.omnibus.domain.secrets.Secrets;
 import com.omnibus.domain.timeline.TimeLine;
 
@@ -28,6 +30,9 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Getter
 @Builder
+
+//N+1 방지
+@BatchSize(size = 10)
 public class Assets {
 
     @Id
