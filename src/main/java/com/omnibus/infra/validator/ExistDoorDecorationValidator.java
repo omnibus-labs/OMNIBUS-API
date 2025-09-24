@@ -2,6 +2,7 @@ package com.omnibus.infra.validator;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
@@ -44,10 +45,10 @@ public class ExistDoorDecorationValidator implements ConstraintValidator<ExistDo
                 return doorDecorationRepository.existsById(UUID.fromString(convertStringDoorDecorationId));
             }
             catch(Exception exception){
-                throw new BadRequestException("유효하지 않는 id 값입니다.");
+                throw new BadRequestException("유효하지 않는 id값입니다.");
             }
         }
-        else if(doorDecorationId instanceof List<?> convertListDoorDecorationIds){
+        else if(doorDecorationId instanceof Set<?> convertListDoorDecorationIds){
             if(convertListDoorDecorationIds.isEmpty()){
                 return true;
             }
@@ -59,7 +60,7 @@ public class ExistDoorDecorationValidator implements ConstraintValidator<ExistDo
                 return doorDecorationRepository.existsByIdIn(convertUUids);
             }
             catch(Exception exception){
-                throw new BadRequestException("유효하지 않는 id 값입니다.");
+                throw new BadRequestException("유효하지 않는 id값이 있습니다.");
             }
         }
 

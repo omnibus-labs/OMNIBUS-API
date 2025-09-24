@@ -1,14 +1,13 @@
 package com.omnibus.domain.door;
 
-import java.util.List;
 import java.util.UUID;
+
+import org.hibernate.annotations.BatchSize;
+
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.door.vo.CurrentHandle;
 import com.omnibus.domain.door.vo.CurrentPaint;
 import com.omnibus.domain.door.vo.CurrentSign;
-import com.omnibus.domain.door_decoration.Handle;
-import com.omnibus.domain.door_decoration.Paint;
-import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.domain.users.Users;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -17,9 +16,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -35,12 +31,11 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @EqualsAndHashCode(of = "id", callSuper = false)
-@Builder
-@Setter(AccessLevel.PUBLIC)
+@Builder(toBuilder = true)
 @Getter
-
+@BatchSize(size = 10)
 /**
- * 문 관련 엔티티
+ * 문 엔티티
  */
 public class Door extends BasicTime{
 
@@ -49,8 +44,10 @@ public class Door extends BasicTime{
     @Column(name = "door_id")
     private UUID id;
 
+    //양방향
+    @Setter(AccessLevel.PUBLIC)
     @OneToOne(fetch = FetchType.EAGER, mappedBy = "door")
-    private Users users;
+    private Users user;
 
     //decoration
     @Embedded

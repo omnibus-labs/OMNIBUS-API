@@ -1,5 +1,7 @@
 package com.omnibus.web.rest.door.dto.request;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.omnibus.domain.door.Door;
 import com.omnibus.infra.validator.CrudGroup.Create;
 import com.omnibus.infra.validator.CrudGroup.Update;
 import com.omnibus.web.rest.door.dto.nested.CurrentHandleRequest;
@@ -24,11 +26,21 @@ public record DoorRequest(
     })
     String userId,
 
+    @JsonProperty("currentPaint")
     CurrentPaintRequest currentPaintRequest,
 
+    @JsonProperty("currentHandle")
     CurrentHandleRequest currentHandleRequest,
 
+    @JsonProperty("currentSign")
     CurrentSignRequest currentSignRequest
 ) {
 
+    public Door toEntity(){
+        return Door.builder()
+                   .currentPaint(currentPaintRequest.toEntity())
+                   .currentSign(currentSignRequest.toEntity())
+                   .currentHandle(currentHandleRequest.toEntity())
+                   .build();
+    }
 } 

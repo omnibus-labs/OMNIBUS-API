@@ -1,6 +1,7 @@
 package com.omnibus.infra.repository;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,4 +12,6 @@ public interface DoorDecorationRepository extends JpaRepository<DoorDecoration, 
 
 
     Boolean existsByIdIn(Collection<UUID> ids);
+
+    List<DoorDecoration> findByIdIn(Collection<UUID> ids);
 } 
