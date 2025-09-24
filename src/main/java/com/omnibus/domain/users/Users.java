@@ -108,4 +108,10 @@ public class Users extends BasicTime {
     /** 사용자 설정*/
     @Embedded
     private Setting setting;
+
+    public Users setRelationShip(final Door door){
+        this.door = door;
+        door.setUser(this);
+        return this;
+    }
 }

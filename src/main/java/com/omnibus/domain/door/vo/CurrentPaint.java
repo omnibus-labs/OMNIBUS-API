@@ -20,7 +20,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
-@Builder
+@Builder(toBuilder = true)
 public class CurrentPaint {
 
     @OneToOne(fetch = FetchType.EAGER)

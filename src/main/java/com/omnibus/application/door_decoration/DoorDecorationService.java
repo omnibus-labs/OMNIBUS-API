@@ -1,5 +1,6 @@
 package com.omnibus.application.door_decoration;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -35,6 +36,17 @@ public class DoorDecorationService {
         try{
             return doorDecorationRepository.findById(UUID.fromString(doorDecorationId))
                                            .orElseThrow(() -> new BadRequestException("등록된 문 꾸미기 아이템이 아닙니다."));
+        }
+        catch(Exception exception){
+            throw new BadRequestException("올바른 ID값이 아닙니다.");
+        }
+    }
+
+    public List<DoorDecoration> findDoorDecorations(final Collection<String> ids){
+        try{
+            List<UUID> convertUuids = ids.stream().map(UUID::fromString).toList();
+
+            return doorDecorationRepository.findByIdIn(convertUuids);
         }
         catch(Exception exception){
             throw new BadRequestException("올바른 ID값이 아닙니다.");
