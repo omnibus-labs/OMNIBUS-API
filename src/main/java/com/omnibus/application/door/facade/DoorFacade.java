@@ -12,6 +12,7 @@ import com.omnibus.domain.door.Door;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
+import com.omnibus.domain.users.Users;
 import com.omnibus.web.rest.door.dto.request.DoorRequest;
 
 import lombok.RequiredArgsConstructor;
@@ -26,12 +27,30 @@ public class DoorFacade {
 
     private final UserService userService;
 
+    //유저 정보를 찾아서 개인 문을 조회
+    //문이 존재하지 않으면 새로 생성 
+    public Door findMyDoorOrDefault(final String userId){
+        //유저 검증
+        Users user = userService.findUser(userId);
+        
+        if(!doorService.existsDoorForUser(userId)){
+            Door defaultDoor = doorService.createDoor(DoorRequest.toDefault(userId).toEntity());
+            user.setRelationShip(defaultDoor);
+
+            return defaultDoor;
+        }
+        else{
+            return findDoorForUser(userId);
+        }
+    }
+
     public Door findDoor(final String doorId){
         return doorService.findDoor(doorId);
     }
 
+
     public Door findDoorForUser(final String userId){
-        return doorService.findDoorByUserId(userId);
+        return doorService.findDoorForUser(userId);
     }
 
     public List<Door> findDoors(){
@@ -66,17 +85,11 @@ public class DoorFacade {
         if(Objects.nonNull(doorRequest.currentSignRequest().signIds()) && !doorRequest.currentSignRequest().signIds().isEmpty()){
             door = door.toBuilder()
                        .currentSign(
-                        door.getCurrentSign()
-                            .toBuilder()
-                            .signs(
-                                doorDecorationService.findDoorDecorations(doorRequest.currentSignRequest().signIds())
-                                                     .stream()
-                                                     .map(doorDecoration -> (Sign) doorDecoration)
-                                                     .toList()
-                            )
+                        door.toBuilder()
+                            .currentSign(doorRequest.currentSignRequest().signIds().stream().map(id -> (Sign) doorDecorationService.findDoorDecoration(id)).toList())
                             .build()
-                        )
-                        .build();
+                       )
+                       .build();
         }
         
         return doorService.createDoor(

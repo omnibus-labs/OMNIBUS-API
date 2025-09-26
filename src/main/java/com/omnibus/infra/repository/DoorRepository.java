@@ -9,5 +9,7 @@ import com.omnibus.domain.door.Door;
 
 public interface DoorRepository extends JpaRepository<Door, UUID>{
 
-    Optional<Door> findByUser_id(final UUID id);
+    Optional<Door> findByUserId(final UUID id);
+
+    Boolean existsByUserId(final UUID id);
 } 

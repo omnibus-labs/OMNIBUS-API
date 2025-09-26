@@ -2,6 +2,7 @@ package com.omnibus.web.rest.users;
 
 import java.util.List;
 
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
@@ -28,6 +29,12 @@ public class UserController implements UserControllerSwagger{
                            .map(UserResponse::of)
                            .toList());
     }
+
+    @RequestMapping(value = "/{userId}", method = RequestMethod.GET)
+    public ApiEntity<UserResponse> findUser(@PathVariable("userId") String userId){
+        return ApiEntity.ok(UserResponse.of(userService.findUser(userId)));
+    }
+
 
     @RequestMapping(value = "dummy", method = RequestMethod.GET)
     public ApiEntity<UserResponse> createDummyUser(){
