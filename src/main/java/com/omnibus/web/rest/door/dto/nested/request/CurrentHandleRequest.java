@@ -1,15 +1,18 @@
-package com.omnibus.web.rest.door.dto.nested;
+package com.omnibus.web.rest.door.dto.nested.request;
 
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
 
-import com.omnibus.domain.door.vo.CurrentPaint;
+import com.omnibus.domain.door.vo.CurrentHandle;
 import com.omnibus.infra.annotation.ExistDoorDecoration;
+
+import lombok.Builder;
 
 import static com.omnibus.infra.validator.CrudGroup.*;
 
-public record CurrentPaintRequest(
+@Builder
+public record CurrentHandleRequest(
 
     @ExistDoorDecoration(
         message = "해당 ID가 존재하지 않습니다",
@@ -18,19 +21,23 @@ public record CurrentPaintRequest(
             Update.class
         }
     )
-    String paintId,
+    String handleId,
 
     Map<String, Object> settings
 ) {
 
-    public CurrentPaintRequest{
+    public CurrentHandleRequest{
         if(Objects.isNull(settings)){
             settings = Collections.emptyMap();
         }
     }
 
-    public CurrentPaint toEntity(){
-        return CurrentPaint.builder()
+    public static CurrentHandleRequest toDefault(){
+        return CurrentHandleRequest.builder().build();
+    }
+
+    public CurrentHandle toEntity(){
+        return CurrentHandle.builder()
                            .settings(settings)
                            .build();
     }

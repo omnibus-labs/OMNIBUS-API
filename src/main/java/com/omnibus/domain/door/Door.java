@@ -1,5 +1,6 @@
 package com.omnibus.domain.door;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.hibernate.annotations.BatchSize;
@@ -57,7 +58,7 @@ public class Door extends BasicTime{
     private CurrentHandle currentHandle;
 
     @Embedded
-    private CurrentSign currentSign;
+    private List<CurrentSign> currentSign;
 
     @Column(name = "is_inyeon", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default

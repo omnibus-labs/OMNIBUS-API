@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 @Builder
 public final class UserResponse {
 
+    private final String id;
+
     private final String name;
 
     private final String birthdate;
@@ -28,6 +30,7 @@ public final class UserResponse {
 
     public static UserResponse of(final Users user){
         return UserResponse.builder()
+                           .id(user.getId().toString())
                            .name(user.getName())
                            .birthdate(user.getBirthdate().toString())
                            .phoneNumber(user.getPhoneNumber())

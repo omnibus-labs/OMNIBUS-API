@@ -22,20 +22,25 @@ public class DoorService {
         return doorRepository.save(door);
     }
 
+    
     public Door findDoor(final String doorId){
         try{
             return doorRepository.findById(UUID.fromString(doorId))
-                                 .orElseThrow(() -> new BadRequestException("등록된 문 꾸미기 아이템이 아닙니다."));
+                                 .orElseThrow(() -> new BadRequestException("등록된 문이 아닙니다."));
         }
         catch(Exception exception){
             throw new BadRequestException("올바른 ID값이 아닙니다.");
         }
     }
 
-    public Door findDoorByUserId(final String userId){
+    public Boolean existsDoorForUser(final String userId){
+        return doorRepository.existsByUserId(UUID.fromString(userId));
+    }
+
+    public Door findDoorForUser(final String userId){
         try{
-            return doorRepository.findByUser_id(UUID.fromString(userId))
-                                 .orElseThrow(() -> new BadRequestException("등록된 문 꾸미기 아이템이 아닙니다."));
+            return doorRepository.findByUserId(UUID.fromString(userId))
+                                 .orElseThrow(() -> new BadRequestException("등록된 문이 아닙니다."));
         }
         catch(Exception exception){
             throw new BadRequestException("올바른 ID값이 아닙니다.");
