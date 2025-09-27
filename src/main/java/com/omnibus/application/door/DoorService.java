@@ -5,8 +5,11 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 
+import com.omnibus.domain.door.CurrentDoorDecoration;
 import com.omnibus.domain.door.Door;
+import com.omnibus.domain.door.current.CurrentPaint;
 import com.omnibus.infra.exception.BadRequestException;
+import com.omnibus.infra.repository.CurrentDoorDecorationRepository;
 import com.omnibus.infra.repository.DoorRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -19,10 +22,14 @@ public class DoorService {
     private final DoorRepository doorRepository;
 
     public Door createDoor(final Door door){
+        door.setRelationShip();
         return doorRepository.save(door);
     }
 
-    
+    public Door updateDoor(final Door door){
+        return doorRepository.save(door);
+    }
+
     public Door findDoor(final String doorId){
         try{
             return doorRepository.findById(UUID.fromString(doorId))

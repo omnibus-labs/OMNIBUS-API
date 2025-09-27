@@ -3,10 +3,9 @@ package com.omnibus.web.rest.door.dto.nested.response;
 import java.util.List;
 import java.util.Map;
 
-import com.omnibus.domain.door.vo.CurrentHandle;
-import com.omnibus.domain.door.vo.CurrentPaint;
-import com.omnibus.domain.door.vo.CurrentSign;
-import com.omnibus.domain.door_decoration.Sign;
+import com.omnibus.domain.door.current.CurrentHandle;
+import com.omnibus.domain.door.current.CurrentPaint;
+import com.omnibus.web.rest.door.dto.RetrievedCurrentSign;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -27,7 +26,7 @@ public final class CurrentDecorationResponse {
         return CurrentDecorationResponse.builder()
                                     .id(currentHandle.getHandle().getId().toString())
                                     .imageUrl(currentHandle.getHandle().getImage().getFullUrl())
-                                    .settings(currentHandle.getSettings())
+                                    .settings(currentHandle.getCurrentHandleSettings().getSettings())
                                     .build();
     }
 
@@ -35,20 +34,20 @@ public final class CurrentDecorationResponse {
         return CurrentDecorationResponse.builder()
                                     .id(currentPaint.getPaint().getId().toString())
                                     .imageUrl(currentPaint.getPaint().getImage().getFullUrl())
-                                    .settings(currentPaint.getSettings())
+                                    .settings(currentPaint.getCurrentPaintSettings().getSettings())
                                     .build();
     }
 
-
-    public static List<CurrentDecorationResponse> of(final CurrentSign currentSign){
-        return currentSign.getSign().stream()
-                                     .map(sign -> 
-                                        CurrentDecorationResponse.builder()
-                                                                 .id(sign.getId())
-                                                                 .imageUrl(sign.getImage().getFullUrl())
-                                                                 .settings()
-                                                                 .build()
-                                     )
+    public static List<CurrentDecorationResponse> of(final List<RetrievedCurrentSign> currentSigns){
+        return currentSigns.stream()
+                           .map( currentSign -> 
+                            CurrentDecorationResponse.builder()
+                                                     .id(currentSign.getSign().getId().toString())
+                                                     .imageUrl(currentSign.getSign().getAssetUrl().getFullUrl())
+                                                     .settings(currentSign.getCurrentSignSettings().getSettings())
+                                                     .build()
+                           ).toList();
     }
+    
 
 }

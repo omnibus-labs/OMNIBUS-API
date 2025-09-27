@@ -52,11 +52,11 @@ public class Users extends BasicTime {
     private UUID id;
 
     @OneToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    @JoinColumn(name = "door_id", referencedColumnName = "door_id", nullable = true)
+    @JoinColumn(name = "door_id", referencedColumnName = "door_id")
     private Door door;
 
     @OneToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
-    @JoinColumn(name = "assets_id", referencedColumnName = "assets_id", nullable = true)
+    @JoinColumn(name = "assets_id", referencedColumnName = "assets_id")
     private Assets asset;
 
     /** 사용자 이름 */

@@ -1,17 +1,15 @@
 package com.omnibus.domain.door;
 
-import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
-
 import org.hibernate.annotations.BatchSize;
-
 import com.omnibus.domain.common.BasicTime;
-import com.omnibus.domain.door.vo.CurrentHandle;
-import com.omnibus.domain.door.vo.CurrentPaint;
-import com.omnibus.domain.door.vo.CurrentSign;
+import com.omnibus.domain.door.current.CurrentHandle;
+import com.omnibus.domain.door.current.CurrentPaint;
+import com.omnibus.domain.door.current.CurrentSign;
 import com.omnibus.domain.users.Users;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
-import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
@@ -51,14 +49,8 @@ public class Door extends BasicTime{
     private Users user;
 
     //decoration
-    @Embedded
-    private CurrentPaint currentPaint;
-
-    @Embedded
-    private CurrentHandle currentHandle;
-
-    @Embedded
-    private List<CurrentSign> currentSign;
+    @OneToOne(mappedBy = "door", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    private CurrentDoorDecoration currentDoorDecoration;
 
     @Column(name = "is_inyeon", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
@@ -68,4 +60,8 @@ public class Door extends BasicTime{
     @Builder.Default
     private Integer eraserCount = 3;
 
+    public Door setRelationShip(){
+        this.currentDoorDecoration.setDoor(this);
+        return this;
+    }
 }

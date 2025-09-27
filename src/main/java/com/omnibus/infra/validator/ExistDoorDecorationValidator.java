@@ -1,5 +1,6 @@
 package com.omnibus.infra.validator;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -48,7 +49,7 @@ public class ExistDoorDecorationValidator implements ConstraintValidator<ExistDo
                 throw new BadRequestException("유효하지 않는 id값입니다.");
             }
         }
-        else if(doorDecorationId instanceof Set<?> convertListDoorDecorationIds){
+        else if(doorDecorationId instanceof Collection<?> convertListDoorDecorationIds){
             if(convertListDoorDecorationIds.isEmpty()){
                 return true;
             }
