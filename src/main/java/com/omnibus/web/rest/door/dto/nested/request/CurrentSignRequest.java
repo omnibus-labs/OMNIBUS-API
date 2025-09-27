@@ -1,15 +1,15 @@
 package com.omnibus.web.rest.door.dto.nested.request;
 
+import java.util.Collection;
 import java.util.Collections;
-import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.omnibus.domain.door.vo.CurrentSign;
+import com.omnibus.domain.door.current.CurrentSign;
+import com.omnibus.domain.door.vo.CurrentSignSettings;
 import com.omnibus.infra.annotation.ExistDoorDecoration;
-
 import lombok.Builder;
 
 import static com.omnibus.infra.validator.CrudGroup.*;
@@ -24,8 +24,7 @@ public record CurrentSignRequest(
             Update.class
         }
     )
-    @JsonDeserialize(as = LinkedHashSet.class)
-    Set<String> signIds,
+    String signId,
 
     Map<String, Object> settings
 ) {
@@ -40,10 +39,39 @@ public record CurrentSignRequest(
         return CurrentSignRequest.builder().build();
     }
 
-
-    public CurrentSign toEntity(){
-        return CurrentSign.builder()
+    public CurrentSignSettings toSettings(){
+        return CurrentSignSettings.builder()
                            .settings(settings)
                            .build();
+    }
+
+    @Override
+    public boolean equals(Object o){
+        if(Objects.equals(o, this)){return true;}
+        if(!(o instanceof CurrentSignRequest)){return false;}
+        CurrentSignRequest safeO = (CurrentSignRequest)o;
+        return Objects.equals(this.signId(), safeO.signId());
+    }
+
+    @Override
+    public int hashCode(){
+        return Objects.hash(this.signId());
+    }
+    
+    public static Map<UUID, CurrentSignSettings> toSign(Collection<CurrentSignRequest> currentSignRequests){
+        if(currentSignRequests.stream().filter(currentSignRequest -> Objects.nonNull(currentSignRequest.signId())).toList().isEmpty()){
+            return Collections.emptyMap();
+        }
+
+        return currentSignRequests.stream()
+                        .collect(
+                            Collectors.toMap(request -> UUID.fromString(request.signId()), request -> CurrentSignSettings.builder().settings(request.settings).build())
+                        );
+    }
+
+    public static CurrentSign toEntity(Collection<CurrentSignRequest> currentSignRequests){
+        return CurrentSign.builder()
+                          .sign(toSign(currentSignRequests))
+                          .build();
     }
 }

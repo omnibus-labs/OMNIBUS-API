@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.omnibus.application.door.facade.DoorFacade;
 import com.omnibus.core.dto.ApiEntity;
 import com.omnibus.domain.door.Door;
+import com.omnibus.web.rest.door.dto.response.MyDoorResponse;
+
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -20,12 +22,13 @@ public class MyDoorController {
     private static final String TEST_USER_ID;
 
     static{
-            TEST_USER_ID = new String("004ac01c-3fbd-4200-9e7b-06c42600e248");
+            TEST_USER_ID = new String("4c206fe1-af3f-4905-9ffa-d69d3f988a60");
     }
 
     @RequestMapping(method = RequestMethod.GET)
-    public ApiEntity<Door> requestFindMyDoor(){
-        return ApiEntity.ok(doorFacade.findMyDoorOrDefault(TEST_USER_ID.trim()));
+    public ApiEntity<MyDoorResponse> requestFindMyDoor(){
+        Door door = doorFacade.findMyDoorOrDefault(TEST_USER_ID.trim());
+        return ApiEntity.ok(MyDoorResponse.of(door, doorFacade.retrievedCurrentSigns(door)));
     }
 
 }
