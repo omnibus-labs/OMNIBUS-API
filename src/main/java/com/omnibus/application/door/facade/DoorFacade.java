@@ -7,6 +7,7 @@ import java.util.Objects;
 
 import org.springframework.stereotype.Component;
 
+import com.omnibus.application.door.CurrentDoorDecoratioService;
 import com.omnibus.application.door.DoorService;
 import com.omnibus.application.door_decoration.DoorDecorationService;
 import com.omnibus.application.users.UserService;
@@ -18,9 +19,7 @@ import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.domain.users.Users;
-import com.omnibus.infra.exception.BadRequestException;
 import com.omnibus.web.rest.door.dto.RetrievedCurrentSign;
-import com.omnibus.web.rest.door.dto.nested.request.CurrentSignRequest;
 import com.omnibus.web.rest.door.dto.request.DoorRequest;
 
 import lombok.RequiredArgsConstructor;
@@ -33,6 +32,8 @@ public class DoorFacade {
 
     private final DoorService doorService;
 
+    private final CurrentDoorDecoratioService currentDoorDecoratioService;
+
     private final UserService userService;
 
     //유저 정보를 찾아서 개인 문을 조회
@@ -42,9 +43,7 @@ public class DoorFacade {
         Users user = userService.findUser(userId);
         
         if(!doorService.existsDoorForUser(userId)){
-            Door defaultDoor = doorService.createDoor(DoorRequest.toDefault(userId).toEntity());
-            user.setRelationShip(defaultDoor);
-            return doorService.updateDoor(defaultDoor);
+            return createDoor(DoorRequest.toDefault(userId), user);
         }
         else{
             return findDoorForUser(userId);
@@ -67,7 +66,9 @@ public class DoorFacade {
                                                                                 .currentSignSettings(entry.getValue())
                                                                                 .build()).toList();  
         }
-        throw new BadRequestException("예기치 못한 오류가 발생했어요.");                                                   
+        else{
+            return Collections.emptyList();
+        }                                             
     }
 
     public Door findDoorForUser(final String userId){
@@ -78,51 +79,68 @@ public class DoorFacade {
         return doorService.findDoors(); 
     }
 
-    public Door createDoor(DoorRequest doorRequest){
-        Door door = doorRequest.toEntity();
+    public Door createDoor(DoorRequest doorRequest, Users user){
+        Door door = Door.builder()
+                        .user(user)
+                        .build();
+
+        user.setRelationShip(door);
 
         if(Objects.nonNull(doorRequest.currentHandleRequest().handleId())){
-            if(door.getCurrentDoorDecoration() instanceof CurrentHandle currentHandle){
-                door = door.toBuilder()
-                .currentDoorDecoration(
-                    currentHandle.toBuilder()
-                      .handle((Handle)doorDecorationService.findDoorDecoration(doorRequest.currentHandleRequest().handleId()))
-                      .currentHandleSettings(doorRequest.currentHandleRequest().toSettings())
-                      .build()
-                )
-                .build();
-            }
-            else{
-                throw new BadRequestException("예기치 못한 오류가 발생했어요.");          
-            }
-        }
-        if(Objects.nonNull(doorRequest.currentPaintRequest().paintId())){
-            if(door.getCurrentDoorDecoration() instanceof CurrentPaint currentPaint){
-                door = door.toBuilder()
-                .currentDoorDecoration(
-                 currentPaint.toBuilder()
-                     .paint((Paint)doorDecorationService.findDoorDecoration(doorRequest.currentPaintRequest().paintId()))
-                     .currentPaintSettings(doorRequest.currentPaintRequest().toSettings())
-                     .build()
-                )
-                .build();
-            }
-            else{
-                throw new BadRequestException("예기치 못한 오류가 발생했어요.");       
-            }
-        }
-        if(!doorRequest.currentSignRequest().isEmpty() && !doorRequest.currentSignRequest().stream().filter(current -> Objects.nonNull(current.signId())).toList().isEmpty()){
-            door = door.toBuilder()
-                       .currentDoorDecoration(
-                            CurrentSignRequest.toEntity(doorRequest.currentSignRequest())
-                       )
-                       .build();
+                CurrentHandle currentHandle =  CurrentHandle.builder()
+                                                            .door(door)
+                                                            .handle(
+                                                               (Handle) doorDecorationService.findDoorDecoration(doorRequest.currentHandleRequest().handleId())
+                                                            )
+                                                            .currentHandleSettings(doorRequest.currentHandleRequest().toEntity())
+                                                            .build();     
+            
+                currentDoorDecoratioService.save(currentHandle);
+                door.setRelationShip(currentHandle);
         }
         
-        return doorService.createDoor(
-            door.toBuilder()
-                   .user(userService.setRelationShip(userService.findUser(doorRequest.userId()), door))
-                   .build()
-        );
+        if(Objects.nonNull(doorRequest.currentPaintRequest().paintId())){
+            CurrentPaint currentPaint;
+            if(Objects.isNull(door.getCurrentDoorDecoration())){
+                currentPaint = CurrentPaint.builder()
+                                            .door(door)
+                                            .paint(
+                                                (Paint) doorDecorationService.findDoorDecoration(doorRequest.currentPaintRequest().paintId())
+                                            )
+                                            .currentPaintSettings(doorRequest.currentPaintRequest().toEntity())
+                                            .build();
+                currentDoorDecoratioService.save(currentPaint);
+                door.setRelationShip(currentPaint);
+            }
+            else{
+                currentPaint = ((CurrentPaint)door.getCurrentDoorDecoration())
+                                                  .toBuilder()
+                                                  .paint(
+                                                      (Paint) doorDecorationService.findDoorDecoration(doorRequest.currentPaintRequest().paintId())
+                                                  )
+                                                  .currentPaintSettings(doorRequest.currentPaintRequest().toEntity())
+                                                  .build();
+
+            }
+            currentDoorDecoratioService.save(currentPaint);
+            door.setRelationShip(currentPaint);
+        }
+
+        if(doorRequest.existsCurrentSignRequest()){
+            CurrentSign currentSign;
+            if(Objects.nonNull(door.getCurrentDoorDecoration())){
+                currentSign = doorRequest.toCurrentSignEntity();
+            }
+            else{
+                currentSign = ((CurrentSign)door.getCurrentDoorDecoration())
+                                                .toBuilder()
+                                                .sign(doorRequest.toCurrentSign())
+                                                .build();
+            }
+            currentDoorDecoratioService.save(currentSign);
+            door.setRelationShip(currentSign);
+        }
+        
+        return doorService.updateDoor(door);
     }
 }
