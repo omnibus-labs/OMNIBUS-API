@@ -8,4 +8,5 @@ import com.omnibus.domain.door.CurrentDoorDecoration;
 
 public interface CurrentDoorDecorationRepository extends JpaRepository<CurrentDoorDecoration, UUID>{
 
+
 }

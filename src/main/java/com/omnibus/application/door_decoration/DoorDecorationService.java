@@ -32,6 +32,24 @@ public class DoorDecorationService {
         return doorDecorationRepository.findAll();
     }
 
+    public <T extends DoorDecoration> T findDoorDecoration(final String doorDecorationId, Class<T> classInstance){
+        try{
+            final UUID id = UUID.fromString(doorDecorationId);
+            DoorDecoration doorDecoration = doorDecorationRepository.findById(id)
+                                                                    .orElseThrow(() -> new BadRequestException("등록된 문 꾸미기 아이템이 아닙니다."));
+            if(isRightType(doorDecoration, classInstance)){
+                return (T) doorDecoration;
+            }
+
+            throw new BadRequestException("해당 타입의 문 꾸미기 아이템이 아닙니다.");
+            
+        }
+        catch(Exception exception){
+            throw new BadRequestException("올바른 ID값이 아닙니다.");
+        }
+    }
+
+
     public DoorDecoration findDoorDecoration(final String doorDecorationId){
         try{
             return doorDecorationRepository.findById(UUID.fromString(doorDecorationId))
@@ -89,4 +107,17 @@ public class DoorDecorationService {
         doorDecorationRepository.delete(doorDecoration);
     }
     
+    private boolean isRightType(DoorDecoration doorDecoration, Class<? extends DoorDecoration> classInstance){
+        if(classInstance.getSimpleName().equalsIgnoreCase("paint") && doorDecoration.getDoorElementType().equalsIgnoreCase("paint")){
+            return true;
+        }
+        else if(classInstance.getSimpleName().equalsIgnoreCase("handle") && doorDecoration.getDoorElementType().equalsIgnoreCase("handle")){
+            return true;
+        }
+        else if(classInstance.getSimpleName().equalsIgnoreCase("sign") && doorDecoration.getDoorElementType().equalsIgnoreCase("sign")){
+            return true;
+        }
+        
+        return false;
+    }
 }
