@@ -9,7 +9,7 @@ import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.infra.exception.InternalServerErrorException;
-import com.omnibus.infra.serializer.NullToEmptyListSerializer;
+import com.omnibus.infra.serializer.OptionalToEmptyListSerializer;
 import com.omnibus.web.rest.door_decoration.dto.response.HandleResponse;
 import com.omnibus.web.rest.door_decoration.dto.response.PaintResponse;
 import com.omnibus.web.rest.door_decoration.dto.response.SignResponse;
@@ -27,7 +27,7 @@ public abstract class DoorDecorationResponse {
 
     private final String name;
 
-    @JsonSerialize(using = NullToEmptyListSerializer.class)
+    @JsonSerialize(using = OptionalToEmptyListSerializer.class)
     private final Optional<String> imageUrl;
 
     private final Boolean isPaid;

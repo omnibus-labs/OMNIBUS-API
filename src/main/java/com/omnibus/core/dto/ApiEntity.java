@@ -3,7 +3,7 @@ package com.omnibus.core.dto;
 import java.util.Optional;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.omnibus.infra.serializer.NullToEmptyListSerializer;
+import com.omnibus.infra.serializer.OptionalToEmptyListSerializer;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -12,11 +12,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public final class ApiEntity<T>{
 
-    @JsonSerialize(using = NullToEmptyListSerializer.class)
+    @JsonSerialize(using = OptionalToEmptyListSerializer.class)
     private final Optional<T> data;
     private final boolean success;
     
-    @JsonSerialize(using = NullToEmptyListSerializer.class)
+    @JsonSerialize(using = OptionalToEmptyListSerializer.class)
     private final Optional<ErrorDto<T>> error;
 
     public static <T> ApiEntity<T> ok(T data){

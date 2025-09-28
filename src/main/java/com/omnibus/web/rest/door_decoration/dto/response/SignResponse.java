@@ -5,7 +5,7 @@ import java.util.Optional;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.omnibus.domain.door_decoration.Sign;
-import com.omnibus.infra.serializer.NullToEmptyListSerializer;
+import com.omnibus.infra.serializer.OptionalToEmptyListSerializer;
 import com.omnibus.web.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
 
 import lombok.Getter;
@@ -15,7 +15,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder(toBuilder = true)
 public final class SignResponse extends DoorDecorationResponse {
 
-    @JsonSerialize(using = NullToEmptyListSerializer.class)
+    @JsonSerialize(using = OptionalToEmptyListSerializer.class)
     private final Optional<String> assetUrl;
     
     private final Double width;
