@@ -1,12 +1,8 @@
 package com.omnibus.domain.door;
 
-import java.util.Objects;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.common.BasicTime;
-import com.omnibus.domain.door.current.CurrentHandle;
-import com.omnibus.domain.door.current.CurrentPaint;
-import com.omnibus.domain.door.current.CurrentSign;
 import com.omnibus.domain.users.Users;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -60,7 +56,8 @@ public class Door extends BasicTime{
     @Builder.Default
     private Integer eraserCount = 3;
 
-    public Door setRelationShip(){
+    public Door setRelationShip(final CurrentDoorDecoration currentDoorDecoration){
+        this.currentDoorDecoration = currentDoorDecoration;
         this.currentDoorDecoration.setDoor(this);
         return this;
     }

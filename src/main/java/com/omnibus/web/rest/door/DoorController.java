@@ -11,10 +11,6 @@ import com.omnibus.application.door.facade.DoorFacade;
 import com.omnibus.core.dto.ApiEntity;
 import com.omnibus.domain.door.Door;
 
-import static com.omnibus.infra.validator.CrudGroup.*;
-import com.omnibus.web.rest.door.dto.request.DoorRequest;
-
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import lombok.RequiredArgsConstructor;
 
 @RestController
@@ -39,8 +35,4 @@ public class DoorController {
         return ApiEntity.ok(doorFacade.findDoor(userId));
     }
 
-    @RequestMapping(method = RequestMethod.POST)
-    public ApiEntity<Door> requestCreateDoor(@Validated(Create.class) @RequestBody DoorRequest doorRequest){
-        return ApiEntity.ok(doorFacade.createDoor(doorRequest));
-    }
 }

@@ -1,10 +1,13 @@
 package com.omnibus.web.rest.door.dto.request;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -14,6 +17,7 @@ import com.omnibus.domain.door.Door;
 import com.omnibus.domain.door.current.CurrentHandle;
 import com.omnibus.domain.door.current.CurrentPaint;
 import com.omnibus.domain.door.current.CurrentSign;
+import com.omnibus.domain.door.vo.CurrentSignSettings;
 import com.omnibus.infra.validator.CrudGroup.Create;
 import com.omnibus.infra.validator.CrudGroup.Update;
 import com.omnibus.web.rest.door.dto.nested.request.CurrentHandleRequest;
@@ -58,42 +62,30 @@ public record DoorRequest(
                           .build();
     }
 
-    public Door toEntity(){
-        CurrentDoorDecoration currentDoorDecoration = null;
-        
-        if(Objects.nonNull(currentPaintRequest)){
-            currentDoorDecoration = currentPaintRequest.toEntity();
-        }
+    public boolean existsCurrentSignRequest(){
+        return !currentSignRequest.stream().filter(currentSignRequest -> Objects.nonNull(currentSignRequest.signId())).toList().isEmpty();
+    }
 
-        if(!currentSignRequest.isEmpty()){
-            if(Objects.nonNull(currentDoorDecoration) && currentDoorDecoration instanceof CurrentSign currentSign){
-                currentDoorDecoration = currentSign.toBuilder()
-                                                   .sign(CurrentSignRequest.toSign(currentSignRequest))
-                                                   .build();
-            }
-            else{
-                currentDoorDecoration = CurrentSignRequest.toEntity(currentSignRequest);
-            }
-        }
-        if(Objects.nonNull(currentHandleRequest)){
-            if(Objects.nonNull(currentDoorDecoration) && currentDoorDecoration instanceof CurrentHandle currentHandle){
-                currentDoorDecoration = currentHandle.toBuilder()
-                                                     .handle(currentHandleRequest.toEntity().getHandle())
-                                                     .build();
-            }
-            else{
-                currentDoorDecoration = currentHandleRequest.toEntity();
-            }
-        }
 
-        
-        if(Objects.nonNull(currentDoorDecoration)){
-            return Door.builder()
-                       .currentDoorDecoration(currentDoorDecoration)
-                       .build();
+    public CurrentSign toCurrentSignEntity(){
+        return CurrentSign.builder()
+                              .sign(toCurrentSign())
+                              .build();
+    }
+
+    public Map<UUID, CurrentSignSettings> toCurrentSign(){
+        Map<UUID, CurrentSignSettings> sign;
+        if(currentSignRequest.stream().filter(currentSignRequest -> Objects.nonNull(currentSignRequest.signId())).toList().isEmpty()){
+            sign = Collections.emptyMap();
         }
         else{
-            return Door.builder().build();
+            sign = currentSignRequest.stream()
+                                      .collect(
+                                          Collectors.toMap(request -> UUID.fromString(request.signId()), request -> CurrentSignSettings.builder().settings(request.settings()).build())
+                                      );
         }
+
+        return sign;
     }
+
 } 

@@ -3,7 +3,6 @@ package com.omnibus.web.rest.door.dto.nested.request;
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
-import com.omnibus.domain.door.current.CurrentPaint;
 import com.omnibus.domain.door.vo.CurrentPaintSettings;
 import com.omnibus.infra.annotation.ExistDoorDecoration;
 
@@ -36,19 +35,10 @@ public record CurrentPaintRequest(
         return CurrentPaintRequest.builder().build();
     }
 
-    public CurrentPaintSettings toSettings(){
+    public CurrentPaintSettings toEntity(){
         return CurrentPaintSettings.builder()
                                    .settings(settings)
                                    .build();
     }
 
-    public CurrentPaint toEntity(){
-        return CurrentPaint.builder()
-                            .currentPaintSettings(
-                                CurrentPaintSettings.builder()
-                                                    .settings(settings)
-                                                    .build()
-                            )
-                            .build();
-    }
 }
