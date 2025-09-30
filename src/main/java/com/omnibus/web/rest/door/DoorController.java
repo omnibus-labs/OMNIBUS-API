@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.omnibus.application.door.facade.DoorFacade;
 import com.omnibus.core.dto.ApiEntity;
 import com.omnibus.domain.door.Door;
+import com.omnibus.infra.annotation.VDUD;
+
 
 import lombok.RequiredArgsConstructor;
 
@@ -19,18 +21,14 @@ public class DoorController {
 
     private final DoorFacade doorFacade;
 
-    @RequestMapping(method = RequestMethod.GET)
-    public ApiEntity<List<Door>> requestFindAllDoors(){
-        return ApiEntity.ok(doorFacade.findDoors());
-    }
 
     @RequestMapping(value = "/{id}",method = RequestMethod.GET)
-    public ApiEntity<Door> requestFindDoor(@PathVariable(value = "id") String doorId){
+    public ApiEntity<Door> requestFindDoor(@PathVariable(value = "id") @VDUD String doorId){
         return ApiEntity.ok(doorFacade.findDoor(doorId));
     }
 
     @RequestMapping(value = "/by-user/{id}",method = RequestMethod.GET)
-    public ApiEntity<Door> requestFindDoorForUser(@PathVariable(value = "id") String userId){
+    public ApiEntity<Door> requestFindDoorForUser(@PathVariable(value = "id") @VDUD String userId){
         return ApiEntity.ok(doorFacade.findDoor(userId));
     }
 

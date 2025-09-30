@@ -13,4 +13,5 @@ import com.omnibus.domain.users.Users;
  */
 @Repository
 public interface UserRepository extends JpaRepository<Users, UUID> {
+
 }

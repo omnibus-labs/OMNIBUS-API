@@ -1,26 +1,26 @@
-package com.omnibus.domain.door;
+package com.omnibus.domain.door.current;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
-
+import com.omnibus.domain.door.Door;
 import com.omnibus.domain.door.vo.CurrentHandleSettings;
 import com.omnibus.domain.door.vo.CurrentPaintSettings;
-import com.omnibus.domain.door.vo.CurrentSignSettings;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 
-import jakarta.persistence.CollectionTable;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinColumns;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -35,7 +35,6 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @Builder(toBuilder = true)
-@Setter(AccessLevel.PUBLIC)
 @BatchSize(size = 10)
 @Getter
 public class CurrentDoorDecoration {
@@ -43,28 +42,36 @@ public class CurrentDoorDecoration {
     @Column(name = "current_door_decoration")
     private UUID id;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name ="current_door_decoration", referencedColumnName = "door_id", nullable = false)
     @MapsId
+    @Setter(AccessLevel.PUBLIC)
     private Door door;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "handle_element_id", referencedColumnName = "door_element_id")
     private Handle handle;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "paint_element_id", referencedColumnName = "door_element_id")
     private Paint paint;
   
-    @ElementCollection
-    @CollectionTable(name = "current_sign_settings", joinColumns = @JoinColumn(name = "current_door_decoration",referencedColumnName = "current_door_decoration"))
-    @MapKeyColumn(name = "sign_element_id")
+    @OneToMany(mappedBy = "currentDoorDecoration", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    Map<UUID, CurrentSignSettings> sign = new HashMap<>();
+    private List<CurrentSign> signs = new ArrayList<>();
    
     @Embedded
     private CurrentPaintSettings currentPaintSettings;
     
     @Embedded
     private CurrentHandleSettings currentHandleSettings;
+
+    public static CurrentDoorDecoration of(Handle handle, Door door, CurrentHandleSettings currentHandleSettings){
+        return CurrentDoorDecoration.builder()
+                                    .handle(handle)
+                                    .currentHandleSettings(currentHandleSettings)
+                                    .door(door)
+                                    .build();
+
+    }
 }
