@@ -4,11 +4,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import com.omnibus.domain.door.current.CurrentSign;
 import com.omnibus.domain.door.vo.CurrentHandleSettings;
 import com.omnibus.domain.door.vo.CurrentPaintSettings;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
-import com.omnibus.web.rest.door.dto.RetrievedCurrentSign;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -46,9 +46,7 @@ public final class CurrentDecorationResponse {
                                         .build();
     }
 
-    public static List<CurrentDecorationResponse> of(final List<RetrievedCurrentSign> currentSigns){
-        System.out.println("adsfdas");
-        System.out.println(currentSigns.size());
+    public static List<CurrentDecorationResponse> of(final List<CurrentSign> currentSigns){
         if(currentSigns.isEmpty()){
             return List.of();
         }
@@ -57,7 +55,7 @@ public final class CurrentDecorationResponse {
                             CurrentDecorationResponse.builder()
                                                      .id(currentSign.getSign().getId().toString())
                                                      .imageUrl(currentSign.getSign().getAssetUrl().getFullUrl())
-                                                     .settings(currentSign.getCurrentSignSettings().getSettings())
+                                                     .settings(currentSign.getCurrentSignSetting().getSettings())
                                                      .build()
                            ).toList();
     }

@@ -38,7 +38,7 @@ public class DoorDecorationService {
             DoorDecoration doorDecoration = doorDecorationRepository.findById(id)
                                                                     .orElseThrow(() -> new BadRequestException("등록된 문 꾸미기 아이템이 아닙니다."));
             if(isRightType(doorDecoration, classInstance)){
-                return (T) doorDecoration;
+                return classInstance.cast(doorDecoration);
             }
 
             throw new BadRequestException("해당 타입의 문 꾸미기 아이템이 아닙니다.");
@@ -54,6 +54,29 @@ public class DoorDecorationService {
         try{
             return doorDecorationRepository.findById(UUID.fromString(doorDecorationId))
                                            .orElseThrow(() -> new BadRequestException("등록된 문 꾸미기 아이템이 아닙니다."));
+        }
+        catch(Exception exception){
+            throw new BadRequestException("올바른 ID값이 아닙니다.");
+        }
+    }
+
+    
+    public <T extends DoorDecoration> List<T> findDoorDecorations(final Collection<String> ids, Class<T> classInstance){
+        try{
+            List<UUID> convertUuids = ids.stream().map(UUID::fromString).toList();
+
+            List<DoorDecoration> doorDecorations = doorDecorationRepository.findByIdIn(convertUuids);
+
+            System.out.println("dasf " + doorDecorations.size());
+            System.out.println(classInstance.getSimpleName());
+            
+            doorDecorations.stream().forEach(doorDecoration -> {
+                if(!isRightType(doorDecoration, classInstance)){
+                    throw new BadRequestException("해당 타입의 문 꾸미기 아이템이 아닙니다.");
+                }
+            });
+
+            return doorDecorations.stream().map(doorDecoration -> classInstance.cast(doorDecoration)).toList();
         }
         catch(Exception exception){
             throw new BadRequestException("올바른 ID값이 아닙니다.");

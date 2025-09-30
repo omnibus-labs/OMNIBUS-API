@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Objects;
 import com.omnibus.domain.door.vo.CurrentHandleSettings;
 import com.omnibus.infra.annotation.ExistDoorDecoration;
+import com.omnibus.infra.annotation.VDUD;
 import lombok.Builder;
 import static com.omnibus.infra.validator.CrudGroup.*;
 
@@ -18,6 +19,7 @@ public record CurrentHandleRequest(
             Update.class
         }
     )
+    @VDUD
     String handleId,
 
     Map<String, Object> settings

@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.Objects;
 import com.omnibus.domain.door.vo.CurrentSignSettings;
 import com.omnibus.infra.annotation.ExistDoorDecoration;
+import com.omnibus.infra.annotation.VDUD;
+
 import lombok.Builder;
 import static com.omnibus.infra.validator.CrudGroup.*;
 
@@ -18,6 +20,7 @@ public record CurrentSignRequest(
             Update.class
         }
     )
+    @VDUD
     String signId,
 
     Map<String, Object> settings

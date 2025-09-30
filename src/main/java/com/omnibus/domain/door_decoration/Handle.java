@@ -30,7 +30,7 @@ public class Handle extends DoorDecoration{
     
     private Map<String,Double> position;
 
-    @OneToMany(fetch = FetchType.LAZY)
+    @OneToMany(fetch = FetchType.EAGER)
     @JoinTable(
         name = "handle_variants",
         joinColumns = @JoinColumn(name = "door_element_id", referencedColumnName = "door_element_id"),

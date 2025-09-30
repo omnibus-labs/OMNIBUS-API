@@ -3,6 +3,7 @@ package com.omnibus.domain.door;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.common.BasicTime;
+import com.omnibus.domain.door.current.CurrentDoorDecoration;
 import com.omnibus.domain.users.Users;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;

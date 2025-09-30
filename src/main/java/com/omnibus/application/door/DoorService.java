@@ -1,5 +1,6 @@
 package com.omnibus.application.door;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -25,13 +26,12 @@ public class DoorService {
     }
 
     public Door findDoor(final String doorId){
-        try{
-            return doorRepository.findById(UUID.fromString(doorId))
-                                 .orElseThrow(() -> new BadRequestException("등록된 문이 아닙니다."));
-        }
-        catch(Exception exception){
-            throw new BadRequestException("올바른 ID값이 아닙니다.");
-        }
+        return doorRepository.findById(UUID.fromString(doorId))
+                             .orElseThrow(() -> new BadRequestException("등록된 문이 아닙니다."));
+    }
+
+    public List<Door> findDoors(final Collection<String> doorIds){
+        return doorRepository.findByIdIn(doorIds.stream().map(arg -> UUID.fromString(arg)).toList());
     }
 
     public Boolean existsDoorForUser(final String userId){
@@ -39,15 +39,10 @@ public class DoorService {
     }
 
     public Door findDoorForUser(final String userId){
-        try{
-            return doorRepository.findByUserId(UUID.fromString(userId))
-                                 .orElseThrow(() -> new BadRequestException("등록된 문이 아닙니다."));
-        }
-        catch(Exception exception){
-            throw new BadRequestException("올바른 ID값이 아닙니다.");
-        }
-    }
+        return doorRepository.findByUserId(UUID.fromString(userId))
+                             .orElseThrow(() -> new BadRequestException("등록된 문이 아닙니다."));
 
+    }
 
     public List<Door> findDoors(){
         return doorRepository.findAll();

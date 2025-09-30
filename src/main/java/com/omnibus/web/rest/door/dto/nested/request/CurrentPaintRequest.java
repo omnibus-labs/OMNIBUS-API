@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Objects;
 import com.omnibus.domain.door.vo.CurrentPaintSettings;
 import com.omnibus.infra.annotation.ExistDoorDecoration;
+import com.omnibus.infra.annotation.VDUD;
 
 import lombok.Builder;
 
@@ -20,6 +21,7 @@ public record CurrentPaintRequest(
             Update.class
         }
     )
+    @VDUD
     String paintId,
 
     Map<String, Object> settings

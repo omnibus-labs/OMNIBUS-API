@@ -12,4 +12,5 @@ public interface DoorDecorationRepository extends JpaRepository<DoorDecoration, 
     Boolean existsByIdIn(Collection<UUID> ids);
 
     List<DoorDecoration> findByIdIn(Collection<UUID> ids);
+
 } 

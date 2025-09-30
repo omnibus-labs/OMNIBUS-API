@@ -4,6 +4,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.omnibus.infra.annotation.ExistTimeLines;
+import com.omnibus.infra.annotation.VDUD;
 import com.omnibus.infra.validator.CrudGroup.Update;
 
 import jakarta.validation.constraints.NotEmpty;
@@ -15,6 +16,7 @@ public record TimeLineFavoriteRequest(
     @ExistTimeLines(message = "값이 단일이거나, 즐겨찾기에 없습니다", groups = Update.class, isFavorite = true)
     @NotEmpty(message = "값이 빈 값입니다.", groups = Update.class)
     @NotNull(message = "값이 포함되어야 합니다.", groups = Update.class)
+    @VDUD
     Set<String> orderedTimeLineIds
 ) {
     

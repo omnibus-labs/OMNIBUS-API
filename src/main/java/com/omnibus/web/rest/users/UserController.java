@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.omnibus.application.users.UserService;
 import com.omnibus.core.dto.ApiEntity;
+import com.omnibus.infra.annotation.VDUD;
 import com.omnibus.web.rest.users.dto.UserResponse;
 import com.omnibus.web.rest.users.swagger.UserControllerSwagger;
 
@@ -31,7 +32,7 @@ public class UserController implements UserControllerSwagger{
     }
 
     @RequestMapping(value = "/{userId}", method = RequestMethod.GET)
-    public ApiEntity<UserResponse> findUser(@PathVariable("userId") String userId){
+    public ApiEntity<UserResponse> findUser(@PathVariable("userId") @VDUD String userId){
         return ApiEntity.ok(UserResponse.of(userService.findUser(userId)));
     }
 

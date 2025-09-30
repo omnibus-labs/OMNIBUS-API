@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import com.omnibus.domain.timeline.TimeLine;
+import com.omnibus.infra.annotation.VDUD;
 import com.omnibus.infra.validator.CrudGroup.Create;
 import com.omnibus.infra.validator.CrudGroup.Update;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -54,6 +55,7 @@ public record TimeLineRequest(
 
     @JsonProperty("assetIds")
     @JsonDeserialize(as = LinkedHashSet.class)  //순서 보장
+    @VDUD
     Set<String> assets
 ) {
 
