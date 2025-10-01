@@ -14,7 +14,10 @@ import com.omnibus.infra.exception.BasicException;
 import com.omnibus.infra.exception.ForbiddenException;
 import com.omnibus.infra.exception.NotFoundException;
 
+import lombok.extern.slf4j.Slf4j;
+
 @RestControllerAdvice
+@Slf4j
 public class DefaultExceptionHandler {
 
 @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -32,6 +35,9 @@ public ResponseEntity<ApiEntity<?>> badRequestExceptionHandle(BasicException bas
 @ExceptionHandler(Exception.class)
 @ResponseStatus(code = HttpStatus.INTERNAL_SERVER_ERROR)
 public ApiEntity<?> globalExceptionHandle(Exception exception){
+    Throwable root = org.springframework.core.NestedExceptionUtils.getMostSpecificCause(exception);
+    log.error("[ROOT_CAUSE] {}: {}", root.getClass().getName(), root.getMessage(), root);
+    
     return ApiEntity.fail(ErrorDto.of("예기치 않은 오류가 발생했습니다", HttpStatus.INTERNAL_SERVER_ERROR));
 }
 

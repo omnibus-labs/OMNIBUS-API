@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.omnibus.application.timeline.facade.TimeLineFacade;
 import com.omnibus.core.dto.ApiEntity;
+import com.omnibus.infra.annotation.VDUD;
 import com.omnibus.web.rest.timeline.dto.TimeLineFavoriteRequest;
 import com.omnibus.web.rest.timeline.dto.TimeLineOrderRequest;
 import com.omnibus.web.rest.timeline.dto.TimeLineRequest;
@@ -110,7 +111,7 @@ public class TimeLineController implements TimeLineControllerSwagger{
     
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.PATCH)
-    public ApiEntity<TimeLineResponse> requestPatchTimeLine(@PathVariable(value = "id") final String id,@Validated(Patch.class) @RequestBody TimeLineRequest timeLineRequest){
+    public ApiEntity<TimeLineResponse> requestPatchTimeLine(@PathVariable(value = "id") @VDUD final String id,@Validated(Patch.class) @RequestBody TimeLineRequest timeLineRequest){
         return ApiEntity.ok(
             TimeLineResponse.of(timeLineFacade.patchTimeLine(id,timeLineRequest))
         );
@@ -118,7 +119,7 @@ public class TimeLineController implements TimeLineControllerSwagger{
 
     @Override
     @RequestMapping(value = "/{id}",method = RequestMethod.DELETE)
-    public ApiEntity<String> requestDeleteTimeLine(@PathVariable(value = "id") final String id){
+    public ApiEntity<String> requestDeleteTimeLine(@PathVariable(value = "id") @VDUD final String id){
         timeLineFacade.deleteTimeLine(id);
         return ApiEntity.ok("삭제를 완료하였습니다.");
     }

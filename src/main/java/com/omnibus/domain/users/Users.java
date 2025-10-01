@@ -4,21 +4,30 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import org.hibernate.annotations.BatchSize;
+
+import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.common.converter.GenderTypeConverter;
+import com.omnibus.domain.door.Door;
+import com.omnibus.domain.door.current.CurrentDoorDecoration;
 import com.omnibus.domain.users.constant.Gender;
-import com.omnibus.domain.users.nested.PrimarySetting;
-import com.omnibus.domain.users.nested.Setting;
+import com.omnibus.domain.users.vo.PrimarySetting;
+import com.omnibus.domain.users.vo.Setting;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -37,6 +46,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Getter
+@BatchSize(size = 10)
 @Builder
 public class Users extends BasicTime {
 
@@ -45,13 +55,13 @@ public class Users extends BasicTime {
     @Column(name = "id")
     private UUID id;
 
-    /** 본인인증 CI 해시값 */
-    @Column(name = "ci_hash", unique = true)
-    private String ciHash;
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "door_id", referencedColumnName = "door_id")
+    private Door door;
 
-    /** 본인인증 DI 해시값 */
-    @Column(name = "di_hash", unique = true)
-    private String diHash;
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "assets_id", referencedColumnName = "assets_id")
+    private Assets asset;
 
     /** 사용자 이름 */
     @Column(name = "name")
@@ -71,17 +81,9 @@ public class Users extends BasicTime {
     @Convert(converter = GenderTypeConverter.class) 
     private Gender gender;
 
-    /** 동명이인 사용자 구분 */
+    /** 사용자 고유 코드  */
     @Column(name = "user_code")
     private String userCode;
-
-    /** 공개용 고유 식별자 (예: M8X9K3) */
-    @Column(name = "public_identifier", unique = true)
-    private String publicIdentifier;
-
-    /** 프로필 이미지 URL */
-    @Column(name = "profile_image_url", columnDefinition = "TEXT")
-    private String profileImageUrl;
 
     /** 현재 사용한 총 저장 용량 (byte) */
     @Column(name = "used_storage")
@@ -110,4 +112,17 @@ public class Users extends BasicTime {
     /** 사용자 설정*/
     @Embedded
     private Setting setting;
+
+    public Users setRelationShip(final Door door){
+        this.door = door;
+        door.setUser(this);
+        return this;
+    }
+
+    public Users setRelationShip(final Door door,final CurrentDoorDecoration currentDoorDecoration){
+        this.door = door;
+        door.setRelationShip(currentDoorDecoration);
+        door.setUser(this);
+        return this;
+    }
 }

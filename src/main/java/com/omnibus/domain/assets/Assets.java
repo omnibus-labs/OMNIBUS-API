@@ -2,6 +2,8 @@ package com.omnibus.domain.assets;
 
 import java.util.UUID;
 
+import org.hibernate.annotations.BatchSize;
+
 import com.omnibus.domain.secrets.Secrets;
 import com.omnibus.domain.timeline.TimeLine;
 
@@ -24,10 +26,13 @@ import lombok.NoArgsConstructor;
 @Entity
 @Table(name = "asset", schema = "omnibus")
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Getter
 @Builder
+
+//N+1 방지
+@BatchSize(size = 10)
 public class Assets {
 
     @Id
@@ -47,11 +52,11 @@ public class Assets {
     private String fullUrl;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "timeline_pk", referencedColumnName = "timeline_id", nullable = true)
+    @JoinColumn(name = "timeline_id", referencedColumnName = "timeline_id", nullable = true)
     private TimeLine timeLine;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "secrets_pk", referencedColumnName = "secrets_id", nullable = true)
+    @JoinColumn(name = "secrets_id", referencedColumnName = "secrets_id", nullable = true)
     private Secrets secrets;
 
     public void setRelationShip(final TimeLine timeLine){

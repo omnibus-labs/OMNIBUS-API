@@ -13,12 +13,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.omnibus.config.ResultWatcher;
-import com.omnibus.domain.doorDecoration.Handle;
-import com.omnibus.domain.doorDecoration.Paint;
-import com.omnibus.domain.doorDecoration.Sign;
-import com.omnibus.domain.doorDecoration.mapper.DoorDecorationMapper;
-import com.omnibus.web.rest.door.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.web.rest.door.dto.request.nested.GradientRequest;
+import com.omnibus.domain.door_decoration.Handle;
+import com.omnibus.domain.door_decoration.Paint;
+import com.omnibus.domain.door_decoration.Sign;
+import com.omnibus.domain.door_decoration.mapper.DoorDecorationMapper;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.nested.GradientRequest;
 
 import lombok.extern.slf4j.Slf4j;
 

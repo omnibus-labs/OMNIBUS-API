@@ -8,8 +8,6 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.omnibus.application.advertisement.AdMobRewardVerificationService;
 import com.omnibus.application.assets.AssetsService;
 import com.omnibus.domain.advertisement.Advertisement;
 import com.omnibus.domain.advertisement.mapper.AdvertisementMapper;

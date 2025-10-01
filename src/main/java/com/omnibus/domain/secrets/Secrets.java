@@ -10,7 +10,7 @@ import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.common.converter.SecretsTypeConverter;
 import com.omnibus.domain.secrets.constant.SecretsType;
-import com.omnibus.domain.secrets.nested.Position;
+import com.omnibus.domain.secrets.vo.Position;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -35,8 +35,9 @@ import lombok.Setter;
 
 @Entity
 @Table(name = "secrets", schema = "omnibus")
+
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Getter
 @Setter(AccessLevel.PUBLIC)
