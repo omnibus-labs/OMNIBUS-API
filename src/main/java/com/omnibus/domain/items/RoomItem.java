@@ -46,7 +46,7 @@ public class RoomItem extends BasicTime{
     @Column(name = "z_Index")
     private Integer zIndex;
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
         name = "interior_item_id", referencedColumnName = "interior_item_id",
         columnDefinition = "BINARY(16)",

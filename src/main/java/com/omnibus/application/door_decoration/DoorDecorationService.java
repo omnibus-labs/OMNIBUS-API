@@ -34,20 +34,13 @@ public class DoorDecorationService {
     }
 
     public <T extends DoorDecoration> T findDoorDecoration(final String doorDecorationId, Class<T> classInstance){
-        try{
-            final UUID id = UUID.fromString(doorDecorationId);
-            DoorDecoration doorDecoration = doorDecorationRepository.findById(id)
-                                                                    .orElseThrow(() -> new BadRequestException("등록된 문 꾸미기 아이템이 아닙니다."));
-            if(isRightType(doorDecoration, classInstance)){
-                return classInstance.cast(doorDecoration);
-            }
-
-            throw new BadRequestException("해당 타입의 문 꾸미기 아이템이 아닙니다.");
-            
+        final UUID id = UUID.fromString(doorDecorationId);
+        DoorDecoration doorDecoration = doorDecorationRepository.findById(id)
+                                                                .orElseThrow(() -> new BadRequestException("등록된 문 꾸미기 아이템이 아닙니다."));
+        if(isRightType(doorDecoration, classInstance)){
+            return classInstance.cast(doorDecoration);
         }
-        catch(Exception exception){
-            throw new BadRequestException("올바른 ID값이 아닙니다.");
-        }
+        throw new BadRequestException("해당 타입의 문 꾸미기 아이템이 아닙니다.");
     }
 
 
@@ -107,7 +100,7 @@ public class DoorDecorationService {
             return findDoorDecoration;
         }
         else{
-            throw new InternalServerErrorException("예기치 못한 오류가 발생했어요. [service]");
+            throw new InternalServerErrorException("예기치 못한 오류가 발생했어요.");
         }
     }
 

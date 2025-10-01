@@ -6,18 +6,22 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import com.omnibus.application.door.DoorService;
 import com.omnibus.application.door_decoration.DoorDecorationService;
 import com.omnibus.application.users.UserService;
 import com.omnibus.domain.door.Door;
-import com.omnibus.domain.door.current.CurrentDoorDecoration;
-import com.omnibus.domain.door.current.CurrentSign;
 import com.omnibus.domain.door.vo.CurrentSignSettings;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
+import com.omnibus.domain.door_decoration.current.CurrentDoorDecoration;
+import com.omnibus.domain.door_decoration.current.CurrentSign;
 import com.omnibus.domain.users.Users;
+import com.omnibus.infra.exception.BadRequestException;
+import com.omnibus.web.rest.door.dto.DoorPage;
 import com.omnibus.web.rest.door.dto.nested.request.CurrentSignRequest;
 import com.omnibus.web.rest.door.dto.request.DoorRequest;
 import lombok.RequiredArgsConstructor;
@@ -46,12 +50,18 @@ public class DoorFacade {
         }
     }
 
+    public Page<Door> findDoors(DoorPage doorPage){
+        return doorService.findDoors(doorPage);
+    }
+
     //유저 정보를 찾아서 개인 문을 패치
     //문이 존재하지 않으면 새로 생성 
     public Door patchMyDoor(DoorRequest doorRequest,String userId){
         //문 조회
         Users user = userService.findUser(userId);
-
+        if(Objects.isNull(user.getDoor())){
+            throw new BadRequestException("문이 존재하지 않습니다.");
+        }
         return patchDoor(user.getDoor(),doorRequest);
     }
 
@@ -73,10 +83,8 @@ public class DoorFacade {
                                                                            .door(door)
                                                                            .build();
 
-        door.setRelationShip(currentDoorDecoration);
-        user.setRelationShip(door);
-        userService.updateUser(user);
-        return patchDoor(door, doorRequest);
+        userService.updateUser(user.setRelationShip(door,currentDoorDecoration));
+        return door;
     }
 
     public Door patchDoor(Door door,DoorRequest doorRequest){
@@ -86,9 +94,9 @@ public class DoorFacade {
             Handle handle = doorDecorationService.findDoorDecoration(doorRequest.currentHandleRequest().handleId(), Handle.class);
 
             currentDoorDecoration = currentDoorDecoration.toBuilder()
-                                                             .handle(handle)
-                                                             .currentHandleSettings(doorRequest.currentHandleRequest().toEntity())
-                                                             .build();
+                                                         .handle(handle)
+                                                         .currentHandleSettings(doorRequest.currentHandleRequest().toEntity())
+                                                         .build();
 
         }
 
@@ -108,12 +116,10 @@ public class DoorFacade {
             currentDoorDecoration = currentDoorDecoration.toBuilder()
                                                          .signs(currentSigns)
                                                          .build();
-        
+            
         }
-        
-        door.setRelationShip(currentDoorDecoration);
 
-        return doorService.updateDoor(door);
+        return doorService.updateDoor(door.setRelationShip(currentDoorDecoration));
     }
 
     public List<CurrentSign> findCurrentSigns(final Set<CurrentSignRequest> currentSignRequests, final CurrentDoorDecoration currentDoorDecoration){

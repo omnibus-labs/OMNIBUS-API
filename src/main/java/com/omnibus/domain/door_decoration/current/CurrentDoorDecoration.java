@@ -1,4 +1,4 @@
-package com.omnibus.domain.door.current;
+package com.omnibus.domain.door_decoration.current;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -7,11 +7,8 @@ import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.door.Door;
 import com.omnibus.domain.door.vo.CurrentHandleSettings;
 import com.omnibus.domain.door.vo.CurrentPaintSettings;
-import com.omnibus.domain.door_decoration.DoorDecoration;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
-import com.omnibus.domain.door_decoration.Sign;
-
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -19,7 +16,6 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinColumns;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToMany;
@@ -59,6 +55,7 @@ public class CurrentDoorDecoration {
     private Paint paint;
   
     @OneToMany(mappedBy = "currentDoorDecoration", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 10)
     @Builder.Default
     private List<CurrentSign> signs = new ArrayList<>();
    

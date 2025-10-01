@@ -3,7 +3,7 @@ package com.omnibus.domain.door;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.common.BasicTime;
-import com.omnibus.domain.door.current.CurrentDoorDecoration;
+import com.omnibus.domain.door_decoration.current.CurrentDoorDecoration;
 import com.omnibus.domain.users.Users;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -42,11 +42,11 @@ public class Door extends BasicTime{
 
     //양방향
     @Setter(AccessLevel.PUBLIC)
-    @OneToOne(fetch = FetchType.EAGER, mappedBy = "door")
+    @OneToOne(fetch = FetchType.LAZY, mappedBy = "door")
     private Users user;
 
     //decoration
-    @OneToOne(mappedBy = "door", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @OneToOne(mappedBy = "door", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private CurrentDoorDecoration currentDoorDecoration;
 
     @Column(name = "is_inyeon", columnDefinition = "BOOLEAN DEFAULT FALSE")

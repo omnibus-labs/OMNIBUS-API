@@ -3,10 +3,15 @@ package com.omnibus.application.door;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import com.omnibus.domain.door.Door;
 import com.omnibus.infra.exception.BadRequestException;
 import com.omnibus.infra.repository.DoorRepository;
+import com.omnibus.web.rest.door.constant.DoorSortBy;
+import com.omnibus.web.rest.door.dto.DoorPage;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -32,6 +37,15 @@ public class DoorService {
 
     public List<Door> findDoors(final Collection<String> doorIds){
         return doorRepository.findByIdIn(doorIds.stream().map(arg -> UUID.fromString(arg)).toList());
+    }
+
+    public Page<Door> findDoors(final DoorPage doorPage){
+        if(doorPage.isRandom()){
+            return doorRepository.findAllRandomly(doorPage.getPage());
+        }
+        else{
+            return doorRepository.findAll(doorPage.getPage());
+        }
     }
 
     public Boolean existsDoorForUser(final String userId){

@@ -32,9 +32,9 @@ public final class SignResponse extends DoorDecorationResponse {
                             .price(sign.getPrice())
                             //common
                             .assetUrl(
-                                Objects.isNull(sign.getAssetUrl())?
+                                Objects.isNull(sign.getAsset())?
                                 Optional.empty():
-                                Optional.of(sign.getAssetUrl().getFullUrl())
+                                Optional.of(sign.getAsset().getFullUrl())
                             )
                             .width(sign.getWidth())
                             .aspectRatio(sign.getAspectRatio())
