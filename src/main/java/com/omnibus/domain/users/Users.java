@@ -10,7 +10,7 @@ import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.common.converter.GenderTypeConverter;
 import com.omnibus.domain.door.Door;
-import com.omnibus.domain.door_decoration.current.CurrentDoorDecoration;
+import com.omnibus.domain.door.current.CurrentDoorDecoration;
 import com.omnibus.domain.users.constant.Gender;
 import com.omnibus.domain.users.vo.PrimarySetting;
 import com.omnibus.domain.users.vo.Setting;

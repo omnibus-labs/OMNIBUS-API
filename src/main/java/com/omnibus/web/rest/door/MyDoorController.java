@@ -14,31 +14,35 @@ import com.omnibus.infra.annotation.VDUD;
 import com.omnibus.infra.validator.CrudGroup.Patch;
 import com.omnibus.web.rest.door.dto.request.DoorRequest;
 import com.omnibus.web.rest.door.dto.response.DoorResponse;
+import com.omnibus.web.rest.door.swagger.MyDoorControllerSwagger;
 
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(value = "/mydoor")
-public class MyDoorController {
+public class MyDoorController implements MyDoorControllerSwagger {
 
     private final DoorFacade doorFacade;
 
     //현재 사용자(프로토타입 개발에서만 사용)
     private String TEST_USER_ID= new String("4c206fe1-af3f-4905-9ffa-d69d3f988a60");
 
+    @Override
     @RequestMapping(method = RequestMethod.GET)
     public ApiEntity<DoorResponse> requestFindMyDoor(){
         Door door = doorFacade.findMyDoorOrDefault(TEST_USER_ID.trim());
         return ApiEntity.ok(DoorResponse.of(door));
     }
 
+    @Override
     @RequestMapping(value = "/change-user",method = RequestMethod.GET)
     public ApiEntity<String> requestChangeUser(@RequestParam(value = "userId") @VDUD String userId){
         this.TEST_USER_ID = userId.trim();
         return ApiEntity.ok("변경이 완료되었습니다.");
     }
 
+    @Override
     @RequestMapping(method = RequestMethod.PATCH)
     public ApiEntity<DoorResponse> requestPatchMyDoor(@Validated(Patch.class) @RequestBody DoorRequest doorRequest){
         Door door = doorFacade.patchMyDoor(doorRequest, TEST_USER_ID);
