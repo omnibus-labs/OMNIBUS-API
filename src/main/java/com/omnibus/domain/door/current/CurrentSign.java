@@ -1,7 +1,13 @@
 package com.omnibus.domain.door.current;
 
+import java.util.Objects;
+import org.springframework.data.domain.Persistable;
+import org.springframework.lang.Nullable;
+import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.door.vo.CurrentSignSettings;
 import com.omnibus.domain.door_decoration.Sign;
+import jakarta.persistence.Access;
+import jakarta.persistence.AccessType;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -31,7 +37,8 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor(access =  AccessLevel.PUBLIC)
 @Builder(toBuilder = true)
 @Getter
-public class CurrentSign {
+@Access(AccessType.FIELD)
+public class CurrentSign extends BasicTime implements Persistable<CurrentSignId>{
 
     @EmbeddedId
     private CurrentSignId currentSignId;
@@ -45,7 +52,27 @@ public class CurrentSign {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sign_element_id", referencedColumnName = "door_element_id")
     private Sign sign;
-    
+
     @Embedded
     private CurrentSignSettings currentSignSetting;
+
+    @Override
+    @Nullable
+    public CurrentSignId getId() {
+        return this.currentSignId;
+    }
+
+    @Override
+    public boolean isNew() {
+        return Objects.isNull(super.getCreatedAt());
+    }
+
+    public static CurrentSign of(final Sign sign, final CurrentDoorDecoration currentDoorDecoration,final CurrentSignSettings currentSignSetting){
+        return CurrentSign.builder()
+                          .currentSignId(CurrentSignId.of(currentDoorDecoration, sign))
+                          .sign(sign)
+                          .currentDoorDecoration(currentDoorDecoration)
+                          .currentSignSetting(currentSignSetting)
+                          .build();
+    }
 }

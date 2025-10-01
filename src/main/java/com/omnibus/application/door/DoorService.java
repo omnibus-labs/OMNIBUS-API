@@ -38,12 +38,6 @@ public class DoorService {
         return doorRepository.existsByUserId(UUID.fromString(userId));
     }
 
-    public Door findDoorForUser(final String userId){
-        return doorRepository.findByUserId(UUID.fromString(userId))
-                             .orElseThrow(() -> new BadRequestException("등록된 문이 아닙니다."));
-
-    }
-
     public List<Door> findDoors(){
         return doorRepository.findAll();
     }

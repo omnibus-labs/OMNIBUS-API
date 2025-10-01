@@ -3,6 +3,7 @@ package com.omnibus.application.door_decoration;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -66,9 +67,6 @@ public class DoorDecorationService {
             List<UUID> convertUuids = ids.stream().map(UUID::fromString).toList();
 
             List<DoorDecoration> doorDecorations = doorDecorationRepository.findByIdIn(convertUuids);
-
-            System.out.println("dasf " + doorDecorations.size());
-            System.out.println(classInstance.getSimpleName());
             
             doorDecorations.stream().forEach(doorDecoration -> {
                 if(!isRightType(doorDecoration, classInstance)){
@@ -76,7 +74,7 @@ public class DoorDecorationService {
                 }
             });
 
-            return doorDecorations.stream().map(doorDecoration -> classInstance.cast(doorDecoration)).toList();
+            return doorDecorations.stream().map(doorDecoration -> classInstance.cast(doorDecoration)).collect(Collectors.toList());
         }
         catch(Exception exception){
             throw new BadRequestException("올바른 ID값이 아닙니다.");
@@ -129,18 +127,8 @@ public class DoorDecorationService {
         DoorDecoration doorDecoration = findDoorDecoration(id);
         doorDecorationRepository.delete(doorDecoration);
     }
-    
+
     private boolean isRightType(DoorDecoration doorDecoration, Class<? extends DoorDecoration> classInstance){
-        if(classInstance.getSimpleName().equalsIgnoreCase("paint") && doorDecoration.getDoorElementType().equalsIgnoreCase("paint")){
-            return true;
-        }
-        else if(classInstance.getSimpleName().equalsIgnoreCase("handle") && doorDecoration.getDoorElementType().equalsIgnoreCase("handle")){
-            return true;
-        }
-        else if(classInstance.getSimpleName().equalsIgnoreCase("sign") && doorDecoration.getDoorElementType().equalsIgnoreCase("sign")){
-            return true;
-        }
-        
-        return false;
+        return classInstance.isInstance(doorDecoration);
     }
 }
