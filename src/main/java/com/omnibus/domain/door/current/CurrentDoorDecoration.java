@@ -7,8 +7,10 @@ import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.door.Door;
 import com.omnibus.domain.door.vo.CurrentHandleSettings;
 import com.omnibus.domain.door.vo.CurrentPaintSettings;
+import com.omnibus.domain.door_decoration.DoorDecoration;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
+import com.omnibus.domain.door_decoration.Sign;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -65,7 +67,7 @@ public class CurrentDoorDecoration {
     
     @Embedded
     private CurrentHandleSettings currentHandleSettings;
-
+    
     public static CurrentDoorDecoration of(Handle handle, Door door, CurrentHandleSettings currentHandleSettings){
         return CurrentDoorDecoration.builder()
                                     .handle(handle)

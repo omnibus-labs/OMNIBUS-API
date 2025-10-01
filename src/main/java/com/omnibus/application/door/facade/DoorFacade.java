@@ -42,7 +42,7 @@ public class DoorFacade {
             return createDoor(DoorRequest.toDefault(userId), user);
         }
         else{
-            return findDoorForUser(userId);
+            return user.getDoor();
         }
     }
 
@@ -50,19 +50,15 @@ public class DoorFacade {
     //문이 존재하지 않으면 새로 생성 
     public Door patchMyDoor(DoorRequest doorRequest,String userId){
         //문 조회
-        Door door = doorService.findDoorForUser(userId);
-        
-        return patchDoor(door,doorRequest);
+        Users user = userService.findUser(userId);
+
+        return patchDoor(user.getDoor(),doorRequest);
     }
 
     public Door findDoor(final String doorId){
         return doorService.findDoor(doorId);
     }
 
-
-    public Door findDoorForUser(final String userId){
-        return doorService.findDoorForUser(userId);
-    }
 
     public List<Door> findDoors(){
         return doorService.findDoors(); 
@@ -73,6 +69,11 @@ public class DoorFacade {
                         .user(user)
                         .build();
 
+        CurrentDoorDecoration currentDoorDecoration = CurrentDoorDecoration.builder()
+                                                                           .door(door)
+                                                                           .build();
+
+        door.setRelationShip(currentDoorDecoration);
         user.setRelationShip(door);
         userService.updateUser(user);
         return patchDoor(door, doorRequest);
@@ -83,56 +84,35 @@ public class DoorFacade {
 
         if(doorRequest.existsCurrentHandle()){
             Handle handle = doorDecorationService.findDoorDecoration(doorRequest.currentHandleRequest().handleId(), Handle.class);
-            
-            if(Objects.isNull(currentDoorDecoration)){
-                currentDoorDecoration = CurrentDoorDecoration.of(handle, door, doorRequest.currentHandleRequest().toEntity());
-            }
-            else{
-                currentDoorDecoration = currentDoorDecoration.toBuilder()
+
+            currentDoorDecoration = currentDoorDecoration.toBuilder()
                                                              .handle(handle)
                                                              .currentHandleSettings(doorRequest.currentHandleRequest().toEntity())
                                                              .build();
-            }
-            door.setRelationShip(currentDoorDecoration);
+
         }
 
         if(doorRequest.existsCurrentPaint()){
             Paint paint = doorDecorationService.findDoorDecoration(doorRequest.currentPaintRequest().paintId(), Paint.class);
-            
-            if(Objects.isNull(currentDoorDecoration)){
-                currentDoorDecoration = CurrentDoorDecoration.builder()
-                                                             .paint(paint)
-                                                             .currentPaintSettings(doorRequest.currentPaintRequest().toEntity())
-                                                             .door(door)
-                                                             .build();
-            }
-            else{
-                currentDoorDecoration = currentDoorDecoration.toBuilder()
-                                                             .paint(paint)
-                                                             .currentPaintSettings(doorRequest.currentPaintRequest().toEntity())
-                                                             .build();
-            }
-
-            door.setRelationShip(currentDoorDecoration);
+ 
+            currentDoorDecoration = currentDoorDecoration.toBuilder()
+                                                         .paint(paint)
+                                                         .currentPaintSettings(doorRequest.currentPaintRequest().toEntity())
+                                                         .build();
         }
 
         if(doorRequest.existsCurrentSignRequest()){
-            if(Objects.isNull(currentDoorDecoration)){
-                currentDoorDecoration = CurrentDoorDecoration.builder()
-                                                             .signs(findCurrentSigns(doorRequest.currentSignRequest(), currentDoorDecoration))
-                                                             .door(door)
-                                                             .build();
 
-            }
-            else{
-                currentDoorDecoration = currentDoorDecoration.toBuilder()
-                                                             .signs(findCurrentSigns(doorRequest.currentSignRequest(), currentDoorDecoration))
-                                                             .build();
-            }
+            List<CurrentSign> currentSigns = findCurrentSigns(doorRequest.currentSignRequest(), currentDoorDecoration);
 
-            door.setRelationShip(currentDoorDecoration);              
+            currentDoorDecoration = currentDoorDecoration.toBuilder()
+                                                         .signs(currentSigns)
+                                                         .build();
+        
         }
         
+        door.setRelationShip(currentDoorDecoration);
+
         return doorService.updateDoor(door);
     }
 
@@ -142,17 +122,10 @@ public class DoorFacade {
                                                                             currentSignRequest -> UUID.fromString(currentSignRequest.signId()),
                                                                             currentSignRequest -> currentSignRequest.toEntity()));
 
-        System.out.println("dasf " + currentSigns.size());
-        List<Sign> findSigns = doorDecorationService.findDoorDecorations(currentSignRequests.stream().map(currentSignRequest -> currentSignRequest.signId()).toList(), Sign.class);
-
+        List<Sign> findSigns = doorDecorationService.findDoorDecorations(currentSignRequests.stream().map(currentSignRequest -> currentSignRequest.signId()).collect(Collectors.toList()), Sign.class);
 
         return findSigns.stream()
-                        .map(findSign -> CurrentSign.builder()
-                                                    .sign(findSign)
-                                                    .currentDoorDecoration(currentDoorDecoration)
-                                                    .currentSignSetting(currentSigns.get(findSign.getId()))
-                                                    .build()
-                            )
-                        .toList();
+                        .map(findSign -> CurrentSign.of(findSign, currentDoorDecoration, currentSigns.get(findSign.getId())))
+                        .collect(Collectors.toList());
     }
 }

@@ -1,5 +1,6 @@
 package com.omnibus.web.rest.door.dto.response;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -51,7 +52,11 @@ public final class DoorResponse {
                                  Objects.nonNull(door.getCurrentDoorDecoration()) && Objects.nonNull(door.getCurrentDoorDecoration().getCurrentHandleSettings())?   
                                  CurrentDecorationResponse.of(door.getCurrentDoorDecoration().getHandle(), door.getCurrentDoorDecoration().getCurrentHandleSettings()
                                  ): null)
-                                 .currentSigns(CurrentDecorationResponse.of(door.getCurrentDoorDecoration().getSigns()))
+                                 .currentSigns(
+                                    Objects.nonNull(door.getCurrentDoorDecoration()) && Objects.nonNull(door.getCurrentDoorDecoration().getSigns())?
+                                    CurrentDecorationResponse.of(door.getCurrentDoorDecoration().getSigns()):
+                                    Collections.emptyList()
+                                    )
                                  .build();
     }
 }
