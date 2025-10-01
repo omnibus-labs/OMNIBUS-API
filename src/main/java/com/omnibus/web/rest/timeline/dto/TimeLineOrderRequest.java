@@ -12,7 +12,8 @@ import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.omnibus.domain.annotation.ExistTimeLines;
+import com.omnibus.infra.annotation.ExistTimeLines;
+import com.omnibus.infra.annotation.VDUD;
 import com.omnibus.infra.validator.CrudGroup.Create;
 import com.omnibus.infra.validator.CrudGroup.Update;
 
@@ -36,6 +37,7 @@ public record TimeLineOrderRequest(
     @ExistTimeLines(message = "값이 단일이거나, 해당 ID가 존재하지 않습니다", groups = Update.class)
     @NotEmpty(message = "값이 빈 값입니다.", groups = Update.class)
     @NotNull(message = "값이 포함되어야 합니다.", groups = Update.class)
+    @VDUD
     Set<String> orderedTimeLineIds
 ) {
     

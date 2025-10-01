@@ -10,13 +10,13 @@ import org.springframework.stereotype.Component;
 import com.omnibus.application.assets.AssetsService;
 import com.omnibus.application.door_decoration.DoorDecorationService;
 import com.omnibus.domain.assets.Assets;
-import com.omnibus.domain.doorDecoration.DoorDecoration;
-import com.omnibus.domain.doorDecoration.Handle;
-import com.omnibus.domain.doorDecoration.Sign;
+import com.omnibus.domain.door_decoration.DoorDecoration;
+import com.omnibus.domain.door_decoration.Handle;
+import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.infra.exception.InternalServerErrorException;
-import com.omnibus.web.rest.door.dto.DecorationAssets;
-import com.omnibus.web.rest.door.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.web.rest.door.dto.request.DoorDecorationRequest;
+import com.omnibus.web.rest.door_decoration.dto.DecorationAssets;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationRequest;
 
 import lombok.RequiredArgsConstructor;
 
@@ -72,7 +72,7 @@ public class DoorDecorationFacade {
             handle.setVariants(variants);
         }
         else if(Objects.nonNull(doorDecorationRequest.getSignAssetsId()) && doorDecoration instanceof Sign sign){
-            sign.setAssetUrl(assetsService.findAssets(doorDecorationRequest.getSignAssetsId()));
+            sign.setAsset(assetsService.findAssets(doorDecorationRequest.getSignAssetsId()));
         }
 
         return doorDecoration;

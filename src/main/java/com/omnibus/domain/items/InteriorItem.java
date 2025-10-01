@@ -51,7 +51,7 @@ public class InteriorItem extends BasicTime{
 
     private Integer price;
 
-    @OneToMany(fetch = FetchType.EAGER, mappedBy = "interiorItem", cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "interiorItem", cascade = CascadeType.ALL)
     private final List<RoomItem> roomItems = new ArrayList<RoomItem>();
 
     public InteriorItem update(final InteriorItemRequest interiorItemRequest){

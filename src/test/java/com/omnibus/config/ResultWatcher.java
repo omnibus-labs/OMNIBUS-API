@@ -6,7 +6,6 @@ import org.junit.jupiter.api.extension.TestWatcher;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-
 public class ResultWatcher implements TestWatcher{
 
     /**

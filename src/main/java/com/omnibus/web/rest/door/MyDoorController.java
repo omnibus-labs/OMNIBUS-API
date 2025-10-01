@@ -1,45 +1,53 @@
 package com.omnibus.web.rest.door;
 
-import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.omnibus.application.door.MyDoorService;
+import com.omnibus.application.door.facade.DoorFacade;
 import com.omnibus.core.dto.ApiEntity;
-import com.omnibus.web.rest.door.dto.MyDoorResponse;
+import com.omnibus.domain.door.Door;
+import com.omnibus.infra.annotation.VDUD;
+import com.omnibus.infra.validator.CrudGroup.Patch;
+import com.omnibus.web.rest.door.dto.request.DoorRequest;
+import com.omnibus.web.rest.door.dto.response.DoorResponse;
 import com.omnibus.web.rest.door.swagger.MyDoorControllerSwagger;
 
 import lombok.RequiredArgsConstructor;
 
-/**
- * 내 문(My Door) 관련 API 컨트롤러
- * 내 문 정보 조회를 담당
- */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping
+@RequestMapping(value = "/mydoor")
 public class MyDoorController implements MyDoorControllerSwagger {
-    
-    private final MyDoorService myDoorService;
-    
-    /**
-     * 내 문(My Door) 정보 조회
-     * 현재 로그인한 사용자의 문에 대한 모든 정보를 조회
-     * 
-     * @return 내 문 정보
-     */
+
+    private final DoorFacade doorFacade;
+
+    //현재 사용자(프로토타입 개발에서만 사용)
+    private String TEST_USER_ID= new String("4c206fe1-af3f-4905-9ffa-d69d3f988a60");
+
     @Override
-    @GetMapping("/mydoor")
-    public ApiEntity<MyDoorResponse> getMyDoor() {
-        
-        // TODO: SecurityContextHolder에서 현재 로그인한 사용자 ID 추출
-        // String currentUserId = SecurityContextHolder.getContext().getAuthentication().getName();
-        
-        // 임시: 첫 번째 사용자의 문 조회 (테스트용)
-        // 실제로는 토큰에서 추출한 사용자 ID를 사용해야 함
-        String tempUserId = "TEMP_USER_FOR_TESTING"; // 실제 구현 시 토큰에서 추출
-        
-        MyDoorResponse response = myDoorService.getMyDoor(tempUserId);
-        return ApiEntity.ok(response);
+    @RequestMapping(method = RequestMethod.GET)
+    public ApiEntity<DoorResponse> requestFindMyDoor(){
+        Door door = doorFacade.findMyDoorOrDefault(TEST_USER_ID.trim());
+        return ApiEntity.ok(DoorResponse.of(door));
     }
+
+    @Override
+    @RequestMapping(value = "/change-user",method = RequestMethod.GET)
+    public ApiEntity<String> requestChangeUser(@RequestParam(value = "userId") @VDUD String userId){
+        this.TEST_USER_ID = userId.trim();
+        return ApiEntity.ok("변경이 완료되었습니다.");
+    }
+
+    @Override
+    @RequestMapping(method = RequestMethod.PATCH)
+    public ApiEntity<DoorResponse> requestPatchMyDoor(@Validated(Patch.class) @RequestBody DoorRequest doorRequest){
+        Door door = doorFacade.patchMyDoor(doorRequest, TEST_USER_ID);
+        return ApiEntity.ok(DoorResponse.of(door));
+    }
+
+
 }

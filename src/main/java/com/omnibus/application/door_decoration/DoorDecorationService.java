@@ -1,20 +1,22 @@
 package com.omnibus.application.door_decoration;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
-import com.omnibus.domain.doorDecoration.DoorDecoration;
-import com.omnibus.domain.doorDecoration.Handle;
-import com.omnibus.domain.doorDecoration.Paint;
-import com.omnibus.domain.doorDecoration.Sign;
-import com.omnibus.domain.doorDecoration.mapper.DoorDecorationMapper;
+import com.omnibus.domain.door_decoration.DoorDecoration;
+import com.omnibus.domain.door_decoration.Handle;
+import com.omnibus.domain.door_decoration.Paint;
+import com.omnibus.domain.door_decoration.Sign;
+import com.omnibus.domain.door_decoration.mapper.DoorDecorationMapper;
 import com.omnibus.infra.exception.BadRequestException;
 import com.omnibus.infra.exception.InternalServerErrorException;
 import com.omnibus.infra.repository.DoorDecorationRepository;
-import com.omnibus.web.rest.door.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.web.rest.door.dto.request.DoorDecorationRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationRequest;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -31,10 +33,52 @@ public class DoorDecorationService {
         return doorDecorationRepository.findAll();
     }
 
+    public <T extends DoorDecoration> T findDoorDecoration(final String doorDecorationId, Class<T> classInstance){
+        final UUID id = UUID.fromString(doorDecorationId);
+        DoorDecoration doorDecoration = doorDecorationRepository.findById(id)
+                                                                .orElseThrow(() -> new BadRequestException("등록된 문 꾸미기 아이템이 아닙니다."));
+        if(isRightType(doorDecoration, classInstance)){
+            return classInstance.cast(doorDecoration);
+        }
+        throw new BadRequestException("해당 타입의 문 꾸미기 아이템이 아닙니다.");
+    }
+
+
     public DoorDecoration findDoorDecoration(final String doorDecorationId){
         try{
             return doorDecorationRepository.findById(UUID.fromString(doorDecorationId))
                                            .orElseThrow(() -> new BadRequestException("등록된 문 꾸미기 아이템이 아닙니다."));
+        }
+        catch(Exception exception){
+            throw new BadRequestException("올바른 ID값이 아닙니다.");
+        }
+    }
+
+    
+    public <T extends DoorDecoration> List<T> findDoorDecorations(final Collection<String> ids, Class<T> classInstance){
+        try{
+            List<UUID> convertUuids = ids.stream().map(UUID::fromString).toList();
+
+            List<DoorDecoration> doorDecorations = doorDecorationRepository.findByIdIn(convertUuids);
+            
+            doorDecorations.stream().forEach(doorDecoration -> {
+                if(!isRightType(doorDecoration, classInstance)){
+                    throw new BadRequestException("해당 타입의 문 꾸미기 아이템이 아닙니다.");
+                }
+            });
+
+            return doorDecorations.stream().map(doorDecoration -> classInstance.cast(doorDecoration)).collect(Collectors.toList());
+        }
+        catch(Exception exception){
+            throw new BadRequestException("올바른 ID값이 아닙니다.");
+        }
+    }
+
+    public List<DoorDecoration> findDoorDecorations(final Collection<String> ids){
+        try{
+            List<UUID> convertUuids = ids.stream().map(UUID::fromString).toList();
+
+            return doorDecorationRepository.findByIdIn(convertUuids);
         }
         catch(Exception exception){
             throw new BadRequestException("올바른 ID값이 아닙니다.");
@@ -56,7 +100,7 @@ public class DoorDecorationService {
             return findDoorDecoration;
         }
         else{
-            throw new InternalServerErrorException("예기치 못한 오류가 발생했어요. [service]");
+            throw new InternalServerErrorException("예기치 못한 오류가 발생했어요.");
         }
     }
 
@@ -76,5 +120,8 @@ public class DoorDecorationService {
         DoorDecoration doorDecoration = findDoorDecoration(id);
         doorDecorationRepository.delete(doorDecoration);
     }
-    
+
+    private boolean isRightType(DoorDecoration doorDecoration, Class<? extends DoorDecoration> classInstance){
+        return classInstance.isInstance(doorDecoration);
+    }
 }
