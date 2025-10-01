@@ -4,10 +4,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import org.hibernate.annotations.BatchSize;
+
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.common.converter.GenderTypeConverter;
 import com.omnibus.domain.door.Door;
+import com.omnibus.domain.door_decoration.current.CurrentDoorDecoration;
 import com.omnibus.domain.users.constant.Gender;
 import com.omnibus.domain.users.vo.PrimarySetting;
 import com.omnibus.domain.users.vo.Setting;
@@ -43,6 +46,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Getter
+@BatchSize(size = 10)
 @Builder
 public class Users extends BasicTime {
 
@@ -51,11 +55,11 @@ public class Users extends BasicTime {
     @Column(name = "id")
     private UUID id;
 
-    @OneToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "door_id", referencedColumnName = "door_id")
     private Door door;
 
-    @OneToOne(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "assets_id", referencedColumnName = "assets_id")
     private Assets asset;
 
@@ -111,6 +115,13 @@ public class Users extends BasicTime {
 
     public Users setRelationShip(final Door door){
         this.door = door;
+        door.setUser(this);
+        return this;
+    }
+
+    public Users setRelationShip(final Door door,final CurrentDoorDecoration currentDoorDecoration){
+        this.door = door;
+        door.setRelationShip(currentDoorDecoration);
         door.setUser(this);
         return this;
     }

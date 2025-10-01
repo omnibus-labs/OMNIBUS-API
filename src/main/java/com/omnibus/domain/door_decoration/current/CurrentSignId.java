@@ -1,4 +1,4 @@
-package com.omnibus.domain.door.current;
+package com.omnibus.domain.door_decoration.current;
 
 import java.io.Serializable;
 import java.util.UUID;

@@ -32,7 +32,7 @@ public interface DoorDecorationMapper {
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "image", ignore = true)
-    @Mapping(target = "assetUrl", ignore = true)
+    @Mapping(target = "asset", ignore = true)
     void signPatchMap(@MappingTarget Sign sign, DoorDecorationPatchRequest DoorDecorationRequest); 
 
     Gradient map(GradientRequest gradientRequest);

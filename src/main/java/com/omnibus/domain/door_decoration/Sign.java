@@ -23,9 +23,9 @@ import lombok.experimental.SuperBuilder;
 @DiscriminatorValue(value = "sign")
 public class Sign extends DoorDecoration{
 
-    @ManyToOne(fetch = FetchType.EAGER)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sign_assets_id", nullable = true, referencedColumnName = "assets_id")
-    private Assets assetUrl;
+    private Assets asset;
 
     private Double width;
 

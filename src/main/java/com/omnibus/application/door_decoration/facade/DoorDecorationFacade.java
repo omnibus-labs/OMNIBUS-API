@@ -72,7 +72,7 @@ public class DoorDecorationFacade {
             handle.setVariants(variants);
         }
         else if(Objects.nonNull(doorDecorationRequest.getSignAssetsId()) && doorDecoration instanceof Sign sign){
-            sign.setAssetUrl(assetsService.findAssets(doorDecorationRequest.getSignAssetsId()));
+            sign.setAsset(assetsService.findAssets(doorDecorationRequest.getSignAssetsId()));
         }
 
         return doorDecoration;
