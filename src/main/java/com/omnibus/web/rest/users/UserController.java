@@ -22,6 +22,7 @@ public class UserController implements UserControllerSwagger{
 
     private final UserService userService; 
 
+    @Override
     @RequestMapping(method = RequestMethod.GET)
     public ApiEntity<List<UserResponse>> findUsers(){
         return ApiEntity.ok(
@@ -31,12 +32,13 @@ public class UserController implements UserControllerSwagger{
                            .toList());
     }
 
+    @Override
     @RequestMapping(value = "/{userId}", method = RequestMethod.GET)
     public ApiEntity<UserResponse> findUser(@PathVariable("userId") @VDUD String userId){
         return ApiEntity.ok(UserResponse.of(userService.findUser(userId)));
     }
 
-
+    @Override
     @RequestMapping(value = "dummy", method = RequestMethod.GET)
     public ApiEntity<UserResponse> createDummyUser(){
         return ApiEntity.ok(UserResponse.of(userService.createDummyUser()));
