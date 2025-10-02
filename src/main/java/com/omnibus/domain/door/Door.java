@@ -4,6 +4,7 @@ import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.door.current.CurrentDoorDecoration;
+import com.omnibus.domain.postits.Postits;
 import com.omnibus.domain.users.Users;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -45,6 +46,11 @@ public class Door extends BasicTime{
     @OneToOne(fetch = FetchType.LAZY, mappedBy = "door")
     private Users user;
 
+    //양방향
+    @Setter(AccessLevel.PUBLIC)
+    @OneToOne(fetch = FetchType.LAZY, mappedBy = "postits_id", cascade = CascadeType.ALL)
+    private Postits postits;
+    
     //decoration
     @OneToOne(mappedBy = "door", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private CurrentDoorDecoration currentDoorDecoration;
