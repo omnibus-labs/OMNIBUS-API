@@ -2,6 +2,7 @@ package com.omnibus.infra.repository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -17,6 +18,8 @@ public interface DoorRepository extends JpaRepository<Door, UUID>{
     
     Boolean existsByUserId(final UUID id);
 
+    Optional<Door> findByUserId(final UUID userId);
+    
     @Query(
         value = 
         """
