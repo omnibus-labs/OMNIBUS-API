@@ -33,9 +33,9 @@ public class DoorController implements DoorControllerSwagger{
     @Override
     @RequestMapping(value = "/by-user/{id}",method = RequestMethod.GET)
     public ApiEntity<DoorResponse> requestFindDoorForUser(@PathVariable(value = "id") @VDUD String userId){
-        return ApiEntity.ok(DoorResponse.of(doorFacade.findDoor(userId)));
+        return ApiEntity.ok(DoorResponse.of(doorFacade.findDoorForUser(userId)));
     }
-    
+
     @Override
     @RequestMapping(value = "/universe", method=RequestMethod.GET)
     public ApiEntity<PageDoorResponse> requestFindDoors(
