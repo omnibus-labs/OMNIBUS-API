@@ -1,5 +1,7 @@
 package com.omnibus.domain.door;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.common.BasicTime;
@@ -13,6 +15,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -48,8 +51,9 @@ public class Door extends BasicTime{
 
     //양방향
     @Setter(AccessLevel.PUBLIC)
-    @OneToOne(fetch = FetchType.LAZY, mappedBy = "postits_id", cascade = CascadeType.ALL)
-    private Postits postits;
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "door", cascade = CascadeType.ALL)
+    @Builder.Default
+    private List<Postits> postits = new ArrayList<Postits>();
     
     //decoration
     @OneToOne(mappedBy = "door", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
