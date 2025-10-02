@@ -3,6 +3,7 @@ package com.omnibus.web.rest.door.dto.response;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.omnibus.domain.door.Door;
@@ -17,6 +18,9 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 public final class DoorResponse {
+
+    private final UUID nodeId;
+
     private final String userName;
 
     private final String userCode;
@@ -40,6 +44,7 @@ public final class DoorResponse {
     public static DoorResponse of(final Door door){
 
             return DoorResponse.builder()
+                                 .nodeId(door.getId())
                                  .userName(door.getUser().getName())
                                  .userCode(door.getUser().getUserCode())
                                  .isInyeon(door.getIsInyeon())
