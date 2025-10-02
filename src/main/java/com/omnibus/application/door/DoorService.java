@@ -40,10 +40,6 @@ public class DoorService {
                              .orElseThrow(() -> new BadRequestException("등록된 문이 아닙니다."));
     }
 
-    public List<Door> findDoors(final Collection<String> doorIds){
-        return doorRepository.findByIdIn(doorIds.stream().map(arg -> UUID.fromString(arg)).toList());
-    }
-
     public Page<Door> findDoors(final DoorPage doorPage){
         if(doorPage.isRandom()){
             return doorRepository.findAllRandomly(doorPage.getPage());
