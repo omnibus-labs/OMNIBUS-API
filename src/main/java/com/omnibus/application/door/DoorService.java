@@ -37,12 +37,7 @@ public class DoorService {
     }
 
     public Page<Door> findDoors(final DoorPage doorPage){
-        if(doorPage.isRandom()){
-            return doorRepository.findAllRandomly(doorPage.getPage());
-        }
-        else{
-            return doorRepository.findAll(doorPage.getPage());
-        }
+        return doorRepository.findAll(doorPage.getPage(), doorPage.sort());
     }
 
     public Boolean existsDoorForUser(final String userId){

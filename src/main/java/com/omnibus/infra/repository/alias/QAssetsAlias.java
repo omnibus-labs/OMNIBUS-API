@@ -1,0 +1,10 @@
+package com.omnibus.infra.repository.alias;
+
+import com.omnibus.domain.assets.QAssets;
+
+public class QAssetsAlias {
+    public static QAssets qPaintImage = new QAssets("paintImage");
+    public static QAssets qHandleImage = new QAssets("haintImage");
+    public static QAssets qSignImage = new QAssets("saintImage");
+    public static QAssets qSignAsset = new QAssets("signAsset");
+}

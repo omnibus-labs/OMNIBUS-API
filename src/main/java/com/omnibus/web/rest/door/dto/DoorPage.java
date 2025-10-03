@@ -20,9 +20,6 @@ public record DoorPage(int page, int size, DoorSortBy sort) {
                        .build();
     }
 
-    public boolean isRandom(){
-        return this.sort == DoorSortBy.RANDOM;
-    }
     public Pageable getPage(){
         switch(sort){
             case LASTED:
