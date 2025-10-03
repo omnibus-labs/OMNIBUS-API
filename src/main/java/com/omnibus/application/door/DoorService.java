@@ -37,7 +37,7 @@ public class DoorService {
     }
 
     public Page<Door> findDoors(final DoorPage doorPage){
-        return doorRepository.findAll(doorPage.getPage(), doorPage.sort());
+        return doorRepository.findPagingAll(doorPage.getPage(), doorPage.sort());
     }
 
     public Boolean existsDoorForUser(final String userId){
