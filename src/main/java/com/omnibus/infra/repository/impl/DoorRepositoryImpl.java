@@ -7,9 +7,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
-
 import com.omnibus.domain.door.Door;
-import com.omnibus.infra.repository.custom.DoorQueryDslRepository;
+import com.omnibus.infra.repository.custom.DoorRepositoryQueryDsl;
 import com.omnibus.web.rest.door.constant.DoorSortBy;
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.dsl.Expressions;
@@ -30,13 +29,14 @@ import static com.omnibus.infra.repository.alias.QAssetsAlias.*;
 
 @Repository
 @RequiredArgsConstructor
-public class DoorQueryDslRepositoryImpl implements DoorQueryDslRepository{
+public class DoorRepositoryImpl implements DoorRepositoryQueryDsl{
 
     private final JPAQueryFactory jpaQueryFactory;
 
-    public Page<Door> findAll(Pageable pageable, DoorSortBy doorSortBy) {
+    @Override
+    public Page<Door> findPagingAll(Pageable pageable, DoorSortBy doorSortBy) {
         List<UUID> doorIds = getDoorIds(pageable);
-        
+
         JPAQuery<Door> query = getDefaultQuery(doorIds);
 
         switch (doorSortBy) {
@@ -58,25 +58,25 @@ public class DoorQueryDslRepositoryImpl implements DoorQueryDslRepository{
 
     private JPAQuery<Door> getDefaultQuery(List<UUID> doorIds){
         return jpaQueryFactory.selectFrom(door)
-                              .leftJoin(door.user ,users).fetchJoin()
-                              .leftJoin(door.currentDoorDecoration, currentDoorDecoration).fetchJoin()
-                              .leftJoin(currentDoorDecoration.paint, paint).fetchJoin()
-                              .leftJoin(currentDoorDecoration.handle, handle).fetchJoin()
-                              .leftJoin(currentDoorDecoration.signs, currentSign).fetchJoin()
-                              .leftJoin(currentSign.sign, sign).fetchJoin()
-                              .leftJoin(paint.image, qPaintImage).fetchJoin()
-                              .leftJoin(handle.image, qHandleImage).fetchJoin()
-                              .leftJoin(sign.image, qSignImage).fetchJoin()
-                              .leftJoin(sign.asset, qSignAsset).fetchJoin()
-                              .where(door.id.in(doorIds));
+                                .leftJoin(door.user ,users).fetchJoin()
+                                .leftJoin(door.currentDoorDecoration, currentDoorDecoration).fetchJoin()
+                                .leftJoin(currentDoorDecoration.paint, paint).fetchJoin()
+                                .leftJoin(currentDoorDecoration.handle, handle).fetchJoin()
+                                .leftJoin(currentDoorDecoration.signs, currentSign).fetchJoin()
+                                .leftJoin(currentSign.sign, sign).fetchJoin()
+                                .leftJoin(paint.image, qPaintImage).fetchJoin()
+                                .leftJoin(handle.image, qHandleImage).fetchJoin()
+                                .leftJoin(sign.image, qSignImage).fetchJoin()
+                                .leftJoin(sign.asset, qSignAsset).fetchJoin()
+                                .where(door.id.in(doorIds));
     }
 
     private List<UUID> getDoorIds(Pageable pageable){
         return jpaQueryFactory.select(door.id)
-                              .from(door)
-                              .offset(pageable.getOffset())
-                              .limit(pageable.getPageSize())
-                              .fetch();
+                                .from(door)
+                                .offset(pageable.getOffset())
+                                .limit(pageable.getPageSize())
+                                .fetch();
     }
 
 

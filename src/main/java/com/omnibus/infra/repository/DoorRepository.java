@@ -6,9 +6,9 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.omnibus.domain.door.Door;
-import com.omnibus.infra.repository.custom.DoorQueryDslRepository;
+import com.omnibus.infra.repository.custom.DoorRepositoryQueryDsl;
 
-public interface DoorRepository extends JpaRepository<Door, UUID>, DoorQueryDslRepository{
+public interface DoorRepository extends JpaRepository<Door, UUID>, DoorRepositoryQueryDsl{
 
     Boolean existsByUserId(final UUID id);
     
