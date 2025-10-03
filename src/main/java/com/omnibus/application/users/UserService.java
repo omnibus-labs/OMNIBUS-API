@@ -1,13 +1,12 @@
 package com.omnibus.application.users;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import com.omnibus.core.users.UsersUtil;
-import com.omnibus.domain.door.Door;
 import com.omnibus.domain.users.Users;
 import com.omnibus.infra.exception.BadRequestException;
 import com.omnibus.infra.repository.UserRepository;
@@ -26,13 +25,20 @@ public class UserService {
         return userRepository.save(UsersUtil.createDummyUser());
     }
 
-    public List<Users> findUsers(){
-        return userRepository.findAll();
-    }
-
     @Transactional
     public Users updateUser(final Users user){
         return userRepository.save(user);
+    }
+
+    public List<Users> findUsers(final String userId, Pageable pageable){
+        ArrayList<Users> users = new ArrayList<>();
+        users.add(findUser(userId));
+        users.addAll(userRepository.findAllByIdNot(UUID.fromString(userId), pageable).getContent());
+        return users;
+    }
+
+    public List<Users> findUsers(){
+        return userRepository.findAll();
     }
 
     public Users findUser(final String userId){
@@ -43,13 +49,6 @@ public class UserService {
             exception.printStackTrace();
             throw new BadRequestException("올바른 ID 형식이 아닙니다.");
         }
-    }
-
-    @Transactional
-    public Users setRelationShip(final Users users, final Door door){
-        users.setRelationShip(door);
-        updateUser(users);
-        return users;
     }
    
 
