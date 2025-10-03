@@ -1,18 +1,21 @@
 package com.omnibus.infra.repository;
 
-
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import com.omnibus.domain.users.Users;
 
-
 public interface UserRepository extends JpaRepository<Users, UUID> {
 
+    Page<Users> findAllByIdNot(UUID id, Pageable pageable);
+
     @Override
-    @Query(value = 
+    @Query(
+        value = 
             """
             select u 
             from Users u
@@ -31,4 +34,5 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             """
     )
     Optional<Users> findById(UUID id);
+
 }

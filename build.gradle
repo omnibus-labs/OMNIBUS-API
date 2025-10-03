@@ -7,6 +7,14 @@ plugins {
 group = 'com.omnibus'
 version = '0.0.1-SNAPSHOT'
 
+sourceSets {
+    main {
+        java {
+            srcDirs += "$buildDir/generated/sources/annotationProcessor/java/main"
+        }
+    }
+}
+
 java {
 	toolchain {
 		languageVersion = JavaLanguageVersion.of(17)
@@ -17,6 +25,8 @@ configurations {
 	compileOnly {
 		extendsFrom annotationProcessor
 	}
+
+	querydsl.extendsFrom compileClasspath
 }
 
 repositories {
@@ -54,6 +64,14 @@ dependencies {
 	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
 	testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
 
+	// QueryDsl
+	implementation 'com.querydsl:querydsl-jpa:5.0.0:jakarta'
+
+    // QueryDSL APT (Jakarta)
+    annotationProcessor 'com.querydsl:querydsl-apt:5.0.0:jakarta'
+    annotationProcessor 'jakarta.annotation:jakarta.annotation-api'
+    annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
+
 	// tika
 	implementation 'org.apache.tika:tika-core:3.2.2'
 }
@@ -61,3 +79,4 @@ dependencies {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+

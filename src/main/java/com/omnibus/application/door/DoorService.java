@@ -1,17 +1,13 @@
 package com.omnibus.application.door;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import com.omnibus.domain.door.Door;
 import com.omnibus.infra.exception.BadRequestException;
 import com.omnibus.infra.repository.DoorRepository;
-import com.omnibus.web.rest.door.constant.DoorSortBy;
 import com.omnibus.web.rest.door.dto.DoorPage;
-
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 

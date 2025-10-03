@@ -22,9 +22,9 @@ public interface DoorControllerSwagger {
     @Operation(description = "모든 문을 페이징 조회합니다.", summary = "문 페이징 조회")
     public ApiEntity<PageDoorResponse> requestFindDoors(  
         @Parameter(description = "요청할 페이지 번호입니다.")
-        String page,
+        Integer page,
         @Parameter(description = "한 페이지에 표시할 노드의 개수(문의 개수)입니다.")
-        String size,
+        Integer size,
         @Parameter(description = "노드 목록의 정렬 기준입니다. 필수 여부: 선택 (Optional), 기본값: latest")
         DoorSortBy sort);
 }

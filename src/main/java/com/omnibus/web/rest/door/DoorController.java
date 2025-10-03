@@ -39,11 +39,11 @@ public class DoorController implements DoorControllerSwagger{
     @Override
     @RequestMapping(value = "/universe", method=RequestMethod.GET)
     public ApiEntity<PageDoorResponse> requestFindDoors(
-        @RequestParam(name = "page", required = true) String page,
-        @RequestParam(name = "pageSize", required = true) String size,
+        @RequestParam(name = "page", required = true) Integer page,
+        @RequestParam(name = "pageSize", required = true) Integer size,
         @RequestParam(name = "sortBy", required = true) DoorSortBy sort
     ) {
-        DoorPage doorPage = DoorPage.of(Integer.parseInt(page), Integer.parseInt(size), sort);
+        DoorPage doorPage = DoorPage.of(page, size, sort);
         return ApiEntity.ok(PageDoorResponse.of(doorFacade.findDoors(doorPage)));
     }
     
