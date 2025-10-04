@@ -50,7 +50,6 @@ public class Door extends BasicTime{
     private Users user;
 
     //양방향
-    @Setter(AccessLevel.PUBLIC)
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "door", cascade = CascadeType.ALL)
     @Builder.Default
     private List<Postits> postits = new ArrayList<Postits>();
@@ -66,6 +65,12 @@ public class Door extends BasicTime{
     @Column(name ="eraser_count", columnDefinition = "INTEGER DEFAULT 3")
     @Builder.Default
     private Integer eraserCount = 3;
+
+    public Door setRelationShip(final Postits postits){
+        this.postits.add(postits);
+        postits.setDoor(this);
+        return this;
+    }
 
     public Door setRelationShip(final CurrentDoorDecoration currentDoorDecoration){
         this.currentDoorDecoration = currentDoorDecoration;

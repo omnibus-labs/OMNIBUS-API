@@ -46,22 +46,27 @@ public class CurrentDoorDecoration {
     @Setter(AccessLevel.PUBLIC)
     private Door door;
 
+    @Setter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "handle_element_id", referencedColumnName = "door_element_id")
     private Handle handle;
 
+    @Setter
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "paint_element_id", referencedColumnName = "door_element_id")
     private Paint paint;
-  
+
+    @Setter
     @OneToMany(mappedBy = "currentDoorDecoration", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 10)
     @Builder.Default
     private List<CurrentSign> signs = new ArrayList<>();
    
+    @Setter
     @Embedded
     private CurrentPaintSettings currentPaintSettings;
     
+    @Setter
     @Embedded
     private CurrentHandleSettings currentHandleSettings;
     

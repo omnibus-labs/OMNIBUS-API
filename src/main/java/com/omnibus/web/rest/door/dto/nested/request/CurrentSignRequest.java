@@ -1,8 +1,11 @@
 package com.omnibus.web.rest.door.dto.nested.request;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
+
 import com.omnibus.domain.door.vo.CurrentSignSettings;
 import com.omnibus.infra.annotation.ExistDoorDecoration;
 import com.omnibus.infra.annotation.VDUD;
@@ -36,7 +39,6 @@ public record CurrentSignRequest(
     public static CurrentSignRequest toDefault(){
         return CurrentSignRequest.builder().build();
     }
- 
     public CurrentSignSettings toEntity(){
         return CurrentSignSettings.builder()
                            .settings(settings)

@@ -3,10 +3,10 @@ package com.omnibus.web.rest.timeline.swagger;
 import java.util.List;
 
 import com.omnibus.core.dto.ApiEntity;
-import com.omnibus.web.rest.timeline.dto.TimeLineFavoriteRequest;
-import com.omnibus.web.rest.timeline.dto.TimeLineOrderRequest;
-import com.omnibus.web.rest.timeline.dto.TimeLineRequest;
-import com.omnibus.web.rest.timeline.dto.TimeLineResponse;
+import com.omnibus.web.rest.timeline.dto.request.TimeLineFavoriteRequest;
+import com.omnibus.web.rest.timeline.dto.request.TimeLineOrderRequest;
+import com.omnibus.web.rest.timeline.dto.request.TimeLineRequest;
+import com.omnibus.web.rest.timeline.dto.response.TimeLineResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

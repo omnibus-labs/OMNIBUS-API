@@ -1,4 +1,4 @@
-package com.omnibus.web.rest.timeline.dto;
+package com.omnibus.web.rest.timeline.dto.response;
 
 import java.util.List;
 import java.util.stream.Collectors;

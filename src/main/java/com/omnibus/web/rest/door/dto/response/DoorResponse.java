@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.omnibus.domain.door.Door;
 import com.omnibus.infra.serializer.NullToEmptyListSerializer;
 import com.omnibus.web.rest.door.dto.nested.response.CurrentDecorationResponse;
+import com.omnibus.web.rest.postits.dto.response.PostitsResponse;
 
 import lombok.Builder;
 import lombok.Getter;
@@ -19,7 +20,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public final class DoorResponse {
 
-    private final UUID nodeId;
+    private final UUID doorId;
 
     private final String userName;
 
@@ -40,11 +41,12 @@ public final class DoorResponse {
 
     private final List<CurrentDecorationResponse> currentSigns;
     
+    private final List<PostitsResponse> postitsResponses;
 
     public static DoorResponse of(final Door door){
 
             return DoorResponse.builder()
-                                 .nodeId(door.getId())
+                                 .doorId(door.getId())
                                  .userName(door.getUser().getName())
                                  .userCode(door.getUser().getUserCode())
                                  .isInyeon(door.getIsInyeon())
@@ -62,6 +64,11 @@ public final class DoorResponse {
                                     CurrentDecorationResponse.of(door.getCurrentDoorDecoration().getSigns()):
                                     Collections.emptyList()
                                     )
+                                 .postitsResponses(
+                                    Objects.nonNull(door.getPostits())? 
+                                    door.getPostits().stream().map(postit -> PostitsResponse.of(postit)).toList()
+                                    : Collections.emptyList()
+                                 )
                                  .build();
     }
 }

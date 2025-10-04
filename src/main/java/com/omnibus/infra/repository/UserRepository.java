@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -17,7 +18,7 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
     @Query(
         value = 
             """
-            select u 
+            select distinct u 
             from Users u
             left join fetch u.door d
             left join fetch u.asset a

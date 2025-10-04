@@ -1,4 +1,4 @@
-package com.omnibus.web.rest.timeline.dto;
+package com.omnibus.web.rest.timeline.dto.request;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashSet;
