@@ -1,0 +1,50 @@
+package com.omnibus.web.rest.postits;
+
+import java.util.List;
+
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import com.omnibus.application.postits.facade.PostitsFacade;
+import com.omnibus.core.dto.ApiEntity;
+import com.omnibus.infra.annotation.VDUD;
+import com.omnibus.web.rest.postits.dto.request.PostitsRequest;
+import com.omnibus.web.rest.postits.dto.response.PostitsResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.RequestMethod;
+
+import static com.omnibus.infra.validator.CrudGroup.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/postits")
+public class PostitsController {
+
+    private final PostitsFacade postitsFacade;
+
+    @RequestMapping(value = "/by-user/{id}", method=RequestMethod.POST)
+    public ApiEntity<PostitsResponse> requestCreatePostit(@Validated(Create.class) @RequestBody PostitsRequest postitsRequest ,@VDUD @PathVariable(value = "id") String id) {
+        return ApiEntity.ok(PostitsResponse.of(postitsFacade.createPostit(id, postitsRequest)));
+    }
+    
+    @RequestMapping(value = "/by-user/{id}", method=RequestMethod.GET)
+    public ApiEntity<List<PostitsResponse>> requestFindPostitForUser(@VDUD @PathVariable(value = "id") String id) {
+        return ApiEntity.ok(postitsFacade.findPostits(id).stream().map(PostitsResponse::of).toList());
+    }
+
+    @RequestMapping(value = "/{id}", method=RequestMethod.GET)
+    public ApiEntity<PostitsResponse> requestFindPostit(@VDUD @PathVariable(value = "id") String id) {
+        return ApiEntity.ok(PostitsResponse.of(postitsFacade.findPostit(id)));
+    }
+
+    @RequestMapping(value = "/{id}", method=RequestMethod.PATCH)
+    public ApiEntity<PostitsResponse> requestPatchPostit(@Validated(Patch.class) @RequestBody PostitsRequest postitsRequest, @VDUD @PathVariable(value = "id") String id) {
+        return ApiEntity.ok(PostitsResponse.of(postitsFacade.patchPostit(id, postitsRequest)));
+    }
+
+
+
+    
+}

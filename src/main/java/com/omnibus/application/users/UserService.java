@@ -42,13 +42,9 @@ public class UserService {
     }
 
     public Users findUser(final String userId){
-        try{
-            return userRepository.findById(UUID.fromString(userId)).orElseThrow(() -> new BadRequestException("등록된 사용자가 아닙니다."));
-        }
-        catch(Exception exception){
-            exception.printStackTrace();
-            throw new BadRequestException("올바른 ID 형식이 아닙니다.");
-        }
+        return userRepository.findById(UUID.fromString(userId))
+                             .orElseThrow(() -> new BadRequestException("등록된 사용자가 아닙니다."));
+
     }
    
 

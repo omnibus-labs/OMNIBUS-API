@@ -16,7 +16,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 import com.omnibus.domain.timeline.TimeLine;
 import com.omnibus.domain.timeline.mapper.TimeLineMapper;
-import com.omnibus.web.rest.timeline.dto.TimeLineRequest;
+import com.omnibus.web.rest.timeline.dto.request.TimeLineRequest;
 
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;

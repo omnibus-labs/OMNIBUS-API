@@ -1,6 +1,7 @@
 package com.omnibus.infra.repository.impl;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.data.domain.Page;
@@ -52,23 +53,31 @@ public class DoorRepositoryImpl implements DoorRepositoryQueryDsl{
         return new PageImpl<>(
             query.fetch(),
             pageable,
-            doorIds.size()
+            getSize()
         );
+    }
+
+    private Long getSize(){
+        long size =  jpaQueryFactory.select(door.count())
+                                    .from(door)
+                                    .fetchOne();
+
+        return Objects.isNull(size)? 0L :size;
     }
 
     private JPAQuery<Door> getDefaultQuery(List<UUID> doorIds){
         return jpaQueryFactory.selectFrom(door)
-                                .leftJoin(door.user ,users).fetchJoin()
-                                .leftJoin(door.currentDoorDecoration, currentDoorDecoration).fetchJoin()
-                                .leftJoin(currentDoorDecoration.paint, paint).fetchJoin()
-                                .leftJoin(currentDoorDecoration.handle, handle).fetchJoin()
-                                .leftJoin(currentDoorDecoration.signs, currentSign).fetchJoin()
-                                .leftJoin(currentSign.sign, sign).fetchJoin()
-                                .leftJoin(paint.image, qPaintImage).fetchJoin()
-                                .leftJoin(handle.image, qHandleImage).fetchJoin()
-                                .leftJoin(sign.image, qSignImage).fetchJoin()
-                                .leftJoin(sign.asset, qSignAsset).fetchJoin()
-                                .where(door.id.in(doorIds));
+                              .leftJoin(door.user ,users).fetchJoin()
+                              .leftJoin(door.currentDoorDecoration, currentDoorDecoration).fetchJoin()
+                              .leftJoin(currentDoorDecoration.paint, paint).fetchJoin()
+                              .leftJoin(currentDoorDecoration.handle, handle).fetchJoin()
+                              .leftJoin(currentDoorDecoration.signs, currentSign).fetchJoin()
+                              .leftJoin(currentSign.sign, sign).fetchJoin()
+                              .leftJoin(paint.image, qPaintImage).fetchJoin()
+                              .leftJoin(handle.image, qHandleImage).fetchJoin()
+                              .leftJoin(sign.image, qSignImage).fetchJoin()
+                              .leftJoin(sign.asset, qSignAsset).fetchJoin()
+                              .where(door.id.in(doorIds));
     }
 
     private List<UUID> getDoorIds(Pageable pageable){
