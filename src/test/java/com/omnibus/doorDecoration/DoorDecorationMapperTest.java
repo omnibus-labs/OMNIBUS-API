@@ -108,7 +108,7 @@ public class DoorDecorationMapperTest {
         //then
         assertEquals(testPaint.getName(), "change name");
         assertEquals(testPaint.getIsPaid(), false);
-        assertEquals(testPaint.getAspectRatio(), 0.223);
+        assertEquals(testPaint.getSignAspectRatio(), 0.223);
     }
 
 

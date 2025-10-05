@@ -1,11 +1,7 @@
 package com.omnibus.web.rest.door_decoration.dto.request;
 
 import static com.omnibus.infra.common.CrudGroup.*;
-
-import java.util.Collections;
-import java.util.Map;
 import java.util.Objects;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.domain.door_decoration.DoorDecoration;
 import com.omnibus.domain.door_decoration.Handle;
@@ -13,8 +9,9 @@ import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.infra.exception.InternalServerErrorException;
 import com.omnibus.web.rest.door_decoration.constant.DoorDecorationType;
-import com.omnibus.web.rest.door_decoration.dto.request.nested.GradientRequest;
-
+import com.omnibus.web.rest.door_decoration.dto.request.nested.PaintRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.nested.SignRequet;
+import com.omnibus.web.rest.door_decoration.dto.request.nested.HandleRequest;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -77,83 +74,41 @@ public record DoorDecorationRequest(
      */
 
      //paint
-     GradientRequest gradient,
-
-     String handleColorName,
+     @JsonProperty("casePaint")
+     PaintRequest paintRequest,
      
      //handle
-     Map<String, String> variants,
-
-     Map<String, Double> position,
-
-     Map<String, Double> size,
-
-     @JsonProperty("ui_properties")
-     Map<String, String> uiProperties,
+     @JsonProperty("caseHandle")
+     HandleRequest handleRequest,
 
      //signs
-     String signAssetsId,
-
-     Double width,
-
-     Double aspectRatio
+     @JsonProperty("caseSign")
+     SignRequet signRequet
 ) {
-    //initialize
-    public DoorDecorationRequest{
-        switch(type){
 
-            //paint
-            case PAINT:
-                if(Objects.isNull(gradient)){
-                    gradient = GradientRequest.initialize();
-                }
-                break;
-            
-            //handle
-            case HANDLE:
-                if(Objects.isNull(variants)){
-                    variants = Collections.emptyMap();
-                }
-                if(Objects.isNull(position)){
-                    position = Collections.emptyMap();
-                }
-                if(Objects.isNull(size)){
-                    size = Collections.emptyMap();
-                }
-                if(Objects.isNull(uiProperties)){
-                    uiProperties = Collections.emptyMap();
-                }
-                break;
-            
-            //sign
-            case SIGN:
-                if(Objects.isNull(signAssetsId)){
-                    signAssetsId = new String();
-                }
-                if(Objects.isNull(width)){
-                    width = 0.0;
-                }
-                if(Objects.isNull(aspectRatio)){
-                    aspectRatio = 0.0;
-                }
-                break;
-            
-            default:
-                throw new InternalServerErrorException("예기치 못한 오류가 발생했어요. [record dto]");
+    public DoorDecorationRequest{
+        if(Objects.isNull(paintRequest)){
+            paintRequest = PaintRequest.builder().build();
+        }
+        if(Objects.isNull(handleRequest)){
+            handleRequest = HandleRequest.builder().build();
+        }
+        if(Objects.isNull(signRequet)){
+            signRequet = SignRequet.builder().build();
         }
     }
-
+    
     public DoorDecoration toEntity(){
         switch(type){
-
             //paint
             case PAINT:
                 return Paint.builder()
                             .name(name)
                             .isPaid(Objects.isNull(isPaid)? false : isPaid)
                             .price(price)
-                            .handleColorName(handleColorName)
-                            .gradient(gradient.toEntity())
+                            .handleColorName(paintRequest.handleColorName())
+                            .paintAspectRatio(paintRequest.aspectRatio())
+                            .gradient(paintRequest.gradient().toEntity())
                             .build();
             
             case HANDLE:
@@ -161,9 +116,9 @@ public record DoorDecorationRequest(
                              .name(name)
                              .isPaid(Objects.isNull(isPaid)? false : isPaid)
                              .price(price)
-                             .position(position)
-                             .size(size)
-                             .uiProperties(uiProperties)
+                             .position(handleRequest.position())
+                             .size(handleRequest.size())
+                             .uiProperties(handleRequest.uiProperties())
                              .build();
                              
             case SIGN:
@@ -171,8 +126,10 @@ public record DoorDecorationRequest(
                            .name(name)
                            .isPaid(Objects.isNull(isPaid)? false : isPaid)
                            .price(price)
-                           .width(width)
-                           .aspectRatio(aspectRatio)
+                           .signWidth(signRequet.width())
+                           .signLeft(signRequet.left())
+                           .signTop(signRequet.top())
+                           .signAspectRatio(signRequet.aspectRatio())
                            .build();
 
             default:

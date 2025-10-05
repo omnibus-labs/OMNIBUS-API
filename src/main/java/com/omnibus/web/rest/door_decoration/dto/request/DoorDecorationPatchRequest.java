@@ -22,8 +22,10 @@ public record DoorDecorationPatchRequest(
 
      //paint
      GradientRequest gradient,
-
+     
      String handleColorName,
+
+     Double paintAspectRatio,
      
      //handle
      Map<String, String> variants,
@@ -38,7 +40,11 @@ public record DoorDecorationPatchRequest(
      //signs
      String signAssetsId,
 
-     Double width,
+     Double signWidth,
 
-     Double aspectRatio
+     Double signTop,
+
+     Double signLeft,
+
+     Double signAspectRatio
 ) {} 

@@ -16,6 +16,8 @@ public final class PaintResponse extends DoorDecorationResponse{
     
     private final String handleColorName;
 
+    private final Double aspectRatio;
+    
     private final GradientResponse gradient;
 
     public static PaintResponse of(final Paint paint){
@@ -28,6 +30,7 @@ public final class PaintResponse extends DoorDecorationResponse{
                             .price(paint.getPrice())
                             //common
                             .handleColorName(paint.getHandleColorName())
+                            .aspectRatio(paint.getPaintAspectRatio())
                             .gradient(GradientResponse.of(paint.getGradient()))
                             .build();
     }
