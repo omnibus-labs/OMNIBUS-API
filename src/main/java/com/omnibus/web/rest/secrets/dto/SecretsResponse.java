@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.omnibus.core.TimeUtil;
+import com.omnibus.core.TimeProvider;
 import com.omnibus.domain.secrets.Secrets;
 import com.omnibus.web.rest.assets.dto.AssetsResponse;
 import com.omnibus.web.rest.secrets.nested.Position;
@@ -45,8 +45,8 @@ public final class SecretsResponse {
                                        .toList()
                               )
                               .position(Position.of(secrets.getPosition()))
-                              .createdAt(TimeUtil.getHangulDate(secrets.getCreatedAt()))
-                              .updateAt(TimeUtil.getHangulDate(secrets.getUpdatedAt()))
+                              .createdAt(TimeProvider.getHangulDate(secrets.getCreatedAt()))
+                              .updateAt(TimeProvider.getHangulDate(secrets.getUpdatedAt()))
                               .build();             
     }
 }

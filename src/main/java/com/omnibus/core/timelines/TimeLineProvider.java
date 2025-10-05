@@ -1,12 +1,12 @@
 package com.omnibus.core.timelines;
 
-import static com.omnibus.core.RandomUtil.*;
+import static com.omnibus.core.RandomProvider.*;
 
 import com.omnibus.domain.timeline.TimeLine;
 
 import lombok.Getter;
 
-public class TimeLineUtil {
+public class TimeLineProvider {
 
     @Getter
     static enum Number{

@@ -5,7 +5,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.application.items.InteriorItemService;
 import com.omnibus.application.items.RoomItemService;
-import com.omnibus.core.items.RoomItemUtil;
+import com.omnibus.core.items.RoomItemProvider;
 import com.omnibus.domain.items.InteriorItem;
 import com.omnibus.domain.items.RoomItem;
 import com.omnibus.web.rest.items.dto.RoomItemRequest;
@@ -31,7 +31,7 @@ public class ItemFacade {
     public RoomItem createDummyRoomItem(final String id){
         InteriorItem interiorItem = interiorItemService.findInteriorItem(id);
 
-        RoomItem roomItem = RoomItemUtil.createDummyRoomItem();
+        RoomItem roomItem = RoomItemProvider.createDummyRoomItem();
         roomItem.settingRelationShip(interiorItem);
 
         return roomItemService.createRoomItem(roomItem);

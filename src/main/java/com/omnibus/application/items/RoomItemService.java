@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.omnibus.core.PatchUtil;
+import com.omnibus.core.PatchProvider;
 import com.omnibus.domain.items.RoomItem;
 import com.omnibus.infra.repository.RoomItemRepository;
 import com.omnibus.web.rest.items.dto.RoomItemRequest;
@@ -43,7 +43,7 @@ public class RoomItemService {
     }
 
     public RoomItem patchRoomItem(final String id,final RoomItemRequest roomItemRequest){
-        return PatchUtil.execute(findRoomItem(id), roomItemRequest);
+        return PatchProvider.execute(findRoomItem(id), roomItemRequest);
     }
 
     public void deleteInteriorItem(String id){

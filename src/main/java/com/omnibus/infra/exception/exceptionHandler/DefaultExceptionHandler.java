@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.omnibus.core.ExceptionUtil;
+import com.omnibus.core.ExceptionProvider;
 import com.omnibus.core.dto.ApiEntity;
 import com.omnibus.core.dto.ErrorDto;
 import com.omnibus.infra.exception.BasicException;
@@ -23,7 +23,7 @@ public class DefaultExceptionHandler {
 @ExceptionHandler(MethodArgumentNotValidException.class)
 @ResponseStatus(code = HttpStatus.BAD_REQUEST)
 public ApiEntity<?> defaultValidationExceptionHandle(MethodArgumentNotValidException exceptionInformation){
-    return ApiEntity.fail(ErrorDto.of(ExceptionUtil.toMap(exceptionInformation.getBindingResult()), HttpStatus.BAD_REQUEST));
+    return ApiEntity.fail(ErrorDto.of(ExceptionProvider.toMap(exceptionInformation.getBindingResult()), HttpStatus.BAD_REQUEST));
 }
 
 @ExceptionHandler(BasicException.class)

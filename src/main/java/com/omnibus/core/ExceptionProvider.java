@@ -6,7 +6,7 @@ import java.util.stream.Collectors;
 import org.springframework.validation.BindingResult;
 
 
-public class ExceptionUtil {
+public class ExceptionProvider {
     public static Map<String, String> toMap(BindingResult bindingResult){
         return bindingResult.getFieldErrors()
                             .stream()

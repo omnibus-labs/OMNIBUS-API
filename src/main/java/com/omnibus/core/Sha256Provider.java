@@ -5,7 +5,7 @@ import java.security.MessageDigest;
 
 import com.omnibus.infra.exception.InternalServerErrorException;
 
-public class Sha256Util {
+public class Sha256Provider {
 
     public static String encrypt(final String data){
         try {

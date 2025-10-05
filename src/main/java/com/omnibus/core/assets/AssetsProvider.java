@@ -19,12 +19,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
-public class AssetsUtil {
+public class AssetsProvider {
     private final static String FILE_PATH = File.separator + "omnibus-assets" + File.separator;
 
     public static String getPath(final MultipartFile file,final HttpServletRequest request){
         String basicUrl = request.getRequestURL().toString().replace(request.getRequestURI(), "");
-        if(TikaUtil.isImage(file)){
+        if(TikaProvider.isImage(file)){
             return basicUrl.concat("/assets/");
         }
         

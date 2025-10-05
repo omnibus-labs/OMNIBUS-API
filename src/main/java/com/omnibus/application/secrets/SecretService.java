@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.omnibus.core.secrets.SecretsUtil;
+import com.omnibus.core.secrets.SecretsProvider;
 import com.omnibus.domain.secrets.Secrets;
 import com.omnibus.domain.secrets.mapper.SecretsMapper;
 import com.omnibus.infra.exception.BadRequestException;
@@ -48,7 +48,7 @@ public class SecretService {
 
     @Transactional
     public Secrets createDummySecrets(){
-        return secretsRepository.save(SecretsUtil.createDummySecrets());
+        return secretsRepository.save(SecretsProvider.createDummySecrets());
     }
 
     @Transactional
