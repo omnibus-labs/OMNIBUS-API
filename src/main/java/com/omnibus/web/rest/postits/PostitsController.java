@@ -12,6 +12,8 @@ import com.omnibus.core.dto.ApiEntity;
 import com.omnibus.infra.annotation.VDUD;
 import com.omnibus.web.rest.postits.dto.request.PostitsRequest;
 import com.omnibus.web.rest.postits.dto.response.PostitsResponse;
+import com.omnibus.web.rest.postits.swagger.PostitsControllerSwagger;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestMethod;
 
@@ -20,31 +22,32 @@ import static com.omnibus.infra.validator.CrudGroup.*;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/postits")
-public class PostitsController {
+public class PostitsController implements PostitsControllerSwagger{
 
     private final PostitsFacade postitsFacade;
 
+    @Override
     @RequestMapping(value = "/by-user/{id}", method=RequestMethod.POST)
     public ApiEntity<PostitsResponse> requestCreatePostit(@Validated(Create.class) @RequestBody PostitsRequest postitsRequest ,@VDUD @PathVariable(value = "id") String id) {
         return ApiEntity.ok(PostitsResponse.of(postitsFacade.createPostit(id, postitsRequest)));
     }
     
+    @Override
     @RequestMapping(value = "/by-user/{id}", method=RequestMethod.GET)
     public ApiEntity<List<PostitsResponse>> requestFindPostitForUser(@VDUD @PathVariable(value = "id") String id) {
         return ApiEntity.ok(postitsFacade.findPostits(id).stream().map(PostitsResponse::of).toList());
     }
 
+    @Override
     @RequestMapping(value = "/{id}", method=RequestMethod.GET)
     public ApiEntity<PostitsResponse> requestFindPostit(@VDUD @PathVariable(value = "id") String id) {
         return ApiEntity.ok(PostitsResponse.of(postitsFacade.findPostit(id)));
     }
 
+    @Override
     @RequestMapping(value = "/{id}", method=RequestMethod.PATCH)
     public ApiEntity<PostitsResponse> requestPatchPostit(@Validated(Patch.class) @RequestBody PostitsRequest postitsRequest, @VDUD @PathVariable(value = "id") String id) {
         return ApiEntity.ok(PostitsResponse.of(postitsFacade.patchPostit(id, postitsRequest)));
     }
 
-
-
-    
 }

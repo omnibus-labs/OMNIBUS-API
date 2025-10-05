@@ -7,7 +7,7 @@ import com.omnibus.web.rest.users.dto.UserResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "Users", description = "User API")
+@Tag(name = "Users", description = "유저 API")
 public interface UserControllerSwagger {
 
     @Operation(description = "모든 사용자를 조회합니다.", summary = "모든 사용자 조회")

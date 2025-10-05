@@ -11,7 +11,7 @@ import com.omnibus.web.rest.timeline.dto.response.TimeLineResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "timeLine", description = "인생연혁 로직을 처리합니다.")
+@Tag(name = "timeLine", description = "인생연혁 API")
 public interface TimeLineControllerSwagger {
 
     @Operation(description = "모든 인생연혁을 조회합니다.", summary = "모든 인생연혁 조회")
