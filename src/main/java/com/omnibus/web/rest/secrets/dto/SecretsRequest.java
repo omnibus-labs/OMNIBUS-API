@@ -6,7 +6,7 @@ import java.util.Set;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.omnibus.domain.secrets.Secrets;
 import com.omnibus.domain.secrets.constant.SecretsType;
-import com.omnibus.infra.validator.CrudGroup.Create;
+import com.omnibus.infra.common.CrudGroup.Create;
 import com.omnibus.web.rest.secrets.nested.Position;
 
 import jakarta.validation.constraints.NotEmpty;

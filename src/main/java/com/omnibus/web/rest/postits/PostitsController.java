@@ -1,5 +1,7 @@
 package com.omnibus.web.rest.postits;
 
+import static com.omnibus.infra.common.CrudGroup.*;
+
 import java.util.List;
 
 import org.springframework.validation.annotation.Validated;
@@ -16,8 +18,6 @@ import com.omnibus.web.rest.postits.swagger.PostitsControllerSwagger;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestMethod;
-
-import static com.omnibus.infra.validator.CrudGroup.*;
 
 @RestController
 @RequiredArgsConstructor

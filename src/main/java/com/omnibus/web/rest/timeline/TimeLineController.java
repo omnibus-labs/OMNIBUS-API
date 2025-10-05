@@ -1,6 +1,6 @@
 package com.omnibus.web.rest.timeline;
 
-import static com.omnibus.infra.validator.CrudGroup.*;
+import static com.omnibus.infra.common.CrudGroup.*;
 
 import java.util.List;
 import org.springframework.validation.annotation.Validated;

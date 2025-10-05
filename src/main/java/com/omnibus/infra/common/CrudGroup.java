@@ -1,4 +1,4 @@
-package com.omnibus.infra.validator;
+package com.omnibus.infra.common;
 
 public interface CrudGroup {
     public static interface Create {}

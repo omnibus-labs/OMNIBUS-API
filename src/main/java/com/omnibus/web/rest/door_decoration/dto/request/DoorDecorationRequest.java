@@ -1,6 +1,6 @@
 package com.omnibus.web.rest.door_decoration.dto.request;
 
-import static com.omnibus.infra.validator.CrudGroup.*;
+import static com.omnibus.infra.common.CrudGroup.*;
 
 import java.util.Collections;
 import java.util.Map;

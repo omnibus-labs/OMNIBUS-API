@@ -1,5 +1,7 @@
 package com.omnibus.web.rest.door.dto.nested.request;
 
+import static com.omnibus.infra.common.CrudGroup.*;
+
 import java.util.Collections;
 import java.util.Map;
 import java.util.Objects;
@@ -8,8 +10,6 @@ import com.omnibus.infra.annotation.ExistDoorDecoration;
 import com.omnibus.infra.annotation.VDUD;
 
 import lombok.Builder;
-
-import static com.omnibus.infra.validator.CrudGroup.*;
 
 @Builder
 public record CurrentPaintRequest(
