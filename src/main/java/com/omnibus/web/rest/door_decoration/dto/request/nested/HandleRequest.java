@@ -1,0 +1,36 @@
+package com.omnibus.web.rest.door_decoration.dto.request.nested;
+
+import java.util.Collections;
+import java.util.Map;
+import java.util.Objects;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+import lombok.Builder;
+
+@Builder
+public record HandleRequest(
+    Map<String, String> variants,
+
+    Map<String, Double> position,
+
+    Map<String, Double> size,
+
+    @JsonProperty("ui_properties")
+    Map<String, String> uiProperties
+) {
+    public HandleRequest{
+          if(Objects.isNull(variants)){
+              variants = Collections.emptyMap();
+          }
+          if(Objects.isNull(position)){
+              position = Collections.emptyMap();
+          }
+          if(Objects.isNull(size)){
+              size = Collections.emptyMap();
+          }
+          if(Objects.isNull(uiProperties)){
+              uiProperties = Collections.emptyMap();
+          }
+    }
+}

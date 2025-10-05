@@ -14,6 +14,10 @@ import lombok.experimental.SuperBuilder;
 @RequiredArgsConstructor
 public final class CurrentSignResponse extends CurrentDecorationResponse{
 
+    private final Double top;
+
+    private final Double left;
+
     private final Double width;
 
     private final Double aspectRatio;
@@ -29,10 +33,16 @@ public final class CurrentSignResponse extends CurrentDecorationResponse{
                                                                     .imageUrl(currentSign.getSign().getAsset().getFullUrl())
                                                                     .settings(currentSign.getCurrentSignSetting().getSettings())
                                                                     .width(
-                                                                        Objects.isNull(currentSign.getSign())? null: currentSign.getSign().getWidth()
+                                                                        Objects.isNull(currentSign.getSign())? null: currentSign.getSign().getSignWidth()
+                                                                    )
+                                                                    .top(
+                                                                        Objects.isNull(currentSign.getSign())? null: currentSign.getSign().getSignTop()
+                                                                    )
+                                                                    .left(
+                                                                        Objects.isNull(currentSign.getSign())? null: currentSign.getSign().getSignLeft()
                                                                     )
                                                                     .aspectRatio(
-                                                                        Objects.isNull(currentSign.getSign())? null: currentSign.getSign().getAspectRatio()
+                                                                        Objects.isNull(currentSign.getSign())? null: currentSign.getSign().getSignAspectRatio()
                                                                     )
                                                                     .build()
                            ).toList();

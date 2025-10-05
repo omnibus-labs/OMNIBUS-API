@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
+import com.omnibus.infra.annotation.VDUD;
 import com.omnibus.web.rest.assets.dto.AssetsResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -25,5 +26,5 @@ public interface AssetsControllerSwagger {
     public ResponseEntity<StreamingResponseBody> requestStreamingFile(String path);
 
     @Operation(description = "이미지를 불러옵니다", summary = "이미지 조회")
-    public ResponseEntity<byte[]> requestLoadImage( final String path);
+    public ResponseEntity<byte[]> requestLoadImage(final String path);
 }

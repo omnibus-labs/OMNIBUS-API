@@ -2,6 +2,7 @@ package com.omnibus.domain.door_decoration;
 
 import com.omnibus.domain.assets.Assets;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -27,8 +28,16 @@ public class Sign extends DoorDecoration{
     @JoinColumn(name = "sign_assets_id", nullable = true, referencedColumnName = "assets_id")
     private Assets asset;
 
-    private Double width;
+    @Column(name = "sign_width")
+    private Double signWidth;
 
-    private Double aspectRatio;
+    @Column(name = "sign_top")
+    private Double signTop;
+
+    @Column(name = "sign_left")
+    private Double signLeft;
+
+    @Column(name = "sign_aspect_ratio")
+    private Double signAspectRatio;
 
 }

@@ -16,6 +16,8 @@ public final class CurrentPaintResponse extends CurrentDecorationResponse{
 
     private final String handleColorName;
 
+    private final Double aspectRatio;
+
     public static CurrentPaintResponse of(final Paint paint, final CurrentPaintSettings currentPaintSettings){
         if(Objects.isNull(paint)){
             return null;
@@ -25,6 +27,7 @@ public final class CurrentPaintResponse extends CurrentDecorationResponse{
                                    .imageUrl(paint.getImage().getFullUrl())
                                    .settings(currentPaintSettings.getSettings())
                                    .handleColorName(paint.getHandleColorName())
+                                   .aspectRatio(paint.getPaintAspectRatio())
                                    .build();
     }
 }

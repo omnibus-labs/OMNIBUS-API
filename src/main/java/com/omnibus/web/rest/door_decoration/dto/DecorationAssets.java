@@ -22,9 +22,9 @@ public final class DecorationAssets {
 
     public static DecorationAssets of(DoorDecorationRequest doorDecorationRequest){
         return DecorationAssets.builder()
-                               .variants(doorDecorationRequest.variants())
+                               .variants(doorDecorationRequest.handleRequest().variants())
                                .previewAssetsId(doorDecorationRequest.previewAssetsId())
-                               .signAssetsId(doorDecorationRequest.signAssetsId())
+                               .signAssetsId(doorDecorationRequest.signRequet().signAssetsId())
                                .build();
     }
 

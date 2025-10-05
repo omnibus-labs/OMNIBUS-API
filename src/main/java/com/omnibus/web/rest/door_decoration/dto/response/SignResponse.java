@@ -20,6 +20,10 @@ public final class SignResponse extends DoorDecorationResponse {
     
     private final Double width;
 
+    private final Double top;
+
+    private final Double left;
+
     private final Double aspectRatio;
 
     public static SignResponse of(final Sign sign){
@@ -36,8 +40,10 @@ public final class SignResponse extends DoorDecorationResponse {
                                 Optional.empty():
                                 Optional.of(sign.getAsset().getFullUrl())
                             )
-                            .width(sign.getWidth())
-                            .aspectRatio(sign.getAspectRatio())
+                            .width(sign.getSignWidth())
+                            .top(sign.getSignTop())
+                            .left(sign.getSignLeft())
+                            .aspectRatio(sign.getSignAspectRatio())
                             .build();
     }
 }

@@ -32,7 +32,7 @@ public class AssetsService {
     }
     
     public Assets findAssets(final String id){
-        return assetsRepository.findById(UUID.fromString(id))
+        return assetsRepository.findById(UUID.fromString(id.trim()))
                                .orElseThrow(()-> new BadRequestException("등록된 파일이 아닙니다"));
     }
 
