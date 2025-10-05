@@ -69,6 +69,10 @@ public class DoorFacade {
         return doorService.findDoor(doorId);
     }
 
+    public Door findDoorForUser(final String userId){
+        return doorService.findDoorForUser(userId);
+    }
+
 
     public List<Door> findDoors(){
         return doorService.findDoors(); 

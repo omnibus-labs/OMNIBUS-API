@@ -2,7 +2,7 @@ package com.omnibus.core;
 
 import java.security.SecureRandom;
 
-public class RandomUtil {
+public class RandomProvider {
     static enum LastName{
         김, 이, 박, 최, 정, 강, 조, 윤, 장, 임, 한, 오, 서, 신, 권, 황, 안,
         송, 류, 전, 홍, 고, 문, 양, 손, 배, 백, 허, 유, 남, 심, 노, 하, 곽,

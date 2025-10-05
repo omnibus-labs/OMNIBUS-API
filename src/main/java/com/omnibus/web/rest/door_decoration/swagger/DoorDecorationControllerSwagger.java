@@ -10,7 +10,7 @@ import com.omnibus.web.rest.door_decoration.dto.response.nested.DoorDecorationRe
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 
-@Tag(name = "door-decoration", description = "문 꾸미기 로직을 처리합니다")
+@Tag(name = "door-decoration", description = "문 꾸미기 API")
 public interface DoorDecorationControllerSwagger {
 
     @Operation(description = "모든 문 꾸미기 도구를 조회합니다.", summary = "모든 문 꾸미기 도구 조회")

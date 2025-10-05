@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.application.assets.AssetsService;
 import com.omnibus.application.door_decoration.DoorDecorationService;
@@ -22,6 +23,7 @@ import lombok.RequiredArgsConstructor;
 
 @Component
 @RequiredArgsConstructor
+@Transactional
 public class DoorDecorationFacade {
 
     private final DoorDecorationService doorDecorationService;
