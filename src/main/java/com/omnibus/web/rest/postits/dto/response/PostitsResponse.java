@@ -24,6 +24,8 @@ public final class PostitsResponse {
     @JsonProperty(value = "id")
     private final String postitId;
 
+    private final String doorOwnerId;
+
     /** 작성자의 사용자 ID */
     private final String authorUserId;
 
@@ -52,6 +54,7 @@ public final class PostitsResponse {
     public static PostitsResponse of(final Postits postits){
         return PostitsResponse.builder()
                               .postitId(postits.getId().toString())
+                              .doorOwnerId(postits.getDoor().getId().toString())
                               .authorUserId(postits.getDoor().getUser().getId().toString())
                               .authorUserName(postits.getDoor().getUser().getName())
                               .authorUserProfileImageUrl(Objects.isNull(postits.getDoor().getUser().getAsset())? null : postits.getDoor().getUser().getAsset().getFullUrl())
