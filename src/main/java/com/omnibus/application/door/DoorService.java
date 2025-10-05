@@ -1,31 +1,30 @@
 package com.omnibus.application.door;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import com.omnibus.domain.door.Door;
 import com.omnibus.infra.exception.BadRequestException;
 import com.omnibus.infra.repository.DoorRepository;
-import com.omnibus.web.rest.door.constant.DoorSortBy;
 import com.omnibus.web.rest.door.dto.DoorPage;
-
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-@Transactional
+@Transactional(readOnly = true)
 public class DoorService {
 
     private final DoorRepository doorRepository;
 
+    @Transactional
     public Door createDoor(final Door door){
         return doorRepository.save(door);
     }
 
+    @Transactional
     public Door updateDoor(final Door door){
         return doorRepository.save(door);
     }
@@ -35,17 +34,13 @@ public class DoorService {
                              .orElseThrow(() -> new BadRequestException("등록된 문이 아닙니다."));
     }
 
-    public List<Door> findDoors(final Collection<String> doorIds){
-        return doorRepository.findByIdIn(doorIds.stream().map(arg -> UUID.fromString(arg)).toList());
+    public Door findDoorForUser(final String userId){
+        return doorRepository.findByUserId(UUID.fromString(userId))
+                             .orElseThrow(() -> new BadRequestException("등록된 문이 아닙니다."));
     }
 
     public Page<Door> findDoors(final DoorPage doorPage){
-        if(doorPage.isRandom()){
-            return doorRepository.findAllRandomly(doorPage.getPage());
-        }
-        else{
-            return doorRepository.findAll(doorPage.getPage());
-        }
+        return doorRepository.findPagingAll(doorPage.getPage(), doorPage.sort());
     }
 
     public Boolean existsDoorForUser(final String userId){

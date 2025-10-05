@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.omnibus.application.door_decoration.facade.DoorDecorationFacade;
 import com.omnibus.core.dto.ApiEntity;
 
-import static com.omnibus.infra.validator.CrudGroup.*;
+import static com.omnibus.infra.common.CrudGroup.*;
 
 import java.util.List;
 

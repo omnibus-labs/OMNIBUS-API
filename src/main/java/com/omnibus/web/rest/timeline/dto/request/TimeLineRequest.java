@@ -1,4 +1,4 @@
-package com.omnibus.web.rest.timeline.dto;
+package com.omnibus.web.rest.timeline.dto.request;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashSet;
@@ -7,8 +7,8 @@ import java.util.Set;
 
 import com.omnibus.domain.timeline.TimeLine;
 import com.omnibus.infra.annotation.VDUD;
-import com.omnibus.infra.validator.CrudGroup.Create;
-import com.omnibus.infra.validator.CrudGroup.Update;
+import com.omnibus.infra.common.CrudGroup.Create;
+import com.omnibus.infra.common.CrudGroup.Update;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.constraints.NotBlank;

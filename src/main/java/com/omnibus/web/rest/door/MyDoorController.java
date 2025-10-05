@@ -11,7 +11,7 @@ import com.omnibus.application.door.facade.DoorFacade;
 import com.omnibus.core.dto.ApiEntity;
 import com.omnibus.domain.door.Door;
 import com.omnibus.infra.annotation.VDUD;
-import com.omnibus.infra.validator.CrudGroup.Patch;
+import com.omnibus.infra.common.CrudGroup.Patch;
 import com.omnibus.web.rest.door.dto.request.DoorRequest;
 import com.omnibus.web.rest.door.dto.response.DoorResponse;
 import com.omnibus.web.rest.door.swagger.MyDoorControllerSwagger;

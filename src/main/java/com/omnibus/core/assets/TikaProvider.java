@@ -5,7 +5,7 @@ import java.io.IOException;
 import org.apache.tika.Tika;
 import org.springframework.web.multipart.MultipartFile;
 
-public class TikaUtil {
+public class TikaProvider {
     private final static Tika tika = new Tika();
 
     public static boolean isImage(MultipartFile file){

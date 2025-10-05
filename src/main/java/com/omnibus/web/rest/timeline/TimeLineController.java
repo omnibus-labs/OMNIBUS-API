@@ -1,6 +1,6 @@
 package com.omnibus.web.rest.timeline;
 
-import static com.omnibus.infra.validator.CrudGroup.*;
+import static com.omnibus.infra.common.CrudGroup.*;
 
 import java.util.List;
 import org.springframework.validation.annotation.Validated;
@@ -13,10 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.omnibus.application.timeline.facade.TimeLineFacade;
 import com.omnibus.core.dto.ApiEntity;
 import com.omnibus.infra.annotation.VDUD;
-import com.omnibus.web.rest.timeline.dto.TimeLineFavoriteRequest;
-import com.omnibus.web.rest.timeline.dto.TimeLineOrderRequest;
-import com.omnibus.web.rest.timeline.dto.TimeLineRequest;
-import com.omnibus.web.rest.timeline.dto.TimeLineResponse;
+import com.omnibus.web.rest.timeline.dto.request.TimeLineFavoriteRequest;
+import com.omnibus.web.rest.timeline.dto.request.TimeLineOrderRequest;
+import com.omnibus.web.rest.timeline.dto.request.TimeLineRequest;
+import com.omnibus.web.rest.timeline.dto.response.TimeLineResponse;
 import com.omnibus.web.rest.timeline.swagger.TimeLineControllerSwagger;
 
 import lombok.RequiredArgsConstructor;

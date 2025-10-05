@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.application.assets.AssetsService;
 import com.omnibus.application.secrets.SecretService;
@@ -18,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 
 @Component
 @RequiredArgsConstructor
+@Transactional
 public class SecretsFacade {
     private final SecretService secretsService;
     private final AssetsService assetService;

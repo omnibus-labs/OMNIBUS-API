@@ -1,9 +1,12 @@
 package com.omnibus.domain.door;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.door.current.CurrentDoorDecoration;
+import com.omnibus.domain.postits.Postits;
 import com.omnibus.domain.users.Users;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -12,6 +15,7 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -45,6 +49,11 @@ public class Door extends BasicTime{
     @OneToOne(fetch = FetchType.LAZY, mappedBy = "door")
     private Users user;
 
+    //양방향
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "door", cascade = CascadeType.ALL)
+    @Builder.Default
+    private List<Postits> postits = new ArrayList<Postits>();
+    
     //decoration
     @OneToOne(mappedBy = "door", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private CurrentDoorDecoration currentDoorDecoration;
@@ -56,6 +65,12 @@ public class Door extends BasicTime{
     @Column(name ="eraser_count", columnDefinition = "INTEGER DEFAULT 3")
     @Builder.Default
     private Integer eraserCount = 3;
+
+    public Door setRelationShip(final Postits postits){
+        this.postits.add(postits);
+        postits.setDoor(this);
+        return this;
+    }
 
     public Door setRelationShip(final CurrentDoorDecoration currentDoorDecoration){
         this.currentDoorDecoration = currentDoorDecoration;

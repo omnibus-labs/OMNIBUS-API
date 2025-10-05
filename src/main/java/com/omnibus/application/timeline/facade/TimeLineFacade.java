@@ -7,24 +7,27 @@ import java.util.Set;
 import java.util.UUID;
 
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.application.assets.AssetsService;
 import com.omnibus.application.timeline.TimeLineService;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.timeline.TimeLine;
-import com.omnibus.web.rest.timeline.dto.TimeLineFavoriteRequest;
-import com.omnibus.web.rest.timeline.dto.TimeLineOrderRequest;
-import com.omnibus.web.rest.timeline.dto.TimeLineRequest;
+import com.omnibus.web.rest.timeline.dto.request.TimeLineFavoriteRequest;
+import com.omnibus.web.rest.timeline.dto.request.TimeLineOrderRequest;
+import com.omnibus.web.rest.timeline.dto.request.TimeLineRequest;
 
 import lombok.RequiredArgsConstructor;
 
 @Component
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class TimeLineFacade {
 
     private final TimeLineService timeLineService;
     private final AssetsService assetService;
     
+    @Transactional
     public TimeLine createTimeLine(final TimeLineRequest timeLineRequest){
         TimeLine timeLine = timeLineService.createTimeLine(timeLineRequest);
         return setRelationShip(timeLine, timeLineRequest.assets());
@@ -63,26 +66,32 @@ public class TimeLineFacade {
         return timeLineService.existFavoriteTimeLines(timeLineIds);
     }
 
+    @Transactional
     public TimeLine createTimeLine(final TimeLine timeLine){
         return timeLineService.createTimeLine(timeLine);
     }
 
+    @Transactional
     public TimeLine createDummyTimeLine(){
         return timeLineService.createDummyTimeLine();
     }
 
+    @Transactional
     public List<TimeLine> updateTimeLines(final TimeLineOrderRequest timeLineOrderRequest){
         return timeLineService.updateTimeLines(timeLineOrderRequest);
     }
 
+    @Transactional
     public List<TimeLine> updateTimeLines(final TimeLineFavoriteRequest timeLineFavoriteRequest){
         return timeLineService.updateTimeLines(timeLineFavoriteRequest.toTimeLineOrderRequest());
     }
 
+    @Transactional
     public TimeLine updateTimeLine(final String id,final TimeLineRequest timeLineRequest){
         return timeLineService.updateTimeLine(id, timeLineRequest);
     }
 
+    @Transactional
     public TimeLine patchTimeLine(final String id, final TimeLineRequest timeLineRequest){
         TimeLine timeLine = timeLineService.findTimeLine(id);
 

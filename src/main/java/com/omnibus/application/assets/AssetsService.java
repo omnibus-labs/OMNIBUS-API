@@ -10,7 +10,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
-import com.omnibus.core.assets.AssetsUtil;
+import com.omnibus.core.assets.AssetsProvider;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.infra.exception.BadRequestException;
 import com.omnibus.infra.exception.InternalServerErrorException;
@@ -47,7 +47,7 @@ public class AssetsService {
 
     public Assets createAssets(final AssetsRequest assetsRequest){
         try {
-            AssetsUtil.save(assetsRequest);
+            AssetsProvider.save(assetsRequest);
         } catch (IOException e) {
             throw new InternalServerErrorException("파일 저장 중 오류가 발생했습니다");
         }
@@ -76,7 +76,7 @@ public class AssetsService {
     public StreamingResponseBody streamingAssets(final Assets assets,final String path){
         String uuidFileName = assets.getFileName();
         try {
-            return AssetsUtil.streaming(uuidFileName);
+            return AssetsProvider.streaming(uuidFileName);
         } catch (IOException e) {
             throw new InternalServerErrorException("파일 스트리밍 중 오류가 발생했습니다");
         }
@@ -84,7 +84,7 @@ public class AssetsService {
 
     public byte[] loadAssets(final String path){
         try {
-            return AssetsUtil.load(assetsRepository.findByEncryptFileName(path).orElseThrow().getFileName());
+            return AssetsProvider.load(assetsRepository.findByEncryptFileName(path).orElseThrow().getFileName());
         } catch ( NoSuchElementException |IOException e) {
             throw new InternalServerErrorException("파일 로딩 중 오류가 발생했습니다");
         }

@@ -4,8 +4,8 @@ import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.domain.items.RoomItem;
-import com.omnibus.infra.validator.CrudGroup.Create;
-import com.omnibus.infra.validator.CrudGroup.Update;
+import com.omnibus.infra.common.CrudGroup.Create;
+import com.omnibus.infra.common.CrudGroup.Update;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

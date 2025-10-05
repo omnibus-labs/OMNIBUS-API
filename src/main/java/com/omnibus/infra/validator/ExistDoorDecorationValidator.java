@@ -4,13 +4,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-
 import org.springframework.stereotype.Component;
-
 import com.omnibus.infra.annotation.ExistDoorDecoration;
-import com.omnibus.infra.exception.BadRequestException;
 import com.omnibus.infra.repository.DoorDecorationRepository;
-
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import lombok.RequiredArgsConstructor;
@@ -45,7 +41,7 @@ public class ExistDoorDecorationValidator implements ConstraintValidator<ExistDo
                 return doorDecorationRepository.existsById(UUID.fromString(convertStringDoorDecorationId));
             }
             catch(Exception exception){
-                throw new BadRequestException("유효하지 않는 id값입니다.");
+                return false;
             }
         }
         else if(doorDecorationId instanceof Collection<?> convertListDoorDecorationIds){
@@ -60,11 +56,13 @@ public class ExistDoorDecorationValidator implements ConstraintValidator<ExistDo
                 return doorDecorationRepository.existsByIdIn(convertUUids);
             }
             catch(Exception exception){
-                throw new BadRequestException("유효하지 않는 id값이 있습니다.");
+                return false;
             }
         }
 
-        throw new BadRequestException("지원하는 타입이 아닙니다.");
+        context.buildConstraintViolationWithTemplate("지원하지 않는 타입입니다.")
+               .addConstraintViolation();
+        return false;
     }
 
 }

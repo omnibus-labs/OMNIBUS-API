@@ -8,8 +8,10 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import com.omnibus.domain.assets.Assets;
+import com.omnibus.domain.common.converter.MapAttributeConverter;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -46,8 +48,8 @@ public class Handle extends DoorDecoration{
     private Map<String, Assets> variants = new HashMap<String,Assets>();
 
     @Builder.Default
-    @Column(name = "size", columnDefinition = "json")
-    @JdbcTypeCode(SqlTypes.JSON)
+    @Convert(converter = MapAttributeConverter.class)
+    @Column(name = "size", columnDefinition = "text")
     private Map<String, Double> size = new HashMap<String,Double>();
     
     @Builder.Default
