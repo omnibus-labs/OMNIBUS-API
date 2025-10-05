@@ -5,10 +5,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.omnibus.domain.door.Door;
 import com.omnibus.infra.serializer.NullToEmptyListSerializer;
-import com.omnibus.web.rest.door.dto.nested.response.CurrentDecorationResponse;
 import com.omnibus.web.rest.postits.dto.response.PostitsResponse;
 
 import lombok.Builder;
@@ -31,36 +32,38 @@ public final class DoorResponse {
     private final Boolean isInyeon;
 
     @JsonSerialize(nullsUsing = NullToEmptyListSerializer.class)
-    private final CurrentDecorationResponse currentPaint;
+    private final CurrentPaintResponse currentPaint;
 
     @JsonSerialize(nullsUsing = NullToEmptyListSerializer.class)
-    private final CurrentDecorationResponse currentHandle;
+    private final CurrentHandleResponse currentHandle;
 
     private final Integer eraserCount;
 
-    private final List<CurrentDecorationResponse> currentSigns;
+    @JsonProperty("signs")
+    private final List<CurrentSignResponse> currentSigns;
     
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonProperty("postits")
     private final List<PostitsResponse> postitsResponses;
 
-    public static DoorResponse of(final Door door){
-
+    public static DoorResponse ofIncludePostits(final Door door){
             return DoorResponse.builder()
                                  .doorId(door.getId())
                                  .userName(door.getUser().getName())
                                  .userCode(door.getUser().getUserCode())
                                  .isInyeon(door.getIsInyeon())
                                  .eraserCount(door.getEraserCount())
-                                 .currentPaint(Objects.nonNull(door.getCurrentDoorDecoration()) && Objects.nonNull(door.getCurrentDoorDecoration().getCurrentPaintSettings())? CurrentDecorationResponse.of(
+                                 .currentPaint(Objects.nonNull(door.getCurrentDoorDecoration()) && Objects.nonNull(door.getCurrentDoorDecoration().getCurrentPaintSettings())? CurrentPaintResponse.of(
                                     door.getCurrentDoorDecoration().getPaint(),
                                     door.getCurrentDoorDecoration().getCurrentPaintSettings()
                                 ): null)
                                  .currentHandle(
                                  Objects.nonNull(door.getCurrentDoorDecoration()) && Objects.nonNull(door.getCurrentDoorDecoration().getCurrentHandleSettings())?   
-                                 CurrentDecorationResponse.of(door.getCurrentDoorDecoration().getHandle(), door.getCurrentDoorDecoration().getCurrentHandleSettings()
+                                 CurrentHandleResponse.of(door.getCurrentDoorDecoration().getHandle(), door.getCurrentDoorDecoration().getCurrentHandleSettings()
                                  ): null)
                                  .currentSigns(
                                     Objects.nonNull(door.getCurrentDoorDecoration()) && Objects.nonNull(door.getCurrentDoorDecoration().getSigns())?
-                                    CurrentDecorationResponse.of(door.getCurrentDoorDecoration().getSigns()):
+                                    CurrentSignResponse.of(door.getCurrentDoorDecoration().getSigns()):
                                     Collections.emptyList()
                                     )
                                  .postitsResponses(
@@ -70,4 +73,27 @@ public final class DoorResponse {
                                  )
                                  .build();
     }
+
+    public static DoorResponse of(final Door door){
+            return DoorResponse.builder()
+                                 .doorId(door.getId())
+                                 .userName(door.getUser().getName())
+                                 .userCode(door.getUser().getUserCode())
+                                 .isInyeon(door.getIsInyeon())
+                                 .eraserCount(door.getEraserCount())
+                                 .currentPaint(Objects.nonNull(door.getCurrentDoorDecoration()) && Objects.nonNull(door.getCurrentDoorDecoration().getCurrentPaintSettings())? CurrentPaintResponse.of(
+                                    door.getCurrentDoorDecoration().getPaint(),
+                                    door.getCurrentDoorDecoration().getCurrentPaintSettings()
+                                ): null)
+                                 .currentHandle(
+                                 Objects.nonNull(door.getCurrentDoorDecoration()) && Objects.nonNull(door.getCurrentDoorDecoration().getCurrentHandleSettings())?   
+                                 CurrentHandleResponse.of(door.getCurrentDoorDecoration().getHandle(), door.getCurrentDoorDecoration().getCurrentHandleSettings()
+                                 ): null)
+                                 .currentSigns(
+                                    Objects.nonNull(door.getCurrentDoorDecoration()) && Objects.nonNull(door.getCurrentDoorDecoration().getSigns())?
+                                    CurrentSignResponse.of(door.getCurrentDoorDecoration().getSigns()):
+                                    Collections.emptyList()
+                                    )
+                                 .build();
+   }
 }

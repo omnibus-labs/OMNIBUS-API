@@ -12,7 +12,10 @@ public interface DoorRepository extends JpaRepository<Door, UUID>, DoorRepositor
 
     Boolean existsByUserId(final UUID id);
     
-    @EntityGraph(attributePaths = {"user", "currentDoorDecoration", "currentDoorDecoration.signs"})
+    @EntityGraph(attributePaths = {
+        "user", "currentDoorDecoration",
+        "currentDoorDecoration.signs"
+    })
     @Override
     Optional<Door> findById(UUID id);
 
