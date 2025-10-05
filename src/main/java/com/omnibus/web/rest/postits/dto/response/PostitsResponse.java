@@ -54,7 +54,7 @@ public final class PostitsResponse {
     public static PostitsResponse of(final Postits postits){
         return PostitsResponse.builder()
                               .postitId(postits.getId().toString())
-                              .doorOwnerId(postits.getDoor().getId().toString())
+                              .doorOwnerId(postits.getDoor().getUser().getId().toString())
                               .authorUserId(postits.getDoor().getUser().getId().toString())
                               .authorUserName(postits.getDoor().getUser().getName())
                               .authorUserProfileImageUrl(Objects.isNull(postits.getDoor().getUser().getAsset())? null : postits.getDoor().getUser().getAsset().getFullUrl())
