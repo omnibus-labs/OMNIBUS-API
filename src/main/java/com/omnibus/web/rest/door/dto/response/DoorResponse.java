@@ -26,7 +26,6 @@ public final class DoorResponse {
 
     private final String userCode;
 
-    @JsonSerialize(nullsUsing = NullToEmptyListSerializer.class)
     private final String profileImageUrl;
 
     private final Boolean isInyeon;
