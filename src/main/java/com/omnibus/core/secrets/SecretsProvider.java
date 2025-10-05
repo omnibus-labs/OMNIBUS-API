@@ -1,7 +1,7 @@
 package com.omnibus.core.secrets;
 
 
-import static com.omnibus.core.RandomUtil.*;
+import static com.omnibus.core.RandomProvider.*;
 
 import com.omnibus.domain.secrets.Secrets;
 import com.omnibus.domain.secrets.constant.SecretsType;
@@ -9,7 +9,7 @@ import com.omnibus.domain.secrets.vo.Position;
 
 import lombok.Getter;
 
-public class SecretsUtil {
+public class SecretsProvider {
 
     @Getter
     static enum Number{

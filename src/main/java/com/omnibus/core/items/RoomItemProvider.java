@@ -1,12 +1,12 @@
 package com.omnibus.core.items;
 
-import static com.omnibus.core.RandomUtil.*;
+import static com.omnibus.core.RandomProvider.*;
 
 import com.omnibus.domain.items.RoomItem;
 
 import lombok.Getter;
 
-public class RoomItemUtil {
+public class RoomItemProvider {
 
     @Getter
     static enum Number{

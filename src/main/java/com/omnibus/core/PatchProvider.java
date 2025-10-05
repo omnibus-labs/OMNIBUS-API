@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 
 import jakarta.persistence.Entity;
 
-public class PatchUtil {
+public class PatchProvider {
 
     /**
      * E: Entity, Dto: dto </br>

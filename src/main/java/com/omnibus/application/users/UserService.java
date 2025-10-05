@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.omnibus.core.users.UsersUtil;
+import com.omnibus.core.users.UsersProvider;
 import com.omnibus.domain.users.Users;
 import com.omnibus.infra.exception.BadRequestException;
 import com.omnibus.infra.repository.UserRepository;
@@ -22,7 +22,7 @@ public class UserService {
 
     @Transactional
     public Users createDummyUser(){
-        return userRepository.save(UsersUtil.createDummyUser());
+        return userRepository.save(UsersProvider.createDummyUser());
     }
 
     @Transactional

@@ -1,10 +1,10 @@
 package com.omnibus.core.items;
 
 import com.omnibus.domain.items.InteriorItem;
-import static com.omnibus.core.RandomUtil.*;
+import static com.omnibus.core.RandomProvider.*;
 import lombok.Getter;
 
-public class InteriorItemUtil {
+public class InteriorItemProvider {
 
     @Getter
     static enum Number{

@@ -14,7 +14,7 @@ import org.springframework.data.domain.Sort.Order;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.omnibus.core.timelines.TimeLineUtil;
+import com.omnibus.core.timelines.TimeLineProvider;
 import com.omnibus.domain.timeline.TimeLine;
 import com.omnibus.domain.timeline.mapper.TimeLineMapper;
 import com.omnibus.infra.exception.BadRequestException;
@@ -69,7 +69,7 @@ public class TimeLineService {
 
     @Transactional
     public TimeLine createDummyTimeLine(){
-        return timeLineRepository.save(TimeLineUtil.createDummyTimeLine(timeLineRepository.count()));
+        return timeLineRepository.save(TimeLineProvider.createDummyTimeLine(timeLineRepository.count()));
     }
 
     @Transactional

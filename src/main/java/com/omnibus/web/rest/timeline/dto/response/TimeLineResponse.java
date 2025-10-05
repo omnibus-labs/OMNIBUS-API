@@ -3,7 +3,7 @@ package com.omnibus.web.rest.timeline.dto.response;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import com.omnibus.core.TimeUtil;
+import com.omnibus.core.TimeProvider;
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.timeline.TimeLine;
 import com.omnibus.web.rest.assets.dto.AssetsResponse;
@@ -40,8 +40,8 @@ public final class TimeLineResponse {
                                 )
                                 .order(timeline.getOrder())
                                 .isFavorite(timeline.getIsFavorite())
-                                .createdAt(TimeUtil.getHangulDate(((BasicTime)timeline).getCreatedAt()))
-                                .updatedAt(TimeUtil.getHangulDate(((BasicTime)timeline).getUpdatedAt()))
+                                .createdAt(TimeProvider.getHangulDate(((BasicTime)timeline).getCreatedAt()))
+                                .updatedAt(TimeProvider.getHangulDate(((BasicTime)timeline).getUpdatedAt()))
                                 .build();
     }
 }

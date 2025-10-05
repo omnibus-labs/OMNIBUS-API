@@ -2,15 +2,11 @@ package com.omnibus.core.users;
 
 import com.omnibus.domain.users.Users;
 import com.omnibus.domain.users.constant.Gender;
-
 import lombok.Getter;
-
-import static com.omnibus.core.RandomUtil.*;
-
+import static com.omnibus.core.RandomProvider.*;
 import java.time.LocalDate;
 
-import com.omnibus.core.RandomUtil.*;
-public class UsersUtil {
+public class UsersProvider {
 
     @Getter
     static enum Number{

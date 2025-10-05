@@ -6,8 +6,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.omnibus.core.PatchUtil;
-import com.omnibus.core.items.InteriorItemUtil;
+import com.omnibus.core.PatchProvider;
+import com.omnibus.core.items.InteriorItemProvider;
 import com.omnibus.domain.items.InteriorItem;
 import com.omnibus.infra.repository.InteriorItemRepository;
 import com.omnibus.web.rest.items.dto.InteriorItemRequest;
@@ -33,7 +33,7 @@ public class InteriorItemService {
 
     @Transactional
     public InteriorItem createDummyInteriorItem(){
-        return interiorItemRepository.save(InteriorItemUtil.createDummyInteriorItem());
+        return interiorItemRepository.save(InteriorItemProvider.createDummyInteriorItem());
     }
 
     @Transactional
@@ -43,7 +43,7 @@ public class InteriorItemService {
 
     @Transactional
     public InteriorItem patchInteriorItem(final String id,final InteriorItemRequest interiorItemRequest){
-        return PatchUtil.execute(findInteriorItem(id), interiorItemRequest);
+        return PatchProvider.execute(findInteriorItem(id), interiorItemRequest);
     }
 
     @Transactional
