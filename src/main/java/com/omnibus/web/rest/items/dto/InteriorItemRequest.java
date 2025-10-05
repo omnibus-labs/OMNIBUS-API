@@ -1,6 +1,6 @@
 package com.omnibus.web.rest.items.dto;
 
-import static com.omnibus.infra.validator.CrudGroup.*;
+import static com.omnibus.infra.common.CrudGroup.*;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.domain.items.InteriorItem;
