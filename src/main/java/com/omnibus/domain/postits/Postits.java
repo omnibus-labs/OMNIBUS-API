@@ -12,6 +12,7 @@ import org.hibernate.type.SqlTypes;
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.door.Door;
 import com.omnibus.domain.postits.vo.Position;
+import com.omnibus.domain.users.Users;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -45,8 +46,13 @@ public class Postits extends BasicTime{
 
     @Setter
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "door_id", referencedColumnName = "door_id", nullable = false)
-    private Door door;
+    @JoinColumn(name = "owner_door_id", referencedColumnName = "door_id", nullable = false)
+    private Door ownerDoor;
+
+    @Setter
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "author_user_id", referencedColumnName = "id", nullable = false)
+    private Users authorUser;
 
     /**
      * 포스트잇 내용 (최대 200자)
@@ -72,4 +78,9 @@ public class Postits extends BasicTime{
     @Builder.Default
     @Setter
     private List<Map<String, Object>> hiddenRanges = new ArrayList<>();
+
+    public Postits setRelationShip(final Users authorUser){
+        this.authorUser = authorUser;
+        return this;
+    }
 }

@@ -26,7 +26,7 @@ public class MyDoorController implements MyDoorControllerSwagger {
     private final DoorFacade doorFacade;
 
     //현재 사용자(프로토타입 개발에서만 사용)
-    private String TEST_USER_ID= new String("4c206fe1-af3f-4905-9ffa-d69d3f988a60");
+    public static String TEST_USER_ID= new String("4c206fe1-af3f-4905-9ffa-d69d3f988a60");
 
     @Override
     @RequestMapping(method = RequestMethod.GET)

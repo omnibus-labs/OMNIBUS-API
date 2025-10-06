@@ -50,8 +50,9 @@ public class Door extends BasicTime{
     private Users user;
 
     //양방향
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "door", cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "ownerDoor", cascade = CascadeType.ALL)
     @Builder.Default
+    @BatchSize(size = 10)
     private List<Postits> postits = new ArrayList<Postits>();
     
     //decoration
@@ -68,7 +69,7 @@ public class Door extends BasicTime{
 
     public Door setRelationShip(final Postits postits){
         this.postits.add(postits);
-        postits.setDoor(this);
+        postits.setOwnerDoor(this);
         return this;
     }
 

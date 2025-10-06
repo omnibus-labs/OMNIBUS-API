@@ -3,9 +3,11 @@ package com.omnibus.web.rest.door.dto.nested.request;
 import static com.omnibus.infra.common.CrudGroup.*;
 
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import com.omnibus.domain.door.vo.CurrentHandleSettings;
+import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.infra.annotation.ExistDoorDecoration;
 import com.omnibus.infra.annotation.VDUD;
 import lombok.Builder;
@@ -36,10 +38,25 @@ public record CurrentHandleRequest(
         return CurrentHandleRequest.builder().build();
     }
 
-    public CurrentHandleSettings toEntity(){
+    public CurrentHandleSettings toEntity(Handle handle){
         return CurrentHandleSettings.builder()
-                                    .settings(settings)
+                                    .settings(createSettings(handle))
                                     .build();
     }
+
+    private Map<String, Object> createSettings(Handle handle){
+        return new HashMap<>(){
+            {
+                put("position",
+                 Objects.isNull(handle.getPosition())? Collections.emptyMap() : handle.getPosition()
+                );
+                
+                put("size",
+                    Objects.isNull(handle.getSize())? Collections.emptyMap() : handle.getSize()
+                );
+            }
+        };
+    }
+
    
 }

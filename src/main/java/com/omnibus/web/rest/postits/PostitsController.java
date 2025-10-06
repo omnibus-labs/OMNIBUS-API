@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.omnibus.application.postits.facade.PostitsFacade;
 import com.omnibus.core.dto.ApiEntity;
 import com.omnibus.infra.annotation.VDUD;
+import com.omnibus.web.rest.door.MyDoorController;
 import com.omnibus.web.rest.postits.dto.request.PostitsRequest;
 import com.omnibus.web.rest.postits.dto.response.PostitsResponse;
 import com.omnibus.web.rest.postits.swagger.PostitsControllerSwagger;
@@ -28,8 +29,8 @@ public class PostitsController implements PostitsControllerSwagger{
 
     @Override
     @RequestMapping(value = "/by-user/{id}", method=RequestMethod.POST)
-    public ApiEntity<PostitsResponse> requestCreatePostit(@Validated(Create.class) @RequestBody PostitsRequest postitsRequest ,@VDUD @PathVariable(value = "id") String id) {
-        return ApiEntity.ok(PostitsResponse.of(postitsFacade.createPostit(id, postitsRequest)));
+    public ApiEntity<PostitsResponse> requestCreatePostit(@Validated(Create.class) @RequestBody PostitsRequest postitsRequest ,@VDUD @PathVariable(value = "id") String ownerId) {
+        return ApiEntity.ok(PostitsResponse.of(postitsFacade.createPostit(MyDoorController.TEST_USER_ID,ownerId, postitsRequest)));
     }
     
     @Override

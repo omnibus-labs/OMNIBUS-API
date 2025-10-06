@@ -2,14 +2,11 @@ package com.omnibus.domain.door_decoration;
 
 import java.util.HashMap;
 import java.util.Map;
-
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.common.converter.MapAttributeConverter;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.DiscriminatorValue;

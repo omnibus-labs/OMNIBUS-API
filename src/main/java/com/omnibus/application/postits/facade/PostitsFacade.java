@@ -2,8 +2,10 @@ package com.omnibus.application.postits.facade;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -29,21 +31,35 @@ public class PostitsFacade {
     /**
      * 피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임
      * 
-     * @param userId(String)
+     * @param authorUserId(String)
+     * @param ownerUserId(String)
      * @param postitsRequest(PostitsRequest)
      * @return Postits 
      */
     @Transactional
-    public Postits createPostit(final String userId ,final PostitsRequest postitsRequest){
-        Users user = userService.findUser(userId);
+    public Postits createPostit(final String authorUserId,final String ownerUserId ,final PostitsRequest postitsRequest){
+        List<String> ids = List.of(authorUserId,ownerUserId);
+        List<Users> users = userService.findUsers(ids.stream().map(UUID::fromString).toList());
+
+        Map<String, Users> map = users.stream().collect(
+            Collectors.toMap(user -> user.getId().toString(), user -> user)
+        );
+
+        if(map.size() != 2){
+            throw new BadRequestException("예기치 않은 오류가 발생했습니다.");
+        }
+
+        Users authorUser = map.get(authorUserId);
+        Users ownerUser = map.get(ownerUserId);
         
-        if(Objects.isNull(user.getDoor())){
+        if(Objects.isNull(ownerUser.getDoor())){
             throw new BadRequestException("해당 유저는 문을 만들지 않았습니다!");
         }
 
         Postits postit = postitsRequest.toEntity();
-        user.getDoor().setRelationShip(postit);
-        
+        ownerUser.getDoor().setRelationShip(postit);
+        postit.setRelationShip(authorUser);
+
         return postitService.createPostit(postit);
     }
 
