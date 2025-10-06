@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.common.BasicTime;
+import com.omnibus.domain.doodles.Doodles;
 import com.omnibus.domain.door.current.CurrentDoorDecoration;
 import com.omnibus.domain.postits.Postits;
 import com.omnibus.domain.users.Users;
@@ -52,9 +53,15 @@ public class Door extends BasicTime{
     //양방향
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "ownerDoor", cascade = CascadeType.ALL)
     @Builder.Default
-    @BatchSize(size = 10)
+    @BatchSize(size = 20)
     private List<Postits> postits = new ArrayList<Postits>();
-    
+
+    //양방향
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "door", cascade = CascadeType.ALL)
+    @Builder.Default
+    @BatchSize(size = 20)
+    private List<Doodles> doodles = new ArrayList<Doodles>();
+
     //decoration
     @OneToOne(mappedBy = "door", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private CurrentDoorDecoration currentDoorDecoration;
@@ -70,6 +77,12 @@ public class Door extends BasicTime{
     public Door setRelationShip(final Postits postits){
         this.postits.add(postits);
         postits.setOwnerDoor(this);
+        return this;
+    }
+
+    public Door setRelationShip(final Doodles doodles){
+        this.doodles.add(doodles);
+        doodles.setDoor(this);
         return this;
     }
 

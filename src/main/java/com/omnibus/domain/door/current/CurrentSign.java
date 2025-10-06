@@ -1,7 +1,5 @@
 package com.omnibus.domain.door.current;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Objects;
 import org.springframework.data.domain.Persistable;
 import org.springframework.lang.Nullable;
