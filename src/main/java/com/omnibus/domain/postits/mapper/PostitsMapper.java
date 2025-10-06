@@ -19,7 +19,8 @@ import com.omnibus.web.rest.postits.dto.request.PostitsRequest;
 public interface PostitsMapper {
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "door", ignore = true)
+    @Mapping(target = "ownerDoor", ignore = true)
+    @Mapping(target = "authorUser", ignore = true)
     void patchMap(@MappingTarget Postits postits, PostitsRequest postitsRequest);
 
     Position map(PositionRequest positionRequest);

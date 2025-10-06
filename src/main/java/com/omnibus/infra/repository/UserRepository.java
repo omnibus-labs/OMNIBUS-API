@@ -1,5 +1,7 @@
 package com.omnibus.infra.repository;
 
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -25,15 +27,14 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             left join fetch d.currentDoorDecoration cdd
             left join fetch cdd.paint p
             left join fetch cdd.handle h
-            left join fetch cdd.signs s
-            left join fetch s.sign si
             left join fetch p.image pi
             left join fetch h.image hi
-            left join fetch si.image sii
-            left join fetch si.asset sia
             where u.id = :id
             """
     )
     Optional<Users> findById(UUID id);
+
+    @EntityGraph(attributePaths = {"door","door.currentDoorDecoration","door.user"})
+    List<Users> findByIdIn(Collection<UUID> id);
 
 }

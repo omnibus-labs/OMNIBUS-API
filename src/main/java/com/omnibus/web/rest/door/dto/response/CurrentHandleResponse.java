@@ -1,8 +1,8 @@
 package com.omnibus.web.rest.door.dto.response;
 
-import java.util.Map;
 import java.util.Objects;
-import com.fasterxml.jackson.annotation.JsonProperty;
+
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.omnibus.domain.door.vo.CurrentHandleSettings;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.web.rest.door.dto.nested.response.CurrentDecorationResponse;
@@ -13,13 +13,12 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @Getter
 @RequiredArgsConstructor
+
+/** 직렬화 순서 지정 */
+@JsonPropertyOrder({
+    "id", "catalogId","imageUrl","settings"
+})
 public final class CurrentHandleResponse extends CurrentDecorationResponse{
-
-    @JsonProperty("position")
-    private final Map<String,Double> positionResponse;
-
-    @JsonProperty("size")
-    private final Map<String, Double> sizeResponse;
     
     public static CurrentHandleResponse of(final Handle handle, final CurrentHandleSettings currentHandleSettings){
         if(Objects.isNull(handle)){
@@ -29,8 +28,6 @@ public final class CurrentHandleResponse extends CurrentDecorationResponse{
                                     .id(handle.getId().toString())
                                     .imageUrl(handle.getImage().getFullUrl())
                                     .settings(currentHandleSettings.getSettings())
-                                    .positionResponse(handle.getPosition())
-                                    .sizeResponse(handle.getSize())
                                     .build();
     }
 }

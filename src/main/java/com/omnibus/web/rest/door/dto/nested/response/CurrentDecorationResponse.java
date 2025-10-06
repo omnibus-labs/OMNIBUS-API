@@ -1,6 +1,9 @@
 package com.omnibus.web.rest.door.dto.nested.response;
 
 import java.util.Map;
+
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,6 +20,7 @@ public abstract class CurrentDecorationResponse {
 
     private String imageUrl;
 
+    @JsonAnyGetter
     private Map<String, Object> settings;
     
 }

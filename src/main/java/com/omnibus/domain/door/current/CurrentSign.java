@@ -1,5 +1,7 @@
 package com.omnibus.domain.door.current;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
 import org.springframework.data.domain.Persistable;
 import org.springframework.lang.Nullable;
@@ -49,7 +51,7 @@ public class CurrentSign extends BasicTime implements Persistable<CurrentSignId>
     private CurrentDoorDecoration currentDoorDecoration;
 
     @MapsId(value = "doorElementId")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "sign_element_id", referencedColumnName = "door_element_id")
     private Sign sign;
 
@@ -72,7 +74,8 @@ public class CurrentSign extends BasicTime implements Persistable<CurrentSignId>
                           .currentSignId(CurrentSignId.of(currentDoorDecoration, sign))
                           .sign(sign)
                           .currentDoorDecoration(currentDoorDecoration)
-                          .currentSignSetting(currentSignSetting)
+                          .currentSignSetting(currentSignSetting.of(sign))
                           .build();
     }
+
 }
