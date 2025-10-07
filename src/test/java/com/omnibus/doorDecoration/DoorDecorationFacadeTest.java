@@ -51,9 +51,7 @@ public class DoorDecorationFacadeTest {
         DoorDecorationRequest mockRequest = DoorDecorationRequest.builder()
                                 .name("test name")
                                 .previewAssetsId("test ID")
-                                .handleColorName("test color name")
                                 .type(DoorDecorationType.PAINT)
-                                .position(new HashMap<>())
                                 .isPaid(true)
                                 .price(PRICE)
                                 .build();

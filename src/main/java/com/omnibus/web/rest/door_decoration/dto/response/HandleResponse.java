@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.web.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
+import com.omnibus.web.rest.door_decoration.dto.response.nested.PositionResponse;
 
 import lombok.Getter;
 import lombok.experimental.SuperBuilder;
@@ -16,7 +17,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder(toBuilder = true)
 public final class HandleResponse extends DoorDecorationResponse{
 
-    private final Map<String, Double> position;
+    private final PositionResponse position;
 
     private final Map<String, String> variants;
 
@@ -33,7 +34,7 @@ public final class HandleResponse extends DoorDecorationResponse{
                             .isPaid(handle.getIsPaid())
                             .price(handle.getPrice())
                             //common
-                            .position(handle.getPosition())
+                            .position(PositionResponse.of(handle.getPosition()))
                             .variants(
                                 Objects.isNull(handle.getVariants())?
                                 Collections.emptyMap():

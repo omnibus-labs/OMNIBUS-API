@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.common.BasicTime;
+import com.omnibus.domain.doodles.Doodles;
 import com.omnibus.domain.door.current.CurrentDoorDecoration;
 import com.omnibus.domain.postits.Postits;
 import com.omnibus.domain.users.Users;
@@ -50,10 +51,17 @@ public class Door extends BasicTime{
     private Users user;
 
     //양방향
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "door", cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "ownerDoor", cascade = CascadeType.ALL)
     @Builder.Default
+    @BatchSize(size = 20)
     private List<Postits> postits = new ArrayList<Postits>();
-    
+
+    //양방향
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "ownerDoor", cascade = CascadeType.ALL)
+    @Builder.Default
+    @BatchSize(size = 20)
+    private List<Doodles> doodles = new ArrayList<Doodles>();
+
     //decoration
     @OneToOne(mappedBy = "door", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private CurrentDoorDecoration currentDoorDecoration;
@@ -68,7 +76,19 @@ public class Door extends BasicTime{
 
     public Door setRelationShip(final Postits postits){
         this.postits.add(postits);
-        postits.setDoor(this);
+        postits.setOwnerDoor(this);
+        return this;
+    }
+
+    public Door setRelationShip(final Doodles doodle){
+        this.doodles.add(doodle);
+        doodle.setOwnerDoor(this);
+        return this;
+    }
+
+    public Door setRelationShip(final List<Doodles> doodles){
+        this.doodles.addAll(doodles);
+        doodles.forEach(doodle -> doodle.setOwnerDoor(this));
         return this;
     }
 

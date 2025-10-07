@@ -16,7 +16,6 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 
 import com.omnibus.application.assets.AssetsService;
 import com.omnibus.domain.assets.Assets;
-import com.omnibus.infra.annotation.VDUD;
 import com.omnibus.web.rest.assets.dto.AssetsRequest;
 import com.omnibus.web.rest.assets.dto.AssetsResponse;
 import com.omnibus.web.rest.assets.swagger.AssetsControllerSwagger;
@@ -44,13 +43,13 @@ public class AssetsController implements AssetsControllerSwagger{
 
     @Override
     @RequestMapping(value = "/{path}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_GIF_VALUE})
-    public ResponseEntity<byte[]> requestLoadImage(@PathVariable(value = "path") @VDUD final String path){
+    public ResponseEntity<byte[]> requestLoadImage(@PathVariable(value = "path") final String path){
         return ResponseEntity.ok(assetService.loadAssets(path));
     }
 
     @Override
     @RequestMapping(value = "/streaming/{path}", method = RequestMethod.GET)
-    public ResponseEntity<StreamingResponseBody> requestStreamingFile(@PathVariable(value = "path") @VDUD final String path){
+    public ResponseEntity<StreamingResponseBody> requestStreamingFile(@PathVariable(value = "path")final String path){
         Assets assets = assetService.findAssetsByEncryptFileName(path);
         return ResponseEntity.ok().header(HttpHeaders.ACCEPT_RANGES, "bytes").contentType(MediaType.parseMediaType(assets.getContentType())).body(assetService.streamingAssets(assets, path));
     }

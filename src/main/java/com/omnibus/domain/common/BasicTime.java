@@ -23,8 +23,8 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @SuperBuilder(toBuilder = true)
 @SQLDelete(sql = 
-        "update omnibus.user_room_items"+
-        "set delete_at = CURRENT_TIMESTAMP"+
+        "update omnibus.user_room_items "+
+        "set delete_at = CURRENT_TIMESTAMP "+
         "where id = ?"
 )
 @SQLRestriction(value = "delete_at is null")

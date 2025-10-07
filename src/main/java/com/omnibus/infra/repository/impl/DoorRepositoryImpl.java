@@ -23,9 +23,7 @@ import static com.omnibus.domain.door.current.QCurrentDoorDecoration.*;
 import static com.omnibus.domain.door.current.QCurrentSign.*;
 import static com.omnibus.domain.door_decoration.QHandle.*;
 import static com.omnibus.domain.door_decoration.QPaint.*;
-import static com.omnibus.domain.door_decoration.QSign.*;
 import static com.omnibus.domain.users.QUsers.*;
-
 import static com.omnibus.infra.repository.alias.QAssetsAlias.*;
 
 @Repository
@@ -72,11 +70,8 @@ public class DoorRepositoryImpl implements DoorRepositoryQueryDsl{
                               .leftJoin(currentDoorDecoration.paint, paint).fetchJoin()
                               .leftJoin(currentDoorDecoration.handle, handle).fetchJoin()
                               .leftJoin(currentDoorDecoration.signs, currentSign).fetchJoin()
-                              .leftJoin(currentSign.sign, sign).fetchJoin()
                               .leftJoin(paint.image, qPaintImage).fetchJoin()
                               .leftJoin(handle.image, qHandleImage).fetchJoin()
-                              .leftJoin(sign.image, qSignImage).fetchJoin()
-                              .leftJoin(sign.asset, qSignAsset).fetchJoin()
                               .where(door.id.in(doorIds));
     }
 

@@ -2,17 +2,18 @@ package com.omnibus.domain.door_decoration;
 
 import java.util.HashMap;
 import java.util.Map;
-
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.common.converter.MapAttributeConverter;
-
+import com.omnibus.domain.door_decoration.vo.Position;
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
@@ -33,8 +34,16 @@ import lombok.experimental.SuperBuilder;
 @Setter(AccessLevel.PUBLIC)
 @Getter
 public class Handle extends DoorDecoration{
-    
-    private Map<String,Double> position;
+
+
+    @Embedded
+    @AttributeOverrides(
+        {
+            @AttributeOverride(name = "dx", column = @Column(name = "handle_dx")),
+            @AttributeOverride(name = "dy", column = @Column(name = "handle_dy"))
+        }
+    )
+    private Position position;
 
     @OneToMany(fetch = FetchType.LAZY)
     @JoinTable(

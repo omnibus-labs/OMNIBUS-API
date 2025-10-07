@@ -1,11 +1,12 @@
 package com.omnibus.web.rest.door.dto.nested.request;
 
 import static com.omnibus.infra.common.CrudGroup.*;
-
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import com.omnibus.domain.door.vo.CurrentPaintSettings;
+import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.infra.annotation.ExistDoorDecoration;
 import com.omnibus.infra.annotation.VDUD;
 
@@ -37,10 +38,27 @@ public record CurrentPaintRequest(
         return CurrentPaintRequest.builder().build();
     }
 
-    public CurrentPaintSettings toEntity(){
+    public CurrentPaintSettings toEntity(Paint paint){
         return CurrentPaintSettings.builder()
-                                   .settings(settings)
+                                   .settings(createSettings(paint))
                                    .build();
+    }
+
+    private Map<String, Object> createSettings(Paint paint){
+        
+        return new HashMap<>(){
+            {
+                put("handleColorName",
+                 Objects.isNull(paint.getHandleColorName())? null : paint.getHandleColorName()
+                );
+                
+                put("aspectRatio",
+                    Objects.isNull(paint.getPaintAspectRatio())? null : paint.getPaintAspectRatio()
+                );
+
+                putAll(settings);
+            }
+        };
     }
 
 }

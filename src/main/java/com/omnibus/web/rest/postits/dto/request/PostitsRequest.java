@@ -4,17 +4,12 @@ import com.omnibus.web.rest.postits.dto.nested.request.PositionRequest;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
-
 import static com.omnibus.infra.common.CrudGroup.*;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-
 import com.omnibus.domain.postits.Postits;
-import com.omnibus.infra.common.CrudGroup.Create;
-import com.omnibus.infra.common.CrudGroup.Update;
 
 @Builder
 public record PostitsRequest(

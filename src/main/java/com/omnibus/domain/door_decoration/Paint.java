@@ -23,6 +23,9 @@ public class Paint extends DoorDecoration{
     @Column(name = "handle_color_name")
     private String handleColorName;
 
+    @Column(name = "paint_aspect_ratio")
+    private Double paintAspectRatio;
+
     @Embedded
     private Gradient gradient;
 }
