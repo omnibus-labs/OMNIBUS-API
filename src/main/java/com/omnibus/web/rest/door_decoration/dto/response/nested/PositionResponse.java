@@ -11,14 +11,14 @@ import lombok.RequiredArgsConstructor;
 @Builder
 public final class PositionResponse {
 
-    private final Double x;
+    private final Double dx;
 
-    private final Double y;
+    private final Double dy;
     
     public static PositionResponse of(final Position position){
         return PositionResponse.builder()
-                               .x(position.getX())
-                               .y(position.getY())
+                               .dx(position.getX())
+                               .dy(position.getY())
                                .build();
     }
 }
