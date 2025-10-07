@@ -4,6 +4,7 @@ import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.web.rest.door_decoration.dto.request.nested.GradientRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.nested.PositionRequest;
 
 import lombok.Builder;
 
@@ -22,13 +23,15 @@ public record DoorDecorationPatchRequest(
 
      //paint
      GradientRequest gradient,
-
+     
      String handleColorName,
+
+     Double paintAspectRatio,
      
      //handle
      Map<String, String> variants,
 
-     Map<String, Double> position,
+     PositionRequest handlePosition,
 
      Map<String, Double> size,
 
@@ -38,7 +41,9 @@ public record DoorDecorationPatchRequest(
      //signs
      String signAssetsId,
 
-     Double width,
+     Double signWidth,
 
-     Double aspectRatio
+     PositionRequest signPosition,
+
+     Double signAspectRatio
 ) {} 

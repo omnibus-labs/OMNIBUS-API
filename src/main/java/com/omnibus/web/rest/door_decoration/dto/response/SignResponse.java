@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.infra.serializer.OptionalToEmptyListSerializer;
 import com.omnibus.web.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
+import com.omnibus.web.rest.door_decoration.dto.response.nested.PositionResponse;
 
 import lombok.Getter;
 import lombok.experimental.SuperBuilder;
@@ -19,6 +20,8 @@ public final class SignResponse extends DoorDecorationResponse {
     private final Optional<String> assetUrl;
     
     private final Double width;
+
+    private final PositionResponse position;
 
     private final Double aspectRatio;
 
@@ -37,6 +40,7 @@ public final class SignResponse extends DoorDecorationResponse {
                                 Optional.of(sign.getAsset().getFullUrl())
                             )
                             .width(sign.getWidth())
+                            .position(PositionResponse.of(sign.getPosition()))
                             .aspectRatio(sign.getAspectRatio())
                             .build();
     }

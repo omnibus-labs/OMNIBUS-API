@@ -1,65 +1,26 @@
 package com.omnibus.web.rest.door.dto.nested.response;
 
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
-import com.omnibus.domain.door.current.CurrentSign;
-import com.omnibus.domain.door.vo.CurrentHandleSettings;
-import com.omnibus.domain.door.vo.CurrentPaintSettings;
-import com.omnibus.domain.door_decoration.Handle;
-import com.omnibus.domain.door_decoration.Paint;
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
 
-import lombok.Builder;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.RequiredArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
-@Builder
+@SuperBuilder
 @Getter
-@RequiredArgsConstructor
-public final class CurrentDecorationResponse {
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PUBLIC)
+public abstract class CurrentDecorationResponse {
 
-    private final String id;
+    private String id;
 
-    private final String imageUrl;
+    private String imageUrl;
 
-    private final Map<String, Object> settings;
+    @JsonAnyGetter
+    private Map<String, Object> settings;
     
-    public static CurrentDecorationResponse of(final Handle handle, final CurrentHandleSettings currentHandleSettings){
-        if(Objects.isNull(handle)){
-            return null;
-        }
-        return CurrentDecorationResponse.builder()
-                                        .id(handle.getId().toString())
-                                        .imageUrl(handle.getImage().getFullUrl())
-                                        .settings(currentHandleSettings.getSettings())
-                                        .build();
-    }
-
-    public static CurrentDecorationResponse of(final Paint paint, final CurrentPaintSettings currentPaintSettings){
-        if(Objects.isNull(paint)){
-            return null;
-        }
-        return CurrentDecorationResponse.builder()
-                                        .id(paint.getId().toString())
-                                        .imageUrl(paint.getImage().getFullUrl())
-                                        .settings(currentPaintSettings.getSettings())
-                                        .build();
-    }
-
-    public static List<CurrentDecorationResponse> of(final List<CurrentSign> currentSigns){
-        if(currentSigns.isEmpty()){
-            return List.of();
-        }
-        return currentSigns.stream()
-                           .map( currentSign -> 
-                            CurrentDecorationResponse.builder()
-                                                     .id(currentSign.getSign().getId().toString())
-                                                     .imageUrl(currentSign.getSign().getAsset().getFullUrl())
-                                                     .settings(currentSign.getCurrentSignSetting().getSettings())
-                                                     .build()
-                           ).toList();
-    }
-    
-
 }

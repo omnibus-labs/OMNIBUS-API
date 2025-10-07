@@ -37,6 +37,11 @@ public class UserService {
         return users;
     }
 
+    public List<Users> findUsers(List<UUID> ids){
+        return userRepository.findByIdIn(ids);
+    }
+
+
     public List<Users> findUsers(){
         return userRepository.findAll();
     }

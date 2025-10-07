@@ -99,7 +99,7 @@ public class DoorFacade {
 
             currentDoorDecoration = currentDoorDecoration.toBuilder()
                                                          .handle(handle)
-                                                         .currentHandleSettings(doorRequest.currentHandleRequest().toEntity())
+                                                         .currentHandleSettings(doorRequest.currentHandleRequest().toEntity(handle))
                                                          .build();
 
         }
@@ -109,7 +109,7 @@ public class DoorFacade {
  
             currentDoorDecoration = currentDoorDecoration.toBuilder()
                                                          .paint(paint)
-                                                         .currentPaintSettings(doorRequest.currentPaintRequest().toEntity())
+                                                         .currentPaintSettings(doorRequest.currentPaintRequest().toEntity(paint))
                                                          .build();
         }
 
