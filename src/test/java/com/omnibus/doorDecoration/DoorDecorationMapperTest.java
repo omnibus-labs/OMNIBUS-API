@@ -17,8 +17,10 @@ import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.domain.door_decoration.mapper.DoorDecorationMapper;
+import com.omnibus.domain.door_decoration.vo.Position;
 import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
 import com.omnibus.web.rest.door_decoration.dto.request.nested.GradientRequest;
+import com.omnibus.web.rest.door_decoration.dto.request.nested.PositionRequest;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -68,7 +70,7 @@ public class DoorDecorationMapperTest {
         final Integer PRICE = 12343214;
         Handle testPaint = Handle.builder()
                                 .name("test name")
-                                .position(new HashMap<>())
+                                .position(PositionRequest.initialize().toEntity())
                                 .isPaid(true)
                                 .price(PRICE)
                                 .build();
@@ -100,7 +102,7 @@ public class DoorDecorationMapperTest {
         DoorDecorationPatchRequest decorationPatchRequest = DoorDecorationPatchRequest.builder()
                                                                                       .name("change name")
                                                                                       .isPaid(false)
-                                                                                      .aspectRatio(0.223)
+                                                                                      .signAspectRatio(0.223)
                                                                                       .build();
         //when
         doorDecorationMapper.signPatchMap(testPaint, decorationPatchRequest);
