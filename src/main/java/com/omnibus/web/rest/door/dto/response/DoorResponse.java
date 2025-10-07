@@ -4,10 +4,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.omnibus.domain.door.Door;
+import com.omnibus.infra.serializer.NullToEmptyListSerializer;
+import com.omnibus.web.rest.doodles.dto.DoodlesResponse;
 import com.omnibus.web.rest.postits.dto.response.PostitsResponse;
 
 import lombok.Builder;
@@ -38,11 +39,15 @@ public final class DoorResponse {
     @JsonProperty("signs")
     private final List<CurrentSignResponse> currentSigns;
     
-    @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonProperty("postits")
+    @JsonSerialize(nullsUsing = NullToEmptyListSerializer.class)
     private final List<PostitsResponse> postitsResponses;
 
-    public static DoorResponse ofIncludePostits(final Door door){
+    @JsonProperty("doodles")
+    @JsonSerialize(nullsUsing = NullToEmptyListSerializer.class)
+    private final List<DoodlesResponse> doodlesResponses;
+
+    public static DoorResponse ofMy(final Door door){
             return DoorResponse.builder()
                                  .doorId(door.getId())
                                  .userName(door.getUser().getName())
@@ -66,6 +71,11 @@ public final class DoorResponse {
                                     Objects.nonNull(door.getPostits())? 
                                     door.getPostits().stream().map(postit -> PostitsResponse.of(postit)).toList()
                                     : Collections.emptyList()
+                                 )
+                                 .doodlesResponses(
+                                    Objects.nonNull(door.getDoodles())?
+                                    door.getDoodles().stream().map(DoodlesResponse::of).toList()
+                                    :Collections.emptyList()
                                  )
                                  .build();
     }

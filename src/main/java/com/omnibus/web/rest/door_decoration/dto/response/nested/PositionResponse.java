@@ -17,8 +17,8 @@ public final class PositionResponse {
     
     public static PositionResponse of(final Position position){
         return PositionResponse.builder()
-                               .dx(position.getX())
-                               .dy(position.getY())
+                               .dx(position.getDx())
+                               .dy(position.getDy())
                                .build();
     }
 }

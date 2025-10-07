@@ -6,22 +6,22 @@ import lombok.Builder;
 
 @Builder
 public record PositionRequest(
-    Double x,
+    Double dx,
 
-    Double y
+    Double dy
 ) {
 
     public static PositionRequest initialize(){
         return PositionRequest.builder()
-                              .x(0.0)
-                              .y(0.0)
+                              .dx(0.0)
+                              .dy(0.0)
                               .build();
     }
 
     public Position toEntity(){
         return Position.builder()
-                       .x(x)
-                       .y(y)
+                       .dx(dx)
+                       .dy(dy)
                        .build();
     }
 } 
