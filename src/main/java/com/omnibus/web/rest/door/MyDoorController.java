@@ -32,7 +32,7 @@ public class MyDoorController implements MyDoorControllerSwagger {
     @RequestMapping(method = RequestMethod.GET)
     public ApiEntity<DoorResponse> requestFindMyDoor(){
         Door door = doorFacade.findMyDoorOrDefault(TEST_USER_ID.trim());
-        return ApiEntity.ok(DoorResponse.ofIncludePostits(door));
+        return ApiEntity.ok(DoorResponse.ofMy(door));
     }
 
     @Override
@@ -46,7 +46,7 @@ public class MyDoorController implements MyDoorControllerSwagger {
     @RequestMapping(method = RequestMethod.PATCH)
     public ApiEntity<DoorResponse> requestPatchMyDoor(@Validated(Patch.class) @RequestBody DoorRequest doorRequest){
         Door door = doorFacade.patchMyDoor(doorRequest, TEST_USER_ID);
-        return ApiEntity.ok(DoorResponse.ofIncludePostits(door));
+        return ApiEntity.ok(DoorResponse.ofMy(door));
     }
 
 

@@ -17,11 +17,11 @@ public class Position {
     /**
      * x좌표
      */
-    private Double x;
+    private Double dx;
 
     /**
      * y좌표
      */
-    private Double y;
+    private Double dy;
 
 }

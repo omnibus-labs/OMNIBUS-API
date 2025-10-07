@@ -37,8 +37,8 @@ public class Sign extends DoorDecoration{
     @Embedded
         @AttributeOverrides(
         {
-            @AttributeOverride(name = "x", column = @Column(name = "sign_dx")),
-            @AttributeOverride(name = "y", column = @Column(name = "sign_dy"))
+            @AttributeOverride(name = "dx", column = @Column(name = "sign_dx")),
+            @AttributeOverride(name = "dy", column = @Column(name = "sign_dy"))
         }
     )
     private Position position;

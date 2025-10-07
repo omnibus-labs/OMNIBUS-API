@@ -39,8 +39,8 @@ public class Handle extends DoorDecoration{
     @Embedded
     @AttributeOverrides(
         {
-            @AttributeOverride(name = "x", column = @Column(name = "handle_dx")),
-            @AttributeOverride(name = "y", column = @Column(name = "handle_dy"))
+            @AttributeOverride(name = "dx", column = @Column(name = "handle_dx")),
+            @AttributeOverride(name = "dy", column = @Column(name = "handle_dy"))
         }
     )
     private Position position;

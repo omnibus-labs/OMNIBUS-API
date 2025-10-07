@@ -57,7 +57,7 @@ public class Door extends BasicTime{
     private List<Postits> postits = new ArrayList<Postits>();
 
     //양방향
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "door", cascade = CascadeType.ALL)
+    @OneToMany(fetch = FetchType.LAZY, mappedBy = "ownerDoor", cascade = CascadeType.ALL)
     @Builder.Default
     @BatchSize(size = 20)
     private List<Doodles> doodles = new ArrayList<Doodles>();
@@ -80,9 +80,15 @@ public class Door extends BasicTime{
         return this;
     }
 
-    public Door setRelationShip(final Doodles doodles){
-        this.doodles.add(doodles);
-        doodles.setDoor(this);
+    public Door setRelationShip(final Doodles doodle){
+        this.doodles.add(doodle);
+        doodle.setOwnerDoor(this);
+        return this;
+    }
+
+    public Door setRelationShip(final List<Doodles> doodles){
+        this.doodles.addAll(doodles);
+        doodles.forEach(doodle -> doodle.setOwnerDoor(this));
         return this;
     }
 

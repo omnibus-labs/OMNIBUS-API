@@ -23,15 +23,15 @@ public class Gradient {
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(column = @Column(name = "begin_x"),name = "x"),
-        @AttributeOverride(column = @Column(name = "begin_y"),name = "y")
+        @AttributeOverride(column = @Column(name = "begin_x"),name = "dx"),
+        @AttributeOverride(column = @Column(name = "begin_y"),name = "dy")
     })
     private Position begin;
 
     @Embedded
     @AttributeOverrides({
-        @AttributeOverride(column = @Column(name = "end_x"),name = "x"),
-        @AttributeOverride(column = @Column(name = "end_y"),name = "y")
+        @AttributeOverride(column = @Column(name = "end_x"),name = "dx"),
+        @AttributeOverride(column = @Column(name = "end_y"),name = "dy")
     })
     private Position end;
 
