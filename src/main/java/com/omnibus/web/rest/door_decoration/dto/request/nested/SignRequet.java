@@ -10,9 +10,7 @@ public record SignRequet(
 
     Double width,
 
-    Double top,
-
-    Double left,
+    PositionRequest position,
 
     Double aspectRatio
 ) {
@@ -26,11 +24,8 @@ public record SignRequet(
         if(Objects.isNull(aspectRatio)){
             aspectRatio = 0.0;
         }
-        if(Objects.isNull(top)){
-            top = 0.0;
-        }
-        if(Objects.isNull(left)){
-            left = 0.0;
+        if(Objects.isNull(position)){
+            position = PositionRequest.initialize();
         }
     }
 }

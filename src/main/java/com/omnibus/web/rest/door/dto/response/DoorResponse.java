@@ -7,9 +7,7 @@ import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.omnibus.domain.door.Door;
-import com.omnibus.infra.serializer.NullToEmptyListSerializer;
 import com.omnibus.web.rest.postits.dto.response.PostitsResponse;
 
 import lombok.Builder;
@@ -31,10 +29,8 @@ public final class DoorResponse {
 
     private final Boolean isInyeon;
 
-    @JsonSerialize(nullsUsing = NullToEmptyListSerializer.class)
     private final CurrentPaintResponse currentPaint;
 
-    @JsonSerialize(nullsUsing = NullToEmptyListSerializer.class)
     private final CurrentHandleResponse currentHandle;
 
     private final Integer eraserCount;

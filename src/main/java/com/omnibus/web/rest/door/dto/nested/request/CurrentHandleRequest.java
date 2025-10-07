@@ -54,6 +54,8 @@ public record CurrentHandleRequest(
                 put("size",
                     Objects.isNull(handle.getSize())? Collections.emptyMap() : handle.getSize()
                 );
+
+                putAll(settings);
             }
         };
     }

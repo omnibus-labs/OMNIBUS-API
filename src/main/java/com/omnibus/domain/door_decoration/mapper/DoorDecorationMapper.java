@@ -27,11 +27,15 @@ public interface DoorDecorationMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "image", ignore = true)
     @Mapping(target = "variants", ignore = true)
+    @Mapping(target = "position", source = "handlePosition")
     void handlePatchMap(@MappingTarget Handle handle,  DoorDecorationPatchRequest DoorDecorationRequest);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "image", ignore = true)
     @Mapping(target = "asset", ignore = true)
+    @Mapping(target = "position", source = "signPosition")
+    @Mapping(target = "width", source = "signWidth")
+    @Mapping(target = "aspectRatio", source = "signAspectRatio")
     void signPatchMap(@MappingTarget Sign sign, DoorDecorationPatchRequest DoorDecorationRequest); 
 
     Gradient map(GradientRequest gradientRequest);

@@ -1,9 +1,12 @@
 package com.omnibus.domain.door_decoration;
 
 import com.omnibus.domain.assets.Assets;
-
+import com.omnibus.domain.door_decoration.vo.Position;
+import jakarta.persistence.AttributeOverride;
+import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
+import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
@@ -29,15 +32,18 @@ public class Sign extends DoorDecoration{
     private Assets asset;
 
     @Column(name = "sign_width")
-    private Double signWidth;
+    private Double width;
 
-    @Column(name = "sign_top")
-    private Double signTop;
-
-    @Column(name = "sign_left")
-    private Double signLeft;
+    @Embedded
+        @AttributeOverrides(
+        {
+            @AttributeOverride(name = "x", column = @Column(name = "sign_dx")),
+            @AttributeOverride(name = "y", column = @Column(name = "sign_dy"))
+        }
+    )
+    private Position position;
 
     @Column(name = "sign_aspect_ratio")
-    private Double signAspectRatio;
+    private Double aspectRatio;
 
 }

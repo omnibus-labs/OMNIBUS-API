@@ -12,7 +12,7 @@ import lombok.Builder;
 public record HandleRequest(
     Map<String, String> variants,
 
-    Map<String, Double> position,
+    PositionRequest position,
 
     Map<String, Double> size,
 
@@ -24,7 +24,7 @@ public record HandleRequest(
               variants = Collections.emptyMap();
           }
           if(Objects.isNull(position)){
-              position = Collections.emptyMap();
+              position = PositionRequest.initialize();
           }
           if(Objects.isNull(size)){
               size = Collections.emptyMap();
