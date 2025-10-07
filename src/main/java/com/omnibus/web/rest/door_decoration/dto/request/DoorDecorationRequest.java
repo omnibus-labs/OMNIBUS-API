@@ -116,7 +116,7 @@ public record DoorDecorationRequest(
                              .name(name)
                              .isPaid(Objects.isNull(isPaid)? false : isPaid)
                              .price(price)
-                             .position(handleRequest.position())
+                             .position(handleRequest.position().toEntity())
                              .size(handleRequest.size())
                              .uiProperties(handleRequest.uiProperties())
                              .build();
@@ -126,10 +126,9 @@ public record DoorDecorationRequest(
                            .name(name)
                            .isPaid(Objects.isNull(isPaid)? false : isPaid)
                            .price(price)
-                           .signWidth(signRequet.width())
-                           .signLeft(signRequet.left())
-                           .signTop(signRequet.top())
-                           .signAspectRatio(signRequet.aspectRatio())
+                           .width(signRequet.width())
+                           .position(signRequet.position().toEntity())
+                           .aspectRatio(signRequet.aspectRatio())
                            .build();
 
             default:

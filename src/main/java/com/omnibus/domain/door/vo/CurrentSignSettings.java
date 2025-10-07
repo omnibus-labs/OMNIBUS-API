@@ -38,20 +38,16 @@ public class CurrentSignSettings {
     private Map<String, Object> createSettings(Sign sign){
         return new HashMap<>(){
             {
-                put("top",
-                 Objects.isNull(sign.getSignTop())? null : sign.getSignTop()
-                );
-                
-                put("left",
-                    Objects.isNull(sign.getSignLeft())? null : sign.getSignLeft()
+                put("position",
+                 Objects.isNull(sign.getPosition())? null : sign.getPosition()
                 );
 
                 put("width",
-                Objects.isNull(sign.getSignWidth())? null : sign.getSignWidth()
+                Objects.isNull(sign.getWidth())? null : sign.getWidth()
                 );
 
                 put("aspectRatio",
-                Objects.isNull(sign.getSignAspectRatio())? null : sign.getSignAspectRatio()
+                Objects.isNull(sign.getAspectRatio())? null : sign.getAspectRatio()
                 );
                 
                 putAll(settings);
