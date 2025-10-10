@@ -71,6 +71,7 @@ public class DoorDecorationFacade {
                                                                                    .findFirst()
                                                                                    .orElseThrow(() -> new InternalServerErrorException("전산 오류가 발생했어요."))));
             
+            handle.getVariants().clear();
             handle.setVariants(variants);
         }
         else if(Objects.nonNull(doorDecorationRequest.getSignAssetsId()) && doorDecoration instanceof Sign sign){
