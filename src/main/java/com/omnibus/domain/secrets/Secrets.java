@@ -7,8 +7,8 @@ import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 
 import com.omnibus.domain.assets.Assets;
+import com.omnibus.domain.assets.converter.SecretsTypeConverter;
 import com.omnibus.domain.common.BasicTime;
-import com.omnibus.domain.common.converter.SecretsTypeConverter;
 import com.omnibus.domain.secrets.constant.SecretsType;
 import com.omnibus.domain.secrets.vo.Position;
 

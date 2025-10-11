@@ -1,4 +1,4 @@
-package com.omnibus.domain.common.converter;
+package com.omnibus.domain.users.converter;
 
 import com.omnibus.domain.users.constant.Gender;
 

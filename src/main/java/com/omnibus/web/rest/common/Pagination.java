@@ -1,4 +1,4 @@
-package com.omnibus.web.rest.door.dto.nested.response;
+package com.omnibus.web.rest.common;
 
 
 import org.springframework.data.domain.Page;
