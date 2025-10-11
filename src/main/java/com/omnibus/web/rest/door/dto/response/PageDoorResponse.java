@@ -5,7 +5,7 @@ import java.util.List;
 import org.springframework.data.domain.Page;
 
 import com.omnibus.domain.door.Door;
-import com.omnibus.web.rest.door.dto.nested.response.Pagination;
+import com.omnibus.web.rest.common.Pagination;
 
 import lombok.Builder;
 import lombok.Getter;
