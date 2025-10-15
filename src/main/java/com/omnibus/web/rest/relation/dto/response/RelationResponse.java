@@ -1,20 +1,40 @@
 package com.omnibus.web.rest.relation.dto.response;
 
-import java.util.List;
+import static com.omnibus.domain.relation.QRelation.*;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.omnibus.web.rest.common.Pagination;
+import com.omnibus.domain.relation.Relation;
 
+import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
+@Builder
 public final class RelationResponse {
 
-    @JsonProperty("requests")
-    private final List<RelationDetailReponse> relationDetailReponses;
+    @JsonProperty("id")
+    private final String relationId;
 
-    private final Pagination pagination;
-    
+    private final String requesterId;
+
+    private final String targetId;
+
+    private final String relationName;
+
+    private final String status;
+
+    private final String requestedAt;
+
+    public static RelationResponse of(final Relation relation){
+        return RelationResponse.builder()
+                               .relationId(relation.getId().toString())
+                               .requesterId(relation.getUser().getId().toString())
+                               .targetId(relation.getRelationUser().getId().toString())
+                               .relationName(relation.getRelationName().getDescription())
+                               .status(relation.getStatus().getDescription())
+                               .requestedAt(relation.getCreatedAt().toString())
+                               .build();
+    }
 }

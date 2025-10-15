@@ -11,7 +11,8 @@ import lombok.Getter;
 public enum RelationName {
 
     FRIEND("friend", "친구"),
-    COLLEAGUE("colleague", "동료");
+    COLLEAGUE("colleague", "동료"),
+    FAMILY("family","가족");
 
     private final String relationName;
     private final String description;

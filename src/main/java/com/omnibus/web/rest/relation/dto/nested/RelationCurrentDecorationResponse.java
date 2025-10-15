@@ -1,5 +1,9 @@
 package com.omnibus.web.rest.relation.dto.nested;
 
+import java.util.Objects;
+import java.util.UUID;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.querydsl.core.annotations.QueryProjection;
 
 import lombok.Getter;
@@ -12,8 +16,14 @@ public abstract class RelationCurrentDecorationResponse{
     private final String imageUrl;
 
     @QueryProjection
-    public RelationCurrentDecorationResponse(final String id, final String imageUrl){
-        this.id = id;
-        this.imageUrl = imageUrl;
+    public RelationCurrentDecorationResponse(final UUID id, final String imageUrl){
+        this.id = Objects.isNull(id)? null: id.toString();
+        this.imageUrl = Objects.isNull(imageUrl)? null : imageUrl;
     }
+
+    @JsonIgnore
+    public Boolean isNull(){
+        return Objects.isNull(id);
+    }
+
 }

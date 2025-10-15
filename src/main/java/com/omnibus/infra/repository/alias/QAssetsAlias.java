@@ -7,4 +7,5 @@ public class QAssetsAlias {
     public static QAssets qHandleImage = new QAssets("haintImage");
     public static QAssets qSignImage = new QAssets("saintImage");
     public static QAssets qSignAsset = new QAssets("signAsset");
+    public static QAssets qUserImage = new QAssets("userImage");
 }

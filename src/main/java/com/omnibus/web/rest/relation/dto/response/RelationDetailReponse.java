@@ -1,11 +1,15 @@
 package com.omnibus.web.rest.relation.dto.response;
 
-import java.util.Objects;
-
+import java.util.UUID;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.omnibus.domain.door.current.QCurrentDoorDecoration;
+import com.omnibus.domain.door.current.QCurrentSign;
+import com.omnibus.domain.relation.QRelation;
 import com.omnibus.domain.relation.constant.RelationName;
+import com.omnibus.domain.users.QUsers;
 import com.omnibus.web.rest.relation.dto.nested.RelationUserReponse;
 import com.querydsl.core.annotations.QueryProjection;
+import com.querydsl.core.types.ConstructorExpression;
 
 import lombok.Getter;
 @Getter
@@ -14,7 +18,7 @@ public final class RelationDetailReponse {
     private final String relationId;
 
     @JsonProperty("relation")
-    private final RelationName relationName;
+    private final String relationName;
 
     @JsonProperty("user")
     private final RelationUserReponse relationUserReponse;
@@ -23,11 +27,15 @@ public final class RelationDetailReponse {
     private final RelationDecorationResponse relationDecorationResponse;
 
     @QueryProjection
-    public RelationDetailReponse(final String relationId,final RelationName relationName ,final RelationUserReponse relationUserReponse, final RelationDecorationResponse relationDecorationResponse){
-        this.relationId = relationId;
-        this.relationName = relationName;
+    public RelationDetailReponse(final UUID relationId,final RelationName relationName ,final RelationUserReponse relationUserReponse, final RelationDecorationResponse relationDecorationResponse){
+        this.relationId = relationId.toString();
+        this.relationName = relationName.getDescription();
         this.relationUserReponse = relationUserReponse;
-        this.relationDecorationResponse = Objects.isNull(relationDecorationResponse)? null : relationDecorationResponse;
+        this.relationDecorationResponse = relationDecorationResponse;
+    }
+
+    public static ConstructorExpression<RelationDetailReponse> of(final QRelation qRelation, final QUsers user, QCurrentDoorDecoration qCurrentDoorDecoration,final QCurrentSign qCurrentSign){
+        return new QRelationDetailReponse(qRelation.id, qRelation.relationName, RelationUserReponse.of(user), RelationDecorationResponse.of(qCurrentDoorDecoration, qCurrentSign));
     }
 
 }

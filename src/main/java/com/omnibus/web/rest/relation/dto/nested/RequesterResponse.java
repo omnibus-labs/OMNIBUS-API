@@ -1,6 +1,10 @@
 package com.omnibus.web.rest.relation.dto.nested;
 
+import java.util.UUID;
+
+import com.omnibus.domain.users.QUsers;
 import com.querydsl.core.annotations.QueryProjection;
+import com.querydsl.core.types.ConstructorExpression;
 
 import lombok.Getter;
 
@@ -16,10 +20,18 @@ public final class RequesterResponse {
     private final String profileImageUrl;
 
     @QueryProjection
-    public RequesterResponse(final String userId, final String name, final String userCode, final String profileImageUrl){
-        this.userId = userId;
+    public RequesterResponse(final UUID userId, final String name, final String userCode, final String profileImageUrl){
+        this.userId = userId.toString();
         this.name = name;
         this.userCode = userCode;
         this.profileImageUrl = profileImageUrl;
+    }
+
+    public static ConstructorExpression<RequesterResponse> of(QUsers qUsers){
+        return new QRequesterResponse(
+            qUsers.id,
+            qUsers.name,
+            qUsers.userCode,
+            qUsers.asset.fullUrl);
     }
 }
