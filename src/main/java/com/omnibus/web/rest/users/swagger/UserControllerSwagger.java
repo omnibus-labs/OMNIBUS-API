@@ -6,6 +6,7 @@ import com.omnibus.infra.annotation.VDUD;
 import com.omnibus.web.rest.users.dto.UserResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Min;
 
 @Tag(name = "Users", description = "유저 API")
 public interface UserControllerSwagger {
@@ -22,7 +23,7 @@ public interface UserControllerSwagger {
     @Operation(description = "사용자가 문을 선택했을 때, 앞으로 스와이프할 전체 피드의 순서를 받습니다", summary = "피드 순서 조회")
     public ApiEntity<List<UserResponse>> requestFeedUsers(
         @VDUD String userId,
-        Integer page,
-        Integer pageSize
+        @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
+        @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize
     );
 } 

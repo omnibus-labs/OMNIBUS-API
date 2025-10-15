@@ -1,4 +1,4 @@
-package com.omnibus.domain.common.converter;
+package com.omnibus.domain.assets.converter;
 
 import com.omnibus.domain.secrets.constant.SecretsType;
 

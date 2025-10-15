@@ -1,5 +1,6 @@
 package com.omnibus.web.rest.door_decoration.dto.response.nested;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.domain.door_decoration.vo.Position;
 
 import lombok.Builder;
@@ -11,8 +12,10 @@ import lombok.RequiredArgsConstructor;
 @Builder
 public final class PositionResponse {
 
+    @JsonProperty("x")
     private final Double dx;
 
+    @JsonProperty("y")
     private final Double dy;
     
     public static PositionResponse of(final Position position){

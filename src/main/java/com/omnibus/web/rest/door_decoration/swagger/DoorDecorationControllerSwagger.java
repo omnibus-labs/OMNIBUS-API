@@ -1,10 +1,9 @@
 package com.omnibus.web.rest.door_decoration.swagger;
 
-import java.util.List;
-
 import com.omnibus.core.dto.ApiEntity;
 import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
 import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.web.rest.door_decoration.dto.response.ListDoorDecorationResponse;
 import com.omnibus.web.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -14,7 +13,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 public interface DoorDecorationControllerSwagger {
 
     @Operation(description = "모든 문 꾸미기 도구를 조회합니다.", summary = "모든 문 꾸미기 도구 조회")
-    public ApiEntity<List<DoorDecorationResponse>> requestFindAllDoorDecorations();
+    public ApiEntity<ListDoorDecorationResponse> requestFindAllDoorDecorations();
 
     @Operation(description = "문 꾸미기 도구를 조회합니다.", summary = "ID로 문 꾸미기 도구 조회")
     public ApiEntity<DoorDecorationResponse> requestFindDoorDecoration(String id);

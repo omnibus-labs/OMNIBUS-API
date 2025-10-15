@@ -3,7 +3,7 @@ package com.omnibus.web.rest.users;
 import java.util.List;
 
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -14,11 +14,12 @@ import com.omnibus.core.dto.ApiEntity;
 import com.omnibus.infra.annotation.VDUD;
 import com.omnibus.web.rest.users.dto.UserResponse;
 import com.omnibus.web.rest.users.swagger.UserControllerSwagger;
-
+import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestParam;
 
 
+@Validated
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(value = "/users")
@@ -40,11 +41,11 @@ public class UserController implements UserControllerSwagger{
     @RequestMapping(value = "/feed/sequence", method=RequestMethod.GET)
     public ApiEntity<List<UserResponse>> requestFeedUsers(
         @RequestParam(value = "userId", required = true) @VDUD String userId,
-        @RequestParam(value = "page", required = false, defaultValue = "0") Integer page,
-        @RequestParam(value = "pageSize", required = false, defaultValue = "4") Integer pageSize
+        @RequestParam(value = "page", required = false, defaultValue = "1")  @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
+        @RequestParam(value = "pageSize", required = false, defaultValue = "4")  @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize
     ) {
         return ApiEntity.ok(
-            userService.findUsers(userId, (Pageable) PageRequest.of(page, pageSize))
+            userService.findUsers(userId, PageRequest.of(page-1, pageSize))
                        .stream().map(UserResponse::of).toList()
         );
     }

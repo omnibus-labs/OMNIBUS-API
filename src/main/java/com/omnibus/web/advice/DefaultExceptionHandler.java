@@ -13,6 +13,8 @@ import com.omnibus.core.dto.ErrorDto;
 import com.omnibus.infra.exception.BasicException;
 import com.omnibus.infra.exception.ForbiddenException;
 import com.omnibus.infra.exception.NotFoundException;
+
+import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
 
 @RestControllerAdvice
@@ -23,6 +25,12 @@ public class DefaultExceptionHandler {
     @ResponseStatus(code = HttpStatus.BAD_REQUEST)
     public ApiEntity<?> defaultValidationExceptionHandle(MethodArgumentNotValidException exceptionInformation){
         return ApiEntity.fail(ErrorDto.of(ExceptionProvider.toMap(exceptionInformation.getBindingResult()), HttpStatus.BAD_REQUEST));
+    }
+
+    @ExceptionHandler(ConstraintViolationException.class)
+    @ResponseStatus(code = HttpStatus.BAD_REQUEST)
+    public ApiEntity<?> constraintViolationHandle(ConstraintViolationException constraintViolationException){
+        return ApiEntity.fail(ErrorDto.of(constraintViolationException.getLocalizedMessage(), HttpStatus.BAD_REQUEST));
     }
 
     @ExceptionHandler(BasicException.class)
