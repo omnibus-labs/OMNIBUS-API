@@ -48,11 +48,11 @@ public class Handle extends DoorDecoration{
     @OneToMany(fetch = FetchType.LAZY)
     @JoinTable(
         name = "handle_variants",
-        joinColumns = @JoinColumn(name = "door_element_id", referencedColumnName = "door_element_id"),
-        inverseJoinColumns = @JoinColumn(name = "assets_id", referencedColumnName = "assets_id")
+        joinColumns = @JoinColumn(name = "door_element_id", referencedColumnName = "door_element_id", unique = false),
+        inverseJoinColumns = @JoinColumn(name = "assets_id", referencedColumnName = "assets_id", unique = false)
     )
     @BatchSize(size = 10)
-    @MapKeyColumn(name = "slot")
+    @MapKeyColumn(name = "slot", nullable = false)
     @Builder.Default
     private Map<String, Assets> variants = new HashMap<String,Assets>();
 
@@ -64,5 +64,5 @@ public class Handle extends DoorDecoration{
     @Builder.Default
     @Column(name = "ui_properties", columnDefinition = "json")
     @JdbcTypeCode(SqlTypes.JSON)
-    private Map<String, String> uiProperties = new HashMap<String,String>();
+    private Map<String, Double> uiProperties = new HashMap<String,Double>();
 }

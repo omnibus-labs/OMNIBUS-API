@@ -17,7 +17,7 @@ public record HandleRequest(
     Map<String, Double> size,
 
     @JsonProperty("ui_properties")
-    Map<String, String> uiProperties
+    Map<String, Double> uiProperties
 ) {
     public HandleRequest{
           if(Objects.isNull(variants)){

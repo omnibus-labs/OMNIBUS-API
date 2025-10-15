@@ -15,6 +15,7 @@ import java.util.List;
 
 import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
 import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.web.rest.door_decoration.dto.response.ListDoorDecorationResponse;
 import com.omnibus.web.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
 import com.omnibus.web.rest.door_decoration.swagger.DoorDecorationControllerSwagger;
 
@@ -35,11 +36,13 @@ public class DoorDecorationController implements DoorDecorationControllerSwagger
 
     @Override
     @RequestMapping(method = RequestMethod.GET)
-    public ApiEntity<List<DoorDecorationResponse>> requestFindAllDoorDecorations(){
+    public ApiEntity<ListDoorDecorationResponse> requestFindAllDoorDecorations(){
         return ApiEntity.ok(
-            doorDecorationFacade.findAllDoorDecorations().stream()
+            ListDoorDecorationResponse.of(
+                doorDecorationFacade.findAllDoorDecorations().stream()
                                                           .map(DoorDecorationResponse::of)
                                                           .toList()
+            )
         );
     }   
 

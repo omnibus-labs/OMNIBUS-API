@@ -3,6 +3,9 @@ package com.omnibus.application.users;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Function;
+
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +44,9 @@ public class UserService {
         return userRepository.findByIdIn(ids);
     }
 
+    public <T> T findUsers(List<UUID> ids, Function<List<Users>, T> users){
+        return users.apply(findUsers(ids));
+    }
 
     public List<Users> findUsers(){
         return userRepository.findAll();
@@ -49,8 +55,8 @@ public class UserService {
     public Users findUser(final String userId){
         return userRepository.findById(UUID.fromString(userId))
                              .orElseThrow(() -> new BadRequestException("등록된 사용자가 아닙니다."));
-
     }
+
    
 
 }

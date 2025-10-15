@@ -16,6 +16,7 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
 
     Page<Users> findAllByIdNot(UUID id, Pageable pageable);
 
+
     @Override
     @Query(
         value = 
@@ -36,5 +37,6 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
 
     @EntityGraph(attributePaths = {"door","door.currentDoorDecoration","door.user"})
     List<Users> findByIdIn(Collection<UUID> id);
+
 
 }

@@ -23,7 +23,7 @@ public final class HandleResponse extends DoorDecorationResponse{
 
     private final Map<String, Double> size;
 
-    private final Map<String, String> uiProperties;
+    private final Map<String, Double> uiProperties;
 
     public static HandleResponse of(final Handle handle){
                 return HandleResponse.builder()

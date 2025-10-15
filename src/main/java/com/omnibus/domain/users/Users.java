@@ -2,16 +2,19 @@ package com.omnibus.domain.users;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import org.hibernate.annotations.BatchSize;
 
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.common.BasicTime;
-import com.omnibus.domain.common.converter.GenderTypeConverter;
 import com.omnibus.domain.door.Door;
 import com.omnibus.domain.door.current.CurrentDoorDecoration;
+import com.omnibus.domain.relation.Relation;
 import com.omnibus.domain.users.constant.Gender;
+import com.omnibus.domain.users.converter.GenderTypeConverter;
 import com.omnibus.domain.users.vo.PrimarySetting;
 import com.omnibus.domain.users.vo.Setting;
 
@@ -27,6 +30,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
@@ -63,6 +67,11 @@ public class Users extends BasicTime {
     @JoinColumn(name = "assets_id", referencedColumnName = "assets_id")
     private Assets asset;
 
+    @OneToMany(mappedBy = "user",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 10)
+    @Builder.Default
+    private List<Relation> relation = new ArrayList<>();
+    
     /** 사용자 이름 */
     @Column(name = "name")
     private String name;
@@ -123,6 +132,13 @@ public class Users extends BasicTime {
         this.door = door;
         door.setRelationShip(currentDoorDecoration);
         door.setUser(this);
+        return this;
+    }
+
+    public Users setRelationShip(final Users relationUser,final Relation relation){
+        relation.setRelationUser(relationUser);
+        relation.setUser(this);
+        this.relation.add(relation);
         return this;
     }
 }
