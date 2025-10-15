@@ -5,15 +5,19 @@ import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.omnibus.domain.door.QDoor;
+import com.omnibus.domain.door.current.QCurrentDoorDecoration;
+import com.omnibus.domain.door.current.QCurrentSign;
 import com.omnibus.web.rest.relation.dto.nested.RelationCurrentHandleResponse;
 import com.omnibus.web.rest.relation.dto.nested.RelationCurrentPaintResponse;
 import com.omnibus.web.rest.relation.dto.nested.RelationCurrentSignResponse;
 import com.querydsl.core.annotations.QueryProjection;
+import com.querydsl.core.group.GroupBy;
+import com.querydsl.core.types.ConstructorExpression;
 
 import lombok.Getter;
 
 @Getter
-
 public final class RelationDecorationResponse {
 
     @JsonProperty("currentPaint")
@@ -27,8 +31,15 @@ public final class RelationDecorationResponse {
 
     @QueryProjection
     public RelationDecorationResponse(final RelationCurrentPaintResponse relationCurrentPaintResponse,final RelationCurrentHandleResponse relationCurrentHandleResponse,final List<RelationCurrentSignResponse> relationCurrentSignResponses ){
-        this.relationCurrentHandleResponse = relationCurrentHandleResponse;
-        this.relationCurrentPaintResponse = relationCurrentPaintResponse;
-        this.relationCurrentSignResponses = Objects.isNull(relationCurrentSignResponses)? Collections.emptyList() : relationCurrentSignResponses;
+        this.relationCurrentHandleResponse = relationCurrentHandleResponse.isNull()? null: relationCurrentHandleResponse;
+        this.relationCurrentPaintResponse = relationCurrentPaintResponse.isNull()? null: relationCurrentPaintResponse;
+        this.relationCurrentSignResponses = 
+            Objects.isNull(relationCurrentSignResponses) || (!relationCurrentSignResponses.isEmpty()) && relationCurrentSignResponses.get(0).isNull()? 
+            Collections.emptyList() : relationCurrentSignResponses;
     }
+
+    public static ConstructorExpression<RelationDecorationResponse> of(final QCurrentDoorDecoration qCurrentDoorDecoration, final QCurrentSign qCurrentSign){
+        return new QRelationDecorationResponse(RelationCurrentPaintResponse.of(qCurrentDoorDecoration.paint), RelationCurrentHandleResponse.of(qCurrentDoorDecoration.handle), GroupBy.list(RelationCurrentSignResponse.of(qCurrentSign)));
+    }
+    
 }

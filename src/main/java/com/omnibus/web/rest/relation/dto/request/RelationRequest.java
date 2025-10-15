@@ -12,11 +12,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 
 public record RelationRequest(
-    @NotBlank(message = "값이 빈 값입니다.",
-    groups = {
-        Create.class,
-        Update.class
-    })
     @NotNull(message = "값이 포함되어야 합니다.",
         groups = {
             Create.class,
@@ -39,12 +34,8 @@ public record RelationRequest(
             Create.class,
             Update.class
     })
-    String requesterId,
+    String targetId,
 
-    @NotBlank(message = "값이 빈 값입니다.",
-    groups = {
-        Patch.class
-    })
     @NotNull(message = "값이 포함되어야 합니다.",
         groups = {
         Patch.class

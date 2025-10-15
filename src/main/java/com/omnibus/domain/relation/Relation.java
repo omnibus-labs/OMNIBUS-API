@@ -21,7 +21,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.MapsId;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -48,13 +48,12 @@ public class Relation extends BasicTime{
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "relation_id", referencedColumnName = "id", nullable = false)
-    @MapsId
+    @JoinColumn(name = "relation_owner_user_id", referencedColumnName = "id", nullable = false)
     @Setter(AccessLevel.PUBLIC)
     private Users user;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "relation_user_id", referencedColumnName = "id", nullable = false)
+    @JoinColumn(name = "relation_target_user_id", referencedColumnName = "id", nullable = false)
     @Setter(AccessLevel.PUBLIC)
     private Users relationUser;
 
@@ -62,11 +61,13 @@ public class Relation extends BasicTime{
     @Convert(converter = StatusConverter.class)
     @Column(name = "status", nullable = false)
     @Builder.Default
+    @Setter
     private Status status = Status.PENDING;
 
     @Enumerated(EnumType.STRING)
     @Convert(converter = RelationNameConverter.class)
     @Column(name = "relation_name", nullable = false)
     @Builder.Default
+    @Setter
     private RelationName relationName = RelationName.FRIEND;
 }
