@@ -45,7 +45,7 @@ public class UserController implements UserControllerSwagger{
         @RequestParam(value = "pageSize", required = false, defaultValue = "4")  @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize
     ) {
         return ApiEntity.ok(
-            userService.findUsers(userId, PageRequest.of(page , pageSize))
+            userService.findUsers(userId, PageRequest.of(page-1, pageSize))
                        .stream().map(UserResponse::of).toList()
         );
     }

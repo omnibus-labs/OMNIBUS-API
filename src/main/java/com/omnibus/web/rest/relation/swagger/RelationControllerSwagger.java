@@ -34,7 +34,7 @@ public interface RelationControllerSwagger {
     public ApiEntity<RelationResponse> requestCreateRelation( RelationRequest relationRequest);
 
     @Operation(description = "내가 받은 특정 인연 요청을 거절(삭제)합니다", summary = "인연 요청 삭제")
-    public ApiEntity<String> requestDeleteRelation( final String relationId);
+    public ApiEntity<String> requestDeleteRelation(@VDUD final String relationId);
 
     @Operation(description = "내가 받은 특정 인연 요청을 수정합니다.", summary = "인연 요청 수정")
     public ApiEntity<RelationResponse> requestPatchRelation(@VDUD  final String relationId, RelationRequest relationRequest);
