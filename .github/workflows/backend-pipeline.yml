@@ -46,3 +46,16 @@ jobs:
     - name: Build Test with Gradle
       run: ./gradlew test --info
 
+    # application.properties 복사
+    - name: Copy application.properties
+      env:
+        APPLICATION_YML_FILE: ${{ secrets.APPLICATION_PROPERTIES }}
+      run: echo $APPLICATION_YML_FILE | base64 --decode > src/main/resources/application.yml
+          
+    # 도커 이미지 빌드 & 도커 hub 푸시 
+    - name: Docker build & push to dockerhub
+      run: |
+          docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
+          docker build -f .docker/dockerfile -t ${{ secrets.DOCKER_REPO }}/omninus .
+          docker push ${{ secrets.DOCKER_REPO }}/omnibus
+
