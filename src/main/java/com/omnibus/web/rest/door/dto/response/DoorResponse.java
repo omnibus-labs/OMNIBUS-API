@@ -60,7 +60,7 @@ public final class DoorResponse {
                                 ): null)
                                  .currentHandle(
                                  Objects.nonNull(door.getCurrentDoorDecoration()) && Objects.nonNull(door.getCurrentDoorDecoration().getCurrentHandleSettings())?   
-                                 CurrentHandleResponse.of(door.getCurrentDoorDecoration().getHandle(), door.getCurrentDoorDecoration().getCurrentHandleSettings()
+                                 CurrentHandleResponse.of(door.getCurrentDoorDecoration().getPaint(),door.getCurrentDoorDecoration().getHandle(), door.getCurrentDoorDecoration().getCurrentHandleSettings()
                                  ): null)
                                  .currentSigns(
                                     Objects.nonNull(door.getCurrentDoorDecoration()) && Objects.nonNull(door.getCurrentDoorDecoration().getSigns())?
