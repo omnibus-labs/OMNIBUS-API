@@ -46,6 +46,9 @@ jobs:
     - name: Build Test with Gradle
       run: ./gradlew test --info
 
+    - name: Build
+      run: ./gradlew --no-daemon clean bootJar
+
     # application.properties 복사
     - name: Copy application.properties
       env:
@@ -56,6 +59,6 @@ jobs:
     - name: Docker build & push to dockerhub
       run: |
           docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
-          docker build -f .docker/dockerfile -t ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_USERNAME }} .
-          docker push ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_USERNAME }}
+          docker build -f .docker/dockerfile -t ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }} .
+          docker push ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }}
 
