@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 import com.omnibus.application.door.DoorService;
 import com.omnibus.application.door_decoration.DoorDecorationService;
 import com.omnibus.application.users.UserService;
@@ -28,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 
 @Component
 @RequiredArgsConstructor
+@Transactional
 public class DoorFacade {
 
     private final DoorDecorationService doorDecorationService;
@@ -88,7 +90,7 @@ public class DoorFacade {
                                                                            .build();
 
         userService.updateUser(user.setRelationShip(door,currentDoorDecoration));
-        return door;
+        return user.getDoor();
     }
 
     public Door patchDoor(Door door,DoorRequest doorRequest){
