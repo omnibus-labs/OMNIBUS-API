@@ -1,13 +1,16 @@
 package com.omnibus.web.rest.door_decoration.dto.request.nested;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.domain.door_decoration.vo.Position;
 
 import lombok.Builder;
 
 @Builder
 public record PositionRequest(
+    @JsonProperty("x")
     Double dx,
 
+    @JsonProperty("y")
     Double dy
 ) {
 

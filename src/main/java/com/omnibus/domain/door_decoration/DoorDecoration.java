@@ -57,7 +57,7 @@ public abstract class DoorDecoration extends BasicTime{
     private Boolean isPaid;
 
     @Column(name = "door_element_type", insertable = false, updatable = false)
-    private String doorElementType;
+    private transient String doorElementType;
 
     private Integer price;
 }
