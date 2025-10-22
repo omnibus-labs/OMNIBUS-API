@@ -1,6 +1,7 @@
 package com.omnibus.web.rest.door_decoration.dto.response.nested;
 
 import java.util.List;
+import java.util.Objects;
 
 import com.omnibus.domain.door_decoration.vo.Gradient;
 
@@ -23,8 +24,8 @@ public final class GradientResponse {
 
     public static GradientResponse of(final Gradient gradient){
         return GradientResponse.builder()
-                               .begin(PositionResponse.of(gradient.getBegin()))
-                               .end(PositionResponse.of(gradient.getEnd()))
+                               .begin(Objects.isNull(gradient.getBegin())? null : PositionResponse.of(gradient.getBegin()))
+                               .end(Objects.isNull(gradient.getEnd())? null: PositionResponse.of(gradient.getEnd()))
                                .stops(gradient.getStops())
                                .colors(gradient.getColors())
                                .build();

@@ -34,7 +34,7 @@ public final class HandleResponse extends DoorDecorationResponse{
                             .isPaid(handle.getIsPaid())
                             .price(handle.getPrice())
                             //common
-                            .position(PositionResponse.of(handle.getPosition()))
+                            .position(Objects.isNull(handle.getPosition())? null : PositionResponse.of(handle.getPosition()))
                             .variants(
                                 Objects.isNull(handle.getVariants())?
                                 Collections.emptyMap():
