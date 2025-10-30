@@ -18,6 +18,8 @@ import com.omnibus.presentation.rest.interior.dto.request.InteriorRequest;
 import com.omnibus.presentation.rest.interior.dto.request.OptionRequest;
 import com.omnibus.presentation.rest.interior.dto.response.InteriorResponse;
 import com.omnibus.presentation.rest.interior.dto.response.ListInteriorResponse;
+import com.omnibus.presentation.rest.interior.swagger.InteriorControllerSwagger;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestMethod;
 
@@ -25,28 +27,34 @@ import org.springframework.web.bind.annotation.RequestMethod;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/interior")
-public class InteriorController {
+public class InteriorController implements InteriorControllerSwagger {
 
     private final InteriorFacade interiorFacade;
 
+    @Override
     @RequestMapping(method= RequestMethod.GET)
     public ApiEntity<ListInteriorResponse> requestFindAllInteriors() {
         return ApiEntity.ok(ListInteriorResponse.of(interiorFacade.findInteriors()));
     }
 
+    @Override
     @RequestMapping(method= RequestMethod.POST)
     public ApiEntity<InteriorResponse> requestCreateInterior(@RequestBody @Validated(Create.class) InteriorRequest interiorRequest) {
         return ApiEntity.ok(InteriorResponse.of(interiorFacade.createInterior(interiorRequest)));
     }
 
+    @Override
     @RequestMapping(value = "/option/{id}",method= RequestMethod.POST)
     public ApiEntity<InteriorResponse> requestCreateOptionForInterior(@VDUD @PathVariable(value = "id") String id,@RequestBody @Validated(Create.class) OptionRequest optionRequest) {
         return ApiEntity.ok(InteriorResponse.of(interiorFacade.createOptionForInterior(id,optionRequest)));
     }
 
+    @Override
     @RequestMapping(value = "/{id}",method= RequestMethod.PATCH)
     public ApiEntity<InteriorResponse> requestPatchInterior( @VDUD @PathVariable("id") String id,@RequestBody @Validated(Patch.class) InteriorPatchRequest interiorPatchRequest) {
         return ApiEntity.ok(InteriorResponse.of(interiorFacade.patchInterior(id, interiorPatchRequest)));
     }
+
+
     
 }
