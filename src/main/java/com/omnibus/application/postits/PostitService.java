@@ -7,9 +7,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.domain.postits.Postits;
 import com.omnibus.domain.postits.mapper.PostitsMapper;
-import com.omnibus.infra.exception.BadRequestException;
-import com.omnibus.infra.repository.PostitsRepository;
-import com.omnibus.web.rest.postits.dto.request.PostitsRequest;
+import com.omnibus.infrastructure.exception.BadRequestException;
+import com.omnibus.infrastructure.repository.PostitsRepository;
+import com.omnibus.presentation.rest.postits.dto.request.PostitsRequest;
 
 import lombok.RequiredArgsConstructor;
 

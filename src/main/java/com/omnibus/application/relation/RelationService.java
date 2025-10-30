@@ -8,11 +8,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import com.omnibus.domain.relation.Relation;
 import com.omnibus.domain.relation.mapper.RelationMapper;
-import com.omnibus.infra.exception.BadRequestException;
-import com.omnibus.infra.repository.RelationRepository;
-import com.omnibus.web.rest.relation.dto.nested.RelationRequestReponse;
-import com.omnibus.web.rest.relation.dto.request.RelationRequest;
-import com.omnibus.web.rest.relation.dto.response.RelationDetailReponse;
+import com.omnibus.infrastructure.exception.BadRequestException;
+import com.omnibus.infrastructure.repository.RelationRepository;
+import com.omnibus.presentation.rest.relation.dto.nested.RelationRequestReponse;
+import com.omnibus.presentation.rest.relation.dto.request.RelationRequest;
+import com.omnibus.presentation.rest.relation.dto.response.RelationDetailReponse;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 

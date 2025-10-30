@@ -9,13 +9,12 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
-
 import com.omnibus.core.assets.AssetsProvider;
 import com.omnibus.domain.assets.Assets;
-import com.omnibus.infra.exception.BadRequestException;
-import com.omnibus.infra.exception.InternalServerErrorException;
-import com.omnibus.infra.repository.AssetsRepository;
-import com.omnibus.web.rest.assets.dto.AssetsRequest;
+import com.omnibus.infrastructure.exception.BadRequestException;
+import com.omnibus.infrastructure.exception.InternalServerErrorException;
+import com.omnibus.infrastructure.repository.AssetsRepository;
+import com.omnibus.presentation.rest.assets.dto.AssetsRequest;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;

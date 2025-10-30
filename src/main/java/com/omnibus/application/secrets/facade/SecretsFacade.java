@@ -13,7 +13,7 @@ import com.omnibus.application.assets.AssetsService;
 import com.omnibus.application.secrets.SecretService;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.secrets.Secrets;
-import com.omnibus.web.rest.secrets.dto.SecretsRequest;
+import com.omnibus.presentation.rest.secrets.dto.SecretsRequest;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,14 +26,12 @@ public class SecretsFacade {
     
     public Secrets createSecrets(final SecretsRequest secretsRequest){
         Secrets secrets = secretsService.createSecrets(secretsRequest);
-        System.out.println(secretsRequest.assetIds());
         return setRelationShip(secrets, secretsRequest.assetIds());
     }
 
     private Secrets setRelationShip(final Secrets secrets,final Set<String> assets){
         if(Objects.nonNull(assets) && !assets.isEmpty()){
             List<Assets> result = assetService.findAssets(assets);
-            System.out.println(result.toString());
             result.stream().forEach(asset -> asset.setRelationShip(secrets));
         }
 

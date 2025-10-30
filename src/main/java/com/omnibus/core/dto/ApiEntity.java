@@ -3,7 +3,7 @@ package com.omnibus.core.dto;
 import java.util.Optional;
 
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
-import com.omnibus.infra.serializer.OptionalToEmptyListSerializer;
+import com.omnibus.infrastructure.serializer.OptionalToEmptyListSerializer;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

@@ -14,10 +14,10 @@ import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.door_decoration.DoorDecoration;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Sign;
-import com.omnibus.infra.exception.InternalServerErrorException;
-import com.omnibus.web.rest.door_decoration.dto.DecorationAssets;
-import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.infrastructure.exception.InternalServerErrorException;
+import com.omnibus.presentation.rest.door_decoration.dto.DecorationAssets;
+import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
 
 import lombok.RequiredArgsConstructor;
 

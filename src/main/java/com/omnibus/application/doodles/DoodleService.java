@@ -6,9 +6,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.domain.doodles.Doodles;
-import com.omnibus.infra.repository.DoodlesRepository;
-import com.omnibus.web.rest.doodles.dto.DoodlesRequest;
-import com.omnibus.web.rest.doodles.dto.nested.DoodleContentRequest;
+import com.omnibus.infrastructure.repository.DoodlesRepository;
+import com.omnibus.presentation.rest.doodles.dto.DoodlesRequest;
+import com.omnibus.presentation.rest.doodles.dto.nested.DoodleContentRequest;
 
 import lombok.RequiredArgsConstructor;
 
