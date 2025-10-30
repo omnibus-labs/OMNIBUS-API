@@ -17,8 +17,8 @@ import org.springframework.mock.web.MockMultipartHttpServletRequest;
 
 import com.omnibus.application.assets.AssetsService;
 import com.omnibus.domain.assets.Assets;
-import com.omnibus.infra.repository.AssetsRepository;
-import com.omnibus.web.rest.assets.dto.AssetsRequest;
+import com.omnibus.infrastructure.repository.AssetsRepository;
+import com.omnibus.presentation.rest.assets.dto.AssetsRequest;
 
 import lombok.extern.slf4j.Slf4j;
 

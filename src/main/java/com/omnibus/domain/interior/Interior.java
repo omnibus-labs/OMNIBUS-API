@@ -20,6 +20,7 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Transient;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -50,12 +51,18 @@ public abstract class Interior extends BasicTime {
     @JoinColumn(name = "interior_main_image", referencedColumnName = "assets_id" ,nullable = false)
     private Assets image;
 
-    @Column(name = "interioir_is_paid", columnDefinition = "BOOLEAN DEFAULT FALSE")
+    @Column(name = "is_paid", columnDefinition = "BOOLEAN DEFAULT FALSE")
     private Boolean isPaid;
 
-    @Column(name = "interioir_type", insertable = false, updatable = false)
+    @Column(name = "interior_type", insertable = false, updatable = false)
+    @Transient
     private transient String interioirType;
 
-    @Column(name = "interior_price")
+    @Column(name = "price")
     private Integer price;
+    
+    public Interior setRelationShip(final Assets image){
+        this.image = image;
+        return this;
+    }
 }

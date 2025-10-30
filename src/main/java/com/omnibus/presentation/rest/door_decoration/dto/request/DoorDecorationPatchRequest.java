@@ -1,0 +1,49 @@
+package com.omnibus.presentation.rest.door_decoration.dto.request;
+
+import java.util.Map;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.omnibus.presentation.rest.door_decoration.dto.request.nested.GradientRequest;
+import com.omnibus.presentation.rest.door_decoration.dto.request.nested.PositionRequest;
+
+import lombok.Builder;
+
+@Builder
+public record DoorDecorationPatchRequest(
+    String name,
+
+    Boolean isPaid,
+
+    String previewAssetsId,
+    
+    Integer price,
+     /**
+     * type에 따라 받는 값이 다름
+     */
+
+     //paint
+     GradientRequest gradient,
+     
+     String handleColorName,
+
+     Double paintAspectRatio,
+     
+     //handle
+     Map<String, String> variants,
+
+     PositionRequest handlePosition,
+
+     Map<String, Double> size,
+
+     @JsonProperty("ui_properties")
+     Map<String, String> uiProperties,
+
+     //signs
+     String signAssetsId,
+
+     Double signWidth,
+
+     PositionRequest signPosition,
+
+     Double signAspectRatio
+) {} 

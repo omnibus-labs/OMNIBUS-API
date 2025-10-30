@@ -21,10 +21,11 @@ import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.domain.users.Users;
-import com.omnibus.infra.exception.BadRequestException;
-import com.omnibus.web.rest.door.dto.DoorPage;
-import com.omnibus.web.rest.door.dto.nested.request.CurrentSignRequest;
-import com.omnibus.web.rest.door.dto.request.DoorRequest;
+import com.omnibus.infrastructure.exception.BadRequestException;
+import com.omnibus.presentation.rest.door.dto.DoorPage;
+import com.omnibus.presentation.rest.door.dto.nested.request.CurrentSignRequest;
+import com.omnibus.presentation.rest.door.dto.request.DoorRequest;
+
 import lombok.RequiredArgsConstructor;
 
 @Component

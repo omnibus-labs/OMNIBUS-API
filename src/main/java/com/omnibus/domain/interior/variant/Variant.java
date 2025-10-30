@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.hibernate.annotations.BatchSize;
+
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.interior.Prop;
 
@@ -19,16 +21,15 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 
 @Entity
-@Table(schema = "omnibus",name = "option")
-
+@Table(schema = "omnibus",name = "interior_variant")
+@BatchSize(size = 10)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Builder
@@ -37,12 +38,11 @@ import jakarta.persistence.OneToOne;
 public class Variant extends BasicTime{
 
     @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "variant_id")
     private UUID id;
 
-    @MapsId(value = "id")
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "variant_id", referencedColumnName = "interior_id", nullable = false)
+    @OneToOne(fetch = FetchType.LAZY, mappedBy = "variant")
     private Prop prop;
 
     @Column(name = "variant_type")
@@ -52,7 +52,9 @@ public class Variant extends BasicTime{
     private String defaultOptionId;
 
     @Builder.Default
-    @OneToMany(mappedBy = "variant", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "variant", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 10)
     private List<Option> options = new ArrayList<Option>();
+
 
 }

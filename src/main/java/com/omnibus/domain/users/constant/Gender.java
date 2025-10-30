@@ -2,7 +2,7 @@ package com.omnibus.domain.users.constant;
 
 import java.util.stream.Stream;
 
-import com.omnibus.infra.exception.BadRequestException;
+import com.omnibus.infrastructure.exception.BadRequestException;
 
 import lombok.Getter;
 

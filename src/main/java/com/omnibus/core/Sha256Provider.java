@@ -3,7 +3,7 @@ package com.omnibus.core;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
-import com.omnibus.infra.exception.InternalServerErrorException;
+import com.omnibus.infrastructure.exception.InternalServerErrorException;
 
 public class Sha256Provider {
 

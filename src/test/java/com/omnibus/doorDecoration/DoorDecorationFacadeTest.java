@@ -20,9 +20,9 @@ import com.omnibus.application.door_decoration.facade.DoorDecorationFacade;
 import com.omnibus.config.ResultWatcher;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.door_decoration.DoorDecoration;
-import com.omnibus.web.rest.door_decoration.constant.DoorDecorationType;
-import com.omnibus.web.rest.door_decoration.dto.DecorationAssets;
-import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.presentation.rest.door_decoration.constant.DoorDecorationType;
+import com.omnibus.presentation.rest.door_decoration.dto.DecorationAssets;
+import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
 
 import lombok.extern.slf4j.Slf4j;
 

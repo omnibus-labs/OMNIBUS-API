@@ -8,7 +8,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
 import com.omnibus.domain.relation.Relation;
-import com.omnibus.web.rest.relation.dto.request.RelationRequest;
+import com.omnibus.presentation.rest.relation.dto.request.RelationRequest;
 
 @Mapper(
     componentModel = "spring",

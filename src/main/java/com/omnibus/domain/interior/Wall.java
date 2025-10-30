@@ -3,10 +3,11 @@ package com.omnibus.domain.interior;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import com.omnibus.domain.door_decoration.vo.Gradient;
+import com.omnibus.domain.interior.vo.Gradient;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
@@ -22,6 +23,7 @@ import lombok.experimental.SuperBuilder;
 
 @Entity
 @DiscriminatorValue(value = "wall")
+@BatchSize(size = 10)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @SuperBuilder(toBuilder = true)
@@ -36,7 +38,7 @@ public class Wall extends Interior{
     private Gradient gradient;
 
     @Builder.Default
-    @Column(name = "wall_ui_propertis", columnDefinition = "json")
+    @Column(name = "wall_ui_properties", columnDefinition = "json")
     @JdbcTypeCode(SqlTypes.JSON)
     private Map<String, Double> uiProperties = new HashMap<String, Double>();
     

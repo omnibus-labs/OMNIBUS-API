@@ -7,24 +7,17 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import java.util.UUID;
-
 import com.omnibus.domain.assets.Assets;
-import com.omnibus.domain.common.BasicTime;
-import com.omnibus.domain.interior.Prop;
-
 import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
 
 @Entity
-@Table(schema = "omnibus",name = "option")
-
+@Table(schema = "omnibus",name = "interior_variant_option")
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Builder
@@ -32,25 +25,31 @@ import jakarta.persistence.ManyToOne;
 @Getter
 public class Option {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "option_id")
-    private UUID id;
+    @EmbeddedId
+    private OptionId optionId;
 
+    @MapsId(value = "variantId")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "variant_id", referencedColumnName = "variant_id", nullable = false)
     private Variant variant;
 
-    @Column(name = "option_name")
-    private String name;
-
-    @ManyToOne(fetch = FetchType.EAGER)
+    @MapsId(value = "imageId")
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "option_image", referencedColumnName = "assets_id", nullable = false)
     private Assets image;
+
+    @Column(name = "option_name")
+    private String name;
 
     @Column(name = "option_is_paid", columnDefinition = "BOOLEAN DEFAULT FALSE")
     private Boolean isPaid;
 
     @Column(name = "option_price")
     private Integer price;
+
+    public void setOptionId(Variant variant, Assets image){
+        this.variant = variant;
+        this.image = image;
+        this.optionId = OptionId.of(image.getId(), variant.getId());
+    }
 }
