@@ -12,11 +12,11 @@ import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.domain.door_decoration.mapper.DoorDecorationMapper;
-import com.omnibus.infra.exception.BadRequestException;
-import com.omnibus.infra.exception.InternalServerErrorException;
-import com.omnibus.infra.repository.DoorDecorationRepository;
-import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.web.rest.door_decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.infrastructure.exception.BadRequestException;
+import com.omnibus.infrastructure.exception.InternalServerErrorException;
+import com.omnibus.infrastructure.repository.DoorDecorationRepository;
+import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;

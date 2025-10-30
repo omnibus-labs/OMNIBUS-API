@@ -8,7 +8,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
 import com.omnibus.domain.timeline.TimeLine;
-import com.omnibus.web.rest.timeline.dto.request.TimeLineRequest;
+import com.omnibus.presentation.rest.timeline.dto.request.TimeLineRequest;
 
 
 @Mapper(

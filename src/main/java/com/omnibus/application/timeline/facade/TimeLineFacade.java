@@ -13,9 +13,9 @@ import com.omnibus.application.assets.AssetsService;
 import com.omnibus.application.timeline.TimeLineService;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.timeline.TimeLine;
-import com.omnibus.web.rest.timeline.dto.request.TimeLineFavoriteRequest;
-import com.omnibus.web.rest.timeline.dto.request.TimeLineOrderRequest;
-import com.omnibus.web.rest.timeline.dto.request.TimeLineRequest;
+import com.omnibus.presentation.rest.timeline.dto.request.TimeLineFavoriteRequest;
+import com.omnibus.presentation.rest.timeline.dto.request.TimeLineOrderRequest;
+import com.omnibus.presentation.rest.timeline.dto.request.TimeLineRequest;
 
 import lombok.RequiredArgsConstructor;
 

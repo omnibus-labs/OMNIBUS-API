@@ -2,12 +2,17 @@ package com.omnibus.domain.interior;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import com.omnibus.domain.door_decoration.vo.Position;
+import com.omnibus.domain.assets.Assets;
+import com.omnibus.domain.interior.variant.Option;
+import com.omnibus.domain.interior.variant.OptionId;
 import com.omnibus.domain.interior.variant.Variant;
+import com.omnibus.domain.interior.vo.Position;
 
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
@@ -17,6 +22,7 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -28,6 +34,7 @@ import lombok.experimental.SuperBuilder;
 
 @Entity
 @DiscriminatorValue(value = "prop")
+@BatchSize(size = 10)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @SuperBuilder(toBuilder = true)
@@ -35,7 +42,8 @@ import lombok.experimental.SuperBuilder;
 @Getter
 public class Prop extends Interior{
 
-    @OneToOne(mappedBy = "prop", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "variant_id", referencedColumnName = "variant_id", nullable = true)
     private Variant variant;
 
     @Column(name = "prop_width")
@@ -54,9 +62,27 @@ public class Prop extends Interior{
     @Builder.Default
     @Column(name = "prop_ui_properties", columnDefinition = "json")
     @JdbcTypeCode(SqlTypes.JSON)
-    private Map<String, Double> uiProperties = new HashMap<String, Double>();
+    private Map<String, Object> uiProperties = new HashMap<String, Object>();
 
     @Column(name = "prop_layer_order")
     private Integer layerOrder;
 
+    public Prop setRelationShip(final Variant variant){
+        this.variant = variant;
+        variant.setProp(this);
+        return this;
+    }
+
+    public Prop setRelationShip(final Assets image,final Option option){
+        if(Objects.isNull(this.variant)){
+            this.variant = Variant.builder()
+                                  .prop(this)
+                                  .build();
+        }
+        
+        option.setOptionId(this.variant,image);
+        this.variant.getOptions().add(option);
+
+        return this;
+    }
 }

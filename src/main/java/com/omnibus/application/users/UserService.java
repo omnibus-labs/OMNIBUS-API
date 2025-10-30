@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.omnibus.core.users.UsersProvider;
 import com.omnibus.domain.users.Users;
-import com.omnibus.infra.exception.BadRequestException;
-import com.omnibus.infra.repository.UserRepository;
+import com.omnibus.infrastructure.exception.BadRequestException;
+import com.omnibus.infrastructure.repository.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 

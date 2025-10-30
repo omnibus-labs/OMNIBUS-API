@@ -3,7 +3,7 @@ package com.omnibus.domain.secrets.constant;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.omnibus.infra.exception.BadRequestException;
+import com.omnibus.infrastructure.exception.BadRequestException;
 
 import lombok.Getter;
 

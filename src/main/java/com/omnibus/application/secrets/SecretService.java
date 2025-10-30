@@ -9,9 +9,9 @@ import org.springframework.transaction.annotation.Transactional;
 import com.omnibus.core.secrets.SecretsProvider;
 import com.omnibus.domain.secrets.Secrets;
 import com.omnibus.domain.secrets.mapper.SecretsMapper;
-import com.omnibus.infra.exception.BadRequestException;
-import com.omnibus.infra.repository.SecretsRepository;
-import com.omnibus.web.rest.secrets.dto.SecretsRequest;
+import com.omnibus.infrastructure.exception.BadRequestException;
+import com.omnibus.infrastructure.repository.SecretsRepository;
+import com.omnibus.presentation.rest.secrets.dto.SecretsRequest;
 
 import lombok.RequiredArgsConstructor;
 

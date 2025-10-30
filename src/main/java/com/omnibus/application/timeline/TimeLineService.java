@@ -17,10 +17,10 @@ import org.springframework.transaction.annotation.Transactional;
 import com.omnibus.core.timelines.TimeLineProvider;
 import com.omnibus.domain.timeline.TimeLine;
 import com.omnibus.domain.timeline.mapper.TimeLineMapper;
-import com.omnibus.infra.exception.BadRequestException;
-import com.omnibus.infra.repository.TimeLineRepository;
-import com.omnibus.web.rest.timeline.dto.request.TimeLineOrderRequest;
-import com.omnibus.web.rest.timeline.dto.request.TimeLineRequest;
+import com.omnibus.infrastructure.exception.BadRequestException;
+import com.omnibus.infrastructure.repository.TimeLineRepository;
+import com.omnibus.presentation.rest.timeline.dto.request.TimeLineOrderRequest;
+import com.omnibus.presentation.rest.timeline.dto.request.TimeLineRequest;
 
 import lombok.RequiredArgsConstructor;
 

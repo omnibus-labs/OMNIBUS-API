@@ -4,8 +4,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
-import com.omnibus.web.rest.advertisement.dto.AdvertisementPositionUpdateRequest;
-import com.omnibus.web.rest.advertisement.dto.AdvertisementPositionUpdateResponse;
+import com.omnibus.presentation.rest.advertisement.dto.AdvertisementPositionUpdateRequest;
+import com.omnibus.presentation.rest.advertisement.dto.AdvertisementPositionUpdateResponse;
 
 @Mapper(
     componentModel = "spring",

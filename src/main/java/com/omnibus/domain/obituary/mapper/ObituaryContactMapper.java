@@ -7,7 +7,7 @@ import org.mapstruct.ReportingPolicy;
 
 import com.omnibus.domain.obituary.ObituaryContact;
 import com.omnibus.domain.users.Users;
-import com.omnibus.web.rest.obituary.dto.ObituaryContactResponse;
+import com.omnibus.presentation.rest.obituary.dto.ObituaryContactResponse;
 
 @Mapper(
     componentModel = "spring",
