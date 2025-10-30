@@ -6,7 +6,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 import com.omnibus.domain.secrets.Secrets;
-import com.omnibus.web.rest.secrets.dto.SecretsRequest;
+import com.omnibus.presentation.rest.secrets.dto.SecretsRequest;
 
 @Mapper(
     componentModel = "spring",
@@ -20,6 +20,6 @@ public interface SecretsMapper {
     @Mapping(target = "assets", ignore = true)
     void patchMap(@MappingTarget Secrets secrets, SecretsRequest secretsRequest);
 
-    com.omnibus.domain.secrets.vo.Position map(com.omnibus.web.rest.secrets.nested.Position position);
+    com.omnibus.domain.secrets.vo.Position map(com.omnibus.presentation.rest.secrets.nested.Position position);
 
 } 

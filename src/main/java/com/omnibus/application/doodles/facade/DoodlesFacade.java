@@ -12,8 +12,8 @@ import com.omnibus.application.doodles.DoodleService;
 import com.omnibus.application.users.UserService;
 import com.omnibus.domain.doodles.Doodles;
 import com.omnibus.domain.users.Users;
-import com.omnibus.infra.exception.BadRequestException;
-import com.omnibus.web.rest.doodles.dto.DoodlesRequest;
+import com.omnibus.infrastructure.exception.BadRequestException;
+import com.omnibus.presentation.rest.doodles.dto.DoodlesRequest;
 
 import lombok.RequiredArgsConstructor;
 

@@ -10,3 +10,4 @@ CMD ["java","-jar","app.jar"]
 # 빌드된 도커 이미지에 이름과 태그를 지정
 # docker build -t(tag) (.jar)d
 # image omnibus:dev
+# docker exec -it [컨테이너_이름] bash

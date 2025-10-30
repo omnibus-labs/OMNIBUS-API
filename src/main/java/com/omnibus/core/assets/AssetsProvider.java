@@ -13,7 +13,7 @@ import java.nio.file.Paths;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
-import com.omnibus.web.rest.assets.dto.AssetsRequest;
+import com.omnibus.presentation.rest.assets.dto.AssetsRequest;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;

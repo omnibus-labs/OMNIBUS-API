@@ -8,8 +8,8 @@ import org.mapstruct.ReportingPolicy;
 
 import com.omnibus.domain.postits.Postits;
 import com.omnibus.domain.postits.vo.Position;
-import com.omnibus.web.rest.postits.dto.nested.request.PositionRequest;
-import com.omnibus.web.rest.postits.dto.request.PostitsRequest;
+import com.omnibus.presentation.rest.postits.dto.nested.request.PositionRequest;
+import com.omnibus.presentation.rest.postits.dto.request.PostitsRequest;
 
 @Mapper(
     componentModel = "spring",
