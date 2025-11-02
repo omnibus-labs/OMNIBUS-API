@@ -34,6 +34,7 @@ public final class RoomResponse {
         return RoomResponse.builder()
                            .roomId(room.getId().toString())
                            .userName(room.getUser().getName())
+                           .userCode(room.getUser().getUserCode())
                            .profileImageUrl(nullOrHandle(room.getUser().getImage(), (image) -> image.getFullUrl()))
                            .currentWall(nullOrHandle(room.getCurrentInterior(), (currentInterior) -> nullOrHandle(currentInterior.getWall(), (wall) -> CurrentWallResponse.of(wall, currentInterior.getCurrentWallSetting()))))
                            .currentFloor(nullOrHandle(room.getCurrentInterior(), (currentInterior) -> nullOrHandle(currentInterior.getFloor(), (floor) -> CurrentFloorResponse.of(floor, currentInterior.getCurrentFloorSetting()))))

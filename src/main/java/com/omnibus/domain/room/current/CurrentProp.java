@@ -68,10 +68,5 @@ public class CurrentProp extends BasicTime{
                           .settings(settings)
                           .build();
     }
-
-
-    private <T> T getOrNull(T obj){
-        return Objects.isNull(obj)? null: obj;
-    }
     
 }
