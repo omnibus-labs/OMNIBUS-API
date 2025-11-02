@@ -22,7 +22,7 @@ public final class VariantResponse {
     public static VariantResponse of(final Variant variant){
         return VariantResponse.builder()
                               .type(variant.getType())
-                              .defaultOptionName(variant.getDefaultOptionId())
+                              .defaultOptionName(variant.getDefaultOptionName())
                               .options(
                                 variant.getOptions()
                                        .stream()
