@@ -33,6 +33,6 @@ public final class RequesterResponse {
             qUsers.id,
             qUsers.name,
             qUsers.userCode,
-            qUsers.asset.fullUrl);
+            qUsers.image.fullUrl);
     }
 }

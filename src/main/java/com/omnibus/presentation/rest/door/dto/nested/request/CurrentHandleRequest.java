@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import com.omnibus.domain.door.vo.CurrentHandleSettings;
+import com.omnibus.domain.door.vo.CurrentHandleSetting;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.infrastructure.annotation.ExistDoorDecoration;
 import com.omnibus.infrastructure.annotation.VDUD;
@@ -39,8 +39,8 @@ public record CurrentHandleRequest(
         return CurrentHandleRequest.builder().build();
     }
 
-    public CurrentHandleSettings toEntity(Handle handle){
-        return CurrentHandleSettings.builder()
+    public CurrentHandleSetting toEntity(Handle handle){
+        return CurrentHandleSetting.builder()
                                     .settings(createSettings(handle))
                                     .build();
     }

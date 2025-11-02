@@ -48,8 +48,8 @@ public class Variant extends BasicTime{
     @Column(name = "variant_type")
     private String type;
     
-    @Column(name = "variant_default_option_id")
-    private String defaultOptionId;
+    @Column(name = "variant_default_option_name")
+    private String defaultOptionName;
 
     @Builder.Default
     @OneToMany(mappedBy = "variant", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)

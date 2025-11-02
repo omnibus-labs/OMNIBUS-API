@@ -29,6 +29,6 @@ public final class RelationUserReponse {
     }
 
     public static ConstructorExpression<RelationUserReponse> of(QUsers users){
-        return new QRelationUserReponse(users.id, users.name, users.userCode, users.asset.fullUrl);
+        return new QRelationUserReponse(users.id, users.name, users.userCode, users.image.fullUrl);
     }
 }

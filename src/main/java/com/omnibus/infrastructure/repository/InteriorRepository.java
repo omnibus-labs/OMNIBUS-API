@@ -1,5 +1,6 @@
 package com.omnibus.infrastructure.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 
@@ -10,7 +11,12 @@ import com.omnibus.domain.interior.Interior;
 
 public interface InteriorRepository extends JpaRepository<Interior, UUID>{
 
+    @EntityGraph(attributePaths = {"image"})
+    List<Interior> findByIdIn(Collection<UUID> ids);
+    
     @Override
     @EntityGraph(attributePaths = {"image"})
     List<Interior> findAll();
+
+    boolean existsByIdIn(Collection<UUID> ids);
 } 

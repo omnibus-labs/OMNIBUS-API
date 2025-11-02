@@ -22,15 +22,15 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @Builder(toBuilder = true)
-public class CurrentSignSettings {
+public class CurrentSignSetting {
     
     @Builder.Default
     @Column(name = "currentSign_setting", columnDefinition = "json")
     @JdbcTypeCode(SqlTypes.JSON)
     private Map<String, Object> settings = new HashMap<String, Object>();
 
-    public CurrentSignSettings of(Sign sign){
-        return CurrentSignSettings.builder()
+    public CurrentSignSetting of(Sign sign){
+        return CurrentSignSetting.builder()
                                   .settings(createSettings(sign))
                                   .build();
     }

@@ -14,6 +14,8 @@ import com.omnibus.domain.door.Door;
 import com.omnibus.domain.door.current.CurrentDoorDecoration;
 import com.omnibus.domain.interior.Interior;
 import com.omnibus.domain.relation.Relation;
+import com.omnibus.domain.room.Room;
+import com.omnibus.domain.room.current.CurrentInterior;
 import com.omnibus.domain.users.constant.Gender;
 import com.omnibus.domain.users.converter.GenderTypeConverter;
 import com.omnibus.domain.users.vo.PrimarySetting;
@@ -65,8 +67,12 @@ public class Users extends BasicTime {
     private Door door;
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @JoinColumn(name = "room_id", referencedColumnName = "room_id")
+    private Room room;
+
+    @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "assets_id", referencedColumnName = "assets_id")
-    private Assets asset;
+    private Assets image;
 
     @OneToMany(mappedBy = "user",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 10)
@@ -126,6 +132,12 @@ public class Users extends BasicTime {
     public Users setRelationShip(final Door door){
         this.door = door;
         door.setUser(this);
+        return this;
+    }
+
+    public Users setRelationShip(final Room room){
+        this.room = room;
+        room.setUser(this);
         return this;
     }
 
