@@ -1,5 +1,6 @@
 package com.omnibus.infrastructure.repository;
 
+import java.lang.StackWalker.Option;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -16,7 +17,6 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
 
     Page<Users> findAllByIdNot(UUID id, Pageable pageable);
 
-
     @Override
     @Query(
         value = 
@@ -24,7 +24,7 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             select distinct u 
             from Users u
             left join fetch u.door d
-            left join fetch u.asset a
+            left join fetch u.image a
             left join fetch d.currentDoorDecoration cdd
             left join fetch cdd.paint p
             left join fetch cdd.handle h
@@ -34,6 +34,23 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             """
     )
     Optional<Users> findById(UUID id);
+
+    @Query(
+        value = 
+            """
+            select distinct u 
+            from Users u
+            left join fetch u.room r
+            left join fetch u.image a
+            left join fetch r.currentInterior ri
+            left join fetch ri.wall w
+            left join fetch ri.floor f
+            left join fetch w.image wi
+            left join fetch f.image fi
+            where u.id = :id
+            """
+    )
+    Optional<Users> findForRoomById(UUID id);
 
     @EntityGraph(attributePaths = {"door","door.currentDoorDecoration","door.user"})
     List<Users> findByIdIn(Collection<UUID> id);

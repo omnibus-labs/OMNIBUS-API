@@ -57,7 +57,7 @@ public final class PostitsResponse {
                               .doorOwnerId(postits.getOwnerDoor().getUser().getId().toString())
                               .authorUserId(postits.getAuthorUser().getId().toString())
                               .authorUserName(postits.getAuthorUser().getName().toString())
-                              .authorUserProfileImageUrl(Objects.isNull(postits.getOwnerDoor().getUser().getAsset())? null : postits.getOwnerDoor().getUser().getAsset().getFullUrl())
+                              .authorUserProfileImageUrl(Objects.isNull(postits.getOwnerDoor().getUser().getImage())? null : postits.getOwnerDoor().getUser().getImage().getFullUrl())
                               .message(postits.getMessage())
                               .color(postits.getColor())
                               .positionResponse(PositionResponse.of(postits.getPosition()))

@@ -1,0 +1,52 @@
+package com.omnibus.presentation.rest.room.dto.response;
+
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Function;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.omnibus.domain.room.Room;
+
+import lombok.Builder;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
+@Builder
+public final class RoomResponse {
+
+    private final String roomId;
+
+    private final String userName;
+
+    private final String userCode;
+
+    private final String profileImageUrl;
+
+    private final CurrentWallResponse currentWall;
+
+    private final CurrentFloorResponse currentFloor;
+
+    @JsonProperty("props")
+    private final List<CurrentPropResponse> currentProps;
+
+    public static RoomResponse of(final Room room){
+        return RoomResponse.builder()
+                           .roomId(room.getId().toString())
+                           .userName(room.getUser().getName())
+                           .profileImageUrl(nullOrHandle(room.getUser().getImage(), (image) -> image.getFullUrl()))
+                           .currentWall(nullOrHandle(room.getCurrentInterior(), (currentInterior) -> nullOrHandle(currentInterior.getWall(), (wall) -> CurrentWallResponse.of(wall, currentInterior.getCurrentWallSetting()))))
+                           .currentFloor(nullOrHandle(room.getCurrentInterior(), (currentInterior) -> nullOrHandle(currentInterior.getFloor(), (floor) -> CurrentFloorResponse.of(floor, currentInterior.getCurrentFloorSetting()))))
+                           .currentProps(nullOrHandle(room.getCurrentInterior(), (currentInterior) -> CurrentPropResponse.of(currentInterior.getCurrentProps())))
+                           .build();
+    }
+
+    private static <T, R> R nullOrHandle(T obj ,Function<? super T, ? extends R> function){
+         if(Objects.isNull(obj)){
+            return null;
+         }
+
+         return function.apply(obj);
+    }
+}
+

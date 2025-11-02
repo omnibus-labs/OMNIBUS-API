@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.door.Door;
-import com.omnibus.domain.door.vo.CurrentHandleSettings;
-import com.omnibus.domain.door.vo.CurrentPaintSettings;
+import com.omnibus.domain.door.vo.CurrentHandleSetting;
+import com.omnibus.domain.door.vo.CurrentPaintSetting;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import jakarta.persistence.CascadeType;
@@ -64,13 +64,13 @@ public class CurrentDoorDecoration {
    
     @Setter
     @Embedded
-    private CurrentPaintSettings currentPaintSettings;
+    private CurrentPaintSetting currentPaintSettings;
     
     @Setter
     @Embedded
-    private CurrentHandleSettings currentHandleSettings;
+    private CurrentHandleSetting currentHandleSettings;
     
-    public static CurrentDoorDecoration of(Handle handle, Door door, CurrentHandleSettings currentHandleSettings){
+    public static CurrentDoorDecoration of(Handle handle, Door door, CurrentHandleSetting currentHandleSettings){
         return CurrentDoorDecoration.builder()
                                     .handle(handle)
                                     .currentHandleSettings(currentHandleSettings)

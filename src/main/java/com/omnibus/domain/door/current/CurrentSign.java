@@ -1,10 +1,7 @@
 package com.omnibus.domain.door.current;
 
-import java.util.Objects;
-import org.springframework.data.domain.Persistable;
-import org.springframework.lang.Nullable;
 import com.omnibus.domain.common.BasicTime;
-import com.omnibus.domain.door.vo.CurrentSignSettings;
+import com.omnibus.domain.door.vo.CurrentSignSetting;
 import com.omnibus.domain.door_decoration.Sign;
 import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
@@ -38,7 +35,7 @@ import lombok.NoArgsConstructor;
 @Builder(toBuilder = true)
 @Getter
 @Access(AccessType.FIELD)
-public class CurrentSign extends BasicTime implements Persistable<CurrentSignId>{
+public class CurrentSign extends BasicTime {
 
     @EmbeddedId
     private CurrentSignId currentSignId;
@@ -54,20 +51,9 @@ public class CurrentSign extends BasicTime implements Persistable<CurrentSignId>
     private Sign sign;
 
     @Embedded
-    private CurrentSignSettings currentSignSetting;
+    private CurrentSignSetting currentSignSetting;
 
-    @Override
-    @Nullable
-    public CurrentSignId getId() {
-        return this.currentSignId;
-    }
-
-    @Override
-    public boolean isNew() {
-        return Objects.isNull(super.getCreatedAt());
-    }
-
-    public static CurrentSign of(final Sign sign, final CurrentDoorDecoration currentDoorDecoration,final CurrentSignSettings currentSignSetting){
+    public static CurrentSign of(final Sign sign, final CurrentDoorDecoration currentDoorDecoration,final CurrentSignSetting currentSignSetting){
         return CurrentSign.builder()
                           .currentSignId(CurrentSignId.of(currentDoorDecoration, sign))
                           .sign(sign)

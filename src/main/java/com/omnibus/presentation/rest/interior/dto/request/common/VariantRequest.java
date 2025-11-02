@@ -9,14 +9,14 @@ public record VariantRequest(
 
     String type,
 
-    String defaultOptionId
+    String defaultOptionName
 ) {
     
 
     public Variant toEntity(){
         return Variant.builder()
                       .type(type)
-                      .defaultOptionId(defaultOptionId)
+                      .defaultOptionName(defaultOptionName)
                       .build();
     }
 } 
