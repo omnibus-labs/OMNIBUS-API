@@ -16,7 +16,7 @@ import com.omnibus.application.users.UserService;
 import com.omnibus.domain.door.Door;
 import com.omnibus.domain.door.current.CurrentDoorDecoration;
 import com.omnibus.domain.door.current.CurrentSign;
-import com.omnibus.domain.door.vo.CurrentSignSettings;
+import com.omnibus.domain.door.vo.CurrentSignSetting;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
@@ -130,7 +130,7 @@ public class DoorFacade {
     }
 
     public List<CurrentSign> findCurrentSigns(final Set<CurrentSignRequest> currentSignRequests, final CurrentDoorDecoration currentDoorDecoration){
-        Map<UUID, CurrentSignSettings> currentSigns = currentSignRequests.stream()
+        Map<UUID, CurrentSignSetting> currentSigns = currentSignRequests.stream()
                                                                          .collect(Collectors.toMap(
                                                                             currentSignRequest -> UUID.fromString(currentSignRequest.signId()),
                                                                             currentSignRequest -> currentSignRequest.toEntity()));

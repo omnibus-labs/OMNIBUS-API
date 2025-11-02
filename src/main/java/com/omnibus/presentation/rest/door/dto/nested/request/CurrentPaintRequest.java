@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import com.omnibus.domain.door.vo.CurrentPaintSettings;
+import com.omnibus.domain.door.vo.CurrentPaintSetting;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.infrastructure.annotation.ExistDoorDecoration;
 import com.omnibus.infrastructure.annotation.VDUD;
@@ -39,8 +39,8 @@ public record CurrentPaintRequest(
         return CurrentPaintRequest.builder().build();
     }
 
-    public CurrentPaintSettings toEntity(Paint paint){
-        return CurrentPaintSettings.builder()
+    public CurrentPaintSetting toEntity(Paint paint){
+        return CurrentPaintSetting.builder()
                                    .settings(createSettings(paint))
                                    .build();
     }

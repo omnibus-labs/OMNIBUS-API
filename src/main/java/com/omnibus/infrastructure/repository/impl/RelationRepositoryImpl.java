@@ -38,7 +38,7 @@ public class RelationRepositoryImpl implements RelationRepositoryQueryDsl{
             jpaQueryFactory.selectFrom(relation)
                            .leftJoin(relation.relationUser, qRelationUser)
                            .leftJoin(relation.user, qUser)
-                           .leftJoin(qUser.asset, assets)
+                           .leftJoin(qUser.image, assets)
                            .where(relation.id.in(getRelationIds(pageable, userId)))
                            .transform(GroupBy.groupBy(relation.id).list(RelationRequestReponse.of(relation))) ,
             pageable,
@@ -63,7 +63,7 @@ public class RelationRepositoryImpl implements RelationRepositoryQueryDsl{
                           .leftJoin(paint.image, qPaintImage)
                           .leftJoin(handle.image, qHandleImage)
                           .leftJoin(sign.image, qSignImage)
-                          .leftJoin(users.asset, qUserImage)
+                          .leftJoin(users.image, qUserImage)
                           .where(relation.id.in(getRelationIdsWithStatus(pageable, userId)))
                           .transform(GroupBy.groupBy(relation.id, currentDoorDecoration.id).list(RelationDetailReponse.of(relation, users,currentDoorDecoration ,currentSign))),
             pageable,

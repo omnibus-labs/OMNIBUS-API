@@ -13,13 +13,11 @@ import com.omnibus.domain.interior.Interior;
 import com.omnibus.domain.interior.Prop;
 import com.omnibus.domain.interior.Wall;
 import com.omnibus.domain.interior.mapper.InteriorMapper;
-import com.omnibus.domain.interior.variant.Option;
 import com.omnibus.infrastructure.repository.InteriorRepository;
 import com.omnibus.presentation.rest.interior.constant.InteriorType;
 import com.omnibus.presentation.rest.interior.dto.request.InteriorPatchRequest;
 import com.omnibus.presentation.rest.interior.dto.request.InteriorRequest;
 import com.omnibus.presentation.rest.interior.dto.request.OptionRequest;
-
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -69,7 +67,7 @@ public class InteriorFacade {
         return instance;
     }
 
-        //연관관계 설정
+    //연관관계 설정
     private Interior initalize(final InteriorRequest interiorRequest){
         if(interiorRequest.type().equals(InteriorType.PROP) && Objects.nonNull(interiorRequest.propRequest().variantRequest())){
             Prop prop = (Prop)interiorRequest.toEntity();

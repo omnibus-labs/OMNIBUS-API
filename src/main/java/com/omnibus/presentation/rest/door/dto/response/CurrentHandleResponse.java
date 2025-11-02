@@ -4,7 +4,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.omnibus.domain.door.vo.CurrentHandleSettings;
+import com.omnibus.domain.door.vo.CurrentHandleSetting;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.presentation.rest.door.dto.nested.response.CurrentDecorationResponse;
@@ -23,7 +23,7 @@ import lombok.experimental.SuperBuilder;
 })
 public final class CurrentHandleResponse extends CurrentDecorationResponse{
     
-    public static CurrentHandleResponse of(final Paint paint,final Handle handle, final CurrentHandleSettings currentHandleSettings){
+    public static CurrentHandleResponse of(final Paint paint,final Handle handle, final CurrentHandleSetting currentHandleSettings){
         if(Objects.isNull(handle)){
             return null;
         }
@@ -48,7 +48,7 @@ public final class CurrentHandleResponse extends CurrentDecorationResponse{
                                     .build();
     }
 
-    public static CurrentHandleResponse of(final Handle handle, final CurrentHandleSettings currentHandleSettings){
+    public static CurrentHandleResponse of(final Handle handle, final CurrentHandleSetting currentHandleSettings){
         if(Objects.isNull(handle)){
             return null;
         }
