@@ -2,14 +2,11 @@ package com.omnibus.presentation.rest.door_decoration.dto.response.nested;
 
 import java.util.Optional;
 import java.util.UUID;
-
-import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.omnibus.domain.door_decoration.DoorDecoration;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.infrastructure.exception.InternalServerErrorException;
-import com.omnibus.infrastructure.serializer.OptionalToEmptyListSerializer;
 import com.omnibus.presentation.rest.door_decoration.dto.response.HandleResponse;
 import com.omnibus.presentation.rest.door_decoration.dto.response.PaintResponse;
 import com.omnibus.presentation.rest.door_decoration.dto.response.SignResponse;

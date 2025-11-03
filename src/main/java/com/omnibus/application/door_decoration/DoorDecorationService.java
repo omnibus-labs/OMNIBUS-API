@@ -107,10 +107,6 @@ public class DoorDecorationService {
     public DoorDecoration createDoorDecoration(DoorDecoration doorDecoration){
         return doorDecorationRepository.save(doorDecoration);
     }
-
-    public DoorDecoration createDoorDecoration(DoorDecorationRequest doorDecorationRequest){
-        return doorDecorationRepository.save(doorDecorationRequest.toEntity());
-    }
     
     public void deleteDoorDecorations(){
         doorDecorationRepository.deleteAll();
