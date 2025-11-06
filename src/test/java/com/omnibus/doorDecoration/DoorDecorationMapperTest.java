@@ -1,9 +1,6 @@
 package com.omnibus.doorDecoration;
 
 import static org.junit.jupiter.api.Assertions.*;
-
-import java.util.HashMap;
-
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,13 +8,11 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-
 import com.omnibus.config.ResultWatcher;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.domain.door_decoration.mapper.DoorDecorationMapper;
-import com.omnibus.domain.door_decoration.vo.Position;
 import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
 import com.omnibus.presentation.rest.door_decoration.dto.request.nested.GradientRequest;
 import com.omnibus.presentation.rest.door_decoration.dto.request.nested.PositionRequest;

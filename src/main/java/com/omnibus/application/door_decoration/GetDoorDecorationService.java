@@ -2,19 +2,20 @@ package com.omnibus.application.door_decoration;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.UUID;
 
 import com.omnibus.domain.door_decoration.DoorDecoration;
 
 public interface GetDoorDecorationService {
 
-    public DoorDecoration execute(final String doorDecorationId);
-
     public List<DoorDecoration> execute();
 
-    public List<DoorDecoration> execute(final Collection<String> ids);
+    public List<DoorDecoration> execute(final Collection<UUID> ids);
 
-    public <T extends DoorDecoration> T execute(final String doorDecorationId, Class<T> classInstance);
-   
-    public <T extends DoorDecoration> List<T> findDoorDecorations(final Collection<String> ids, Class<T> classInstance);
+    public <T extends DoorDecoration> List<T> execute(final Collection<UUID> ids, Class<T> classInstance);
+
+    public DoorDecoration execute(final UUID doorDecorationId);
+
+    public <T extends DoorDecoration> T execute(final UUID doorDecorationId, Class<T> classInstance);
 
 }

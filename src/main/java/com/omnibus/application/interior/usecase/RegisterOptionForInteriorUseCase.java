@@ -1,15 +1,12 @@
 package com.omnibus.application.interior.usecase;
 
 import java.util.UUID;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import com.omnibus.application.assets.usecase.GetAssetsUseCase;
 import com.omnibus.domain.interior.Interior;
 import com.omnibus.domain.interior.Prop;
 import com.omnibus.domain.interior.variant.Option;
-import com.omnibus.domain.interior.variant.OptionId;
 import com.omnibus.infrastructure.exception.BadRequestException;
 import com.omnibus.infrastructure.repository.InteriorRepository;
 import com.omnibus.presentation.rest.interior.dto.request.OptionRequest;

@@ -5,11 +5,13 @@ import java.util.Map;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.omnibus.infrastructure.annotation.VDUD;
 
 import lombok.Builder;
 
 @Builder
 public record HandleRequest(
+    @VDUD
     Map<String, String> variants,
 
     PositionRequest position,

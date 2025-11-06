@@ -3,11 +3,17 @@ package com.omnibus.presentation.rest.door_decoration.dto.request;
 import static com.omnibus.infrastructure.common.CrudGroup.*;
 
 import java.util.Objects;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.domain.door_decoration.DoorDecoration;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
+import com.omnibus.infrastructure.annotation.VDUD;
+import com.omnibus.infrastructure.common.CrudGroup.Create;
+import com.omnibus.infrastructure.common.CrudGroup.Patch;
+import com.omnibus.infrastructure.common.CrudGroup.Update;
 import com.omnibus.infrastructure.exception.InternalServerErrorException;
 import com.omnibus.presentation.rest.door_decoration.constant.DoorDecorationType;
 import com.omnibus.presentation.rest.door_decoration.dto.request.nested.HandleRequest;
@@ -34,6 +40,7 @@ public record DoorDecorationRequest(
     })
     String name,
 
+    @VDUD
     @NotBlank(message = "값이 빈 값입니다.",
     groups = {
         Create.class,
@@ -88,6 +95,16 @@ public record DoorDecorationRequest(
      SignRequet signRequet
 ) {
 
+    @JsonIgnore
+    public boolean isSignRequestWithAssetPresent(){
+        return Objects.nonNull(signRequet) && Objects.nonNull(signRequet.signAssetsId());
+    }
+
+    @JsonIgnore
+    public boolean isHandleRequestWithVariantPresent(){
+        return Objects.nonNull(handleRequest) && type.equals(DoorDecorationType.HANDLE) && Objects.nonNull(handleRequest.variants()) && !handleRequest.variants().isEmpty();
+    }
+
     public DoorDecorationRequest{
         if(Objects.isNull(paintRequest)){
             paintRequest = PaintRequest.builder().build();
@@ -100,6 +117,7 @@ public record DoorDecorationRequest(
         }
     }
     
+    @JsonIgnore
     public DoorDecoration toEntity(){
         switch(type){
             //paint
