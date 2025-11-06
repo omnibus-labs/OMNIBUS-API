@@ -1,6 +1,7 @@
 package com.omnibus.infrastructure.validator;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.UUID;
 
 import com.omnibus.infrastructure.annotation.VDUD;
@@ -22,6 +23,9 @@ public class VDUDValidator implements ConstraintValidator<VDUD, Object>{
         try{
             if(value instanceof Collection<?> collection){
                 collection.forEach(arg -> UUID.fromString(arg.toString()));
+            }
+            else if(value instanceof Map<?, ?> map){
+                map.values().forEach(arg -> UUID.fromString(arg.toString()));
             }
             else{
                 UUID.fromString(value.toString());

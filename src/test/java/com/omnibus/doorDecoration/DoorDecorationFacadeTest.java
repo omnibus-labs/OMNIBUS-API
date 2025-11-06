@@ -13,13 +13,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.omnibus.application.assets.AssetsService;
-import com.omnibus.application.door_decoration.facade.DoorDecorationFacade;
 import com.omnibus.config.ResultWatcher;
-import com.omnibus.domain.assets.Assets;
-import com.omnibus.domain.door_decoration.DoorDecoration;
-import com.omnibus.presentation.rest.door_decoration.constant.DoorDecorationType;
-import com.omnibus.presentation.rest.door_decoration.dto.DecorationAssets;
-import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.presentation.rest.door_decoration.service.DoorDecorationService;
 
 import lombok.extern.slf4j.Slf4j;
 
@@ -30,7 +25,7 @@ import lombok.extern.slf4j.Slf4j;
 public class DoorDecorationFacadeTest {
 
     @InjectMocks
-    DoorDecorationFacade decorationFacade;
+    DoorDecorationService decorationService;
 
     @Mock
     AssetsService assetsService;
@@ -38,31 +33,5 @@ public class DoorDecorationFacadeTest {
     @BeforeAll
     public void doorDecorationFacadeTestInit(){
         log.info("DoorDecorationFacadeTest Start!");
-    }
-
-    @Test
-    @DisplayName("assets가 제대로 동작하는지 검증한다")
-    void assets가_제대로_동작하는지_검증한다(){
-        //given
-        final Integer PRICE = 12343214;
-        DoorDecorationRequest mockRequest = DoorDecorationRequest.builder()
-                                .name("test name")
-                                .previewAssetsId("test ID")
-                                .type(DoorDecorationType.PAINT)
-                                .isPaid(true)
-                                .price(PRICE)
-                                .build();
-
-        //when
-        when(assetsService.findAssets(any(String.class))).thenReturn(
-            Assets.builder()
-                  .contentType("test type")
-                  .encryptFileName("test name")
-                  .build());
-        
-        //then
-        DoorDecoration result = decorationFacade.assets(mockRequest.toEntity(),DecorationAssets.of(mockRequest));
-
-        assertNotNull(result.getImage());
     }
 }

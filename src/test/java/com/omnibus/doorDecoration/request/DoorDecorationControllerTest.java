@@ -20,11 +20,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.omnibus.application.assets.AssetsService;
-import com.omnibus.application.door_decoration.facade.DoorDecorationFacade;
 import com.omnibus.config.ResultWatcher;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.presentation.rest.door_decoration.constant.DoorDecorationType;
 import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.presentation.rest.door_decoration.service.DoorDecorationService;
+
 import java.util.UUID;
 import java.util.stream.Stream;
 
@@ -44,7 +45,7 @@ public class DoorDecorationControllerTest {
     private MockMvc mockMvc;
 
     @MockitoSpyBean
-    private DoorDecorationFacade doorDecorationFacade;
+    private DoorDecorationService decorationService;
 
     @MockitoBean
     private AssetsService assetsService;

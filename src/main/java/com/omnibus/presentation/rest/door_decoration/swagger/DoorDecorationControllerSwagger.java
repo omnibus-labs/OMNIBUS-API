@@ -26,7 +26,4 @@ public interface DoorDecorationControllerSwagger {
 
     @Operation(description = "특정 문 꾸미기 도구를 삭제합니다.", summary = "ID로 문 꾸미기 도구 삭제")
     public ApiEntity<String> requestDeleteDoorDecoration(String id);
- 
-    @Operation(description = "모든 문 꾸미기 도구를 삭제합니다.", summary = "모든 문 꾸미기 도구 삭제")
-    public ApiEntity<String> requestDeleteDoorDecorations();
 }
