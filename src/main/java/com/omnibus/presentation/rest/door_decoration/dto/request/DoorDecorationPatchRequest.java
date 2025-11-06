@@ -1,8 +1,11 @@
 package com.omnibus.presentation.rest.door_decoration.dto.request;
 
 import java.util.Map;
+import java.util.Objects;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.presentation.rest.door_decoration.dto.request.nested.GradientRequest;
 import com.omnibus.presentation.rest.door_decoration.dto.request.nested.PositionRequest;
 
@@ -29,6 +32,7 @@ public record DoorDecorationPatchRequest(
      Double paintAspectRatio,
      
      //handle
+     @VDUD
      Map<String, String> variants,
 
      PositionRequest handlePosition,
@@ -46,4 +50,20 @@ public record DoorDecorationPatchRequest(
      PositionRequest signPosition,
 
      Double signAspectRatio
-) {} 
+) {
+
+    @JsonIgnore
+    public boolean isAssetPresent(){
+        return Objects.nonNull(previewAssetsId);
+    }
+
+    @JsonIgnore
+    public boolean isVariantPresent(){
+        return Objects.nonNull(variants) && !variants.isEmpty();
+    }
+
+    @JsonIgnore
+    public boolean isSignAssetPresent(){
+        return Objects.nonNull(signAssetsId);
+    }
+} 

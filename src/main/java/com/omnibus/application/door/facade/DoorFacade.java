@@ -11,7 +11,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import com.omnibus.application.door.DoorService;
-import com.omnibus.application.door_decoration.DoorDecorationService;
 import com.omnibus.application.users.UserService;
 import com.omnibus.domain.door.Door;
 import com.omnibus.domain.door.current.CurrentDoorDecoration;
@@ -25,6 +24,7 @@ import com.omnibus.infrastructure.exception.BadRequestException;
 import com.omnibus.presentation.rest.door.dto.DoorPage;
 import com.omnibus.presentation.rest.door.dto.nested.request.CurrentSignRequest;
 import com.omnibus.presentation.rest.door.dto.request.DoorRequest;
+import com.omnibus.presentation.rest.door_decoration.service.DoorDecorationService;
 
 import lombok.RequiredArgsConstructor;
 

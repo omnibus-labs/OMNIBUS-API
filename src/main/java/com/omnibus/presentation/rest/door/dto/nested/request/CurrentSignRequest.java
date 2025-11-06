@@ -1,13 +1,9 @@
 package com.omnibus.presentation.rest.door.dto.nested.request;
 
 import static com.omnibus.infrastructure.common.CrudGroup.*;
-
 import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
-
 import com.omnibus.domain.door.vo.CurrentSignSetting;
 import com.omnibus.infrastructure.annotation.ExistDoorDecoration;
 import com.omnibus.infrastructure.annotation.VDUD;
