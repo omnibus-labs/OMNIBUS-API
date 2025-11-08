@@ -11,8 +11,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.omnibus.application.timeline.facade.TimeLineFacade;
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.core.dto.ApiEntity;
-import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.presentation.rest.timeline.dto.request.TimeLineFavoriteRequest;
 import com.omnibus.presentation.rest.timeline.dto.request.TimeLineOrderRequest;
 import com.omnibus.presentation.rest.timeline.dto.request.TimeLineRequest;

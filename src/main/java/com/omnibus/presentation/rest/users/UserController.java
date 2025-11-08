@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.omnibus.application.users.UserService;
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.core.dto.ApiEntity;
-import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.presentation.rest.users.dto.UserResponse;
 import com.omnibus.presentation.rest.users.swagger.UserControllerSwagger;
 

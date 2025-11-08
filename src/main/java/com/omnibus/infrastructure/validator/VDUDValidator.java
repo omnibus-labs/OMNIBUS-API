@@ -4,7 +4,7 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 
-import com.omnibus.infrastructure.annotation.VDUD;
+import com.omnibus.core.annotation.VDUD;
 
 import jakarta.validation.ConstraintValidator;
 

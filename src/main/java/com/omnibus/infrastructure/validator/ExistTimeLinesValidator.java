@@ -8,7 +8,7 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 import com.omnibus.application.timeline.facade.TimeLineFacade;
-import com.omnibus.infrastructure.annotation.ExistTimeLines;
+import com.omnibus.core.annotation.ExistTimeLines;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;

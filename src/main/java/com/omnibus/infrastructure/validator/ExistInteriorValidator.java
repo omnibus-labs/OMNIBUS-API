@@ -8,7 +8,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 import com.omnibus.application.interior.usecase.CheckInteriorUseCase;
-import com.omnibus.infrastructure.annotation.ExistInterior;
+import com.omnibus.core.annotation.ExistInterior;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;

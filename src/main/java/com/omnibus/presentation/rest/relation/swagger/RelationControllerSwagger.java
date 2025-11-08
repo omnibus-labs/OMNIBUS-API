@@ -1,7 +1,7 @@
 package com.omnibus.presentation.rest.relation.swagger;
 
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.core.dto.ApiEntity;
-import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.presentation.rest.relation.dto.request.RelationRequest;
 import com.omnibus.presentation.rest.relation.dto.response.ConCludedRelationResponse;
 import com.omnibus.presentation.rest.relation.dto.response.RelationRequestsResponse;

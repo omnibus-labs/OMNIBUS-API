@@ -4,10 +4,11 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+
+import com.omnibus.core.annotation.ExistInterior;
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.domain.interior.Floor;
 import com.omnibus.domain.room.vo.CurrentFloorSetting;
-import com.omnibus.infrastructure.annotation.ExistInterior;
-import com.omnibus.infrastructure.annotation.VDUD;
 
 import lombok.Builder;
 import static com.omnibus.infrastructure.common.CrudGroup.*;
