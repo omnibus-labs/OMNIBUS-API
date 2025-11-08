@@ -1,8 +1,9 @@
 package com.omnibus.presentation.rest.postits.swagger;
 
 import java.util.List;
+
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.core.dto.ApiEntity;
-import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.presentation.rest.postits.dto.request.PostitsRequest;
 import com.omnibus.presentation.rest.postits.dto.response.PostitsResponse;
 

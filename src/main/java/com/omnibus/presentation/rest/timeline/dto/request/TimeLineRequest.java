@@ -5,8 +5,8 @@ import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
 
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.domain.timeline.TimeLine;
-import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.infrastructure.common.CrudGroup.Create;
 import com.omnibus.infrastructure.common.CrudGroup.Update;
 import com.fasterxml.jackson.annotation.JsonProperty;

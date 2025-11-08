@@ -7,10 +7,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
 
+import com.omnibus.core.annotation.ExistInterior;
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.domain.interior.Prop;
 import com.omnibus.domain.room.vo.CurrentPropSetting;
-import com.omnibus.infrastructure.annotation.ExistInterior;
-import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.infrastructure.common.CrudGroup.Create;
 import com.omnibus.infrastructure.common.CrudGroup.Update;
 

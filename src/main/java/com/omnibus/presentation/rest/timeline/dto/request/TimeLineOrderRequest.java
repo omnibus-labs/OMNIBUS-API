@@ -12,8 +12,8 @@ import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.omnibus.infrastructure.annotation.ExistTimeLines;
-import com.omnibus.infrastructure.annotation.VDUD;
+import com.omnibus.core.annotation.ExistTimeLines;
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.infrastructure.common.CrudGroup.Create;
 import com.omnibus.infrastructure.common.CrudGroup.Update;
 

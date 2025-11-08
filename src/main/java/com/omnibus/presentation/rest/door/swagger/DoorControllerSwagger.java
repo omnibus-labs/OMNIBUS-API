@@ -1,7 +1,7 @@
 package com.omnibus.presentation.rest.door.swagger;
 
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.core.dto.ApiEntity;
-import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.presentation.rest.door.constant.DoorSortBy;
 import com.omnibus.presentation.rest.door.dto.response.DoorResponse;
 import com.omnibus.presentation.rest.door.dto.response.PageDoorResponse;

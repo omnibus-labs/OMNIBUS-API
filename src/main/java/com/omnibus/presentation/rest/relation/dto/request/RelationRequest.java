@@ -1,9 +1,9 @@
 package com.omnibus.presentation.rest.relation.dto.request;
 
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.domain.relation.Relation;
 import com.omnibus.domain.relation.constant.RelationName;
 import com.omnibus.domain.relation.constant.Status;
-import com.omnibus.infrastructure.annotation.VDUD;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

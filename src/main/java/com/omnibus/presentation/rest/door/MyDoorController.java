@@ -8,9 +8,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.omnibus.application.door.facade.DoorFacade;
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.core.dto.ApiEntity;
 import com.omnibus.domain.door.Door;
-import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.infrastructure.common.CrudGroup.Patch;
 import com.omnibus.presentation.rest.door.dto.request.DoorRequest;
 import com.omnibus.presentation.rest.door.dto.response.DoorResponse;

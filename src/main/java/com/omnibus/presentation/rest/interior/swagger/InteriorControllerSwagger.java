@@ -1,8 +1,8 @@
 package com.omnibus.presentation.rest.interior.swagger;
 
 
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.core.dto.ApiEntity;
-import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.presentation.rest.interior.dto.request.InteriorPatchRequest;
 import com.omnibus.presentation.rest.interior.dto.request.InteriorRequest;
 import com.omnibus.presentation.rest.interior.dto.request.OptionRequest;

@@ -9,11 +9,11 @@ import static com.omnibus.infrastructure.common.CrudGroup.*;
 
 import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.domain.interior.Floor;
 import com.omnibus.domain.interior.Interior;
 import com.omnibus.domain.interior.Prop;
 import com.omnibus.domain.interior.Wall;
-import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.infrastructure.exception.InternalServerErrorException;
 import com.omnibus.presentation.rest.interior.constant.InteriorType;
 import com.omnibus.presentation.rest.interior.dto.request.nested.FloorRequest;

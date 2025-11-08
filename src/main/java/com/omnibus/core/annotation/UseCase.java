@@ -1,4 +1,4 @@
-package com.omnibus.infrastructure.annotation;
+package com.omnibus.core.annotation;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
