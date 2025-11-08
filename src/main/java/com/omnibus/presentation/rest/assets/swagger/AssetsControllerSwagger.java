@@ -6,7 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
-import com.omnibus.infrastructure.annotation.VDUD;
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.presentation.rest.assets.dto.AssetsResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
