@@ -3,8 +3,8 @@ package com.omnibus.presentation.rest.timeline.dto.request;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.omnibus.infrastructure.annotation.ExistTimeLines;
-import com.omnibus.infrastructure.annotation.VDUD;
+import com.omnibus.core.annotation.ExistTimeLines;
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.infrastructure.common.CrudGroup.Update;
 
 import jakarta.validation.constraints.NotEmpty;

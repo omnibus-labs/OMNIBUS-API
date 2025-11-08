@@ -1,7 +1,9 @@
 package com.omnibus.presentation.rest.interior.dto.request;
 
 import static com.omnibus.infrastructure.common.CrudGroup.*;
-import com.omnibus.infrastructure.annotation.VDUD;
+
+import com.omnibus.core.annotation.VDUD;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

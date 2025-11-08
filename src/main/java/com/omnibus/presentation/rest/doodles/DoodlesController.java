@@ -6,8 +6,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.omnibus.application.doodles.facade.DoodlesFacade;
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.core.dto.ApiEntity;
-import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.presentation.rest.doodles.dto.DoodlesRequest;
 import com.omnibus.presentation.rest.doodles.dto.DoodlesResponse;
 import com.omnibus.presentation.rest.doodles.dto.swagger.DoodlesControllerSwagger;

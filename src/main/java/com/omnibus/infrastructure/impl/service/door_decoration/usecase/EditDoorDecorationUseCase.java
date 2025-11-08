@@ -9,6 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.application.assets.usecase.GetAssetsUseCase;
 import com.omnibus.application.door_decoration.EditDoorDecorationSerivce;
+import com.omnibus.core.annotation.UseCase;
 import com.omnibus.core.lang.When;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.door_decoration.DoorDecoration;
@@ -16,7 +17,6 @@ import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.domain.door_decoration.mapper.DoorDecorationMapper;
-import com.omnibus.infrastructure.annotation.UseCase;
 import com.omnibus.infrastructure.exception.InternalServerErrorException;
 import com.omnibus.infrastructure.repository.DoorDecorationRepository;
 import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;

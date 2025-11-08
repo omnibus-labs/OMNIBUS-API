@@ -5,7 +5,7 @@ import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.omnibus.infrastructure.annotation.VDUD;
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.presentation.rest.door_decoration.dto.request.nested.GradientRequest;
 import com.omnibus.presentation.rest.door_decoration.dto.request.nested.PositionRequest;
 

@@ -6,11 +6,11 @@ import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.omnibus.core.annotation.VDUD;
 import com.omnibus.domain.door_decoration.DoorDecoration;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
-import com.omnibus.infrastructure.annotation.VDUD;
 import com.omnibus.infrastructure.common.CrudGroup.Create;
 import com.omnibus.infrastructure.common.CrudGroup.Patch;
 import com.omnibus.infrastructure.common.CrudGroup.Update;
