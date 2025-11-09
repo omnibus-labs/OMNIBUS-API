@@ -1,4 +1,4 @@
-package com.omnibus.infrastructure.logging;
+package com.omnibus.infrastructure.filter;
 
 import java.net.URLDecoder;
 import java.util.HashMap;
