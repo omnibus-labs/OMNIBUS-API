@@ -11,6 +11,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.omnibus.core.lang.MapBuilder;
+import com.omnibus.infrastructure.filter.wrapper.CachingRequestWrapper;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -32,15 +33,19 @@ public class LoggingFilter extends OncePerRequestFilter{
         
         StopWatch stopWatch = new StopWatch();
         stopWatch.start();
+
+        // Request 래핑
+        CachingRequestWrapper requestWrapper = new CachingRequestWrapper(request);
+
         // Request 정보 가져오기
         Map<String, String> info = MapBuilder.<String,String>hash()
-                                             .p("ip", request.getRemoteAddr())
-                                             .p("url", URLDecoder.decode(request.getRequestURI(),"UTF-8"))
-                                             .p("method", request.getMethod())
-                                             .p("parameter", objectMapper.writeValueAsString(request.getParameterMap()))
+                                             .p("ip", requestWrapper.getRemoteAddr())
+                                             .p("url", URLDecoder.decode(requestWrapper.getRequestURI(),"UTF-8"))
+                                             .p("method", requestWrapper.getMethod())
+                                             .p("parameter", new String(requestWrapper.getInputStream().readAllBytes(), "UTF-8"))
                                              .build();
 
-        filterChain.doFilter(request, response);
+        filterChain.doFilter(requestWrapper, response);
         stopWatch.stop();
         info.put("took ms", Long.toString(stopWatch.getTime(TimeUnit.MILLISECONDS)));
 
