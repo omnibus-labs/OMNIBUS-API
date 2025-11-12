@@ -43,7 +43,7 @@ public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationServ
         DoorDecoration instance = doorDecorationRequest.toEntity();
 
         When.of(doorDecorationRequest)
-        .when((dr) -> dr.isHandleRequestWithVariantPresent(), (dr) ->{
+        .when((dr) -> dr.isHandleRequestWithVariantPresent() && instance instanceof Handle, (dr) ->{
 
             //@start region="ammend-line"
             Handle handle = (Handle)instance;
