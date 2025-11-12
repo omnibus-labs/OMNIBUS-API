@@ -1,11 +1,14 @@
 package com.omnibus.domain.door_decoration;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import com.omnibus.domain.assets.Assets;
+import com.omnibus.domain.door_decoration.variant.Variant;
 import com.omnibus.domain.door_decoration.vo.Position;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
@@ -14,9 +17,6 @@ import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.MapKeyColumn;
 import jakarta.persistence.OneToMany;
 import lombok.AccessLevel;
 import lombok.Builder;
@@ -30,6 +30,7 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @SuperBuilder(toBuilder = true)
 @Setter(AccessLevel.PUBLIC)
+@BatchSize(size = 10)
 @Getter
 public class Handle extends DoorDecoration{
 
@@ -44,15 +45,8 @@ public class Handle extends DoorDecoration{
     private Position position;
 
     @OneToMany(fetch = FetchType.LAZY)
-    @JoinTable(
-        name = "handle_variants",
-        joinColumns = @JoinColumn(name = "door_element_id", referencedColumnName = "door_element_id", unique = false),
-        inverseJoinColumns = @JoinColumn(name = "assets_id", referencedColumnName = "assets_id", unique = false)
-    )
-    @BatchSize(size = 10)
-    @MapKeyColumn(name = "slot", nullable = false)
     @Builder.Default
-    private Map<String, Assets> variants = new HashMap<String,Assets>();
+    private List<Variant> variants = new ArrayList<Variant>();
 
     @Builder.Default
     @Column(name = "size", columnDefinition = "json")
