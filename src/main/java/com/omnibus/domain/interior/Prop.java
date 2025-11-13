@@ -11,7 +11,7 @@ import org.hibernate.type.SqlTypes;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.interior.variant.Option;
 import com.omnibus.domain.interior.variant.OptionId;
-import com.omnibus.domain.interior.variant.Variant;
+import com.omnibus.domain.interior.variant.InteriorVariant;
 import com.omnibus.domain.interior.vo.Position;
 
 import jakarta.persistence.AttributeOverride;
@@ -44,7 +44,7 @@ public class Prop extends Interior{
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "variant_id", referencedColumnName = "variant_id", nullable = true)
-    private Variant variant;
+    private InteriorVariant variant;
 
     @Column(name = "prop_width")
     private Double width;
@@ -67,7 +67,7 @@ public class Prop extends Interior{
     @Column(name = "prop_layer_order")
     private Integer layerOrder;
 
-    public Prop setRelationShip(final Variant variant){
+    public Prop setRelationShip(final InteriorVariant variant){
         this.variant = variant;
         variant.setProp(this);
         return this;
@@ -75,7 +75,7 @@ public class Prop extends Interior{
 
     public Prop setRelationShip(final Assets image,final Option option){
         if(Objects.isNull(this.variant)){
-            this.variant = Variant.builder()
+            this.variant = InteriorVariant.builder()
                                   .prop(this)
                                   .build();
         }

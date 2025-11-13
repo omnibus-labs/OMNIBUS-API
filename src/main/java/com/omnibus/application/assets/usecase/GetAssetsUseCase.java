@@ -1,13 +1,13 @@
 package com.omnibus.application.assets.usecase;
 
+import java.util.Collection;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.repository.AssetsRepository;
+import com.omnibus.infrastructure.repository.assets.AssetsRepository;
 
 import lombok.RequiredArgsConstructor;
 
@@ -30,7 +30,7 @@ public class GetAssetsUseCase {
     }
 
     @Transactional(readOnly = true)
-    public List<Assets> execute(final Set<UUID> assets){
+    public List<Assets> execute(final Collection<UUID> assets){
         return assetsRepository.findByIdIn(assets);
     }
 }

@@ -8,7 +8,7 @@ import java.util.Map;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-import com.omnibus.domain.door_decoration.variant.Variant;
+import com.omnibus.domain.door_decoration.variant.HandleVariant;
 import com.omnibus.domain.door_decoration.vo.Position;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
@@ -44,9 +44,9 @@ public class Handle extends DoorDecoration{
     )
     private Position position;
 
-    @OneToMany(fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "handle",fetch = FetchType.LAZY)
     @Builder.Default
-    private List<Variant> variants = new ArrayList<Variant>();
+    private List<HandleVariant> variants = new ArrayList<HandleVariant>();
 
     @Builder.Default
     @Column(name = "size", columnDefinition = "json")
@@ -57,4 +57,9 @@ public class Handle extends DoorDecoration{
     @Column(name = "ui_properties", columnDefinition = "json")
     @JdbcTypeCode(SqlTypes.JSON)
     private Map<String, Double> uiProperties = new HashMap<String,Double>();
+
+    public void setRelationShip(List<HandleVariant> variants){
+        variants.forEach(variant -> variant.setHandle(this));
+        this.variants.addAll(variants);
+    }
 }

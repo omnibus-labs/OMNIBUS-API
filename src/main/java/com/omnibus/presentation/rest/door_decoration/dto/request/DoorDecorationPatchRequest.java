@@ -1,5 +1,6 @@
 package com.omnibus.presentation.rest.door_decoration.dto.request;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -8,6 +9,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.core.annotation.VDUD;
 import com.omnibus.presentation.rest.door_decoration.dto.request.nested.GradientRequest;
 import com.omnibus.presentation.rest.door_decoration.dto.request.nested.PositionRequest;
+import com.omnibus.presentation.rest.door_decoration.dto.request.nested.VariantRequest;
 
 import lombok.Builder;
 
@@ -33,7 +35,7 @@ public record DoorDecorationPatchRequest(
      
      //handle
      @VDUD
-     Map<String, String> variants,
+     List<VariantRequest> variants,
 
      PositionRequest handlePosition,
 

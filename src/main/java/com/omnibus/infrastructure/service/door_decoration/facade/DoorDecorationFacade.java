@@ -1,4 +1,4 @@
-package com.omnibus.infrastructure.impl.service.door_decoration.facade;
+package com.omnibus.infrastructure.service.door_decoration.facade;
 
 import java.util.Collection;
 import java.util.List;
