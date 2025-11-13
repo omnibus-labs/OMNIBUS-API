@@ -18,7 +18,6 @@ import com.omnibus.domain.door_decoration.variant.HandleVariant;
 import com.omnibus.infrastructure.repository.door_decoration.DoorDecorationRepository;
 import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
 import com.omnibus.presentation.rest.door_decoration.dto.request.nested.VariantRequest;
-
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -31,14 +30,9 @@ public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationServ
     private final GetAssetsUseCase getAssetsUseCase;
 
     private final DoorDecorationRepository doorDecorationRepository;
-    
-    /**
-     * {@snippet class="com.omnibus.infrastructure.impl.service.door_decoration.usecase.RegisterDoorDecorationUseCase" region="ammend-line"}
-     * 잘못된 개발 방식으로 인해 2025.11.06 이후로 수정 예정입니다.
-     */
+
     @Override
     @Transactional
-    @Deprecated(since = "2025.11.06")
     public DoorDecoration execute(DoorDecorationRequest doorDecorationRequest) {
 
         // previewAssetsId 입력 유효성은 컨트롤러단에서 검증
@@ -48,7 +42,6 @@ public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationServ
 
         When.of(doorDecorationRequest)
         .when((dr) -> dr.isHandleRequestWithVariantPresent() && instance instanceof Handle, (dr) ->{
-            //@start region="ammend-line"
             Handle handle = (Handle)instance;
 
             List<VariantRequest> variantRequests = dr.handleRequest().variants();
