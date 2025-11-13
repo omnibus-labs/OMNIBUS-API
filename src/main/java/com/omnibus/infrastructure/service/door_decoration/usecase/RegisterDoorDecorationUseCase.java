@@ -1,20 +1,24 @@
-package com.omnibus.infrastructure.impl.service.door_decoration.usecase;
+package com.omnibus.infrastructure.service.door_decoration.usecase;
 
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import com.omnibus.application.assets.usecase.GetAssetsUseCase;
 import com.omnibus.application.door_decoration.RegisterDoorDecorationService;
 import com.omnibus.core.annotation.UseCase;
+import com.omnibus.core.door_decoration.DoorDecorationProvider;
 import com.omnibus.core.lang.When;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.door_decoration.DoorDecoration;
 import com.omnibus.domain.door_decoration.Handle;
 import com.omnibus.domain.door_decoration.Sign;
-import com.omnibus.infrastructure.exception.InternalServerErrorException;
-import com.omnibus.infrastructure.repository.DoorDecorationRepository;
+import com.omnibus.domain.door_decoration.variant.HandleVariant;
+import com.omnibus.infrastructure.repository.door_decoration.DoorDecorationRepository;
 import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.presentation.rest.door_decoration.dto.request.nested.VariantRequest;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -38,32 +42,30 @@ public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationServ
     public DoorDecoration execute(DoorDecorationRequest doorDecorationRequest) {
 
         // previewAssetsId 입력 유효성은 컨트롤러단에서 검증
-        Assets image = getAssetsUseCase.execute(UUID.fromString(doorDecorationRequest.previewAssetsId()));
+        Assets previewImage = getAssetsUseCase.execute(UUID.fromString(doorDecorationRequest.previewAssetsId()));
 
         DoorDecoration instance = doorDecorationRequest.toEntity();
 
         When.of(doorDecorationRequest)
         .when((dr) -> dr.isHandleRequestWithVariantPresent() && instance instanceof Handle, (dr) ->{
-
             //@start region="ammend-line"
             Handle handle = (Handle)instance;
-            List<Assets> images = getAssetsUseCase.execute(dr.handleRequest().variants().values().stream().map(UUID::fromString).collect(Collectors.toSet()));
 
-            List<String> resultImageIds = images.stream().map(asset -> asset.getId().toString()).collect(Collectors.toList());
+            List<VariantRequest> variantRequests = dr.handleRequest().variants();
 
-            Map<String,Assets> variants = dr.handleRequest().variants()
-                                                            .entrySet()
-                                                            .stream()
-                                                            .filter(entry -> resultImageIds.contains(entry.getValue()))
-                                                            .collect(Collectors.toMap(
-                                                             entry -> entry.getKey(),
-                                                             entry -> images.stream()
-                                                                            .filter(asset -> asset.getId().toString().equals(entry.getValue()))
-                                                                            .findFirst()
-                                                                            .orElseThrow(() -> new InternalServerErrorException("전산 오류가 발생했어요."))));
+            List<Assets> images = getAssetsUseCase.execute(DoorDecorationProvider.convertToUuidList(variantRequests));
+
+            Map<String, Assets> byImageId = images.stream()
+                                                .collect(Collectors.toMap(image-> image.getId().toString(), Function.identity()));
+
+            List<HandleVariant> variants = variantRequests.stream()
+                                                    .map(variantRequest -> HandleVariant.builder()
+                                                                                  .image(byImageId.get(variantRequest.imageId()))
+                                                                                  .slot(variantRequest.slot())
+                                                                                  .build()
+                                                        ).toList();
             
-            handle.getVariants().clear();
-            handle.setVariants(variants);
+            handle.setRelationShip(variants);
 
             //@end
         })
@@ -72,7 +74,7 @@ public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationServ
             sign.setAsset(getAssetsUseCase.execute(UUID.fromString(dr.previewAssetsId())));
         });
     
-        instance.setImage(image);
+        instance.setImage(previewImage);
 
         return doorDecorationRepository.save(instance);
     }

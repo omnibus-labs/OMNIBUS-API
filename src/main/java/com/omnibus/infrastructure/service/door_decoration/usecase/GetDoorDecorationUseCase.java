@@ -1,4 +1,4 @@
-package com.omnibus.infrastructure.impl.service.door_decoration.usecase;
+package com.omnibus.infrastructure.service.door_decoration.usecase;
 
 import java.util.Collection;
 import java.util.List;
@@ -9,7 +9,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.omnibus.application.door_decoration.GetDoorDecorationService;
 import com.omnibus.domain.door_decoration.DoorDecoration;
 import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.repository.DoorDecorationRepository;
+import com.omnibus.infrastructure.repository.door_decoration.DoorDecorationRepository;
+
 import lombok.RequiredArgsConstructor;
 
 @Service

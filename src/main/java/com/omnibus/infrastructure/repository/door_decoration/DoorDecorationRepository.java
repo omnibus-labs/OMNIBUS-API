@@ -1,4 +1,4 @@
-package com.omnibus.infrastructure.repository;
+package com.omnibus.infrastructure.repository.door_decoration;
 
 import java.util.Collection;
 import java.util.List;

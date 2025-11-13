@@ -35,7 +35,7 @@ import jakarta.persistence.OneToOne;
 @Builder
 @Setter(AccessLevel.PUBLIC)
 @Getter
-public class Variant extends BasicTime{
+public class InteriorVariant extends BasicTime{
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

@@ -1,4 +1,4 @@
-package com.omnibus.infrastructure.impl.service.door_decoration.usecase;
+package com.omnibus.infrastructure.service.door_decoration.usecase;
 
 import java.util.List;
 import java.util.Map;
@@ -18,7 +18,7 @@ import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.domain.door_decoration.Sign;
 import com.omnibus.domain.door_decoration.mapper.DoorDecorationMapper;
 import com.omnibus.infrastructure.exception.InternalServerErrorException;
-import com.omnibus.infrastructure.repository.DoorDecorationRepository;
+import com.omnibus.infrastructure.repository.door_decoration.DoorDecorationRepository;
 import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
 
 import lombok.RequiredArgsConstructor;
@@ -60,27 +60,26 @@ public class EditDoorDecorationUseCase implements EditDoorDecorationSerivce{
         })
         .when((dr) -> (instance instanceof Handle) && (dr.isVariantPresent()) , (dr) -> {
             //@start region="ammend-line"
-            Handle handle = (Handle)instance;
-            List<Assets> images = getAssetsUseCase.execute(dr.variants().values().stream().map(UUID::fromString).collect(Collectors.toSet()));
+            // Handle handle = (Handle)instance;
+            // List<Assets> images = getAssetsUseCase.execute(dr.variants().values().stream().map(UUID::fromString).collect(Collectors.toSet()));
 
-            List<String> resultImageIds = images.stream().map(asset -> asset.getId().toString()).collect(Collectors.toList());
+            // List<String> resultImageIds = images.stream().map(asset -> asset.getId().toString()).collect(Collectors.toList());
 
-            Map<String,Assets> variants = dr.variants()
-                                            .entrySet()
-                                            .stream()
-                                            .filter(entry -> resultImageIds.contains(entry.getValue()))
-                                            .collect(Collectors.toMap(
-                                             entry -> entry.getKey(),
-                                             entry -> images.stream()
-                                                            .filter(asset -> asset.getId().toString().equals(entry.getValue()))
-                                                            .findFirst()
-                                                            .orElseThrow(() -> new InternalServerErrorException("전산 오류가 발생했어요."))));
+            // Map<String,Assets> variants = dr.variants()
+            //                                 .entrySet()
+            //                                 .stream()
+            //                                 .filter(entry -> resultImageIds.contains(entry.getValue()))
+            //                                 .collect(Collectors.toMap(
+            //                                  entry -> entry.getKey(),
+            //                                  entry -> images.stream()
+            //                                                 .filter(asset -> asset.getId().toString().equals(entry.getValue()))
+            //                                                 .findFirst()
+            //                                                 .orElseThrow(() -> new InternalServerErrorException("전산 오류가 발생했어요."))));
             
-            handle.getVariants().clear();
-            handle.setVariants(variants);
+            // handle.getVariants().clear();
             //@end
 
-            doorDecorationMapper.handlePatchMap(handle, doorDecorationRequest);
+            // doorDecorationMapper.handlePatchMap(handle, doorDecorationRequest);
         })
         .when((dr) -> (instance instanceof Sign) && dr.isSignAssetPresent(), (dr) -> {
             Sign sign = (Sign)instance;
