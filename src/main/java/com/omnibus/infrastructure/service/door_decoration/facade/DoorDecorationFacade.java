@@ -4,10 +4,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import com.omnibus.application.door_decoration.EditDoorDecorationSerivce;
-import com.omnibus.application.door_decoration.GetDoorDecorationService;
-import com.omnibus.application.door_decoration.RegisterDoorDecorationService;
-import com.omnibus.domain.door_decoration.DoorDecoration;
+
+import com.omnibus.application.door.decoration.EditDoorDecorationSerivce;
+import com.omnibus.application.door.decoration.GetDoorDecorationService;
+import com.omnibus.application.door.decoration.RegisterDoorDecorationService;
+import com.omnibus.domain.door.decoration.DoorDecoration;
 import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
 import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
 import com.omnibus.presentation.rest.door_decoration.service.DoorDecorationService;

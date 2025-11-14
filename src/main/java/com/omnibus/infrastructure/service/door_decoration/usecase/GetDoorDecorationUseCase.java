@@ -6,10 +6,11 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.omnibus.application.door_decoration.GetDoorDecorationService;
-import com.omnibus.domain.door_decoration.DoorDecoration;
+
+import com.omnibus.application.door.decoration.GetDoorDecorationService;
+import com.omnibus.domain.door.decoration.DoorDecoration;
 import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.repository.door_decoration.DoorDecorationRepository;
+import com.omnibus.infrastructure.persistence.door.decoration.DoorDecorationRepository;
 
 import lombok.RequiredArgsConstructor;
 

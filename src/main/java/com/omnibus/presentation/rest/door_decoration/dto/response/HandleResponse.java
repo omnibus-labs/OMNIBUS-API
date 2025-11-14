@@ -5,7 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import com.omnibus.domain.door_decoration.Handle;
+
+import com.omnibus.domain.door.decoration.Handle;
 import com.omnibus.presentation.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
 import com.omnibus.presentation.rest.door_decoration.dto.response.nested.PositionResponse;
 import com.omnibus.presentation.rest.door_decoration.dto.response.nested.VariantResponse;

@@ -1,6 +1,6 @@
 package com.omnibus.presentation.rest.door_decoration.dto.response.nested;
 
-import com.omnibus.domain.door_decoration.variant.HandleVariant;
+import com.omnibus.domain.door.decoration.variant.HandleVariant;
 
 import lombok.Builder;
 import lombok.Getter;

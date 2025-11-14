@@ -2,7 +2,8 @@ package com.omnibus.presentation.rest.door_decoration.service;
 
 import java.util.Collection;
 import java.util.List;
-import com.omnibus.domain.door_decoration.DoorDecoration;
+
+import com.omnibus.domain.door.decoration.DoorDecoration;
 import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
 import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
 

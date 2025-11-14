@@ -7,7 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.domain.users.Users;
 import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.repository.UserRepository;
+import com.omnibus.infrastructure.persistence.UserRepository;
 
 import lombok.RequiredArgsConstructor;
 

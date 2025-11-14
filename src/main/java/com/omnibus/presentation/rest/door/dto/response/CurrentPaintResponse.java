@@ -2,8 +2,8 @@ package com.omnibus.presentation.rest.door.dto.response;
 
 import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.omnibus.domain.door.decoration.Paint;
 import com.omnibus.domain.door.vo.CurrentPaintSetting;
-import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.presentation.rest.door.dto.nested.response.CurrentDecorationResponse;
 
 import lombok.Getter;

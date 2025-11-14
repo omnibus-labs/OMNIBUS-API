@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.domain.door.Door;
 import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.repository.DoorRepository;
+import com.omnibus.infrastructure.persistence.door.DoorRepository;
 import com.omnibus.presentation.rest.door.dto.DoorPage;
 
 import lombok.RequiredArgsConstructor;
