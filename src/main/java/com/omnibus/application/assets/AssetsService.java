@@ -13,7 +13,7 @@ import com.omnibus.core.assets.AssetsProvider;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.infrastructure.exception.BadRequestException;
 import com.omnibus.infrastructure.exception.InternalServerErrorException;
-import com.omnibus.infrastructure.repository.assets.AssetsRepository;
+import com.omnibus.infrastructure.persistence.assets.AssetsRepository;
 import com.omnibus.presentation.rest.assets.dto.AssetsRequest;
 
 import jakarta.transaction.Transactional;

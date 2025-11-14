@@ -9,8 +9,8 @@ import java.util.Objects;
 
 import com.omnibus.core.annotation.ExistDoorDecoration;
 import com.omnibus.core.annotation.VDUD;
+import com.omnibus.domain.door.decoration.Paint;
 import com.omnibus.domain.door.vo.CurrentPaintSetting;
-import com.omnibus.domain.door_decoration.Paint;
 
 import lombok.Builder;
 

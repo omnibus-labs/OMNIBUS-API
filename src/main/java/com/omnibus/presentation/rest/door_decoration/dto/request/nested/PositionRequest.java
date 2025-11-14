@@ -1,7 +1,7 @@
 package com.omnibus.presentation.rest.door_decoration.dto.request.nested;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.omnibus.domain.door_decoration.vo.Position;
+import com.omnibus.domain.door.decoration.vo.Position;
 
 import lombok.Builder;
 

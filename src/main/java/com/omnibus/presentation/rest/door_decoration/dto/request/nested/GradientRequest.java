@@ -3,7 +3,7 @@ package com.omnibus.presentation.rest.door_decoration.dto.request.nested;
 import java.util.Collections;
 import java.util.List;
 
-import com.omnibus.domain.door_decoration.vo.Gradient;
+import com.omnibus.domain.door.decoration.vo.Gradient;
 
 import lombok.Builder;
 

@@ -21,7 +21,7 @@ import com.omnibus.domain.room.Room;
 import com.omnibus.domain.room.current.CurrentInterior;
 import com.omnibus.domain.room.current.CurrentProp;
 import com.omnibus.domain.users.Users;
-import com.omnibus.infrastructure.repository.UserRepository;
+import com.omnibus.infrastructure.persistence.UserRepository;
 import com.omnibus.presentation.rest.room.dto.request.RoomRequest;
 import lombok.RequiredArgsConstructor;
 

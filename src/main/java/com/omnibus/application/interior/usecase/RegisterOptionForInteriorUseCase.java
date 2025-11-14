@@ -8,7 +8,7 @@ import com.omnibus.domain.interior.Interior;
 import com.omnibus.domain.interior.Prop;
 import com.omnibus.domain.interior.variant.Option;
 import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.repository.InteriorRepository;
+import com.omnibus.infrastructure.persistence.InteriorRepository;
 import com.omnibus.presentation.rest.interior.dto.request.OptionRequest;
 
 import lombok.RequiredArgsConstructor;

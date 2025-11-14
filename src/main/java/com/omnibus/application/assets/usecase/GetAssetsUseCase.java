@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.repository.assets.AssetsRepository;
+import com.omnibus.infrastructure.persistence.assets.AssetsRepository;
 
 import lombok.RequiredArgsConstructor;
 

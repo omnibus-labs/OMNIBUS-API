@@ -8,17 +8,17 @@ import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.application.assets.usecase.GetAssetsUseCase;
-import com.omnibus.application.door_decoration.EditDoorDecorationSerivce;
+import com.omnibus.application.door.decoration.EditDoorDecorationSerivce;
 import com.omnibus.core.annotation.UseCase;
 import com.omnibus.core.lang.When;
 import com.omnibus.domain.assets.Assets;
-import com.omnibus.domain.door_decoration.DoorDecoration;
-import com.omnibus.domain.door_decoration.Handle;
-import com.omnibus.domain.door_decoration.Paint;
-import com.omnibus.domain.door_decoration.Sign;
-import com.omnibus.domain.door_decoration.mapper.DoorDecorationMapper;
+import com.omnibus.domain.door.decoration.DoorDecoration;
+import com.omnibus.domain.door.decoration.Handle;
+import com.omnibus.domain.door.decoration.Paint;
+import com.omnibus.domain.door.decoration.Sign;
+import com.omnibus.domain.door.decoration.mapper.DoorDecorationMapper;
 import com.omnibus.infrastructure.exception.InternalServerErrorException;
-import com.omnibus.infrastructure.repository.door_decoration.DoorDecorationRepository;
+import com.omnibus.infrastructure.persistence.door.decoration.DoorDecorationRepository;
 import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
 
 import lombok.RequiredArgsConstructor;
