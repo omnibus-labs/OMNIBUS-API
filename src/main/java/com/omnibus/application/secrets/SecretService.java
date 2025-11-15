@@ -10,7 +10,7 @@ import com.omnibus.core.secrets.SecretsProvider;
 import com.omnibus.domain.secrets.Secrets;
 import com.omnibus.domain.secrets.mapper.SecretsMapper;
 import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.repository.SecretsRepository;
+import com.omnibus.infrastructure.persistence.SecretsRepository;
 import com.omnibus.presentation.rest.secrets.dto.SecretsRequest;
 
 import lombok.RequiredArgsConstructor;

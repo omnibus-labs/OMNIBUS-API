@@ -2,7 +2,7 @@ package com.omnibus.presentation.rest.relation.dto.nested;
 
 import java.util.Objects;
 import java.util.UUID;
-import com.omnibus.domain.door_decoration.QPaint;
+import com.omnibus.domain.door.decoration.QPaint;
 import com.omnibus.presentation.rest.relation.dto.nested.QRelationCurrentPaintResponse;
 import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.ConstructorExpression;

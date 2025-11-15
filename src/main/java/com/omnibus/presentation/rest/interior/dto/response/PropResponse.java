@@ -6,7 +6,7 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.domain.interior.Prop;
-import com.omnibus.domain.interior.variant.Variant;
+import com.omnibus.domain.interior.variant.InteriorVariant;
 import com.omnibus.presentation.rest.interior.dto.response.nested.PositionResponse;
 import com.omnibus.presentation.rest.interior.dto.response.nested.VariantResponse;
 

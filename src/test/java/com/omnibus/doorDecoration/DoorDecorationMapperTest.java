@@ -9,13 +9,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import com.omnibus.config.ResultWatcher;
-import com.omnibus.domain.door_decoration.Handle;
-import com.omnibus.domain.door_decoration.Paint;
-import com.omnibus.domain.door_decoration.Sign;
-import com.omnibus.domain.door_decoration.mapper.DoorDecorationMapper;
-import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.GradientRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.PositionRequest;
+import com.omnibus.domain.door.decoration.Handle;
+import com.omnibus.domain.door.decoration.Paint;
+import com.omnibus.domain.door.decoration.Sign;
+import com.omnibus.domain.door.decoration.mapper.DoorDecorationMapper;
+import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.GradientRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.PositionRequest;
 
 import lombok.extern.slf4j.Slf4j;
 

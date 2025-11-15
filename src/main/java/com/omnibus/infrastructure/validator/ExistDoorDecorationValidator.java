@@ -7,7 +7,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 import com.omnibus.core.annotation.ExistDoorDecoration;
-import com.omnibus.infrastructure.repository.DoorDecorationRepository;
+import com.omnibus.infrastructure.persistence.door.decoration.DoorDecorationRepository;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;

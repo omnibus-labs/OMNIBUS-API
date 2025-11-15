@@ -1,8 +1,9 @@
 package com.omnibus.domain.door.current;
 
 import com.omnibus.domain.common.BasicTime;
+import com.omnibus.domain.door.decoration.Sign;
 import com.omnibus.domain.door.vo.CurrentSignSetting;
-import com.omnibus.domain.door_decoration.Sign;
+
 import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
 import jakarta.persistence.Embedded;
