@@ -31,7 +31,7 @@ public class Option {
     @MapsId(value = "variantId")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "variant_id", referencedColumnName = "variant_id", nullable = false)
-    private Variant variant;
+    private InteriorVariant variant;
 
     @MapsId(value = "imageId")
     @ManyToOne(fetch = FetchType.LAZY)
@@ -47,7 +47,7 @@ public class Option {
     @Column(name = "option_price")
     private Integer price;
 
-    public void setOptionId(Variant variant, Assets image){
+    public void setOptionId(InteriorVariant variant, Assets image){
         this.variant = variant;
         this.image = image;
         this.optionId = OptionId.of(image.getId(), variant.getId());

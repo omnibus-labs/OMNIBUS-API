@@ -5,7 +5,7 @@ import java.util.UUID;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.domain.assets.Assets;
-import com.omnibus.domain.door_decoration.QHandle;
+import com.omnibus.domain.door.decoration.QHandle;
 import com.omnibus.presentation.rest.relation.dto.nested.QRelationCurrentHandleResponse;
 import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.ConstructorExpression;

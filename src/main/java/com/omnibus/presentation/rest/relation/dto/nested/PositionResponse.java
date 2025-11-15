@@ -2,8 +2,7 @@ package com.omnibus.presentation.rest.relation.dto.nested;
 
 import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.omnibus.domain.door_decoration.vo.QPosition;
-import com.omnibus.presentation.rest.relation.dto.nested.QPositionResponse;
+import com.omnibus.domain.door.decoration.vo.QPosition;
 import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.Expression;
 import com.querydsl.core.types.dsl.Expressions;

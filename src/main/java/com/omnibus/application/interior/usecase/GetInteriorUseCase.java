@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.omnibus.domain.interior.Interior;
 import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.repository.InteriorRepository;
+import com.omnibus.infrastructure.persistence.InteriorRepository;
 
 @Service
 @RequiredArgsConstructor

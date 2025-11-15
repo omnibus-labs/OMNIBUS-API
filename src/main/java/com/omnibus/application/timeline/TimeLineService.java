@@ -18,7 +18,7 @@ import com.omnibus.core.timelines.TimeLineProvider;
 import com.omnibus.domain.timeline.TimeLine;
 import com.omnibus.domain.timeline.mapper.TimeLineMapper;
 import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.repository.TimeLineRepository;
+import com.omnibus.infrastructure.persistence.TimeLineRepository;
 import com.omnibus.presentation.rest.timeline.dto.request.TimeLineOrderRequest;
 import com.omnibus.presentation.rest.timeline.dto.request.TimeLineRequest;
 

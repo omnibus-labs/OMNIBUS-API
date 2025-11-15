@@ -1,6 +1,6 @@
 package com.omnibus.presentation.rest.interior.dto.request.common;
 
-import com.omnibus.domain.interior.variant.Variant;
+import com.omnibus.domain.interior.variant.InteriorVariant;
 
 import lombok.Builder;
 
@@ -13,8 +13,8 @@ public record VariantRequest(
 ) {
     
 
-    public Variant toEntity(){
-        return Variant.builder()
+    public InteriorVariant toEntity(){
+        return InteriorVariant.builder()
                       .type(type)
                       .defaultOptionName(defaultOptionName)
                       .build();

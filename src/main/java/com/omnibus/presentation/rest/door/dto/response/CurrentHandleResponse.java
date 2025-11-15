@@ -2,13 +2,12 @@ package com.omnibus.presentation.rest.door.dto.response;
 
 import java.util.Objects;
 import java.util.Optional;
-
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.omnibus.domain.door.decoration.Handle;
+import com.omnibus.domain.door.decoration.Paint;
+import com.omnibus.domain.door.decoration.variant.HandleVariant;
 import com.omnibus.domain.door.vo.CurrentHandleSetting;
-import com.omnibus.domain.door_decoration.Handle;
-import com.omnibus.domain.door_decoration.Paint;
 import com.omnibus.presentation.rest.door.dto.nested.response.CurrentDecorationResponse;
-
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -30,12 +29,12 @@ public final class CurrentHandleResponse extends CurrentDecorationResponse{
 
         String imageUrl = null;
         if(Objects.nonNull(paint)){
-            Optional<String> findImageUrl = handle.getVariants().keySet().stream()
-                                                                         .filter(key -> key.equalsIgnoreCase(paint.getHandleColorName()))
-                                                                         .findAny();
+            Optional<HandleVariant> findImageUrl = handle.getVariants().stream()
+                                                                       .filter(variant -> variant.getSlot().equalsIgnoreCase(paint.getHandleColorName()))
+                                                                       .findAny();
 
             if(findImageUrl.isPresent()){
-                imageUrl = handle.getVariants().get(findImageUrl.get()).getFullUrl();
+                imageUrl = findImageUrl.get().getImage().getFullUrl();
             }
         }
 

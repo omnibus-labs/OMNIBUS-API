@@ -13,7 +13,7 @@ import com.omnibus.domain.interior.Interior;
 import com.omnibus.domain.interior.Prop;
 import com.omnibus.domain.interior.Wall;
 import com.omnibus.domain.interior.mapper.InteriorMapper;
-import com.omnibus.infrastructure.repository.InteriorRepository;
+import com.omnibus.infrastructure.persistence.InteriorRepository;
 import com.omnibus.presentation.rest.interior.constant.InteriorType;
 import com.omnibus.presentation.rest.interior.dto.request.InteriorPatchRequest;
 import com.omnibus.presentation.rest.interior.dto.request.InteriorRequest;

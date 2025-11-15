@@ -3,7 +3,7 @@ package com.omnibus.domain.door.current;
 import java.io.Serializable;
 import java.util.UUID;
 
-import com.omnibus.domain.door_decoration.Sign;
+import com.omnibus.domain.door.decoration.Sign;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;

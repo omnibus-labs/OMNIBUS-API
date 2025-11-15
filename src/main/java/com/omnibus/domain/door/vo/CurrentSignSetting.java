@@ -7,7 +7,7 @@ import java.util.Objects;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import com.omnibus.domain.door_decoration.Sign;
+import com.omnibus.domain.door.decoration.Sign;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
