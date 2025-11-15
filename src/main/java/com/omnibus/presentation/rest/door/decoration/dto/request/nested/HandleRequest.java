@@ -1,4 +1,4 @@
-package com.omnibus.presentation.rest.door_decoration.dto.request.nested;
+package com.omnibus.presentation.rest.door.decoration.dto.request.nested;
 
 import java.util.Collections;
 import java.util.List;
@@ -12,7 +12,7 @@ import lombok.Builder;
 @Builder
 public record HandleRequest(
     @VDUD
-    List<VariantRequest> variants,
+    List<VariantRequest> handleVariants,
 
     PositionRequest position,
 
@@ -22,8 +22,8 @@ public record HandleRequest(
     Map<String, Double> uiProperties
 ) {
     public HandleRequest{
-          if(Objects.isNull(variants)){
-              variants = Collections.emptyList();
+          if(Objects.isNull(handleVariants)){
+              handleVariants = Collections.emptyList();
           }
           if(Objects.isNull(position)){
               position = PositionRequest.initialize();

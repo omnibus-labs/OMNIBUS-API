@@ -21,8 +21,8 @@ import com.omnibus.domain.door.decoration.mapper.DoorDecorationMapper;
 import com.omnibus.domain.door.decoration.mapper.HandleVariantMapper;
 import com.omnibus.domain.door.decoration.variant.HandleVariant;
 import com.omnibus.infrastructure.persistence.door.decoration.DoorDecorationRepository;
-import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.VariantRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.VariantRequest;
 
 import lombok.RequiredArgsConstructor;
 
@@ -67,19 +67,19 @@ public class EditDoorDecorationUseCase implements EditDoorDecorationSerivce{
             Map<String, HandleVariant> existingById = existingVariants.stream()
                                                                       .collect(Collectors.toMap(handleVariant -> handleVariant.getImage().getId().toString(), Function.identity()));
 
-            List<VariantRequest> variantRequests = dr.variants().stream()
-                                                                .filter(variantRequest -> {
-                                                                    //만약 기존 이미지에 포함되어 있다면
-                                                                    final String targetImageId = variantRequest.imageId();
-                                                                    if(existingById.containsKey(targetImageId)){
-                                                                        // mapper로 patch 처리
-                                                                        handleVariantMapper.patchMap(existingById.get(targetImageId),variantRequest);
-                                                                        // 처리 후 필터링에서 제외
-                                                                        return false;
-                                                                    }
-                                                                    //기존 이미지에 포함되어 있지 않다면, 신규 이미지이므로 필터링에서 포함
-                                                                    return true;
-                                                                }).toList();
+            List<VariantRequest> variantRequests = dr.handleVariants().stream()
+                                                                      .filter(variantRequest -> {
+                                                                          //만약 기존 이미지에 포함되어 있다면
+                                                                          final String targetImageId = variantRequest.imageId();
+                                                                          if(existingById.containsKey(targetImageId)){
+                                                                              // mapper로 patch 처리
+                                                                              handleVariantMapper.patchMap(existingById.get(targetImageId),variantRequest);
+                                                                              // 처리 후 필터링에서 제외
+                                                                              return false;
+                                                                          }
+                                                                          //기존 이미지에 포함되어 있지 않다면, 신규 이미지이므로 필터링에서 포함
+                                                                          return true;
+                                                                      }).toList();
 
             handleVariantRelationLoader.apply(variantRequests, handle);
         })

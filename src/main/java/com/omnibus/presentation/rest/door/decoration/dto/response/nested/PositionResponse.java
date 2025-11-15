@@ -1,4 +1,4 @@
-package com.omnibus.presentation.rest.door_decoration.dto.response.nested;
+package com.omnibus.presentation.rest.door.decoration.dto.response.nested;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.domain.door.decoration.vo.Position;

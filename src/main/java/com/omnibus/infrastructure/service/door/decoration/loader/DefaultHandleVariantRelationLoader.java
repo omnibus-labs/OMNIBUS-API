@@ -11,7 +11,7 @@ import com.omnibus.core.door_decoration.DoorDecorationProvider;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.door.decoration.Handle;
 import com.omnibus.domain.door.decoration.variant.HandleVariant;
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.VariantRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.VariantRequest;
 
 import lombok.RequiredArgsConstructor;
 

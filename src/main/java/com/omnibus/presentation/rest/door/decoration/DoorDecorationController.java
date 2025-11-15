@@ -1,4 +1,4 @@
-package com.omnibus.presentation.rest.door_decoration;
+package com.omnibus.presentation.rest.door.decoration;
 
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -6,12 +6,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import com.omnibus.core.dto.ApiEntity;
-import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.response.ListDoorDecorationResponse;
-import com.omnibus.presentation.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
-import com.omnibus.presentation.rest.door_decoration.service.DoorDecorationService;
-import com.omnibus.presentation.rest.door_decoration.swagger.DoorDecorationControllerSwagger;
+import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.response.ListDoorDecorationResponse;
+import com.omnibus.presentation.rest.door.decoration.dto.response.nested.DoorDecorationResponse;
+import com.omnibus.presentation.rest.door.decoration.service.DoorDecorationService;
+import com.omnibus.presentation.rest.door.decoration.swagger.DoorDecorationControllerSwagger;
 
 import static com.omnibus.infrastructure.common.CrudGroup.*;
 import lombok.RequiredArgsConstructor;

@@ -1,4 +1,4 @@
-package com.omnibus.presentation.rest.door_decoration.dto.request.nested;
+package com.omnibus.presentation.rest.door.decoration.dto.request.nested;
 
 import com.omnibus.core.annotation.VDUD;
 import com.omnibus.infrastructure.common.CrudGroup.Create;
