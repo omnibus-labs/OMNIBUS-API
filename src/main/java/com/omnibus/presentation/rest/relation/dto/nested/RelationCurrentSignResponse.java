@@ -2,11 +2,7 @@ package com.omnibus.presentation.rest.relation.dto.nested;
 
 import java.util.Objects;
 import java.util.UUID;
-
-import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.door.current.QCurrentSign;
-import com.omnibus.domain.door_decoration.QSign;
-import com.omnibus.presentation.rest.relation.dto.nested.QRelationCurrentSignResponse;
 import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.ConstructorExpression;
 

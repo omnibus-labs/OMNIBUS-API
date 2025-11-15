@@ -1,4 +1,4 @@
-package com.omnibus.infrastructure.service.door_decoration.usecase;
+package com.omnibus.infrastructure.service.door.decoration.usecase;
 
 import java.util.Collection;
 import java.util.List;

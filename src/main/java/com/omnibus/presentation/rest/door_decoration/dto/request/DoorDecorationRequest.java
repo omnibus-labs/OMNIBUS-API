@@ -1,9 +1,6 @@
 package com.omnibus.presentation.rest.door_decoration.dto.request;
 
-import static com.omnibus.infrastructure.common.CrudGroup.*;
-
 import java.util.Objects;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.core.annotation.VDUD;
