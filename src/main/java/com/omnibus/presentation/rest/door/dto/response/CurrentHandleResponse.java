@@ -30,8 +30,8 @@ public final class CurrentHandleResponse extends CurrentDecorationResponse{
         String imageUrl = null;
         if(Objects.nonNull(paint)){
             Optional<HandleVariant> findImageUrl = handle.getVariants().stream()
-                                                                .filter(variant -> variant.getSlot().equalsIgnoreCase(paint.getHandleColorName()))
-                                                                .findAny();
+                                                                       .filter(variant -> variant.getSlot().equalsIgnoreCase(paint.getHandleColorName()))
+                                                                       .findAny();
 
             if(findImageUrl.isPresent()){
                 imageUrl = findImageUrl.get().getImage().getFullUrl();
