@@ -4,16 +4,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-
 import com.omnibus.domain.door.decoration.variant.HandleVariant;
 import com.omnibus.domain.door.decoration.vo.Position;
-
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Embedded;
@@ -46,7 +44,7 @@ public class Handle extends DoorDecoration{
     )
     private Position position;
 
-    @OneToMany(mappedBy = "handle",fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "handle", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<HandleVariant> variants = new ArrayList<HandleVariant>();
 

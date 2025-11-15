@@ -4,7 +4,6 @@ import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.door.decoration.Handle;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -12,7 +11,6 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
-import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -31,7 +29,8 @@ import lombok.Setter;
 public class HandleVariant extends BasicTime{
 
     @EmbeddedId
-    private VariantId id;
+    @Builder.Default
+    private VariantId id = new VariantId();
 
     @Setter
     @MapsId(value = "handleId")
@@ -45,10 +44,7 @@ public class HandleVariant extends BasicTime{
     private Assets image;
 
     @Column(name = "slot", nullable = false)
+    @Setter(AccessLevel.PUBLIC)
     private String slot;
-
-    @PrePersist
-    private void persist(){
-        System.out.println("persist!");
-    }
+    
 }

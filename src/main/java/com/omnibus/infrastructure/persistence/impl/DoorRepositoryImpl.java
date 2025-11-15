@@ -21,8 +21,8 @@ import com.querydsl.core.types.Order;
 import static com.omnibus.domain.door.QDoor.*;
 import static com.omnibus.domain.door.current.QCurrentDoorDecoration.*;
 import static com.omnibus.domain.door.current.QCurrentSign.*;
-import static com.omnibus.domain.door_decoration.QHandle.*;
-import static com.omnibus.domain.door_decoration.QPaint.*;
+import static com.omnibus.domain.door.decoration.QHandle.*;
+import static com.omnibus.domain.door.decoration.QPaint.*;
 import static com.omnibus.domain.users.QUsers.*;
 import static com.omnibus.infrastructure.persistence.alias.QAssetsAlias.*;
 

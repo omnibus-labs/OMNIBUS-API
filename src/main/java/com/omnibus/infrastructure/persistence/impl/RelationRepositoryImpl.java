@@ -14,9 +14,9 @@ import com.omnibus.presentation.rest.relation.dto.response.RelationDetailReponse
 import com.querydsl.core.group.GroupBy;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
-import static com.omnibus.domain.door_decoration.QHandle.*;
-import static com.omnibus.domain.door_decoration.QPaint.*;
-import static com.omnibus.domain.door_decoration.QSign.*;
+import static com.omnibus.domain.door.decoration.QHandle.*;
+import static com.omnibus.domain.door.decoration.QPaint.*;
+import static com.omnibus.domain.door.decoration.QSign.*;
 import static com.omnibus.domain.users.QUsers.*;
 import static com.omnibus.infrastructure.persistence.alias.QAssetsAlias.*;
 import static com.omnibus.infrastructure.persistence.alias.QUsersAlias.*;
