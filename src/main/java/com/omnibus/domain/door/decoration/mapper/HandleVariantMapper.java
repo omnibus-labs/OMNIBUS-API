@@ -7,7 +7,7 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
 import com.omnibus.domain.door.decoration.variant.HandleVariant;
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.VariantRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.VariantRequest;
 
 @Mapper(
     componentModel = "spring",

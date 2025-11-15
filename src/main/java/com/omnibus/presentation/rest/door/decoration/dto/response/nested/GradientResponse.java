@@ -1,4 +1,4 @@
-package com.omnibus.presentation.rest.door_decoration.dto.response.nested;
+package com.omnibus.presentation.rest.door.decoration.dto.response.nested;
 
 import java.util.List;
 import java.util.Objects;

@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.VariantRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.VariantRequest;
 
 public class DoorDecorationProvider {
 

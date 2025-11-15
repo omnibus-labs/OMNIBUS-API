@@ -1,11 +1,11 @@
-package com.omnibus.presentation.rest.door_decoration.dto.response;
+package com.omnibus.presentation.rest.door.decoration.dto.response;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.omnibus.presentation.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
+import com.omnibus.presentation.rest.door.decoration.dto.response.nested.DoorDecorationResponse;
 
 import lombok.Builder;
 import lombok.Getter;

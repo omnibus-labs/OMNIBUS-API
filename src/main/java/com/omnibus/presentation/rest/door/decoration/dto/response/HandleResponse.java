@@ -1,4 +1,4 @@
-package com.omnibus.presentation.rest.door_decoration.dto.response;
+package com.omnibus.presentation.rest.door.decoration.dto.response;
 
 import java.util.Collections;
 import java.util.List;
@@ -7,9 +7,9 @@ import java.util.Objects;
 import java.util.Optional;
 
 import com.omnibus.domain.door.decoration.Handle;
-import com.omnibus.presentation.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
-import com.omnibus.presentation.rest.door_decoration.dto.response.nested.PositionResponse;
-import com.omnibus.presentation.rest.door_decoration.dto.response.nested.VariantResponse;
+import com.omnibus.presentation.rest.door.decoration.dto.response.nested.DoorDecorationResponse;
+import com.omnibus.presentation.rest.door.decoration.dto.response.nested.PositionResponse;
+import com.omnibus.presentation.rest.door.decoration.dto.response.nested.VariantResponse;
 
 import lombok.Getter;
 import lombok.experimental.SuperBuilder;

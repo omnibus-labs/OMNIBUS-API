@@ -9,9 +9,9 @@ import com.omnibus.application.door.decoration.EditDoorDecorationSerivce;
 import com.omnibus.application.door.decoration.GetDoorDecorationService;
 import com.omnibus.application.door.decoration.RegisterDoorDecorationService;
 import com.omnibus.domain.door.decoration.DoorDecoration;
-import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
-import com.omnibus.presentation.rest.door_decoration.service.DoorDecorationService;
+import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.presentation.rest.door.decoration.service.DoorDecorationService;
 
 import lombok.RequiredArgsConstructor;
 

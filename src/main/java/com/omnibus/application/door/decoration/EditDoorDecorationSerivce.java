@@ -3,7 +3,7 @@ package com.omnibus.application.door.decoration;
 import java.util.UUID;
 
 import com.omnibus.domain.door.decoration.DoorDecoration;
-import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationPatchRequest;
 
 public interface EditDoorDecorationSerivce {
 

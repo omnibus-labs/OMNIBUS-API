@@ -1,4 +1,4 @@
-package com.omnibus.presentation.rest.door_decoration.dto.request;
+package com.omnibus.presentation.rest.door.decoration.dto.request;
 
 import java.util.List;
 import java.util.Map;
@@ -7,9 +7,9 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.core.annotation.VDUD;
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.GradientRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.PositionRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.VariantRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.GradientRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.PositionRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.VariantRequest;
 
 import lombok.Builder;
 
@@ -35,7 +35,7 @@ public record DoorDecorationPatchRequest(
      
      //handle
      @VDUD
-     List<VariantRequest> variants,
+     List<VariantRequest> handleVariants,
 
      PositionRequest handlePosition,
 
@@ -61,7 +61,7 @@ public record DoorDecorationPatchRequest(
 
     @JsonIgnore
     public boolean isVariantPresent(){
-        return Objects.nonNull(variants) && !variants.isEmpty();
+        return Objects.nonNull(handleVariants) && !handleVariants.isEmpty();
     }
 
     @JsonIgnore

@@ -12,8 +12,9 @@ import com.omnibus.domain.door.decoration.DoorDecoration;
 import com.omnibus.domain.door.decoration.Handle;
 import com.omnibus.domain.door.decoration.Sign;
 import com.omnibus.infrastructure.persistence.door.decoration.DoorDecorationRepository;
-import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.VariantRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.VariantRequest;
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
@@ -44,7 +45,7 @@ public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationServ
         .when((dr) -> dr.isHandleRequestWithVariantPresent() && instance instanceof Handle, (dr) ->{
             Handle handle = (Handle)instance;
 
-            List<VariantRequest> variantRequests = dr.handleRequest().variants();
+            List<VariantRequest> variantRequests = dr.handleRequest().handleVariants();
 
             handleVariantRelationLoader.apply(variantRequests, handle);
 

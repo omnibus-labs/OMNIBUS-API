@@ -1,4 +1,4 @@
-package com.omnibus.presentation.rest.door_decoration.dto.request;
+package com.omnibus.presentation.rest.door.decoration.dto.request;
 
 import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -12,10 +12,10 @@ import com.omnibus.infrastructure.common.CrudGroup.Create;
 import com.omnibus.infrastructure.common.CrudGroup.Patch;
 import com.omnibus.infrastructure.common.CrudGroup.Update;
 import com.omnibus.infrastructure.exception.InternalServerErrorException;
-import com.omnibus.presentation.rest.door_decoration.constant.DoorDecorationType;
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.HandleRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.PaintRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.request.nested.SignRequet;
+import com.omnibus.presentation.rest.door.decoration.constant.DoorDecorationType;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.HandleRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.PaintRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.nested.SignRequet;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -99,7 +99,7 @@ public record DoorDecorationRequest(
 
     @JsonIgnore
     public boolean isHandleRequestWithVariantPresent(){
-        return Objects.nonNull(handleRequest) && type.equals(DoorDecorationType.HANDLE) && Objects.nonNull(handleRequest.variants()) && !handleRequest.variants().isEmpty();
+        return Objects.nonNull(handleRequest) && type.equals(DoorDecorationType.HANDLE) && Objects.nonNull(handleRequest.handleVariants()) && !handleRequest.handleVariants().isEmpty();
     }
 
     public DoorDecorationRequest{

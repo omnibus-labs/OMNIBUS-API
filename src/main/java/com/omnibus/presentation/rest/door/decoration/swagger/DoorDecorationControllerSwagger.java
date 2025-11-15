@@ -1,10 +1,10 @@
-package com.omnibus.presentation.rest.door_decoration.swagger;
+package com.omnibus.presentation.rest.door.decoration.swagger;
 
 import com.omnibus.core.dto.ApiEntity;
-import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.request.DoorDecorationRequest;
-import com.omnibus.presentation.rest.door_decoration.dto.response.ListDoorDecorationResponse;
-import com.omnibus.presentation.rest.door_decoration.dto.response.nested.DoorDecorationResponse;
+import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationPatchRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationRequest;
+import com.omnibus.presentation.rest.door.decoration.dto.response.ListDoorDecorationResponse;
+import com.omnibus.presentation.rest.door.decoration.dto.response.nested.DoorDecorationResponse;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
