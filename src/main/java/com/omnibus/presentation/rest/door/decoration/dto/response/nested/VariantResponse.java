@@ -1,5 +1,6 @@
 package com.omnibus.presentation.rest.door.decoration.dto.response.nested;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.omnibus.domain.door.decoration.variant.HandleVariant;
 
 import lombok.Builder;
@@ -11,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 @Builder
 public final class VariantResponse {
 
+    @JsonProperty(value = "name")
     private final String slot;
 
     private final String imageUrl;
