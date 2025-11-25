@@ -23,7 +23,6 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @SuperBuilder(toBuilder = true)
-@Setter(AccessLevel.PUBLIC)
 @Entity
 @DiscriminatorValue(value = "sign")
 public class Sign extends DoorDecoration{
@@ -32,9 +31,11 @@ public class Sign extends DoorDecoration{
     @JoinColumn(name = "sign_assets_id", nullable = true, referencedColumnName = "assets_id")
     private Assets asset;
 
+    @Setter(AccessLevel.PUBLIC)
     @Column(name = "sign_width")
     private Double width;
 
+    @Setter(AccessLevel.PUBLIC)
     @Embedded
         @AttributeOverrides(
         {
@@ -44,7 +45,12 @@ public class Sign extends DoorDecoration{
     )
     private Position position;
 
+    @Setter(AccessLevel.PUBLIC)
     @Column(name = "sign_aspect_ratio")
     private Double aspectRatio;
 
+    public Sign assignAsset(Assets asset){
+        this.asset = asset;
+        return this;
+    }
 }
