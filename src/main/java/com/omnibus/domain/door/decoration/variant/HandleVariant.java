@@ -1,13 +1,16 @@
 package com.omnibus.domain.door.decoration.variant;
 
+import java.util.UUID;
+
 import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.door.decoration.Handle;
 import jakarta.persistence.Column;
-import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.Id;
+import jakarta.persistence.IdClass;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
@@ -26,13 +29,15 @@ import lombok.Setter;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Builder
 @Getter
+@IdClass(VariantId.class)
 public class HandleVariant extends BasicTime{
 
-    @EmbeddedId
-    @Builder.Default
-    private VariantId id = new VariantId();
+    @Id
+    private UUID handleId;
 
-    @Setter
+    @Id
+    private UUID imageId;
+
     @MapsId(value = "handleId")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "handle_id", referencedColumnName = "door_element_id", nullable = false)
@@ -47,4 +52,14 @@ public class HandleVariant extends BasicTime{
     @Setter(AccessLevel.PUBLIC)
     private String slot;
     
+    public HandleVariant assignImage(final Assets image){
+        this.image = image;
+        return this;
+    }
+    
+    public HandleVariant attachHandle(final Handle handle){
+        this.handle = handle;
+        handle.getVariants().add(this);
+        return this;
+    }
 }

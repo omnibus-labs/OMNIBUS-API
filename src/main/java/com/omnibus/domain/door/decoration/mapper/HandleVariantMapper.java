@@ -16,7 +16,8 @@ import com.omnibus.presentation.rest.door.decoration.dto.request.nested.VariantR
 )
 public interface HandleVariantMapper {
 
-    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "handleId", ignore = true)
+    @Mapping(target = "imageId", ignore = true)
     @Mapping(target = "handle", ignore = true)
     @Mapping(target = "image", ignore = true)
     void patchMap(@MappingTarget HandleVariant handleVariant, VariantRequest variantRequest);

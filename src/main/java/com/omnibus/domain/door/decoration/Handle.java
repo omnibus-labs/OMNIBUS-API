@@ -58,8 +58,4 @@ public class Handle extends DoorDecoration{
     @JdbcTypeCode(SqlTypes.JSON)
     private Map<String, Double> uiProperties = new HashMap<String,Double>();
 
-    public void setRelationShip(List<HandleVariant> variants){
-        variants.forEach(variant -> variant.setHandle(this));
-        this.variants.addAll(variants);
-    }
 }
