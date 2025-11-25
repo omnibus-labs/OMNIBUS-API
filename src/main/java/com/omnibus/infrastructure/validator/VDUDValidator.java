@@ -1,8 +1,12 @@
 package com.omnibus.infrastructure.validator;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
+
+import javax.sound.midi.Patch;
 
 import com.omnibus.core.annotation.VDUD;
 
@@ -21,14 +25,11 @@ public class VDUDValidator implements ConstraintValidator<VDUD, Object>{
                .addConstraintViolation();
 
         try{
-            if(value instanceof Collection<?> collection){
-                collection.forEach(arg -> UUID.fromString(arg.toString()));
-            }
-            else if(value instanceof Map<?, ?> map){
-                map.values().forEach(arg -> UUID.fromString(arg.toString()));
-            }
-            else{
-                UUID.fromString(value.toString());
+            switch( value ){
+                case Collection<?> collection -> collection.forEach(arg -> UUID.fromString(arg.toString()));
+                case Map<?, ?> map -> map.values().forEach(arg -> UUID.fromString(arg.toString()));
+                case null -> { }
+                default -> { UUID.fromString(value.toString()); }
             }
             return true;
         }

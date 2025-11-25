@@ -13,6 +13,8 @@ import com.omnibus.presentation.rest.door.decoration.dto.response.nested.DoorDec
 import com.omnibus.presentation.rest.door.decoration.service.DoorDecorationService;
 import com.omnibus.presentation.rest.door.decoration.swagger.DoorDecorationControllerSwagger;
 
+import jakarta.validation.Valid;
+
 import static com.omnibus.infrastructure.common.CrudGroup.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -55,7 +57,7 @@ public class DoorDecorationController implements DoorDecorationControllerSwagger
 
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.PATCH)
-    public ApiEntity<DoorDecorationResponse> requestPatchDoorDecoration(@PathVariable(value = "id") String id, @RequestBody DoorDecorationPatchRequest decorationRequest ){
+    public ApiEntity<DoorDecorationResponse> requestPatchDoorDecoration(@PathVariable(value = "id") String id, @RequestBody @Valid DoorDecorationPatchRequest decorationRequest ){
         return ApiEntity.ok(DoorDecorationResponse.of(decorationService.patchDoorDecoration(id, decorationRequest)));
     }
 

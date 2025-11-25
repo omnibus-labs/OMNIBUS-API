@@ -24,18 +24,17 @@ public class DefaultHandleVariantRelationLoader implements HandleVariantRelation
 
     @Override
     public void apply(List<VariantRequest> variantRequests, Handle handle){
+        
         List<Assets> images = getAssetsUseCase.execute(DoorDecorationProvider.convertToUuidList(variantRequests));
 
         Map<String, Assets> byId = images.stream()
                                          .collect(Collectors.toMap(image -> image.getId().toString(), Function.identity()));
-        List<HandleVariant> variants = variantRequests.stream()
-                                                      .map(variantRequest -> HandleVariant.builder()
-                                                                                          .image(byId.get(variantRequest.imageId()))
-                                                                                          .slot(variantRequest.slot())
-                                                                                          .build()
-                                                      ).toList();
         
-        //연관관계 설정
-        handle.setRelationShip(variants);  
+        variantRequests.forEach(variantRequest -> HandleVariant.builder()
+                                                           .slot(variantRequest.slot())
+                                                           .build()
+                                                           .assignImage(byId.get(variantRequest.imageId()))
+                                                           .attachHandle(handle));
+        
     }
 }
