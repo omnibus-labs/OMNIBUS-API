@@ -19,6 +19,7 @@ public record DoorDecorationPatchRequest(
 
     Boolean isPaid,
 
+    @VDUD
     String previewAssetsId,
     
     Integer price,
@@ -45,6 +46,7 @@ public record DoorDecorationPatchRequest(
      Map<String, String> uiProperties,
 
      //signs
+     @VDUD
      String signAssetsId,
 
      Double signWidth,

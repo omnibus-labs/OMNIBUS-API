@@ -6,7 +6,6 @@ import com.omnibus.application.assets.usecase.GetAssetsUseCase;
 import com.omnibus.application.door.decoration.RegisterDoorDecorationService;
 import com.omnibus.application.door.loader.HandleVariantRelationLoader;
 import com.omnibus.core.annotation.UseCase;
-import com.omnibus.core.lang.When;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.door.decoration.DoorDecoration;
 import com.omnibus.domain.door.decoration.Handle;
@@ -39,25 +38,25 @@ public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationServ
         // previewAssetsId 입력 유효성은 컨트롤러단에서 검증
         Assets previewImage = getAssetsUseCase.execute(UUID.fromString(doorDecorationRequest.previewAssetsId()));
 
-        DoorDecoration instance = doorDecorationRequest.toEntity();
+        DoorDecoration instance = doorDecorationRequest.toEntity().assignImage(previewImage);
 
-        When.of(doorDecorationRequest)
-        .when((dr) -> dr.isHandleRequestWithVariantPresent() && instance instanceof Handle, (dr) ->{
-            Handle handle = (Handle)instance;
-
-            List<VariantRequest> variantRequests = dr.handleRequest().handleVariants();
-
-            handleVariantRelationLoader.apply(variantRequests, handle);
-
-        })
-        .when((dr) -> dr.isSignRequestWithAssetPresent(), (dr) -> {
-            Sign sign = (Sign)instance;
-            sign.setAsset(getAssetsUseCase.execute(UUID.fromString(dr.previewAssetsId())));
-        });
-    
-        instance.setImage(previewImage);
+        switch( instance ){
+            case Handle handle when doorDecorationRequest.isHandleRequestWithVariantPresent() -> patch(handle, doorDecorationRequest);
+            case Sign sign when doorDecorationRequest.isSignRequestWithAssetPresent() -> patch(sign, doorDecorationRequest);
+            default -> { }
+        };
 
         return doorDecorationRepository.save(instance);
+    }
+
+    private void patch(Handle handle, DoorDecorationRequest dr){
+        List<VariantRequest> variantRequests = dr.handleRequest().handleVariants();
+
+        handleVariantRelationLoader.apply( variantRequests, handle );
+    }
+
+    private void patch(Sign sign, DoorDecorationRequest dr){
+        sign.assignAsset( getAssetsUseCase.execute(UUID.fromString(dr.previewAssetsId())) );
     }
 
 }

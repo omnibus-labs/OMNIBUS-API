@@ -45,6 +45,7 @@ public class Handle extends DoorDecoration{
     private Position position;
 
     @OneToMany(mappedBy = "handle", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 10)
     @Builder.Default
     private List<HandleVariant> variants = new ArrayList<HandleVariant>();
 
@@ -58,8 +59,4 @@ public class Handle extends DoorDecoration{
     @JdbcTypeCode(SqlTypes.JSON)
     private Map<String, Double> uiProperties = new HashMap<String,Double>();
 
-    public void setRelationShip(List<HandleVariant> variants){
-        variants.forEach(variant -> variant.setHandle(this));
-        this.variants.addAll(variants);
-    }
 }

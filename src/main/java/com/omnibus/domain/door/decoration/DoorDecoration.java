@@ -37,7 +37,6 @@ import lombok.experimental.SuperBuilder;
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @SuperBuilder(toBuilder = true)
-@Setter(AccessLevel.PUBLIC)
 @BatchSize(size = 10)
 @Getter
 public abstract class DoorDecoration extends BasicTime{
@@ -47,17 +46,25 @@ public abstract class DoorDecoration extends BasicTime{
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @Setter(AccessLevel.PUBLIC)
     private String name;
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assets_id", nullable = true, referencedColumnName = "assets_id", unique = false)
     private Assets image;
 
+    @Setter(AccessLevel.PUBLIC)
     @Column(name = "is_paid", columnDefinition = "BOOLEAN DEFAULT FALSE")
     private Boolean isPaid;
 
     @Column(name = "door_element_type", insertable = false, updatable = false)
     private transient String doorElementType;
 
+    @Setter(AccessLevel.PUBLIC)
     private Integer price;
+
+    public DoorDecoration assignImage(Assets image){
+        this.image = image;
+        return this;
+    }
 }
