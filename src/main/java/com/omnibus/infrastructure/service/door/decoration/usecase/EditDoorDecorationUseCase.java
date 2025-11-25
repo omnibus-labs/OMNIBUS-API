@@ -2,17 +2,15 @@ package com.omnibus.infrastructure.service.door.decoration.usecase;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
 import org.springframework.transaction.annotation.Transactional;
-
 import com.omnibus.application.assets.usecase.GetAssetsUseCase;
 import com.omnibus.application.door.decoration.EditDoorDecorationSerivce;
 import com.omnibus.application.door.loader.HandleVariantRelationLoader;
 import com.omnibus.core.annotation.UseCase;
-import com.omnibus.core.lang.When;
 import com.omnibus.domain.door.decoration.DoorDecoration;
 import com.omnibus.domain.door.decoration.Handle;
 import com.omnibus.domain.door.decoration.Paint;
@@ -49,46 +47,17 @@ public class EditDoorDecorationUseCase implements EditDoorDecorationSerivce{
     public DoorDecoration patch(UUID doorDecorationId, DoorDecorationPatchRequest doorDecorationPatchRequest) {
 
         //doorDecorationId 유효성은 컨트롤러단에서 검증
-        DoorDecoration instance = getDoorDecorationUseCase.execute(doorDecorationId);
+        DoorDecoration instance = getDoorDecorationUseCase.execute( doorDecorationId );
         
-        When.of(doorDecorationPatchRequest)
-        .when((dr) -> dr.isAssetPresent(), (dr) -> {
-            instance.setImage(getAssetsUseCase.execute(UUID.fromString(dr.previewAssetsId())));
-        })
-        .when((dr) -> (instance instanceof Paint), (dr) -> {
-            Paint paint = (Paint)instance;
-            doorDecorationMapper.paintPatchMap(paint, doorDecorationPatchRequest);
-        })
-        .when((dr) -> (instance instanceof Handle) && (dr.isVariantPresent()) , (dr) -> {
-            Handle handle = (Handle)instance;
-
-            List<HandleVariant> existingVariants = handle.getVariants();
-
-            Map<String, HandleVariant> existingById = existingVariants.stream()
-                                                                      .collect(Collectors.toMap(handleVariant -> handleVariant.getImage().getId().toString(), Function.identity()));
-
-            List<VariantRequest> variantRequests = dr.handleVariants().stream()
-                                                                      .filter(variantRequest -> {
-                                                                          //만약 기존 이미지에 포함되어 있다면
-                                                                          final String targetImageId = variantRequest.imageId();
-                                                                          if(existingById.containsKey(targetImageId)){
-                                                                              // mapper로 patch 처리
-                                                                              handleVariantMapper.patchMap(existingById.get(targetImageId),variantRequest);
-                                                                              // 처리 후 필터링에서 제외
-                                                                              return false;
-                                                                          }
-                                                                          //기존 이미지에 포함되어 있지 않다면, 신규 이미지이므로 필터링에서 포함
-                                                                          return true;
-                                                                      }).toList();
-
-            handleVariantRelationLoader.apply(variantRequests, handle);
-        })
-        .when((dr) -> (instance instanceof Sign) && dr.isSignAssetPresent(), (dr) -> {
-            Sign sign = (Sign)instance;
-            sign.setAsset(getAssetsUseCase.execute(UUID.fromString(dr.signAssetsId())));
-
-            doorDecorationMapper.signPatchMap(sign, doorDecorationPatchRequest);
-        });
+        switch( instance ){
+            case Paint paint -> doorDecorationMapper.paintPatchMap( paint, doorDecorationPatchRequest ); 
+            case Handle handle when doorDecorationPatchRequest.isVariantPresent() -> patch( handle, doorDecorationPatchRequest );
+            case Handle handle -> doorDecorationMapper.handlePatchMap( handle, doorDecorationPatchRequest );
+            case Sign sign when doorDecorationPatchRequest.isSignAssetPresent() -> patch( sign, doorDecorationPatchRequest );
+            case Sign sign -> doorDecorationMapper.signPatchMap( sign, doorDecorationPatchRequest );
+            case DoorDecoration doorDecoration when Objects.nonNull( doorDecorationPatchRequest.previewAssetsId() ) -> patch( doorDecoration , doorDecorationPatchRequest );
+            default -> {}
+        }
 
         return instance;
     }
@@ -96,6 +65,37 @@ public class EditDoorDecorationUseCase implements EditDoorDecorationSerivce{
     @Override
     public void delete(UUID id) {
         doorDecorationRepository.deleteById(id);
+    }
+
+    private void patch( Sign sign, DoorDecorationPatchRequest dr ){
+        sign.assignAsset( getAssetsUseCase.execute(UUID.fromString(dr.signAssetsId())) );
+    }
+
+    private void patch(DoorDecoration doorDecoration, DoorDecorationPatchRequest dr){
+        doorDecoration.assignImage( getAssetsUseCase.execute(UUID.fromString(dr.previewAssetsId())) );
+    }
+
+    private void patch(Handle handle, DoorDecorationPatchRequest dr){
+        List<HandleVariant> existingVariants = handle.getVariants();
+
+        Map<String, HandleVariant> existingById = existingVariants.stream()
+                                                                  .collect( Collectors.toMap(handleVariant -> handleVariant.getImage().getId().toString(), Function.identity()) );
+
+        List<VariantRequest> variantRequests = dr.handleVariants().stream()
+                                                                  .filter( variantRequest -> {
+                                                                      //만약 기존 이미지에 포함되어 있다면
+                                                                      final String targetImageId = variantRequest.imageId();
+                                                                      if( existingById.containsKey(targetImageId) ){
+                                                                          // mapper로 patch 처리
+                                                                          handleVariantMapper.patchMap( existingById.get(targetImageId) , variantRequest );
+                                                                          // 처리 후 필터링에서 제외
+                                                                          return false;
+                                                                      }
+                                                                      //기존 이미지에 포함되어 있지 않다면, 신규 이미지이므로 필터링에서 포함
+                                                                      return true;
+                                                                  }).toList();
+
+        handleVariantRelationLoader.apply( variantRequests, handle );
     }
 
 

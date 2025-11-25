@@ -1,8 +1,6 @@
 package com.omnibus.domain.door.decoration.variant;
 
 import java.util.UUID;
-
-import org.hibernate.annotations.BatchSize;
 import com.omnibus.domain.assets.Assets;
 import com.omnibus.domain.common.BasicTime;
 import com.omnibus.domain.door.decoration.Handle;
@@ -24,7 +22,6 @@ import lombok.Setter;
 
 @Entity
 @Table(schema = "omnibus",name = "handle_variant")
-@BatchSize(size = 10)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Builder
@@ -44,7 +41,7 @@ public class HandleVariant extends BasicTime{
     private Handle handle;
 
     @MapsId(value = "imageId")
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "image_id", referencedColumnName = "assets_id", nullable= false)
     private Assets image;
 

@@ -45,6 +45,7 @@ public class Handle extends DoorDecoration{
     private Position position;
 
     @OneToMany(mappedBy = "handle", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @BatchSize(size = 10)
     @Builder.Default
     private List<HandleVariant> variants = new ArrayList<HandleVariant>();
 
