@@ -1,4 +1,6 @@
-rootProject.name = 'omnibus'
+rootProject.name = "omnibus"
+
+include ("omnibus-domain","omnibus-framework-jpa")
 
 buildCache {
     local {
