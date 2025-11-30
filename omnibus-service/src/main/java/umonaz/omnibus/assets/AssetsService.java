@@ -7,7 +7,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.assets.rdb.command.AssetsCommmand;
@@ -42,7 +41,7 @@ public class AssetsService {
 
     public Assets createAssets(final AssetsCommmand assetsCommmand){
         try {
-            FileManageMent.save(assetsCommmand.getFile());
+            FileManageMent.save(assetsCommmand.file());
         } catch (IOException e) {
             throw new UnsupportedOperationException("파일 저장 중 오류가 발생했습니다");
         }
@@ -68,14 +67,14 @@ public class AssetsService {
         return findAssetsByFileName(fileName).getFullUrl();
     }
 
-    public StreamingResponseBody streamingAssets(final Assets assets,final String path){
-        String uuidFileName = assets.getFileName();
-        try {
-            return FileManageMent.streaming(uuidFileName);
-        } catch (IOException e) {
-            throw new UnsupportedOperationException("파일 스트리밍 중 오류가 발생했습니다");
-        }
-    }
+    // public StreamingResponseBody streamingAssets(final Assets assets,final String path){
+    //     String uuidFileName = assets.getFileName();
+    //     try {
+    //         return FileManageMent.streaming(uuidFileName);
+    //     } catch (IOException e) {
+    //         throw new UnsupportedOperationException("파일 스트리밍 중 오류가 발생했습니다");
+    //     }
+    // }
 
     public byte[] loadAssets(final String path){
         try {

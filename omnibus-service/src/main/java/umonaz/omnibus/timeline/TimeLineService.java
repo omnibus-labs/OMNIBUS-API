@@ -1,4 +1,4 @@
-package com.omnibus.application.timeline;
+package umonaz.omnibus.timeline;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -8,21 +8,16 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Order;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.omnibus.core.timelines.TimeLineProvider;
-import com.omnibus.domain.timeline.TimeLine;
-import com.omnibus.domain.timeline.mapper.TimeLineMapper;
-import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.persistence.TimeLineRepository;
-import com.omnibus.presentation.rest.timeline.dto.request.TimeLineOrderRequest;
-import com.omnibus.presentation.rest.timeline.dto.request.TimeLineRequest;
-
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.timeline.mapper.TimeLineMapper;
+import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
+import umonaz.omnibus.timeline.rdb.command.TimeLineOrderCommand;
+import umonaz.omnibus.timeline.rdb.entity.TimeLine;
+import umonaz.omnibus.timeline.repository.TimeLineRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -42,7 +37,7 @@ public class TimeLineService {
 
     public TimeLine findTimeLine(final String id){
         return timeLineRepository.findById(UUID.fromString(id))
-                                 .orElseThrow(() -> new BadRequestException("등록된 인생 연혁이 아닙니다"));
+                                 .orElseThrow(() -> new UnsupportedOperationException("등록된 인생 연혁이 아닙니다"));
     }
 
     public List<TimeLine> findFavoriteTimeLine(){
@@ -67,10 +62,6 @@ public class TimeLineService {
         return timeLineRepository.save(timeLine);
     }
 
-    @Transactional
-    public TimeLine createDummyTimeLine(){
-        return timeLineRepository.save(TimeLineProvider.createDummyTimeLine(timeLineRepository.count()));
-    }
 
     @Transactional
     public TimeLine updateTimeLine(final TimeLine timeLine){

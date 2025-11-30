@@ -1,7 +1,7 @@
 package umonaz.omnibus.postits.rdb.command.param;
 
 import lombok.Builder;
-import umonaz.omnibus.postits.rdb.core.vo.Position;
+import umonaz.omnibus.secrets.rdb.core.vo.Position;
 
 
 @Builder

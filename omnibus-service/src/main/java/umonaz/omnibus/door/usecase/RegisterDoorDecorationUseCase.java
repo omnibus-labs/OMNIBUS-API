@@ -2,20 +2,19 @@ package umonaz.omnibus.door.usecase;
 
 import java.util.List;
 import java.util.UUID;
-import com.omnibus.application.assets.usecase.GetAssetsUseCase;
-import com.omnibus.application.door.decoration.RegisterDoorDecorationService;
-import com.omnibus.application.door.loader.HandleVariantRelationLoader;
-import com.omnibus.core.annotation.UseCase;
-import com.omnibus.domain.assets.Assets;
-import com.omnibus.domain.door.decoration.DoorDecoration;
-import com.omnibus.domain.door.decoration.Handle;
-import com.omnibus.domain.door.decoration.Sign;
-import com.omnibus.infrastructure.persistence.door.decoration.DoorDecorationRepository;
-import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationRequest;
-import com.omnibus.presentation.rest.door.decoration.dto.request.nested.VariantRequest;
-
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.assets.rdb.entity.Assets;
+import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
+import umonaz.omnibus.common.annotation.UseCase;
+import umonaz.omnibus.door.rdb.entity.decoration.DoorDecoration;
+import umonaz.omnibus.door.rdb.entity.decoration.Handle;
+import umonaz.omnibus.door.rdb.entity.decoration.Sign;
+import umonaz.omnibus.door.rdb.service.command.DoorDecorationCommand;
+import umonaz.omnibus.door.rdb.service.command.param.VariantParam;
+import umonaz.omnibus.door.rdb.service.decoration.RegisterDoorDecorationService;
+import umonaz.omnibus.door.rdb.service.loader.HandleVariantRelationLoader;
+import umonaz.omnibus.door.repository.DoorDecorationRepository;
 
 
 @UseCase
@@ -33,29 +32,29 @@ public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationServ
 
     @Override
     @Transactional
-    public DoorDecoration execute(DoorDecorationRequest doorDecorationRequest) {
+    public DoorDecoration execute(DoorDecorationCommand doorDecorationCommand) {
 
         // previewAssetsId 입력 유효성은 컨트롤러단에서 검증
-        Assets previewImage = getAssetsUseCase.execute(UUID.fromString(doorDecorationRequest.previewAssetsId()));
+        Assets previewImage = getAssetsUseCase.execute(UUID.fromString(doorDecorationCommand.previewAssetsId()));
 
-        DoorDecoration instance = doorDecorationRequest.toEntity().assignImage(previewImage);
+        DoorDecoration instance = doorDecorationCommand.toEntity().assignImage(previewImage);
 
         switch( instance ){
-            case Handle handle when doorDecorationRequest.isHandleRequestWithVariantPresent() -> patch(handle, doorDecorationRequest);
-            case Sign sign when doorDecorationRequest.isSignRequestWithAssetPresent() -> patch(sign, doorDecorationRequest);
+            case Handle handle when doorDecorationCommand.isHandleCommandWithVariantPresent() -> patch(handle, doorDecorationCommand);
+            case Sign sign when doorDecorationCommand.isSignCommandWithAssetPresent() -> patch(sign, doorDecorationCommand);
             default -> { }
         };
 
         return doorDecorationRepository.save(instance);
     }
 
-    private void patch(Handle handle, DoorDecorationRequest dr){
-        List<VariantRequest> variantRequests = dr.handleRequest().handleVariants();
+    private void patch(Handle handle, DoorDecorationCommand dr){
+        List<VariantParam> variantCommands = dr.handleCommand().handleVariants();
 
-        handleVariantRelationLoader.apply( variantRequests, handle );
+        handleVariantRelationLoader.apply( variantCommands, handle );
     }
 
-    private void patch(Sign sign, DoorDecorationRequest dr){
+    private void patch(Sign sign, DoorDecorationCommand dr){
         sign.assignAsset( getAssetsUseCase.execute(UUID.fromString(dr.previewAssetsId())) );
     }
 

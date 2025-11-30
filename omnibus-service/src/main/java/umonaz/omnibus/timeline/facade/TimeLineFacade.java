@@ -8,16 +8,14 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.omnibus.application.assets.AssetsService;
-import com.omnibus.application.timeline.TimeLineService;
-import com.omnibus.domain.assets.Assets;
-import com.omnibus.domain.timeline.TimeLine;
-import com.omnibus.presentation.rest.timeline.dto.request.TimeLineFavoriteRequest;
-import com.omnibus.presentation.rest.timeline.dto.request.TimeLineOrderRequest;
-import com.omnibus.presentation.rest.timeline.dto.request.TimeLineRequest;
-
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.assets.AssetsService;
+import umonaz.omnibus.assets.rdb.entity.Assets;
+import umonaz.omnibus.timeline.TimeLineService;
+import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
+import umonaz.omnibus.timeline.rdb.command.TimeLineFavoriteCommand;
+import umonaz.omnibus.timeline.rdb.command.TimeLineOrderCommand;
+import umonaz.omnibus.timeline.rdb.entity.TimeLine;
 
 @Component
 @RequiredArgsConstructor
@@ -28,9 +26,9 @@ public class TimeLineFacade {
     private final AssetsService assetService;
     
     @Transactional
-    public TimeLine createTimeLine(final TimeLineCommand timeLineRequest){
-        TimeLine timeLine = timeLineService.createTimeLine(timeLineRequest);
-        return setRelationShip(timeLine, timeLineRequest.assets());
+    public TimeLine createTimeLine(final TimeLineCommand timeLineCommand){
+        TimeLine timeLine = timeLineService.createTimeLine(timeLineCommand);
+        return setRelationShip(timeLine, timeLineCommand.assets());
     }
 
     private TimeLine setRelationShip(final TimeLine timeLine,final Set<String> assets){
@@ -71,36 +69,32 @@ public class TimeLineFacade {
         return timeLineService.createTimeLine(timeLine);
     }
 
+
     @Transactional
-    public TimeLine createDummyTimeLine(){
-        return timeLineService.createDummyTimeLine();
+    public List<TimeLine> updateTimeLines(final TimeLineOrderCommand timeLineOrderCommand){
+        return timeLineService.updateTimeLines(timeLineOrderCommand);
     }
 
     @Transactional
-    public List<TimeLine> updateTimeLines(final TimeLineOrderCommand timeLineOrderRequest){
-        return timeLineService.updateTimeLines(timeLineOrderRequest);
+    public List<TimeLine> updateTimeLines(final TimeLineFavoriteCommand timeLineFavoriteCommand){
+        return timeLineService.updateTimeLines(timeLineFavoriteCommand.toTimeLineOrderCommand());
     }
 
     @Transactional
-    public List<TimeLine> updateTimeLines(final TimeLineFavoriteCommand timeLineFavoriteRequest){
-        return timeLineService.updateTimeLines(timeLineFavoriteRequest.toTimeLineOrderRequest());
+    public TimeLine updateTimeLine(final String id,final TimeLineCommand timeLineCommand){
+        return timeLineService.updateTimeLine(id, timeLineCommand);
     }
 
     @Transactional
-    public TimeLine updateTimeLine(final String id,final TimeLineCommand timeLineRequest){
-        return timeLineService.updateTimeLine(id, timeLineRequest);
-    }
-
-    @Transactional
-    public TimeLine patchTimeLine(final String id, final TimeLineCommand timeLineRequest){
+    public TimeLine patchTimeLine(final String id, final TimeLineCommand timeLineCommand){
         TimeLine timeLine = timeLineService.findTimeLine(id);
 
-        if(Objects.nonNull(timeLineRequest.assets()) && !timeLineRequest.assets().isEmpty()){
-            timeLineService.patchTimeLine(id, timeLineRequest);
-            return setRelationShip(timeLine, timeLineRequest.assets());
+        if(Objects.nonNull(timeLineCommand.assets()) && !timeLineCommand.assets().isEmpty()){
+            timeLineService.patchTimeLine(id, timeLineCommand);
+            return setRelationShip(timeLine, timeLineCommand.assets());
         }
         else{
-            return timeLineService.patchTimeLine(id, timeLineRequest);
+            return timeLineService.patchTimeLine(id, timeLineCommand);
         }
     }
 

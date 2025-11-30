@@ -3,8 +3,8 @@ package umonaz.omnibus.interior.rdb.command;
 import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
-import umonaz.omnibus.door.rdb.service.command.GradientCommand;
-import umonaz.omnibus.door.rdb.service.command.param.PositionParam;
+import umonaz.omnibus.interior.rdb.command.param.Field.GradientField;
+import umonaz.omnibus.interior.rdb.command.param.Field.PositionField;
 import umonaz.omnibus.interior.rdb.core.constant.FloorType;
 
 @Builder
@@ -25,7 +25,7 @@ public record InteriorPatchCommand(
      Double wallAspectRatio,
      
      @JsonProperty("gradient")
-     GradientCommand wallGradientCommand,
+     GradientField wallGradientField,
 
      @JsonProperty("wallUiProperties")
      Map<String, Double> wallUiProperties,
@@ -42,7 +42,7 @@ public record InteriorPatchCommand(
 
      Double propAspectRatio,
 
-     PositionParam propPositionParam,
+     PositionField propPositionParam,
     
      Map<String, Double> propUiProperties,
 

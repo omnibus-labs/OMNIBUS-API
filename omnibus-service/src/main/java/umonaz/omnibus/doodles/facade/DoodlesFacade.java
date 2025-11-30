@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.doodles.DoodleService;
 import umonaz.omnibus.doodles.rdb.Doodles;
-import umonaz.omnibus.doodles.rdb.command.DoodlesCommand;
+import umonaz.omnibus.doodles.rdb.command.DoodleCommand;
 import umonaz.omnibus.users.UserService;
 import umonaz.omnibus.users.rdb.entity.Users;
 
@@ -30,7 +30,7 @@ public class DoodlesFacade {
      * @param DoodlesCommand(doodlesCommand)
      * @return Doodles 
      */
-    public Doodles createDoodle(final String authorUserId,final String ownerUserId, final DoodlesCommand doodlesCommand){
+    public Doodles createDoodle(final String authorUserId,final String ownerUserId, final DoodleCommand doodlesCommand){
         List<String> ids = List.of(authorUserId,ownerUserId);
         List<Users> users = userService.findUsers(ids.stream().map(UUID::fromString).toList());
 

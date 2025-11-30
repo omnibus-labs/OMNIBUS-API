@@ -6,16 +6,14 @@ import java.util.Map;
 import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
-import umonaz.omnibus.door.rdb.service.command.param.PositionParam;
+import umonaz.omnibus.door.rdb.service.command.field.PositionField;
 import umonaz.omnibus.door.rdb.service.command.param.VariantParam;
-import umonaz.omnibus.global.annotation.VDUD;
 
 @Builder
 public record HandleCommand(
-    @VDUD
     List<VariantParam> handleVariants,
 
-    PositionParam position,
+    PositionField position,
 
     Map<String, Double> size,
 
@@ -27,7 +25,7 @@ public record HandleCommand(
               handleVariants = Collections.emptyList();
           }
           if(Objects.isNull(position)){
-              position = PositionParam.initialize();
+              position = PositionField.initialize();
           }
           if(Objects.isNull(size)){
               size = Collections.emptyMap();

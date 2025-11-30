@@ -1,21 +1,19 @@
-package com.omnibus.application.relation;
+package umonaz.omnibus.relation;
+
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import com.omnibus.domain.relation.Relation;
-import com.omnibus.domain.relation.mapper.RelationMapper;
-import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.persistence.RelationRepository;
-import com.omnibus.presentation.rest.relation.dto.nested.RelationRequestReponse;
-import com.omnibus.presentation.rest.relation.dto.request.RelationRequest;
-import com.omnibus.presentation.rest.relation.dto.response.RelationDetailReponse;
-
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.relation.mapper.RelationMapper;
+import umonaz.omnibus.relation.projection.relation.RelationDetailReponse;
+import umonaz.omnibus.relation.projection.relation.RelationRequestReponse;
+import umonaz.omnibus.relation.rdb.command.RelationCommand;
+import umonaz.omnibus.relation.rdb.entity.Relation;
+import umonaz.omnibus.relation.repository.RelationRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -35,7 +33,7 @@ public class RelationService {
 
     public Relation findRelation(final UUID relationId){
         return relationRepository.findById(relationId)
-                                 .orElseThrow(() -> new BadRequestException("등록된 요청이 아닙니다."));
+                                 .orElseThrow(() -> new UnsupportedOperationException("등록된 요청이 아닙니다."));
     }
 
     public void existsRelation(final UUID userId, final UUID relationUserId, Consumer<Optional<Relation>> relation){

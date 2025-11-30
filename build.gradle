@@ -53,11 +53,6 @@ subprojects {
 	testCompileOnly 'org.projectlombok:lombok'
     testAnnotationProcessor 'org.projectlombok:lombok'
 
-	// MapStruct
-	implementation 'org.mapstruct:mapstruct:1.6.3'
-	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
-	testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
-
 	//jackson
     implementation 'com.fasterxml.jackson.core:jackson-databind'
 

@@ -17,32 +17,32 @@ import umonaz.omnibus.door.rdb.command.param.CurrentSignParam;
 public record DoorCommand(
 
     @JsonProperty("currentPaint")
-    CurrentPaintParam currentPaintRequest,
+    CurrentPaintParam currentPaintParam,
 
     @JsonProperty("currentHandle")
-    CurrentHandleParam currentHandleRequest,
+    CurrentHandleParam currentHandleParam,
 
     @JsonDeserialize(as = LinkedHashSet.class)
     @JsonProperty("currentSign")
-    Set<CurrentSignParam> currentSignRequest
+    Set<CurrentSignParam> currentSignParam
 ) {
 
     public static DoorCommand toDefault(String userId){
         return DoorCommand.builder()
-                          .currentHandleRequest(CurrentHandleParam.toDefault())
-                          .currentSignRequest(Arrays.asList(CurrentSignParam.toDefault()).stream().collect(Collectors.toSet()))
-                          .currentPaintRequest(CurrentPaintParam.toDefault())
+                          .currentHandleParam(CurrentHandleParam.toDefault())
+                          .currentSignParam(Arrays.asList(CurrentSignParam.toDefault()).stream().collect(Collectors.toSet()))
+                          .currentPaintParam(CurrentPaintParam.toDefault())
                           .build();
     }
 
     public boolean existsCurrentHandle(){
-        return Objects.nonNull(currentHandleRequest) && Objects.nonNull(currentHandleRequest.handleId());
+        return Objects.nonNull(currentHandleParam) && Objects.nonNull(currentHandleParam.handleId());
     }
     public boolean existsCurrentPaint(){
-        return Objects.nonNull(currentPaintRequest) && Objects.nonNull(currentPaintRequest.paintId());
+        return Objects.nonNull(currentPaintParam) && Objects.nonNull(currentPaintParam.paintId());
     }
     public boolean existsCurrentSignRequest(){
-        return Objects.nonNull(currentSignRequest) && !currentSignRequest.stream().filter(currentSignRequest -> Objects.nonNull(currentSignRequest.signId())).toList().isEmpty();
+        return Objects.nonNull(currentSignParam) && !currentSignParam.stream().filter(currentSignRequest -> Objects.nonNull(currentSignRequest.signId())).toList().isEmpty();
     }
 
 } 

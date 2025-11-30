@@ -1,19 +1,15 @@
-package com.omnibus.application.secrets;
+package umonaz.omnibus.secrets;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.omnibus.core.secrets.SecretsProvider;
-import com.omnibus.domain.secrets.Secrets;
-import com.omnibus.domain.secrets.mapper.SecretsMapper;
-import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.persistence.SecretsRepository;
-import com.omnibus.presentation.rest.secrets.dto.SecretsRequest;
-
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.secrets.repository.SecretsRepository;
+import umonaz.omnibus.secrets.mapper.SecretsMapper;
+import umonaz.omnibus.secrets.rdb.command.SecretsCommand;
+import umonaz.omnibus.secrets.rdb.entity.Secrets;
 
 @Service
 @RequiredArgsConstructor
@@ -29,7 +25,7 @@ public class SecretService {
 
     public Secrets findSecrets(final String id){
         return secretsRepository.findById(UUID.fromString(id))
-                                 .orElseThrow(() -> new BadRequestException("등록된 비밀이 아닙니다"));
+                                 .orElseThrow(() -> new UnsupportedOperationException("등록된 비밀이 아닙니다"));
     }
 
     public boolean existSecrets(final Collection<UUID> secretsIds){
@@ -44,11 +40,6 @@ public class SecretService {
     @Transactional
     public Secrets createSecrets(final Secrets secrets){
         return secretsRepository.save(secrets);
-    }
-
-    @Transactional
-    public Secrets createDummySecrets(){
-        return secretsRepository.save(SecretsProvider.createDummySecrets());
     }
 
     @Transactional
