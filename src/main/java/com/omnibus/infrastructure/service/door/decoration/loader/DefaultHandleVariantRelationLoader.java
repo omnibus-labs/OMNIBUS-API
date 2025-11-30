@@ -37,4 +37,10 @@ public class DefaultHandleVariantRelationLoader implements HandleVariantRelation
                                                            .attachHandle(handle));
         
     }
+
+    private List<UUID> convertToUuidList( final List<VariantRequest> variantRequests ){
+        return variantRequests.stream()
+                              .map(variantRequest -> UUID.fromString(variantRequest.imageId()))
+                              .collect(Collectors.toList());
+    } 
 }

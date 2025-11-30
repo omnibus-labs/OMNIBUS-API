@@ -1,0 +1,13 @@
+jar {
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+    implementation project(":omnibus-framework-jpa")
+    implementation project(":omnibus-domain")
+    implementation project(":omnibus-api-core")
+}
