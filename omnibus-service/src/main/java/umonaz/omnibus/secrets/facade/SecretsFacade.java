@@ -1,4 +1,4 @@
-package com.omnibus.application.secrets.facade;
+package umonaz.omnibus.secrets.facade;
 
 import java.util.Collection;
 import java.util.List;
@@ -8,14 +8,12 @@ import java.util.UUID;
 
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.omnibus.application.assets.AssetsService;
-import com.omnibus.application.secrets.SecretService;
-import com.omnibus.domain.assets.Assets;
-import com.omnibus.domain.secrets.Secrets;
-import com.omnibus.presentation.rest.secrets.dto.SecretsRequest;
-
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.assets.AssetsService;
+import umonaz.omnibus.assets.rdb.entity.Assets;
+import umonaz.omnibus.secrets.SecretService;
+import umonaz.omnibus.secrets.rdb.command.SecretsCommand;
+import umonaz.omnibus.secrets.rdb.entity.Secrets;
 
 @Component
 @RequiredArgsConstructor
@@ -52,10 +50,6 @@ public class SecretsFacade {
 
     public Secrets createSecrets(final Secrets secrets){
         return secretsService.createSecrets(secrets);
-    }
-
-    public Secrets createDummySecrets(){
-        return secretsService.createDummySecrets();
     }
 
     public Secrets patchSecrets(final String id, final SecretsCommand secretsRequest){

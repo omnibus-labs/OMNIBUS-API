@@ -1,7 +1,7 @@
 package umonaz.omnibus.secrets.rdb.command.param;
 
 import lombok.Builder;
-import umonaz.omnibus.door.rdb.core.vo.decoration.Position;
+import umonaz.omnibus.secrets.rdb.core.vo.Position;
 
 @Builder
 public record PositionParam(
@@ -13,15 +13,9 @@ public record PositionParam(
 
     public Position toEntity(){
         return Position.builder()
-                                                 .dx(dx)
-                                                 .dy(dy)
-                                                 .build();
+                       .dx(dx)
+                       .dy(dy)
+                       .build();
     }
 
-    public static PositionParam of(Position position){
-        return PositionParam.builder()
-                            .dx(position.getDx())
-                            .dy(position.getDy())
-                            .build();
-    }
 } 

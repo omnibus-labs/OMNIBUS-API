@@ -1,4 +1,4 @@
-package com.omnibus.application.interior.usecase;
+package umonaz.omnibus.interior.usecase;
 
 import java.util.Collection;
 import java.util.UUID;
@@ -6,9 +6,9 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.omnibus.infrastructure.persistence.InteriorRepository;
 
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.interior.repository.InteriorRepository;
 
 @Service
 @RequiredArgsConstructor

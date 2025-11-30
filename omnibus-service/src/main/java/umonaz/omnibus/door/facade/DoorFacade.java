@@ -13,7 +13,14 @@ import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.door.DoorService;
 import umonaz.omnibus.door.rdb.command.DoorCommand;
 import umonaz.omnibus.door.rdb.command.PageCommand;
+import umonaz.omnibus.door.rdb.command.param.CurrentSignParam;
+import umonaz.omnibus.door.rdb.core.vo.door.CurrentSignSetting;
 import umonaz.omnibus.door.rdb.entity.Door;
+import umonaz.omnibus.door.rdb.entity.current.CurrentDoorDecoration;
+import umonaz.omnibus.door.rdb.entity.current.CurrentSign;
+import umonaz.omnibus.door.rdb.entity.decoration.Handle;
+import umonaz.omnibus.door.rdb.entity.decoration.Paint;
+import umonaz.omnibus.door.rdb.entity.decoration.Sign;
 import umonaz.omnibus.door.rdb.service.decoration.DoorDecorationService;
 import umonaz.omnibus.users.UserService;
 import umonaz.omnibus.users.rdb.entity.Users;
@@ -53,7 +60,7 @@ public class DoorFacade {
         //문 조회
         Users user = userService.findUser(userId);
         if(Objects.isNull(user.getDoor())){
-            throw new BadRequestException("문이 존재하지 않습니다.");
+            throw new UnsupportedOperationException("문이 존재하지 않습니다.");
         }
         return patchDoor(user.getDoor(),doorRequest);
     }
@@ -88,27 +95,27 @@ public class DoorFacade {
         CurrentDoorDecoration currentDoorDecoration = door.getCurrentDoorDecoration();
 
         if(doorRequest.existsCurrentHandle()){
-            Handle handle = doorDecorationService.findDoorDecoration(doorRequest.currentHandleRequest().handleId(), Handle.class);
+            Handle handle = doorDecorationService.findDoorDecoration(doorRequest.currentHandleParam().handleId(), Handle.class);
 
             currentDoorDecoration = currentDoorDecoration.toBuilder()
                                                          .handle(handle)
-                                                         .currentHandleSettings(doorRequest.currentHandleRequest().toEntity(handle))
+                                                         .currentHandleSettings(doorRequest.currentHandleParam().toEntity(handle))
                                                          .build();
 
         }
 
         if(doorRequest.existsCurrentPaint()){
-            Paint paint = doorDecorationService.findDoorDecoration(doorRequest.currentPaintRequest().paintId(), Paint.class);
+            Paint paint = doorDecorationService.findDoorDecoration(doorRequest.currentPaintParam().paintId(), Paint.class);
  
             currentDoorDecoration = currentDoorDecoration.toBuilder()
                                                          .paint(paint)
-                                                         .currentPaintSettings(doorRequest.currentPaintRequest().toEntity(paint))
+                                                         .currentPaintSettings(doorRequest.currentPaintParam().toEntity(paint))
                                                          .build();
         }
 
         if(doorRequest.existsCurrentSignRequest()){
 
-            List<CurrentSign> currentSigns = findCurrentSigns(doorRequest.currentSignRequest(), currentDoorDecoration);
+            List<CurrentSign> currentSigns = findCurrentSigns(doorRequest.currentSignParam(), currentDoorDecoration);
 
             currentDoorDecoration = currentDoorDecoration.toBuilder()
                                                          .signs(currentSigns)

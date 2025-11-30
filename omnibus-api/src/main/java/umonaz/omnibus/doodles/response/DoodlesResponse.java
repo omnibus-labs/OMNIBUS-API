@@ -1,0 +1,32 @@
+package umonaz.omnibus.doodles.response;
+
+import java.util.List;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.doodles.rdb.Doodles;
+
+@Getter
+@Builder
+@RequiredArgsConstructor
+public final class DoodlesResponse {
+
+    @JsonProperty("id")
+    private final String doodleId;
+
+    private final String authorUserId;
+
+    private final List<DoodleContentResponse> doodleResponses;
+
+    private final String createdAt;
+
+    public static DoodlesResponse of(final Doodles doodles){
+        return DoodlesResponse.builder()
+                              .doodleId(doodles.getId().toString())
+                              .authorUserId(doodles.getAuthorUser().getId().toString())
+                              .doodleResponses(DoodleContentResponse.of(doodles.getDoodleContents()))
+                              .createdAt(doodles.getCreatedAt().toString())
+                              .build();
+    }
+}

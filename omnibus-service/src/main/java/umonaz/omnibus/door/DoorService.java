@@ -5,14 +5,10 @@ import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.omnibus.domain.door.Door;
-import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.persistence.door.DoorRepository;
-import com.omnibus.presentation.rest.door.dto.DoorPage;
-
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.door.rdb.command.PageCommand;
+import umonaz.omnibus.door.rdb.entity.Door;
+import umonaz.omnibus.door.repository.DoorRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -33,12 +29,12 @@ public class DoorService {
 
     public Door findDoor(final String doorId){
         return doorRepository.findById(UUID.fromString(doorId))
-                             .orElseThrow(() -> new BadRequestException("등록된 문이 아닙니다."));
+                             .orElseThrow(() -> new UnsupportedOperationException("등록된 문이 아닙니다."));
     }
 
     public Door findDoorForUser(final String userId){
         return doorRepository.findByUserId(UUID.fromString(userId))
-                             .orElseThrow(() -> new BadRequestException("등록된 문이 아닙니다."));
+                             .orElseThrow(() -> new UnsupportedOperationException("등록된 문이 아닙니다."));
     }
 
     public Page<Door> findDoors(final PageCommand doorPage){

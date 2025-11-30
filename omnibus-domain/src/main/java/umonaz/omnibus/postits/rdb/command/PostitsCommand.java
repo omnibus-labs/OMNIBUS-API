@@ -16,7 +16,7 @@ public record PostitsCommand(
 
     String color,
 
-    PositionParam positionRequest,
+    PositionParam positionParam,
 
     List<Map<String, Object>> hiddenRanges
 ) {
@@ -25,7 +25,7 @@ public record PostitsCommand(
         return Postits.builder()
                       .message(message)
                       .color(color)
-                      .position(positionRequest.toEntity())
+                      .position(positionParam.toEntity())
                       .hiddenRanges(
                         Objects.isNull(hiddenRanges)?
                         Collections.emptyList():

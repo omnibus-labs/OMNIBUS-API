@@ -1,25 +1,27 @@
-package com.omnibus.application.interior.facade;
+package umonaz.omnibus.interior.facade;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-import com.omnibus.application.assets.usecase.GetAssetsUseCase;
-import com.omnibus.application.interior.usecase.GetInteriorUseCase;
-import com.omnibus.application.interior.usecase.RegisterOptionForInteriorUseCase;
-import com.omnibus.domain.assets.Assets;
-import com.omnibus.domain.interior.Floor;
-import com.omnibus.domain.interior.Interior;
-import com.omnibus.domain.interior.Prop;
-import com.omnibus.domain.interior.Wall;
-import com.omnibus.domain.interior.mapper.InteriorMapper;
-import com.omnibus.infrastructure.persistence.InteriorRepository;
-import com.omnibus.presentation.rest.interior.constant.InteriorType;
-import com.omnibus.presentation.rest.interior.dto.request.InteriorPatchRequest;
-import com.omnibus.presentation.rest.interior.dto.request.InteriorRequest;
-import com.omnibus.presentation.rest.interior.dto.request.OptionRequest;
+
+
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.assets.rdb.entity.Assets;
+import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
+import umonaz.omnibus.interior.mapper.InteriorMapper;
+import umonaz.omnibus.interior.rdb.command.InteriorCommand;
+import umonaz.omnibus.interior.rdb.command.InteriorPatchCommand;
+import umonaz.omnibus.interior.rdb.command.param.OptionCommand;
+import umonaz.omnibus.interior.rdb.core.constant.InteriorType;
+import umonaz.omnibus.interior.rdb.entity.Floor;
+import umonaz.omnibus.interior.rdb.entity.Interior;
+import umonaz.omnibus.interior.rdb.entity.Prop;
+import umonaz.omnibus.interior.rdb.entity.Wall;
+import umonaz.omnibus.interior.repository.InteriorRepository;
+import umonaz.omnibus.interior.usecase.GetInteriorUseCase;
+import umonaz.omnibus.interior.usecase.RegisterOptionForInteriorUseCase;
 
 @Service
 @RequiredArgsConstructor
@@ -32,66 +34,60 @@ public class InteriorFacade {
 
     // repository
     private final InteriorRepository interiorRepository;
-
-    //others
     private final InteriorMapper interiorMapper;
 
     @Transactional
-    public Interior createInterior(final InteriorRequest interiorRequest){
+    public Interior createInterior(final InteriorCommand interiorCommand){
         
         //기본 이미지 설정
-        Interior instance = setDefaultImage(interiorRequest);
+        Interior instance = setDefaultImage(interiorCommand);
 
         return interiorRepository.save(instance);
     }
 
     @Transactional
-    public Interior patchInterior(final String id,final InteriorPatchRequest interiorPatchRequest){
+    public Interior patchInterior(final String id,final InteriorPatchCommand interiorPatchCommand){
         Interior instance = getInteriorUsecase.execute(UUID.fromString(id));
 
-        if(Objects.nonNull(interiorPatchRequest.previewAssetsId())){
+        if(Objects.nonNull(interiorPatchCommand.previewAssetsId())){
             //기본 이미지 설정
-            instance = setDefaultImage(interiorPatchRequest, instance);
+            instance = setDefaultImage(interiorPatchCommand, instance);
         }
         
-        if(instance instanceof Wall wall){
-            interiorMapper.wallPatchMap(wall, interiorPatchRequest);
+        switch( instance ) {
+            case Wall wall -> interiorMapper.wallPatchMap( wall, interiorPatchCommand );
+            case Floor floor -> interiorMapper.floorPatchMap( floor, interiorPatchCommand) ;
+            case Prop prop -> interiorMapper.propPatchMap( prop, interiorPatchCommand );
+            default -> throw new UnsupportedOperationException("알 수 없는 문 꾸미기 아이템 타입입니다.");
         }
-        if(instance instanceof Floor floor){
-            interiorMapper.floorPatchMap(floor, interiorPatchRequest);
-        }
-        if(instance instanceof Prop prop){
-            interiorMapper.propPatchMap(prop, interiorPatchRequest);
-        }
-
         return instance;
     }
 
     //연관관계 설정
-    private Interior initalize(final InteriorRequest interiorRequest){
-        if(interiorRequest.type().equals(InteriorType.PROP) && Objects.nonNull(interiorRequest.propRequest().variantRequest())){
-            Prop prop = (Prop)interiorRequest.toEntity();
-            return prop.setRelationShip(interiorRequest.propRequest().variantRequest().toEntity());
+    private Interior initalize(final InteriorCommand interiorCommand){
+        if(interiorCommand.type().equals(InteriorType.PROP) && Objects.nonNull(interiorCommand.propParam().variantParam())){
+            Prop prop = (Prop)interiorCommand.toEntity();
+            return prop.setRelationShip(interiorCommand.propParam().variantParam().toEntity());
         }
 
-        return interiorRequest.toEntity();
+        return interiorCommand.toEntity();
     }
 
-    private Interior setDefaultImage(final InteriorRequest interiorRequest){
+    private Interior setDefaultImage(final InteriorCommand interiorCommand){
         //연관관계 설정 interior(prop) - variant 
-        Interior instance = initalize(interiorRequest);
+        Interior instance = initalize(interiorCommand);
 
         //이미지 조회
-        Assets asset = getAssetsUseCase.execute(UUID.fromString(interiorRequest.previewAssetsId()));
+        Assets asset = getAssetsUseCase.execute(UUID.fromString(interiorCommand.previewAssetsId()));
 
         //연관관계 설정
         return instance.setRelationShip(asset);
     }
 
-    private Interior setDefaultImage(final InteriorPatchRequest interiorPatchRequest, final Interior interior){
+    private Interior setDefaultImage(final InteriorPatchCommand interiorPatchCommand, final Interior interior){
 
         //이미지 조회
-        Assets asset = getAssetsUseCase.execute(UUID.fromString(interiorPatchRequest.previewAssetsId()));
+        Assets asset = getAssetsUseCase.execute(UUID.fromString(interiorPatchCommand.previewAssetsId()));
 
         //연관관계 설정
         return interior.setRelationShip(asset);
@@ -105,8 +101,8 @@ public class InteriorFacade {
         return getInteriorUsecase.execute();
     }
 
-    public Interior createOptionForInterior(final String interiorId, final OptionField optionRequest){
-        return registerOptionForInteriorUseCase.execute(UUID.fromString(interiorId), optionRequest);
+    public Interior createOptionForInterior(final String interiorId, final OptionCommand optionCommand){
+        return registerOptionForInteriorUseCase.execute(UUID.fromString(interiorId), optionCommand);
     }
 
 }

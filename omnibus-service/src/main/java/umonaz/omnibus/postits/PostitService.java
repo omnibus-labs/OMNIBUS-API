@@ -1,17 +1,14 @@
-package com.omnibus.application.postits;
+package umonaz.omnibus.postits;
 
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.omnibus.domain.postits.Postits;
-import com.omnibus.domain.postits.mapper.PostitsMapper;
-import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.persistence.PostitsRepository;
-import com.omnibus.presentation.rest.postits.dto.request.PostitsRequest;
-
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.postits.mapper.PostitsMapper;
+import umonaz.omnibus.postits.rdb.command.PostitsCommand;
+import umonaz.omnibus.postits.rdb.entity.Postits;
+import umonaz.omnibus.postits.repository.PostitsRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -27,7 +24,7 @@ public class PostitService {
 
     public Postits findPostit(final UUID postitId){
         return postitsRepository.findById(postitId)
-                                .orElseThrow(() -> new BadRequestException("해당 포스트잇은 없습니다."));
+                                .orElseThrow(() -> new UnsupportedOperationException("해당 포스트잇은 없습니다."));
     }
 
     public Postits createPostit(Postits postits){

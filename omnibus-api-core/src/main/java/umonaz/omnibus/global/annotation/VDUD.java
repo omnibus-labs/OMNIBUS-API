@@ -7,6 +7,7 @@ import java.lang.annotation.Target;
 import jakarta.validation.Constraint;
 import umonaz.omnibus.global.validator.VDUDValidator;
 
+
 /**
  * UUID 형식의 문자열인지 검증하는 어노테이션(Valid UUID)
  * @VDUD : Valid UUID

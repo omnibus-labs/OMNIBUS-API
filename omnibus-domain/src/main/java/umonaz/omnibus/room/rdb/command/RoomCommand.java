@@ -1,0 +1,29 @@
+package umonaz.omnibus.room.rdb.command;
+
+import java.util.Objects;
+import java.util.Set;
+import lombok.Builder;
+import umonaz.omnibus.room.rdb.command.param.CurrentFloorParam;
+import umonaz.omnibus.room.rdb.command.param.CurrentPropParam;
+import umonaz.omnibus.room.rdb.command.param.CurrentWallParam;
+
+@Builder
+public record RoomCommand(
+
+    CurrentWallParam wallParam,
+    
+    CurrentFloorParam floorParam,
+
+    Set<CurrentPropParam> currentPropParams
+) {
+    
+    public boolean existsCurrentWall(){
+        return Objects.nonNull(wallParam) && Objects.nonNull(wallParam.wallId());
+    }
+    public boolean existsCurrentFloor(){
+        return Objects.nonNull(floorParam) && Objects.nonNull(floorParam.floorId());
+    }
+    public boolean existsCurrentSign(){
+        return Objects.nonNull(currentPropParams) && !currentPropParams.stream().filter(currentPropRequest -> Objects.nonNull(currentPropRequest.propId())).toList().isEmpty();
+    }
+}

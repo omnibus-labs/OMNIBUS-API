@@ -1,4 +1,4 @@
-package com.omnibus.application.postits.facade;
+package umonaz.omnibus.postits.facade;
 
 import java.util.Collections;
 import java.util.List;
@@ -6,18 +6,15 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-import com.omnibus.application.postits.PostitService;
-import com.omnibus.application.users.UserService;
-import com.omnibus.domain.postits.Postits;
-import com.omnibus.domain.users.Users;
-import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.presentation.rest.postits.dto.request.PostitsRequest;
-
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.postits.PostitService;
+import umonaz.omnibus.postits.rdb.command.PostitsCommand;
+import umonaz.omnibus.postits.rdb.entity.Postits;
+import umonaz.omnibus.users.UserService;
+import umonaz.omnibus.users.rdb.entity.Users;
 
 @Component
 @RequiredArgsConstructor
@@ -33,11 +30,11 @@ public class PostitsFacade {
      * 
      * @param authorUserId(String)
      * @param ownerUserId(String)
-     * @param postitsRequest(PostitsRequest)
+     * @param postitsCommand(PostitsCommand)
      * @return Postits 
      */
     @Transactional
-    public Postits createPostit(final String authorUserId,final String ownerUserId ,final PostitsCommand postitsRequest){
+    public Postits createPostit(final String authorUserId,final String ownerUserId ,final PostitsCommand postitsCommand){
         List<String> ids = List.of(authorUserId,ownerUserId);
         List<Users> users = userService.findUsers(ids.stream().map(UUID::fromString).toList());
 
@@ -46,17 +43,17 @@ public class PostitsFacade {
         );
 
         if(map.size() != 2){
-            throw new BadRequestException("예기치 않은 오류가 발생했습니다.");
+            throw new UnsupportedOperationException("예기치 않은 오류가 발생했습니다.");
         }
 
         Users authorUser = map.get(authorUserId);
         Users ownerUser = map.get(ownerUserId);
         
         if(Objects.isNull(ownerUser.getDoor())){
-            throw new BadRequestException("해당 유저는 문을 만들지 않았습니다!");
+            throw new UnsupportedOperationException("해당 유저는 문을 만들지 않았습니다!");
         }
 
-        Postits postit = postitsRequest.toEntity();
+        Postits postit = postitsCommand.toEntity();
         ownerUser.getDoor().setRelationShip(postit);
         postit.setRelationShip(authorUser);
 
@@ -92,10 +89,10 @@ public class PostitsFacade {
     /**
      * 내 문(My Door)에 붙어있는 특정 포스트잇 수정
      * @param postitId(String)
-     * @param postitsRequest(PostitsRequest)
+     * @param postitsCommand(PostitsCommand)
      * @return Postits
      */
-    public Postits patchPostit(final String postitId, final PostitsCommand postitsRequest){
-        return postitService.patchPostit(UUID.fromString(postitId), postitsRequest);
+    public Postits patchPostit(final String postitId, final PostitsCommand postitsCommand){
+        return postitService.patchPostit(UUID.fromString(postitId), postitsCommand);
     }
 }

@@ -1,26 +1,21 @@
-package com.omnibus.application.relation.facade;
+package umonaz.omnibus.relation.facade;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-
-import com.omnibus.application.relation.RelationService;
-import com.omnibus.application.users.UserService;
-import com.omnibus.domain.relation.Relation;
-import com.omnibus.domain.users.Users;
-import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.presentation.rest.relation.dto.nested.RelationRequestReponse;
-import com.omnibus.presentation.rest.relation.dto.request.RelationRequest;
-import com.omnibus.presentation.rest.relation.dto.response.RelationDetailReponse;
-
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.relation.RelationService;
+import umonaz.omnibus.relation.projection.relation.RelationDetailReponse;
+import umonaz.omnibus.relation.projection.relation.RelationRequestReponse;
+import umonaz.omnibus.relation.rdb.command.RelationCommand;
+import umonaz.omnibus.relation.rdb.entity.Relation;
+import umonaz.omnibus.users.UserService;
+import umonaz.omnibus.users.rdb.entity.Users;
 
 @Component
 @RequiredArgsConstructor
@@ -37,7 +32,7 @@ public class RelationFacade {
 
         relationService.existsRelation(uuidOwnerId, uuidauthorId, (relation) -> {
             if(relation.isPresent()){
-                throw new BadRequestException("이미 등록된 인원입니다");
+                throw new UnsupportedOperationException("이미 등록된 인원입니다");
             }
         });
 

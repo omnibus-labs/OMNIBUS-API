@@ -1,6 +1,6 @@
 rootProject.name = "omnibus"
 
-include ("omnibus-domain","omnibus-framework-jpa","omnibus-api-core","omnibus-service")
+include ("omnibus-domain","omnibus-framework-jpa","omnibus-api-core","omnibus-service", "omnibus-api", "onnibus-bootstrap")
 
 buildCache {
     local {

@@ -1,17 +1,15 @@
-package com.omnibus.application.interior.usecase;
+package umonaz.omnibus.interior.usecase;
 
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.omnibus.application.assets.usecase.GetAssetsUseCase;
-import com.omnibus.domain.interior.Interior;
-import com.omnibus.domain.interior.Prop;
-import com.omnibus.domain.interior.variant.Option;
-import com.omnibus.infrastructure.exception.BadRequestException;
-import com.omnibus.infrastructure.persistence.InteriorRepository;
-import com.omnibus.presentation.rest.interior.dto.request.OptionRequest;
-
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
+import umonaz.omnibus.interior.rdb.command.param.OptionCommand;
+import umonaz.omnibus.interior.rdb.entity.Interior;
+import umonaz.omnibus.interior.rdb.entity.Prop;
+import umonaz.omnibus.interior.rdb.entity.variant.Option;
+import umonaz.omnibus.interior.repository.InteriorRepository;
 
 @Service
 @RequiredArgsConstructor
@@ -30,7 +28,7 @@ public class RegisterOptionForInteriorUseCase {
      * @return Option
      */
     @Transactional
-    public Interior execute(UUID interiorId, OptionField optionRequest){
+    public Interior execute(UUID interiorId, OptionCommand optionRequest){
 
         Interior interior = interiorRepository.findById(interiorId)
                                               .orElseThrow(() -> new IllegalArgumentException("등록된 문 꾸미기 아이템이 아닙니다."));
@@ -45,7 +43,7 @@ public class RegisterOptionForInteriorUseCase {
             return prop.setRelationShip(getAssetsUseCase.execute(UUID.fromString(optionRequest.previewAssetsId())),option);
         }
 
-        throw new BadRequestException("해당 문 꾸미기 아이템은 옵션이 없습니다.");
+        throw new UnsupportedOperationException("해당 문 꾸미기 아이템은 옵션이 없습니다.");
         
     }
 }

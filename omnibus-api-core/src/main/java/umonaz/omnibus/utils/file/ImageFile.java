@@ -20,6 +20,10 @@ public class ImageFile implements UploadFile{
         this.uuidFileName = UUID.randomUUID().toString().concat(file.getOriginalFilename());
     }
 
+    public static ImageFile of(final MultipartFile file){
+        return new ImageFile(file);
+    }
+
     @Override
     public String originalFilename() {
         return file.getOriginalFilename();

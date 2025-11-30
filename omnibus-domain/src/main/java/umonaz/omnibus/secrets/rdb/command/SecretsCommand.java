@@ -1,10 +1,13 @@
 package umonaz.omnibus.secrets.rdb.command;
 
 import java.util.Set;
-import umonaz.omnibus.door.rdb.service.command.param.PositionParam;
+
+import lombok.Builder;
+import umonaz.omnibus.secrets.rdb.command.param.PositionParam;
 import umonaz.omnibus.secrets.rdb.core.constant.SecretsType;
 import umonaz.omnibus.secrets.rdb.entity.Secrets;
 
+@Builder
 public record SecretsCommand(
     String text,
 
