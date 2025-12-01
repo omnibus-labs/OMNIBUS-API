@@ -13,8 +13,7 @@ import umonaz.omnibus.door.rdb.entity.Door;
 import umonaz.omnibus.door.response.door.nested.CurrentHandleResponse;
 import umonaz.omnibus.door.response.door.nested.CurrentPaintResponse;
 import umonaz.omnibus.door.response.door.nested.CurrentSignResponse;
-import umonaz.omnibus.postits.dto.response.PostitsResponse;
-
+import umonaz.omnibus.postits.response.PostitsResponse;
 @Builder
 @Getter
 @RequiredArgsConstructor

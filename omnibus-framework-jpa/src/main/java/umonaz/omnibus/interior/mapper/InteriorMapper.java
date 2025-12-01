@@ -20,7 +20,7 @@ public interface InteriorMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "image", ignore = true)
     @Mapping(target = "uiProperties", source = "wallUiProperties")
-    @Mapping(target = "gradient", source = "wallGradientCommand")
+    @Mapping(target = "gradient", source = "wallGradientField")
     @Mapping(target = "aspectRatio", source = "wallAspectRatio")
     void wallPatchMap(@MappingTarget Wall wall, InteriorPatchCommand interiorPatchCommand);
 

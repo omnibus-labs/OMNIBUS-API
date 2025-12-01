@@ -1,6 +1,3 @@
-subprojects {
-    
-}
 
 jar {
     enabled = false

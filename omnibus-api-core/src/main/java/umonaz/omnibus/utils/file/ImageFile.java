@@ -14,10 +14,12 @@ public class ImageFile implements UploadFile{
 
     private final MultipartFile file;
     private final String uuidFileName;
+    private final String encryptFileName;
 
     public ImageFile(final MultipartFile file){
         this.file = file;
         this.uuidFileName = UUID.randomUUID().toString().concat(file.getOriginalFilename());
+        this.encryptFileName = Sha256Generator.execute(uuidFileName);
     }
 
     public static ImageFile of(final MultipartFile file){
@@ -65,7 +67,7 @@ public class ImageFile implements UploadFile{
 
     @Override
     public String encryptFileName() {
-        return Sha256Generator.execute(UUID.randomUUID().toString().concat(file.getOriginalFilename()));
+        return encryptFileName;
     }
 
     
