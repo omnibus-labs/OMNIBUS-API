@@ -50,7 +50,7 @@ jobs:
     - name: Copy application.properties
       env:
         APPLICATION_YML_FILE: ${{ secrets.APPLICATION_PROPERTIES }}
-      run: echo $APPLICATION_YML_FILE | base64 --decode > src/main/resources/application.properties
+      run: echo $APPLICATION_YML_FILE | base64 --decode > omnibus-bootstrap/omnibus-api-launcher/src/main/resources/application.properties
     
     # build
     - name: Build
