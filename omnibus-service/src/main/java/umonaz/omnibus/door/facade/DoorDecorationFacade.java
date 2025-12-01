@@ -1,19 +1,17 @@
-package com.omnibus.infrastructure.service.door.decoration.facade;
+package umonaz.omnibus.door.facade;
 
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
-
-import com.omnibus.application.door.decoration.EditDoorDecorationSerivce;
-import com.omnibus.application.door.decoration.GetDoorDecorationService;
-import com.omnibus.application.door.decoration.RegisterDoorDecorationService;
-import com.omnibus.domain.door.decoration.DoorDecoration;
-import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationPatchRequest;
-import com.omnibus.presentation.rest.door.decoration.dto.request.DoorDecorationRequest;
-import com.omnibus.presentation.rest.door.decoration.service.DoorDecorationService;
-
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.door.rdb.entity.decoration.DoorDecoration;
+import umonaz.omnibus.door.rdb.service.command.DoorDecorationCommand;
+import umonaz.omnibus.door.rdb.service.command.DoorDecorationPatchCommand;
+import umonaz.omnibus.door.rdb.service.decoration.DoorDecorationService;
+import umonaz.omnibus.door.rdb.service.decoration.EditDoorDecorationSerivce;
+import umonaz.omnibus.door.rdb.service.decoration.GetDoorDecorationService;
+import umonaz.omnibus.door.rdb.service.decoration.RegisterDoorDecorationService;
 
 @Service
 @RequiredArgsConstructor
@@ -89,12 +87,12 @@ public class DoorDecorationFacade implements DoorDecorationService{
 
     /**
      * DoorDecoration 생성
-     * @param doorDecorationRequest
+     * @param doorDecorationCommand
      * @return DoorDecoration
      */
     @Override
-    public DoorDecoration createDoorDecoration(DoorDecorationRequest doorDecorationRequest){
-        return registerDoorDecorationService.execute(doorDecorationRequest);
+    public DoorDecoration createDoorDecoration(DoorDecorationCommand doorDecorationCommand){
+        return registerDoorDecorationService.execute(doorDecorationCommand);
     }
 
     /**
@@ -104,12 +102,12 @@ public class DoorDecorationFacade implements DoorDecorationService{
     /**
      * DoorDecoration 수정
      * @param findDoorDecoration
-     * @param doorDecorationRequest
+     * @param doorDecorationCommand
      * @return DoorDecoration
      */
     @Override
-    public DoorDecoration patchDoorDecoration(final String doorDecorationId, DoorDecorationPatchRequest doorDecorationRequest){
-       return editDoorDecorationSerivce.patch(UUID.fromString(doorDecorationId), doorDecorationRequest);
+    public DoorDecoration patchDoorDecoration(final String doorDecorationId, DoorDecorationPatchCommand doorDecorationCommand){
+       return editDoorDecorationSerivce.patch(UUID.fromString(doorDecorationId), doorDecorationCommand);
     }
 
     @Override

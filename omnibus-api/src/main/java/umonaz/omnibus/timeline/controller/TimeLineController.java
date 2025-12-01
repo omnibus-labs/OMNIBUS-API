@@ -1,6 +1,5 @@
 package umonaz.omnibus.timeline.controller;
 
-
 import java.util.List;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;

@@ -19,7 +19,7 @@ public class AssetsRequest {
     public static AssetsRequest of(UploadFile file){
         return AssetsRequest.builder()
                            .file(file)
-                           .fullUrl(FileManageMent.getPath(file))
+                           .fullUrl(FileManageMent.getPath(file).concat(file.encryptFileName()))
                            .build();
     }
 

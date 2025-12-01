@@ -1,4 +1,4 @@
-package com.omnibus.presentation.config;
+package umonaz.omnibus.common.config;
 
 import java.util.List;
 
