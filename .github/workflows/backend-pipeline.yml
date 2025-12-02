@@ -46,11 +46,18 @@ jobs:
     - name: Build Test with Gradle
       run: ./gradlew test --info
 
+    - name: File structure
+      run: |
+          pwd
+          ls -R
+
     # application.properties 복사
     - name: Copy application.properties
       env:
         APPLICATION_YML_FILE: ${{ secrets.APPLICATION_PROPERTIES }}
-      run: echo $APPLICATION_YML_FILE | base64 --decode > omnibus/omnibus-bootstrap/omnibus-api-launcher/src/main/resources/application.properties
+      run: |
+          mkdir -p omnibus-bootstrap/omnibus-api-launcher/src/main/resources
+          echo "$APPLICATION_YML_FILE" | base64 --decode > omnibus-bootstrap/omnibus-api-launcher/src/main/resources/application.properties
     
     # build
     - name: Build
