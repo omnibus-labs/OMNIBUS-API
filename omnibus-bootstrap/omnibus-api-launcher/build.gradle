@@ -1,0 +1,16 @@
+jar{
+    enabled = true
+}
+
+bootJar {
+    enabled = true
+    archiveFileName = "omnibus.jar"
+}
+
+dependencies {
+    implementation project(":omnibus-api")
+    implementation project(":omnibus-service")
+    implementation project(":omnibus-api-core")
+    implementation project(":omnibus-framework-jpa")
+    implementation project(":omnibus-domain")
+}
