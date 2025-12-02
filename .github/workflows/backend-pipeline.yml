@@ -6,7 +6,7 @@ on:
 
 jobs:
   test:
-    name: OMNIBUS-BE-API
+    name: OMNIBUS-BE-API 
     runs-on: ubuntu-latest
 
     # 기본 경로 지정
@@ -45,11 +45,6 @@ jobs:
 
     - name: Build Test with Gradle
       run: ./gradlew test --info
-
-    - name: File structure
-      run: |
-          pwd
-          ls -R
 
     # application.properties 복사
     - name: Copy application.properties
