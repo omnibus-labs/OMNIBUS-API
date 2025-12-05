@@ -59,9 +59,6 @@ subprojects {
 		testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 		testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
 
-		//etc
-		//실시간 핫 리로딩
-		developmentOnly 'org.springframework.boot:spring-boot-devtools'
 	
 	}
 

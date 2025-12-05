@@ -24,6 +24,6 @@ public class CurrentHandleSetting {
 
     @Builder.Default
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(name = "currentHandle_setting", columnDefinition = "json")
+    @Column(name = "current_handle_setting", columnDefinition = "json")
     private Map<String, Object> settings = new HashMap<String, Object>();
 }
