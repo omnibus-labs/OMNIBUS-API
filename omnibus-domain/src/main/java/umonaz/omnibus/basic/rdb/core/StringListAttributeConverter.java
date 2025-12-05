@@ -3,24 +3,22 @@ package umonaz.omnibus.basic.rdb.core;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-
-import org.springframework.stereotype.Component;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-// import com.omnibus.infrastructure.exception.InternalServerErrorException;
-
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 import lombok.RequiredArgsConstructor;
 
 @Converter(autoApply = true)
-@Component
 @RequiredArgsConstructor
 public class StringListAttributeConverter implements AttributeConverter<List<String>, String>{
 
     private final ObjectMapper objectMapper;
+
+    public StringListAttributeConverter(){
+        objectMapper = new ObjectMapper();
+    }
 
     @Override
     public String convertToDatabaseColumn(List<String> attribute) {
