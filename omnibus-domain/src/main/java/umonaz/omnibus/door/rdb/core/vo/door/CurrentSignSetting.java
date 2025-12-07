@@ -24,7 +24,7 @@ import umonaz.omnibus.door.rdb.entity.decoration.Sign;
 public class CurrentSignSetting {
     
     @Builder.Default
-    @Column(name = "currentSign_setting", columnDefinition = "json")
+    @Column(name = "current_sign_setting", columnDefinition = "json")
     @JdbcTypeCode(SqlTypes.JSON)
     private Map<String, Object> settings = new HashMap<String, Object>();
 

@@ -21,7 +21,7 @@ import lombok.NoArgsConstructor;
 public class CurrentPaintSetting {
 
     @Builder.Default
-    @Column(name = "currentPaint_setting", columnDefinition = "json")
+    @Column(name = "current_paint_setting", columnDefinition = "json")
     @JdbcTypeCode(SqlTypes.JSON)
     private Map<String, Object> settings = new HashMap<String, Object>();
 }
