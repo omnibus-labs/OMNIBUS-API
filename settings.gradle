@@ -1,6 +1,6 @@
 rootProject.name = "omnibus"
 
-include ("omnibus-domain","omnibus-framework-jpa","omnibus-api-core","omnibus-service", "omnibus-api","omnibus-bootstrap")
+include ("omnibus-domain","omnibus-data-jpa","omnibus-api-core","omnibus-service", "omnibus-api","omnibus-bootstrap")
 
 include "omnibus-bootstrap:omnibus-api-launcher"
 

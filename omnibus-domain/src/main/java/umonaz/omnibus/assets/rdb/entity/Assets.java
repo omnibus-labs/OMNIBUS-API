@@ -39,6 +39,7 @@ public class Assets {
     @Column(name = "assets_id")
     private UUID id;
     
+    @Column(name = "content_type")
     private String contentType;
     
     @Column(unique = true, name = "file_name")

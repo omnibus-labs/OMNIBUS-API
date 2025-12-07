@@ -29,7 +29,7 @@ public class Setting {
     private Boolean marketingConsent = false;
 
     /** 알림 설정 객체 */
-    @Column(name = "receive_NonRelation_Obituary", columnDefinition = "BOOLEAN DEFAULT FALSE")
+    @Column(name = "receive_non_relation_obituary", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
     private Boolean receiveNonRelationObituary = false;
 
