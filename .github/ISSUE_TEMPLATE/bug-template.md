@@ -2,7 +2,7 @@
 name: Bug template
 about: 버그 전용 템플릿
 title: "[Bug]"
-labels: "\U0001F41B bug \U0001F41B"
+labels: "\U0001F41B bug \U0001F41B, \U0001F914 test \U0001F914"
 assignees: ''
 
 ---
@@ -20,3 +20,9 @@ assignees: ''
 > 예상했던 정상적인 결과가 어떤 것이었는지 설명해주세요
 
 ## 참고할만한 자료(선택)
+
+## 주요 작업 범위
+
+## 완료 기준(AC)
+
+## 참고/메모
