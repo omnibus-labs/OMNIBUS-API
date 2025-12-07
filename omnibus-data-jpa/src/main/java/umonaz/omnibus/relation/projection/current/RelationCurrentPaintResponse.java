@@ -1,6 +1,5 @@
 package umonaz.omnibus.relation.projection.current;
 
-import java.util.Objects;
 import java.util.UUID;
 import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.ConstructorExpression;
