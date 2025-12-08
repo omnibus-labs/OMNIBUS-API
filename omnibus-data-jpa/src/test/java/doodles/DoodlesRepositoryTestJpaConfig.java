@@ -5,11 +5,11 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
-import umonaz.omnibus.doodles.repository.DoodlesRepository;
+import umonaz.omnibus.doodles.repository.DoodleRepository;
 
 @SpringBootConfiguration
 @EnableAutoConfiguration
-@EnableJpaRepositories(basePackageClasses = DoodlesRepository.class)
+@EnableJpaRepositories(basePackageClasses = DoodleRepository.class)
 @EntityScan(basePackages = "umonaz.omnibus")
 public class DoodlesRepositoryTestJpaConfig {
 

@@ -1,4 +1,4 @@
-package umonaz.omnibus.config;
+package umonaz.omnibus.common.config;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;

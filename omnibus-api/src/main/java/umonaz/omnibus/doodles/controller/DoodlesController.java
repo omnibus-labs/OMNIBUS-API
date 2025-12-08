@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.doodles.facade.DoodlesFacade;
+import umonaz.omnibus.doodle.facade.DoodleFacade;
 import umonaz.omnibus.doodles.request.DoodlesRequest;
 import umonaz.omnibus.doodles.response.DoodlesResponse;
 import umonaz.omnibus.doodles.swagger.DoodlesControllerSwagger;
@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 @RequiredArgsConstructor
 public class DoodlesController implements DoodlesControllerSwagger{
 
-    private final DoodlesFacade doodlesFacade;
+    private final DoodleFacade doodlesFacade;
 
     @Override
     @RequestMapping(value = "/{userId}", method=RequestMethod.POST)

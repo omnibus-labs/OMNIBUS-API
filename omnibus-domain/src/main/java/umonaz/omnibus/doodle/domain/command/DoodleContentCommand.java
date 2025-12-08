@@ -1,12 +1,12 @@
-package umonaz.omnibus.doodles.rdb.command;
+package umonaz.omnibus.doodle.domain.command;
 
 import java.util.List;
 import lombok.Builder;
-import umonaz.omnibus.doodles.rdb.Doodles;
-import umonaz.omnibus.doodles.rdb.command.param.DoodleContentParam;
+import umonaz.omnibus.doodle.domain.command.param.DoodleContentParam;
+import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 
 @Builder
-public record DoodleCommand(
+public record DoodleContentCommand(
 
     List<DoodleContentParam> doodleLines
 ) {

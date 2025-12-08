@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
-import umonaz.omnibus.doodles.rdb.command.param.DoodleContentParam;
+import umonaz.omnibus.doodle.domain.command.param.DoodleContentParam;
 
 import static umonaz.omnibus.global.group.CrudGroup.*;
 

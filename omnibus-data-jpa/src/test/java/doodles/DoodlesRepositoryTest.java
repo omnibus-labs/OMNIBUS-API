@@ -8,7 +8,7 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
-import umonaz.omnibus.doodles.repository.DoodlesRepository;
+import umonaz.omnibus.doodles.repository.DoodleRepository;
 
 @ActiveProfiles("test")
 @DataJpaTest
@@ -18,7 +18,7 @@ import umonaz.omnibus.doodles.repository.DoodlesRepository;
 public class DoodlesRepositoryTest {
 
     @Autowired
-    DoodlesRepository doodlesRepository;
+    DoodleRepository doodlesRepository;
 
     @Test
     public void test(){
