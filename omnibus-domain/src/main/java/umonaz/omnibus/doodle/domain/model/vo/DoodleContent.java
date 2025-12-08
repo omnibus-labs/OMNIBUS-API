@@ -1,4 +1,4 @@
-package umonaz.omnibus.doodles.rdb.core.vo;
+package umonaz.omnibus.doodle.domain.model.vo;
 
 import java.io.Serializable;
 import java.util.ArrayList;

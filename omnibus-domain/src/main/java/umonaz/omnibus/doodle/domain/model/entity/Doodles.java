@@ -1,4 +1,4 @@
-package umonaz.omnibus.doodles.rdb;
+package umonaz.omnibus.doodle.domain.model.entity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -7,7 +7,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.doodles.rdb.core.vo.DoodleContent;
+import umonaz.omnibus.doodle.domain.model.vo.DoodleContent;
 import umonaz.omnibus.door.rdb.entity.Door;
 import umonaz.omnibus.users.rdb.entity.Users;
 import jakarta.persistence.Column;

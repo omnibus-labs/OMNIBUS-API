@@ -1,10 +1,10 @@
-package umonaz.omnibus.doodles.rdb.command.param;
+package umonaz.omnibus.doodle.domain.command.param;
 
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.Builder;
-import umonaz.omnibus.doodles.rdb.core.vo.DoodleContent;
+import umonaz.omnibus.doodle.domain.model.vo.DoodleContent;
 
 @Builder
 public record DoodleContentParam(
