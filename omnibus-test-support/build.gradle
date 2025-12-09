@@ -1,0 +1,45 @@
+jar {
+    enabled = false
+}
+
+bootJar {
+    enabled = false
+}
+
+allprojects {
+
+    group = 'com.omnibus'
+	version = '0.0.1-SNAPSHOT'
+
+    repositories {
+		mavenCentral()
+	}
+
+}
+
+subprojects {
+
+    apply plugin: 'java-library'
+    apply plugin: 'test-fixtures'
+
+    java {
+		toolchain {
+			languageVersion = JavaLanguageVersion.of(21)
+		}
+	}
+	
+	configurations {
+		compileOnly {
+			extendsFrom annotationProcessor
+		}
+	}
+
+	dependencies {
+    	compileOnly platform("org.junit:junit-bom:5.10.2")
+    	compileOnly "org.junit.jupiter:junit-jupiter-api"
+	}
+}
+
+tasks.test {
+    enabled = false
+}
