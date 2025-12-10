@@ -7,8 +7,8 @@ bootJar {
 }
 
 dependencies {
-	compileOnly platform("org.junit:junit-bom:5.10.2")
-	compileOnly "org.junit.jupiter:junit-jupiter-api"
+    testFixturesImplementation platform("org.junit:junit-bom:5.10.2")
+    testFixturesImplementation "org.junit.jupiter:junit-jupiter-params"
 
 	//lombok
 	compileOnly 'org.projectlombok:lombok'
