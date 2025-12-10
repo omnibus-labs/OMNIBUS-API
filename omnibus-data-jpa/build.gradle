@@ -28,6 +28,8 @@ dependencies {
 
     //import omnibus-domain
     implementation project(":omnibus-domain")
+
+    testRuntimeOnly(testFixtures(project(":omnibus-test-support")))
 }
 
 //Querydsl 설정
