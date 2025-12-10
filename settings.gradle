@@ -6,6 +6,8 @@ include "omnibus-bootstrap:omnibus-api-launcher"
 
 findProject(':omnibus-bootstrap:omnibus-api-launcher')?.name = 'omnibus-api-launcher'
 
+include "omnibus-test-support"
+
 buildCache {
     local {
         enabled = true

@@ -1,6 +1,9 @@
 plugins {
-	id 'org.springframework.boot' version '3.5.8'
-	id 'io.spring.dependency-management' version '1.1.7'
+	id 'java'
+	id 'java-library'
+	id 'java-test-fixtures'
+	id 'org.springframework.boot' version '3.5.8' apply false
+	id 'io.spring.dependency-management' version '1.1.7' apply false
 }
 
 allprojects {
@@ -10,6 +13,21 @@ allprojects {
 
 	repositories {
 		mavenCentral()
+	}
+}
+
+project(":omnibus-test-support") {
+	apply plugin: 'java-library'
+	apply plugin: 'java-test-fixtures'
+
+	java {
+		toolchain {
+			languageVersion = JavaLanguageVersion.of(21)
+		}
+	}
+	
+	tasks.test {
+		enabled = false
 	}
 }
 
@@ -58,10 +76,7 @@ subprojects {
 		testImplementation 'org.junit.jupiter:junit-jupiter-api'
 		testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 		testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
-
-	
 	}
-
 
 	tasks.named('test') {
 		useJUnitPlatform()
