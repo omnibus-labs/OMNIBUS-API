@@ -1,72 +1,74 @@
 package doodle.fixture;
 
 import static doodle.fixture.DoodleContentParamFixture.*;
-
 import java.util.List;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
+import lombok.Getter;
 import umonaz.omnibus.doodle.domain.command.DoodleCommand;
 import umonaz.omnibus.doodle.domain.command.DoodleContentCommand;
 import user.ids.UserIds;
 
-@NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class DoodleCommandFixture {
+@Getter
+public enum DoodleCommandFixture {
 
-    public static DoodleCommand 예시_낙서_1(){
-        return DoodleCommand.builder()
+    예시_낙서_1(
+        DoodleCommand.builder()
                             .doodleContentCommand(
                                 DoodleContentCommand.builder()
                                                     .doodleLines(
                                                         List.of(
-                                                            예시_낙서_내용1(),
-                                                            예시_낙서_내용2(),
-                                                            경로_누락()
+                                                            예시_낙서_내용1.getDoodleContentParam(),
+                                                            예시_낙서_내용2.getDoodleContentParam(),
+                                                            경로_누락.getDoodleContentParam()
                                                         )
                                                     )
                                                     .build()
                             )
                             .ownerUserId( UserIds.getRandomUser().toString() )
                             .authorUserId( UserIds.getRandomUser().toString() )
-                            .build();
-    }
-
-    public static DoodleCommand 사용자_일부_누락_1(){
-        return DoodleCommand.builder()
+                            .build()
+    ),
+    사용자_일부_누락_1(
+        DoodleCommand.builder()
                             .doodleContentCommand(
                                 DoodleContentCommand.builder()
                                                     .doodleLines(
                                                         List.of(
-                                                            굵기_누락(),
-                                                            색상_누락()
+                                                            굵기_누락.getDoodleContentParam(),
+                                                            색상_누락.getDoodleContentParam()
                                                         )
                                                     )
                                                     .build()
                             )
                             .ownerUserId( UserIds.getRandomUser().toString() )
                             .authorUserId( null )
-                            .build();
-    }
-
-    public static DoodleCommand 사용자_누락(){
-        return DoodleCommand.builder()
+                            .build()
+    ),
+    사용자_누락(
+       DoodleCommand.builder()
                             .doodleContentCommand(
                                 DoodleContentCommand.builder()
                                                     .doodleLines(
                                                         List.of(
-                                                            예시_낙서_내용1(),
-                                                            예시_낙서_내용2()
+                                                            예시_낙서_내용1.getDoodleContentParam(),
+                                                            예시_낙서_내용2.getDoodleContentParam()
                                                         )
                                                     )
                                                     .build()
                             )
-                            .build();
-    }
-
-    public static DoodleCommand 내용_누락(){
-        return DoodleCommand.builder()
+                            .build()
+    ),
+    내용_누락(
+        DoodleCommand.builder()
                             .ownerUserId( UserIds.getRandomUser().toString() )
                             .authorUserId( UserIds.getRandomUser().toString() )
-                            .build();
+                            .build()
+    );
+
+    private final DoodleCommand doodleCommand;
+
+    DoodleCommandFixture(final DoodleCommand doodleCommand) {
+        this.doodleCommand = doodleCommand;
     }
+
     
 }
