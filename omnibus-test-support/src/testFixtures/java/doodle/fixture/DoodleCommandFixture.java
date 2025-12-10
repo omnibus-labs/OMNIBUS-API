@@ -1,12 +1,13 @@
 package doodle.fixture;
 
+import static doodle.fixture.DoodleContentParamFixture.*;
+
 import java.util.List;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import umonaz.omnibus.doodle.domain.command.DoodleCommand;
 import umonaz.omnibus.doodle.domain.command.DoodleContentCommand;
 import user.ids.UserIds;
-import static doodle.fixture.DoodleContentParamFixture.*;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DoodleCommandFixture {
