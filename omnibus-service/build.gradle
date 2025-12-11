@@ -20,7 +20,4 @@ dependencies {
     implementation project(":omnibus-domain")
     implementation project(":omnibus-api-core")
 
-    //test Fixtures 구조상, 상위 모듈까지 노출됨
-    runtimeonly(project(":omnibus-domain"))
-    testRuntimeOnly(testFixtures(project(":omnibus-domain")))
 }

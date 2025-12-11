@@ -23,8 +23,8 @@ public enum DoodleCommandFixture {
                                                     )
                                                     .build()
                             )
-                            .ownerUserId( UserIds.getRandomUser().toString() )
-                            .authorUserId( UserIds.getRandomUser().toString() )
+                            .ownerUserId( UserIds.getRandomUser().getUserId().toString() )
+                            .authorUserId( UserIds.getRandomUser().getUserId().toString() )
                             .build()
     ),
     사용자_일부_누락_1(
@@ -39,7 +39,7 @@ public enum DoodleCommandFixture {
                                                     )
                                                     .build()
                             )
-                            .ownerUserId( UserIds.getRandomUser().toString() )
+                            .ownerUserId( UserIds.getRandomUser().getUserId().toString() )
                             .authorUserId( null )
                             .build()
     ),
@@ -59,9 +59,9 @@ public enum DoodleCommandFixture {
     ),
     내용_누락(
         DoodleCommand.builder()
-                            .ownerUserId( UserIds.getRandomUser().toString() )
-                            .authorUserId( UserIds.getRandomUser().toString() )
-                            .build()
+                     .ownerUserId( UserIds.getRandomUser().getUserId().toString() )
+                     .authorUserId( UserIds.getRandomUser().getUserId().toString() )
+                     .build()
     );
 
     private final DoodleCommand doodleCommand;
