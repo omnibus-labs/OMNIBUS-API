@@ -2,6 +2,7 @@ package umonaz.omnibus.doodle.usecase;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,26 +36,46 @@ public class RegisterDoodleUseCase implements RegisterDoodleService{
     @Override
     @Transactional
     public Doodles register(DoodleCommand doodleCommand) {
-        List<String> ids = List.of(doodleCommand.authorUserId(),doodleCommand.ownerUserId());
-        List<Users> users = userService.findUsers(ids.stream().map(UUID::fromString).toList());
 
-        Map<String, Users> map = users.stream().collect(
-            Collectors.toMap(user -> user.getId().toString(), user -> user)
-        );
+        //유저 조회
+        Map<String, Users> loadUser = loadUsers( doodleCommand ); 
 
-        if(map.size() != 2){
-            throw new UnsupportedOperationException("예기치 않은 오류가 발생했습니다.");
-        }
+        //유저 검증
+        validateUsers( loadUser );
 
-        Users authorUser = map.get(doodleCommand.authorUserId());
-        Users ownerUser = map.get(doodleCommand.ownerUserId());
+        Users authorUser = loadUser.get(doodleCommand.authorUserId());
+        Users ownerUser = loadUser.get(doodleCommand.ownerUserId());
 
         Doodles doodle = doodleCommand.doodleContentCommand().toEntity();
-        ownerUser.getDoor().setRelationShip(doodle);
+
+        //유저 검증
+        validateUsers( ownerUser );
+
+        //관계 설정
+        ownerUser.getDoor().setRelationShip( doodle );
         doodle.setRelationShip(authorUser);
 
         return doodleSaver.execute(doodle);
     }
 
+    //유저 조회
+    private Map<String, Users> loadUsers(DoodleCommand doodleCommand){
+        List<String> ids = List.of(doodleCommand.authorUserId(),doodleCommand.ownerUserId());
+        List<Users> users = userService.findUsers(ids.stream().map(UUID::fromString).toList());
+
+        return users.stream().collect(
+            Collectors.toMap(user -> user.getId().toString(), user -> user, (existing, replacement) -> existing)
+        );
+    }
+
+    //유저 검증(입력 정보가 올바른지)
+    private void validateUsers(Map<String, Users> loadUser){
+        if(loadUser.size() != 2) throw new UnsupportedOperationException("유저 정보가 올바르지 않습니다.");
+    }
+
+    //유저 검증(문을 만들었는지)
+    private void validateUsers(Users ownerUser){
+        if(Objects.isNull(ownerUser.getDoor())) throw new UnsupportedOperationException("문이 없는 유저는 낙서를 할 수 없습니다.");
+    }
     
 }
