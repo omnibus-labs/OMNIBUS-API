@@ -84,3 +84,10 @@ subprojects {
 
 }
 
+// data-jpa, service 3개 모듈에 공통 설정 적용
+configure([project(":omnibus-data-jpa"), project(":omnibus-service")]) {
+	dependencies {
+		testImplementation(testFixtures(project(":omnibus-test-support")))
+	}
+}
+

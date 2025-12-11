@@ -12,6 +12,10 @@ dependencies {
 
 	//lombok
 	compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
 
+    testFixturesCompileOnly 'org.projectlombok:lombok'
+    testFixturesAnnotationProcessor 'org.projectlombok:lombok'
+    
     api project(':omnibus-domain')
 }

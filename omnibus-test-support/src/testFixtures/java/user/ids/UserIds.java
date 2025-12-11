@@ -2,7 +2,10 @@ package user.ids;
 
 import java.security.SecureRandom;
 import java.util.UUID;
+import java.util.stream.Stream;
+import java.lang.IllegalArgumentException;
 import lombok.Getter;
+import umonaz.omnibus.users.rdb.entity.Users;
 
 @Getter
 public enum UserIds {
@@ -25,6 +28,20 @@ public enum UserIds {
     UserIds(final String userName) {
         this.userId = UUID.randomUUID();
         this.userName = userName;
+    }
+
+    public static UserIds of(final UUID userId){
+        return Stream.of(values())
+                     .filter(userIds -> userIds.getUserId().equals(userId))
+                     .findAny()
+                     .orElseThrow(() -> new IllegalArgumentException("No matching UserIds for userid: ".concat(userId.toString())));
+    }
+
+    public Users toEntity(){
+        return Users.builder()
+                    .id(userId)
+                    .name(userName)
+                    .build();
     }
 
     public static UserIds getRandomUser(){
