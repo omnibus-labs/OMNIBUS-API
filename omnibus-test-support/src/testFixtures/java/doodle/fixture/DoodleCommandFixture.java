@@ -5,7 +5,7 @@ import java.util.List;
 import lombok.Getter;
 import umonaz.omnibus.doodle.domain.command.DoodleCommand;
 import umonaz.omnibus.doodle.domain.command.DoodleContentCommand;
-import user.ids.UserIds;
+import user.fixtures.UserForDoodleFixtures;
 
 @Getter
 public enum DoodleCommandFixture {
@@ -23,45 +23,27 @@ public enum DoodleCommandFixture {
                                                     )
                                                     .build()
                             )
-                            .ownerUserId( UserIds.getRandomUser().getUserId().toString() )
-                            .authorUserId( UserIds.getRandomUser().getUserId().toString() )
+                            .ownerUserId( UserForDoodleFixtures.낙서_대표_소유자.getUser().getId().toString() )
+                            .authorUserId( UserForDoodleFixtures.낙서_대표_작성자.getUser().getId().toString() )
                             .build()
     ),
-    사용자_일부_누락_1(
+    예시_낙서_2(
         DoodleCommand.builder()
                             .doodleContentCommand(
                                 DoodleContentCommand.builder()
                                                     .doodleLines(
                                                         List.of(
+                                                            예시_낙서_내용1.getDoodleContentParam(),
+                                                            예시_낙서_내용2.getDoodleContentParam(),
                                                             굵기_누락.getDoodleContentParam(),
                                                             색상_누락.getDoodleContentParam()
                                                         )
                                                     )
                                                     .build()
                             )
-                            .ownerUserId( UserIds.getRandomUser().getUserId().toString() )
-                            .authorUserId( null )
+                            .ownerUserId( UserForDoodleFixtures.낙서_대표_소유자.getUser().getId().toString() )
+                            .authorUserId( UserForDoodleFixtures.낙서_대표_작성자.getUser().getId().toString() )
                             .build()
-    ),
-    사용자_누락(
-       DoodleCommand.builder()
-                            .doodleContentCommand(
-                                DoodleContentCommand.builder()
-                                                    .doodleLines(
-                                                        List.of(
-                                                            예시_낙서_내용1.getDoodleContentParam(),
-                                                            예시_낙서_내용2.getDoodleContentParam()
-                                                        )
-                                                    )
-                                                    .build()
-                            )
-                            .build()
-    ),
-    내용_누락(
-        DoodleCommand.builder()
-                     .ownerUserId( UserIds.getRandomUser().getUserId().toString() )
-                     .authorUserId( UserIds.getRandomUser().getUserId().toString() )
-                     .build()
     );
 
     private final DoodleCommand doodleCommand;

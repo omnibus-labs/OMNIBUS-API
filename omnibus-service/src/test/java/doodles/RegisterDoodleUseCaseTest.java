@@ -1,6 +1,8 @@
 package doodles;
 
 import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.TestInstance;
@@ -18,8 +20,8 @@ import umonaz.omnibus.doodle.usecase.RegisterDoodleUseCase;
 import umonaz.omnibus.doodles.adapter.DoodleJpaSaver;
 import umonaz.omnibus.doodles.repository.DoodleRepository;
 import umonaz.omnibus.users.UserService;
-import user.ids.UserIds;
-
+import umonaz.omnibus.users.rdb.entity.Users;
+import user.fixtures.UserForDoodleFixtures;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.*;
@@ -51,10 +53,12 @@ public class RegisterDoodleUseCaseTest {
         log.info(":: {}", doodleCommand);
 
         //when
-        when(userService.findUsers(anyList())).thenReturn(
+        when(userService.findUsers(isNull())).thenReturn( Collections.emptyList() );
+        
+        when(userService.findUsers(isNotNull())).thenReturn(
             List.of(
-                UserIds.of(UUID.fromString(doodleCommand.authorUserId())).toEntity(), 
-                UserIds.of(UUID.fromString(doodleCommand.ownerUserId())).toEntity()
+                UserForDoodleFixtures.of(UUID.fromString(doodleCommand.authorUserId())).getUser(), 
+                UserForDoodleFixtures.of(UUID.fromString(doodleCommand.ownerUserId())).getUser()
             )
         );
 
@@ -81,7 +85,7 @@ public class RegisterDoodleUseCaseTest {
         //then
         Doodles registeredDoodle = registerDoodleUseCase.register( doodleCommand );
         
-        
+    
 
         
     }
