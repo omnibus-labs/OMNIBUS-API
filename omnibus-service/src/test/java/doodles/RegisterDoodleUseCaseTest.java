@@ -20,10 +20,7 @@ import umonaz.omnibus.doodle.usecase.RegisterDoodleUseCase;
 import umonaz.omnibus.doodles.adapter.DoodleJpaSaver;
 import umonaz.omnibus.doodles.repository.DoodleRepository;
 import umonaz.omnibus.users.UserService;
-import umonaz.omnibus.users.rdb.entity.Users;
 import user.fixtures.UserForDoodleFixtures;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -83,7 +80,7 @@ public class RegisterDoodleUseCaseTest {
         when(doodleRepository.save(any())).thenReturn( doodles );
 
         //then
-        Doodles registeredDoodle = registerDoodleUseCase.register( doodleCommand );
+        registerDoodleUseCase.register( doodleCommand );
         
     
 
