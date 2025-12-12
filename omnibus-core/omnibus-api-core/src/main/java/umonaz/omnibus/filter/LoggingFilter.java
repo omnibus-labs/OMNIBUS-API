@@ -1,4 +1,4 @@
-package umonaz.omnibus.global.filter;
+package umonaz.omnibus.filter;
 
 import java.io.IOException;
 import java.net.URLDecoder;

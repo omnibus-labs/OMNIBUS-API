@@ -2,13 +2,13 @@ package umonaz.omnibus.interior.swagger;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import umonaz.omnibus.global.annotation.VDUD;
-import umonaz.omnibus.global.response.ApiEntity;
 import umonaz.omnibus.interior.request.InteriorPatchRequest;
 import umonaz.omnibus.interior.request.InteriorRequest;
 import umonaz.omnibus.interior.request.OptionRequest;
 import umonaz.omnibus.interior.response.InteriorResponse;
 import umonaz.omnibus.interior.response.ListInteriorResponse;
+import umonaz.omnibus.response.ApiEntity;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Tag(name = "interior", description = "방 꾸미기 API")
 public interface InteriorControllerSwagger {
@@ -20,8 +20,8 @@ public interface InteriorControllerSwagger {
     public ApiEntity<InteriorResponse> requestCreateInterior(InteriorRequest interiorRequest);
 
     @Operation(description = "PROP 타입인 방 꾸미기 도구 옵션을 생성합니다", summary = "옵션 생성")
-    public ApiEntity<InteriorResponse> requestCreateOptionForInterior(@VDUD String id,  OptionRequest optionRequest);
+    public ApiEntity<InteriorResponse> requestCreateOptionForInterior(@ValidUUID String id,  OptionRequest optionRequest);
 
     @Operation(description = "방 꾸미기 도구를 패치합니다.", summary = "방 꾸미기 도구 패치")
-    public ApiEntity<InteriorResponse> requestPatchInterior( @VDUD String id, InteriorPatchRequest interiorPatchRequest);
+    public ApiEntity<InteriorResponse> requestPatchInterior( @ValidUUID String id, InteriorPatchRequest interiorPatchRequest);
 } 

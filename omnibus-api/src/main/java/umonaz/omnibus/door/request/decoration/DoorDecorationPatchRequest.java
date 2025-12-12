@@ -9,7 +9,7 @@ import umonaz.omnibus.door.rdb.service.command.DoorDecorationPatchCommand;
 import umonaz.omnibus.door.request.decoration.nested.GradientRequest;
 import umonaz.omnibus.door.request.decoration.nested.PositionRequest;
 import umonaz.omnibus.door.request.decoration.nested.VariantRequest;
-import umonaz.omnibus.global.annotation.VDUD;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Builder
 public record DoorDecorationPatchRequest(
@@ -17,7 +17,7 @@ public record DoorDecorationPatchRequest(
 
     Boolean isPaid,
 
-    @VDUD
+    @ValidUUID
     String previewAssetsId,
     
     Integer price,
@@ -33,7 +33,7 @@ public record DoorDecorationPatchRequest(
      Double paintAspectRatio,
      
      //handle
-     @VDUD
+     @ValidUUID
      List<VariantRequest> handleVariants,
 
      PositionRequest handlePosition,
@@ -44,7 +44,7 @@ public record DoorDecorationPatchRequest(
      Map<String, String> uiProperties,
 
      //signs
-     @VDUD
+     @ValidUUID
      String signAssetsId,
 
      Double signWidth,

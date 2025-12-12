@@ -1,5 +1,7 @@
 package umonaz.omnibus.secrets.controller;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.util.List;
 
 import org.springframework.validation.annotation.Validated;
@@ -8,9 +10,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
-import static umonaz.omnibus.global.group.CrudGroup.*;
+
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.global.response.ApiEntity;
+import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.secrets.facade.SecretsFacade;
 import umonaz.omnibus.secrets.request.SecretsRequest;
 import umonaz.omnibus.secrets.response.SecretsResponse;

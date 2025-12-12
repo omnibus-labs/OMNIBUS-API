@@ -1,4 +1,4 @@
-package umonaz.omnibus.global.response;
+package umonaz.omnibus.response;
 
 import org.springframework.http.HttpStatus;
 
@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public final class ErrorDto<T> {
     private final T data;
+    
     @JsonIgnore
     private final HttpStatus httpStatus;
 

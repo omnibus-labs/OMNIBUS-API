@@ -6,7 +6,7 @@ import umonaz.omnibus.users.UserErrorCode;
 public class UserNotValidException extends BusinessException{
 
     public UserNotValidException(final String message) {
-        super(UserErrorCode.NOT_VALID_USER, message);
+        super(UserErrorCode.INVALID_USER, message);
     }
 
 }

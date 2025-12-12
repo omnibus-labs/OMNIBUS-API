@@ -1,11 +1,11 @@
 package umonaz.omnibus.door.request.decoration.nested;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import umonaz.omnibus.door.rdb.service.command.param.VariantParam;
-import umonaz.omnibus.global.annotation.VDUD;
-
-import static umonaz.omnibus.global.group.CrudGroup.*;
+import umonaz.omnibus.validator.ValidUUID;
 
 public record VariantRequest(
     @NotBlank(message = "값이 빈 값입니다.",
@@ -20,7 +20,7 @@ public record VariantRequest(
     })
     String slot,
 
-    @VDUD
+    @ValidUUID
     String imageId
 ) {
 

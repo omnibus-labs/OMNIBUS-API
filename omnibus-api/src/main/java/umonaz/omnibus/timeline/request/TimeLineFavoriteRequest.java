@@ -1,5 +1,7 @@
 package umonaz.omnibus.timeline.request;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.util.LinkedHashSet;
 import java.util.Set;
 
@@ -9,10 +11,8 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import umonaz.omnibus.common.annotation.ExistTimeLines;
-import umonaz.omnibus.global.annotation.VDUD;
 import umonaz.omnibus.timeline.rdb.command.TimeLineFavoriteCommand;
-
-import static umonaz.omnibus.global.group.CrudGroup.*;
+import umonaz.omnibus.validator.ValidUUID;
 
 public record TimeLineFavoriteRequest(
     
@@ -20,7 +20,7 @@ public record TimeLineFavoriteRequest(
     @ExistTimeLines(message = "값이 단일이거나, 즐겨찾기에 없습니다", groups = Update.class, isFavorite = true)
     @NotEmpty(message = "값이 빈 값입니다.", groups = Update.class)
     @NotNull(message = "값이 포함되어야 합니다.", groups = Update.class)
-    @VDUD
+    @ValidUUID
     Set<String> orderedTimeLineIds
 ) {
     

@@ -1,12 +1,18 @@
 rootProject.name = "omnibus"
 
-include ("omnibus-domain","omnibus-data-jpa","omnibus-api-core","omnibus-service", "omnibus-api","omnibus-bootstrap")
+include ("omnibus-domain","omnibus-data-jpa","omnibus-core","omnibus-service", "omnibus-api","omnibus-bootstrap","omnibus-test-support")
 
 include "omnibus-bootstrap:omnibus-api-launcher"
 
 findProject(':omnibus-bootstrap:omnibus-api-launcher')?.name = 'omnibus-api-launcher'
 
-include "omnibus-test-support"
+include "omnibus-core:omnibus-api-core"
+
+findProject(':omnibus-core:omnibus-api-core')?.name = 'omnibus-api-core'
+
+include "omnibus-core:omnibus-common-core"
+
+findProject(':omnibus-core:omnibus-common-core')?.name = 'omnibus-common-core'
 
 buildCache {
     local {

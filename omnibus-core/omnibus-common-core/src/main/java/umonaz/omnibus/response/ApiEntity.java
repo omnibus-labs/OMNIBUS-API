@@ -1,10 +1,10 @@
-package umonaz.omnibus.global.response;
+package umonaz.omnibus.response;
 
 import java.util.Optional;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.global.serializer.OptionalToEmptyListSerializer;
+import umonaz.omnibus.serializer.OptionalToEmptyListSerializer;
 
 @Getter
 @RequiredArgsConstructor

@@ -1,4 +1,4 @@
-package umonaz.omnibus.global.serializer;
+package umonaz.omnibus.serializer;
 
 import java.io.IOException;
 import java.util.Objects;

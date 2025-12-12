@@ -1,5 +1,7 @@
 package umonaz.omnibus.timeline.controller;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.util.List;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -7,15 +9,15 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
-import umonaz.omnibus.global.annotation.VDUD;
-import umonaz.omnibus.global.response.ApiEntity;
+
+import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.timeline.facade.TimeLineFacade;
 import umonaz.omnibus.timeline.request.TimeLineFavoriteRequest;
 import umonaz.omnibus.timeline.request.TimeLineOrderRequest;
 import umonaz.omnibus.timeline.request.TimeLineRequest;
 import umonaz.omnibus.timeline.response.TimeLineResponse;
 import umonaz.omnibus.timeline.swagger.TimeLineControllerSwagger;
-import static umonaz.omnibus.global.group.CrudGroup.*;
+import umonaz.omnibus.validator.ValidUUID;
 import lombok.RequiredArgsConstructor;
 
 
@@ -101,7 +103,7 @@ public class TimeLineController implements TimeLineControllerSwagger{
     
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.PATCH)
-    public ApiEntity<TimeLineResponse> requestPatchTimeLine(@PathVariable(value = "id") @VDUD final String id,@Validated(Patch.class) @RequestBody TimeLineRequest timeLineRequest){
+    public ApiEntity<TimeLineResponse> requestPatchTimeLine(@PathVariable(value = "id") @ValidUUID final String id,@Validated(Patch.class) @RequestBody TimeLineRequest timeLineRequest){
         return ApiEntity.ok(
             TimeLineResponse.of(timeLineFacade.patchTimeLine(id,timeLineRequest.toCommand()))
         );
@@ -109,7 +111,7 @@ public class TimeLineController implements TimeLineControllerSwagger{
 
     @Override
     @RequestMapping(value = "/{id}",method = RequestMethod.DELETE)
-    public ApiEntity<String> requestDeleteTimeLine(@PathVariable(value = "id") @VDUD final String id){
+    public ApiEntity<String> requestDeleteTimeLine(@PathVariable(value = "id") @ValidUUID final String id){
         timeLineFacade.deleteTimeLine(id);
         return ApiEntity.ok("삭제를 완료하였습니다.");
     }
