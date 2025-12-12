@@ -1,12 +1,12 @@
 package umonaz.omnibus.doodles.request;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.util.List;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import umonaz.omnibus.doodle.domain.command.DoodleContentCommand;
-
-import static umonaz.omnibus.global.group.CrudGroup.*;
 
 @Builder
 public record DoodlesRequest(

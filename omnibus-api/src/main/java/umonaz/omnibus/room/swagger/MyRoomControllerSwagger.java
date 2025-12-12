@@ -2,7 +2,7 @@ package umonaz.omnibus.room.swagger;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import umonaz.omnibus.global.response.ApiEntity;
+import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.room.request.RoomRequest;
 import umonaz.omnibus.room.response.RoomResponse;
 

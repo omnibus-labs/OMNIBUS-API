@@ -5,11 +5,11 @@ import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import umonaz.omnibus.door.rdb.service.command.HandleCommand;
-import umonaz.omnibus.global.annotation.VDUD;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Builder
 public record HandleRequest(
-    @VDUD
+    @ValidUUID
     List<VariantRequest> handleVariants,
 
     PositionRequest position,

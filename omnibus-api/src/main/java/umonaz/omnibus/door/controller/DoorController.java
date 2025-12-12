@@ -11,8 +11,9 @@ import umonaz.omnibus.door.rdb.core.constant.DoorSortBy;
 import umonaz.omnibus.door.response.door.DoorResponse;
 import umonaz.omnibus.door.response.door.PageDoorResponse;
 import umonaz.omnibus.door.swagger.DoorControllerSwagger;
-import umonaz.omnibus.global.annotation.VDUD;
-import umonaz.omnibus.global.response.ApiEntity;
+import umonaz.omnibus.response.ApiEntity;
+import umonaz.omnibus.validator.ValidUUID;
+
 import org.springframework.web.bind.annotation.RequestParam;
 
 
@@ -25,13 +26,14 @@ public class DoorController implements DoorControllerSwagger{
 
     @Override
     @RequestMapping(value = "/{id}",method = RequestMethod.GET)
-    public ApiEntity<DoorResponse> requestFindDoor(@PathVariable(value = "id") @VDUD String doorId){
+    public ApiEntity<DoorResponse> requestFindDoor(@PathVariable(value = "id") @ValidUUID String doorId){
+
         return ApiEntity.ok(DoorResponse.of(doorFacade.findDoor(doorId)));
     }
 
     @Override
     @RequestMapping(value = "/by-user/{id}",method = RequestMethod.GET)
-    public ApiEntity<DoorResponse> requestFindDoorForUser(@PathVariable(value = "id") @VDUD String userId){
+    public ApiEntity<DoorResponse> requestFindDoorForUser(@PathVariable(value = "id") @ValidUUID String userId){
         return ApiEntity.ok(DoorResponse.of(doorFacade.findDoorForUser(userId)));
     }
 

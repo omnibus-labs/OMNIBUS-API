@@ -1,12 +1,12 @@
 package umonaz.omnibus.room.request.nested;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.util.Map;
 import lombok.Builder;
 import umonaz.omnibus.common.annotation.ExistInterior;
-import umonaz.omnibus.global.annotation.VDUD;
 import umonaz.omnibus.room.rdb.command.param.CurrentFloorParam;
-
-import static umonaz.omnibus.global.group.CrudGroup.*;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Builder
 public record CurrentFloorRequest(
@@ -18,7 +18,7 @@ public record CurrentFloorRequest(
             Update.class
         }
     )
-    @VDUD
+    @ValidUUID
     String floorId,
 
     Map<String, Object> settings

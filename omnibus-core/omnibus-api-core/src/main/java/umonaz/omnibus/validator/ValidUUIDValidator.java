@@ -1,21 +1,20 @@
-package umonaz.omnibus.global.validator;
+package umonaz.omnibus.validator;
 
 import java.util.Collection;
 import java.util.Map;
 import java.util.UUID;
 import jakarta.validation.ConstraintValidator;
-import umonaz.omnibus.global.annotation.VDUD;
 
-public class VDUDValidator implements ConstraintValidator<VDUD, Object>{
+public class ValidUUIDValidator implements ConstraintValidator<ValidUUID, Object>{
     
-    private VDUD vdud;
+    private ValidUUID ValidUUID;
     
     @Override
     public boolean isValid(Object value, jakarta.validation.ConstraintValidatorContext context) {
         
         context.disableDefaultConstraintViolation();
 
-        context.buildConstraintViolationWithTemplate(vdud.message())
+        context.buildConstraintViolationWithTemplate(ValidUUID.message())
                .addConstraintViolation();
 
         try{
@@ -33,8 +32,8 @@ public class VDUDValidator implements ConstraintValidator<VDUD, Object>{
     }
 
     @Override
-    public void initialize(VDUD constraintAnnotation) {
-        this.vdud = constraintAnnotation;
+    public void initialize(ValidUUID constraintAnnotation) {
+        this.ValidUUID = constraintAnnotation;
     }
 
 }

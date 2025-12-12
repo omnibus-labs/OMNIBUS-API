@@ -1,18 +1,19 @@
 package umonaz.omnibus.room.controller;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.door.controller.MyDoorController;
-import umonaz.omnibus.global.response.ApiEntity;
+import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.room.facade.RoomFacade;
 import umonaz.omnibus.room.request.RoomRequest;
 import umonaz.omnibus.room.response.RoomResponse;
 import umonaz.omnibus.room.swagger.MyRoomControllerSwagger;
 import org.springframework.web.bind.annotation.RequestMethod;
-import static umonaz.omnibus.global.group.CrudGroup.*;
 
 @RestController
 @RequiredArgsConstructor

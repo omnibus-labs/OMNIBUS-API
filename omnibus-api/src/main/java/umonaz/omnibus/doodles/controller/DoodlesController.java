@@ -11,8 +11,8 @@ import umonaz.omnibus.doodles.request.DoodlesRequest;
 import umonaz.omnibus.doodles.response.DoodlesResponse;
 import umonaz.omnibus.doodles.swagger.DoodlesControllerSwagger;
 import umonaz.omnibus.door.controller.MyDoorController;
-import umonaz.omnibus.global.annotation.VDUD;
-import umonaz.omnibus.global.response.ApiEntity;
+import umonaz.omnibus.response.ApiEntity;
+import umonaz.omnibus.validator.ValidUUID;
 
 import org.springframework.web.bind.annotation.RequestMethod;
 
@@ -25,7 +25,7 @@ public class DoodlesController implements DoodlesControllerSwagger{
 
     @Override
     @RequestMapping(value = "/{userId}", method=RequestMethod.POST)
-    public ApiEntity<DoodlesResponse> requestCreateDoodles(@PathVariable(value = "id") @VDUD String id ,@RequestBody DoodlesRequest doodlesRequest) {
+    public ApiEntity<DoodlesResponse> requestCreateDoodles(@PathVariable(value = "id") @ValidUUID String id ,@RequestBody DoodlesRequest doodlesRequest) {
         return ApiEntity.ok(DoodlesResponse.of(doodlesFacade.createDoodle(MyDoorController.TEST_USER_ID, id, doodlesRequest.toCommand())));
     }
     

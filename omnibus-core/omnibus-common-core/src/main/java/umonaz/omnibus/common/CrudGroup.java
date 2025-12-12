@@ -1,4 +1,4 @@
-package umonaz.omnibus.global.group;
+package umonaz.omnibus.common;
 
 public interface CrudGroup {
     public static interface Create {}

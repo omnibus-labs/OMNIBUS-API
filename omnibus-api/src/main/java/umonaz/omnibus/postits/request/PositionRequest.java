@@ -1,10 +1,10 @@
 package umonaz.omnibus.postits.request;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import umonaz.omnibus.postits.rdb.command.param.PositionParam;
-
-import static umonaz.omnibus.global.group.CrudGroup.*;
 
 @Builder
 public record PositionRequest(

@@ -1,12 +1,12 @@
 package umonaz.omnibus.door.request.door.nested;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.util.Map;
 import lombok.Builder;
 import umonaz.omnibus.door.rdb.command.param.CurrentHandleParam;
-
-import umonaz.omnibus.global.annotation.VDUD;
+import umonaz.omnibus.validator.ValidUUID;
 import umonaz.omnibus.common.annotation.ExistDoorDecoration;
-import static umonaz.omnibus.global.group.CrudGroup.*;
 
 @Builder
 public record CurrentHandleRequest(
@@ -18,7 +18,7 @@ public record CurrentHandleRequest(
             Update.class
         }
     )
-    @VDUD
+    @ValidUUID
     String handleId,
 
     Map<String, Object> settings
