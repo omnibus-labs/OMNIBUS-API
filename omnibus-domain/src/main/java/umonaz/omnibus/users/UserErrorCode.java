@@ -1,0 +1,26 @@
+package umonaz.omnibus.users;
+
+import org.springframework.http.HttpStatus;
+
+import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.common.ErrorCode;
+
+@RequiredArgsConstructor(access = lombok.AccessLevel.PACKAGE)
+public enum UserErrorCode implements ErrorCode{
+    
+    NOT_VALID_USER("USER-001", "사용자 검증 중, 오류가 발생했습니다.", HttpStatus.BAD_REQUEST);
+
+    private final String code;
+    private final String message;
+    private final HttpStatus httpStatus;
+
+    @Override
+    public String code() { return code; }
+
+    @Override
+    public String message() { return message; }
+
+    @Override
+    public HttpStatus httpStatus() { return httpStatus; }
+
+}

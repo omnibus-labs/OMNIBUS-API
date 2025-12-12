@@ -73,7 +73,7 @@ public class RegisterDoodleUseCase implements RegisterDoodleService{
         if(loadUser.size() != 2) throw new UnsupportedOperationException("유저 정보가 올바르지 않습니다.");
     }
 
-    //유저 검증(문을 만들었는지)
+    //유저 검증(낙서를 소유하는 유저가 문을 만들었는지)
     private void validateUsers(Users ownerUser){
         if(Objects.isNull(ownerUser.getDoor())) throw new UnsupportedOperationException("문이 없는 유저는 낙서를 할 수 없습니다.");
     }
