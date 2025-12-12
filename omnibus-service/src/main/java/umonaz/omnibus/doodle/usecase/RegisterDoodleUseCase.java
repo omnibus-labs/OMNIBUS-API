@@ -12,7 +12,9 @@ import umonaz.omnibus.doodle.domain.command.DoodleCommand;
 import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.doodle.port.in.RegisterDoodleService;
 import umonaz.omnibus.doodle.port.out.DoodleSaver;
+import umonaz.omnibus.room.exception.RoomNotFoundException;
 import umonaz.omnibus.users.UserService;
+import umonaz.omnibus.users.exception.UserNotValidException;
 import umonaz.omnibus.users.rdb.entity.Users;
 
 @UseCase
@@ -70,12 +72,12 @@ public class RegisterDoodleUseCase implements RegisterDoodleService{
 
     //유저 검증(입력 정보가 올바른지)
     private void validateUsers(Map<String, Users> loadUser){
-        if(loadUser.size() != 2) throw new UnsupportedOperationException("유저 정보가 올바르지 않습니다.");
+        if(loadUser.size() != 2) throw new UserNotValidException("낙서에 기입한 유저 정보가 올바르지 않습니다.");
     }
 
     //유저 검증(낙서를 소유하는 유저가 문을 만들었는지)
     private void validateUsers(Users ownerUser){
-        if(Objects.isNull(ownerUser.getDoor())) throw new UnsupportedOperationException("문이 없는 유저는 낙서를 할 수 없습니다.");
+        if(Objects.isNull(ownerUser.getDoor())) throw new RoomNotFoundException("문을 소유하지 않은 유저는 낙서를 할 수 없습니다.");
     }
     
 }
