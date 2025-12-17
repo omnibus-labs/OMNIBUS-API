@@ -1,9 +1,5 @@
 package umonaz.omnibus.response;
 
-import org.springframework.http.HttpStatus;
-
-import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
@@ -12,10 +8,9 @@ import lombok.RequiredArgsConstructor;
 public final class ErrorDto<T> {
     private final T data;
     
-    @JsonIgnore
-    private final HttpStatus httpStatus;
+    private final String errorCode;
 
-    public static <T> ErrorDto<T> of(final T data ,final HttpStatus httpStatus){
-        return new ErrorDto<T>(data, httpStatus);
+    public static <T> ErrorDto<T> of(final T data ,final String errorCode){
+        return new ErrorDto<T>(data, errorCode);
     }
 }

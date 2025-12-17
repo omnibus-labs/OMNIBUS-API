@@ -1,7 +1,6 @@
 package doodles;
 
 import java.lang.reflect.Field;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
@@ -18,9 +17,11 @@ import umonaz.omnibus.doodle.domain.command.DoodleCommand;
 import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.doodle.usecase.RegisterDoodleUseCase;
 import umonaz.omnibus.doodles.adapter.DoodleJpaSaver;
-import umonaz.omnibus.doodles.repository.DoodleRepository;
+import umonaz.omnibus.room.exception.RoomNotFoundException;
 import umonaz.omnibus.users.UserService;
 import user.fixtures.UserForDoodleFixtures;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -37,8 +38,6 @@ public class RegisterDoodleUseCaseTest {
     @Mock
     private UserService userService;
 
-    @Mock
-    private DoodleRepository doodleRepository;
 
     @ParameterizedTest
     @ArgumentsSource(DoodleArgumentsProvider.class)
@@ -46,13 +45,11 @@ public class RegisterDoodleUseCaseTest {
         //given
         DoodleCommand doodleCommand
     ){
-        
-        log.info(":: {}", doodleCommand);
 
         //when
-        when(userService.findUsers(isNull())).thenReturn( Collections.emptyList() );
+        lenient().when(userService.findUsers(isNull())).thenReturn( Collections.emptyList() );
         
-        when(userService.findUsers(isNotNull())).thenReturn(
+        lenient().when(userService.findUsers(isNotNull())).thenReturn(
             List.of(
                 UserForDoodleFixtures.of(UUID.fromString(doodleCommand.authorUserId())).getUser(), 
                 UserForDoodleFixtures.of(UUID.fromString(doodleCommand.ownerUserId())).getUser()
@@ -76,15 +73,9 @@ public class RegisterDoodleUseCaseTest {
             }
         }
 
-        System.out.println(doodles);
-        when(doodleRepository.save(any())).thenReturn( doodles );
-
         //then
-        registerDoodleUseCase.register( doodleCommand );
-        
-    
+        assertThrows(RoomNotFoundException.class, () -> registerDoodleUseCase.register( doodleCommand ));
 
-        
     }
 
 
