@@ -57,7 +57,7 @@ public class RegisterDoodleUseCase implements RegisterDoodleService{
         ownerUser.getDoor().setRelationShip( doodle );
         doodle.setRelationShip(authorUser);
 
-        return doodleSaver.execute(doodle);
+        return doodleSaver.execute( doodle );
     }
 
     //유저 조회
