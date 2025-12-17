@@ -17,8 +17,7 @@ public class SwaggerConfig {
     OpenAPI openAPI(){
         return new OpenAPI()
             .servers(List.of(
-                new Server().description("개발 서버").url("http://3.37.125.9:8808"),
-                new Server().description("게이트웨이 서버").url("http://3.37.125.9:8808/main/")
+                new Server().description("개발 서버").url("http://3.37.125.9:8808")
                 ))
             .info(info());
     }
