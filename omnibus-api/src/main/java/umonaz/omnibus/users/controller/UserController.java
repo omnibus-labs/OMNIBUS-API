@@ -10,11 +10,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.global.annotation.VDUD;
-import umonaz.omnibus.global.response.ApiEntity;
+import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.users.UserService;
 import umonaz.omnibus.users.response.UserResponse;
 import umonaz.omnibus.users.swagger.UserControllerSwagger;
+import umonaz.omnibus.validator.ValidUUID;
+
 import org.springframework.web.bind.annotation.RequestParam;
 
 
@@ -39,7 +40,7 @@ public class UserController implements UserControllerSwagger{
     @Override
     @RequestMapping(value = "/feed/sequence", method=RequestMethod.GET)
     public ApiEntity<List<UserResponse>> requestFeedUsers(
-        @RequestParam(value = "userId", required = true) @VDUD String userId,
+        @RequestParam(value = "userId", required = true) @ValidUUID String userId,
         @RequestParam(value = "page", required = false, defaultValue = "1")  @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
         @RequestParam(value = "pageSize", required = false, defaultValue = "4")  @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize
     ) {
@@ -51,7 +52,7 @@ public class UserController implements UserControllerSwagger{
     
     @Override
     @RequestMapping(value = "/{userId}", method = RequestMethod.GET)
-    public ApiEntity<UserResponse> requestFindUser(@PathVariable("userId") @VDUD String userId){
+    public ApiEntity<UserResponse> requestFindUser(@PathVariable("userId") @ValidUUID String userId){
         return ApiEntity.ok(UserResponse.of(userService.findUser(userId)));
     }
 

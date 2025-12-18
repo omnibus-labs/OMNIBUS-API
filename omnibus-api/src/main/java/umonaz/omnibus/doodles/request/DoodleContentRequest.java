@@ -1,15 +1,15 @@
 package umonaz.omnibus.doodles.request;
 
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.util.List;
 import java.util.Map;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
-import umonaz.omnibus.doodles.rdb.command.param.DoodleContentParam;
-
-import static umonaz.omnibus.global.group.CrudGroup.*;
+import umonaz.omnibus.doodle.domain.command.param.DoodleContentParam;
 
 @Builder
 public record DoodleContentRequest(

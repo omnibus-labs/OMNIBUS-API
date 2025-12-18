@@ -7,14 +7,14 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.common.CrudGroup.Patch;
 import umonaz.omnibus.door.facade.DoorFacade;
 import umonaz.omnibus.door.rdb.entity.Door;
 import umonaz.omnibus.door.request.door.DoorRequest;
 import umonaz.omnibus.door.response.door.DoorResponse;
 import umonaz.omnibus.door.swagger.MyDoorControllerSwagger;
-import umonaz.omnibus.global.annotation.VDUD;
-import umonaz.omnibus.global.group.CrudGroup.Patch;
-import umonaz.omnibus.global.response.ApiEntity;
+import umonaz.omnibus.response.ApiEntity;
+import umonaz.omnibus.validator.ValidUUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -35,7 +35,7 @@ public class MyDoorController implements MyDoorControllerSwagger {
 
     @Override
     @RequestMapping(value = "/change-user",method = RequestMethod.GET)
-    public ApiEntity<String> requestChangeUser(@RequestParam(value = "userId") @VDUD String userId){
+    public ApiEntity<String> requestChangeUser(@RequestParam(value = "userId") @ValidUUID String userId){
         this.TEST_USER_ID = userId.trim();
         return ApiEntity.ok("변경이 완료되었습니다.");
     }

@@ -5,9 +5,10 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import umonaz.omnibus.postits.rdb.command.PostitsCommand;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.util.List;
 import java.util.Map;
-import static umonaz.omnibus.global.group.CrudGroup.*;
 
 @Builder
 public record PostitsRequest(

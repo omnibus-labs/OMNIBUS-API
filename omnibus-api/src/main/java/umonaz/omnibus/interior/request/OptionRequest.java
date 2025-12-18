@@ -1,13 +1,13 @@
 package umonaz.omnibus.interior.request;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
-import umonaz.omnibus.global.annotation.VDUD;
 import umonaz.omnibus.interior.rdb.command.param.OptionCommand;
-
-import static umonaz.omnibus.global.group.CrudGroup.*;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Builder
 public record OptionRequest(
@@ -24,7 +24,7 @@ public record OptionRequest(
     })
     String name,
 
-    @VDUD
+    @ValidUUID
     @NotBlank(message = "값이 빈 값입니다.",
     groups = {
         Create.class,

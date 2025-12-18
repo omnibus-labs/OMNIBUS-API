@@ -1,5 +1,7 @@
 package umonaz.omnibus.door.request.decoration;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.Min;
@@ -11,9 +13,7 @@ import umonaz.omnibus.door.rdb.service.command.constant.DoorDecorationType;
 import umonaz.omnibus.door.request.decoration.nested.HandleRequest;
 import umonaz.omnibus.door.request.decoration.nested.PaintRequest;
 import umonaz.omnibus.door.request.decoration.nested.SignRequet;
-import umonaz.omnibus.global.annotation.VDUD;
-
-import static umonaz.omnibus.global.group.CrudGroup.*;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Builder
 public record DoorDecorationRequest(
@@ -30,7 +30,7 @@ public record DoorDecorationRequest(
     })
     String name,
 
-    @VDUD
+    @ValidUUID
     @NotBlank(message = "값이 빈 값입니다.",
     groups = {
         Create.class,

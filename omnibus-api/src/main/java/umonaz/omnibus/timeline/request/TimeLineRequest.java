@@ -1,4 +1,6 @@
 package umonaz.omnibus.timeline.request;
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.Set;
@@ -9,10 +11,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import umonaz.omnibus.global.annotation.VDUD;
-import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
 
-import static umonaz.omnibus.global.group.CrudGroup.*;
+import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Builder
 public record TimeLineRequest(
@@ -52,7 +53,7 @@ public record TimeLineRequest(
 
     @JsonProperty("assetIds")
     @JsonDeserialize(as = LinkedHashSet.class)  //순서 보장
-    @VDUD
+    @ValidUUID
     Set<String> assets
 ) {
 

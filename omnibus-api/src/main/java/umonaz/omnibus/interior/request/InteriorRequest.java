@@ -4,14 +4,16 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
-import umonaz.omnibus.global.annotation.VDUD;
 import umonaz.omnibus.interior.rdb.command.InteriorCommand;
 import umonaz.omnibus.interior.rdb.core.constant.InteriorType;
 import umonaz.omnibus.interior.request.nested.FloorRequest;
 import umonaz.omnibus.interior.request.nested.PropRequest;
 import umonaz.omnibus.interior.request.nested.WallRequest;
+import umonaz.omnibus.validator.ValidUUID;
+
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
-import static umonaz.omnibus.global.group.CrudGroup.*;
 
 @Builder
 public record InteriorRequest(
@@ -27,7 +29,7 @@ public record InteriorRequest(
     })
     String name,
 
-    @VDUD
+    @ValidUUID
     @NotBlank(message = "값이 빈 값입니다.",
     groups = {
         Create.class,
