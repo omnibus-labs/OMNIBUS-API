@@ -1,0 +1,12 @@
+jar{
+    enabled = true
+}
+
+bootJar {
+    enabled = true
+    archiveFileName = "omnibus-seed.jar"
+}
+
+dependencies {
+    implementation project(":omnibus-api")
+}
