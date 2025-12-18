@@ -19,6 +19,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -54,6 +55,9 @@ public class Doodles extends BasicTime {
     @JdbcTypeCode(SqlTypes.JSON)
     private List<DoodleContent> doodleContents = new ArrayList<>();
 
+    @Version
+    private Long version;
+    
     public Doodles setRelationShip(final Users authorUser){
         this.authorUser = authorUser;
         return this;
