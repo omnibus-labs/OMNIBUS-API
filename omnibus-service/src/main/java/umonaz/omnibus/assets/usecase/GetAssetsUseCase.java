@@ -13,12 +13,11 @@ import umonaz.omnibus.assets.repository.AssetsRepository;
 @Service
 @RequiredArgsConstructor
 public class GetAssetsUseCase {
-
+    
     private final AssetsRepository assetsRepository;
 
     @Transactional(readOnly = true)
     public List<Assets> execute(){
-
         return assetsRepository.findAll();
     }
     

@@ -2,7 +2,7 @@ package umonaz.omnibus.assets.rdb.command;
 
 import lombok.Builder;
 import umonaz.omnibus.assets.rdb.entity.Assets;
-import umonaz.omnibus.utils.file.UploadFile;
+import umonaz.omnibus.file.UploadFile;
 
 @Builder
 public record AssetsCommmand(

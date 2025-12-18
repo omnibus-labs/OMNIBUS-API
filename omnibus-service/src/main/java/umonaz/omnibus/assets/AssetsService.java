@@ -6,7 +6,7 @@ import java.util.NoSuchElementException;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Service;  
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.assets.rdb.command.AssetsCommmand;
@@ -21,67 +21,21 @@ public class AssetsService {
 
     private final AssetsRepository assetsRepository;
 
-    public List<Assets> findAssets(){
-        return assetsRepository.findAll();
-    }
-    
-    public Assets findAssets(final String id){
-        return assetsRepository.findById(UUID.fromString(id.trim()))
-                               .orElseThrow(()-> new UnsupportedOperationException("등록된 파일이 아닙니다"));
-    }
-
-    public List<Assets> findAssets(final Set<String> assets){
-        return assetsRepository.findByIdIn(
-                assets
-                .stream()
-                .map(UUID::fromString)
-                .collect(Collectors.toList())
-            );
-    }
-
-    public Assets createAssets(final AssetsCommmand assetsCommmand){
-        try {
-            FileManageMent.save(assetsCommmand.file());
-        } catch (IOException e) {
-            throw new UnsupportedOperationException("파일 저장 중 오류가 발생했습니다");
-        }
-        return assetsRepository.save(assetsCommmand.toEntity());
-    }
-
-    public Assets findAssetsByEncryptFileName(final String path){
-        return assetsRepository.findByEncryptFileName(path).get();
-    }
-    
-    public Assets findAssetsByFileName(final String fileName){
-        return assetsRepository.findByFileName(fileName)
-                               .orElseThrow(() -> new UnsupportedOperationException("파일을 찾을 수 없습니다: " + fileName));
-    }
-    
-    /**
-     * 파일명으로 Assets URL을 바로 반환하는 편의 메서드
-     * 
-     * @param fileName 파일명
-     * @return 암호화된 전체 URL
-     */
-    public String getAssetUrl(final String fileName) {
-        return findAssetsByFileName(fileName).getFullUrl();
-    }
-
-    // public StreamingResponseBody streamingAssets(final Assets assets,final String path){
-    //     String uuidFileName = assets.getFileName();
+    // public Assets createAssets(final AssetsCommmand assetsCommmand){
     //     try {
-    //         return FileManageMent.streaming(uuidFileName);
+    //         FileManageMent.save(assetsCommmand.file());
     //     } catch (IOException e) {
-    //         throw new UnsupportedOperationException("파일 스트리밍 중 오류가 발생했습니다");
+    //         throw new UnsupportedOperationException("파일 저장 중 오류가 발생했습니다");
     //     }
+    //     return assetsRepository.save(assetsCommmand.toEntity());
     // }
+    
+    // public byte[] loadAssets(final String path){
+    //     try {
+    //         return FileManageMent.load(assetsRepository.findByEncryptFileName(path).orElseThrow().getFileName());
+    //     } catch ( NoSuchElementException |IOException e) {
+    //         throw new UnsupportedOperationException("파일 로딩 중 오류가 발생했습니다");
+    //     }
 
-    public byte[] loadAssets(final String path){
-        try {
-            return FileManageMent.load(assetsRepository.findByEncryptFileName(path).orElseThrow().getFileName());
-        } catch ( NoSuchElementException |IOException e) {
-            throw new UnsupportedOperationException("파일 로딩 중 오류가 발생했습니다");
-        }
-
-    }
+    // }
 }

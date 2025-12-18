@@ -1,4 +1,4 @@
-package umonaz.omnibus.utils.file;
+package umonaz.omnibus.file;
 
 import java.io.IOException;
 import java.io.InputStream;

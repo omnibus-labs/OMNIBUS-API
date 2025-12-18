@@ -8,5 +8,6 @@ bootJar {
 }
 
 dependencies {
-    implementation project(":omnibus-api")
+    implementation project(":omnibus-api-client:omnibus-s3-client")
+    implementation project(":omnibus-data-jpa")
 }
