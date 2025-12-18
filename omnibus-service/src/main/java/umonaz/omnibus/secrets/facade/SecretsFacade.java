@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.assets.AssetsService;
 import umonaz.omnibus.assets.rdb.entity.Assets;
+import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
 import umonaz.omnibus.secrets.SecretService;
 import umonaz.omnibus.secrets.rdb.command.SecretsCommand;
 import umonaz.omnibus.secrets.rdb.entity.Secrets;
@@ -20,7 +21,7 @@ import umonaz.omnibus.secrets.rdb.entity.Secrets;
 @Transactional
 public class SecretsFacade {
     private final SecretService secretsService;
-    private final AssetsService assetService;
+    private final GetAssetsUseCase assetService;
     
     public Secrets createSecrets(final SecretsCommand secretsRequest){
         Secrets secrets = secretsService.createSecrets(secretsRequest);
@@ -29,7 +30,11 @@ public class SecretsFacade {
 
     private Secrets setRelationShip(final Secrets secrets,final Set<String> assets){
         if(Objects.nonNull(assets) && !assets.isEmpty()){
-            List<Assets> result = assetService.findAssets(assets);
+            List<Assets> result = assetService.execute(
+                assets.stream()
+                      .map(UUID::fromString)
+                      .toList()
+            );
             result.stream().forEach(asset -> asset.setRelationShip(secrets));
         }
 

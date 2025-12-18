@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import org.hibernate.annotations.BatchSize;
 
+import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.secrets.rdb.entity.Secrets;
 import umonaz.omnibus.timeline.rdb.entity.TimeLine;
 import jakarta.persistence.Column;
@@ -32,7 +33,7 @@ import lombok.NoArgsConstructor;
 
 //N+1 방지
 @BatchSize(size = 10)
-public class Assets {
+public class Assets extends BasicTime{
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

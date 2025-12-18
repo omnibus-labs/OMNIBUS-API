@@ -1,0 +1,13 @@
+jar {
+    enabled = false
+}
+
+bootJar {
+    enabled = false
+}
+
+subprojects {
+    dependencies {
+        implementation project(":omnibus-domain")
+    }
+}

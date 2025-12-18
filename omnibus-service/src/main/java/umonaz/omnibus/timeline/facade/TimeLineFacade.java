@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.assets.AssetsService;
 import umonaz.omnibus.assets.rdb.entity.Assets;
+import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
 import umonaz.omnibus.timeline.TimeLineService;
 import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
 import umonaz.omnibus.timeline.rdb.command.TimeLineFavoriteCommand;
@@ -23,7 +24,7 @@ import umonaz.omnibus.timeline.rdb.entity.TimeLine;
 public class TimeLineFacade {
 
     private final TimeLineService timeLineService;
-    private final AssetsService assetService;
+    private final GetAssetsUseCase assetService;
     
     @Transactional
     public TimeLine createTimeLine(final TimeLineCommand timeLineCommand){
@@ -33,7 +34,11 @@ public class TimeLineFacade {
 
     private TimeLine setRelationShip(final TimeLine timeLine,final Set<String> assets){
         if(Objects.nonNull(assets) && !assets.isEmpty()){
-            List<Assets> result = assetService.findAssets(assets);
+            List<Assets> result = assetService.execute(
+                assets.stream()
+                      .map(UUID::fromString)
+                      .toList()
+            );
             result.stream().forEach(asset -> asset.setRelationShip(timeLine));
         }
 

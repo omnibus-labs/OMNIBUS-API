@@ -15,7 +15,7 @@ import umonaz.omnibus.assets.AssetsService;
 import umonaz.omnibus.assets.request.AssetsRequest;
 import umonaz.omnibus.assets.response.AssetsResponse;
 import umonaz.omnibus.assets.swagger.AssetsControllerSwagger;
-import umonaz.omnibus.utils.file.ImageFile;
+import umonaz.omnibus.file.ImageFile;
 
 @RestController
 @RequiredArgsConstructor
