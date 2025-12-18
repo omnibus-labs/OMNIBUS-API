@@ -5,6 +5,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.servlet.NoHandlerFoundException;
 import jakarta.validation.ConstraintViolationException;
 import umonaz.omnibus.common.BusinessException;
 import umonaz.omnibus.response.ApiEntity;
@@ -29,9 +31,23 @@ public class GlobalExceptionHandler {
     }
 
     // Spring의 유효성 검사 프레임워크가 서비스 계층, 엔티티 등에서 직접 Bean Validation API를 호출할 때 발생하는 예외 처리
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<String> handleHandlerMethodNotValidException(HandlerMethodValidationException ex){
+        return ResponseEntity.badRequest()
+                             .body(ExceptionMapper.toString(ex.getAllErrors()));
+    }
+
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<String> handleConstraintViolationException(ConstraintViolationException ex){
         return ResponseEntity.badRequest()
                              .body(ex.getLocalizedMessage());
     }
+
+    // 존재하지 않는 URL로 접근 시 -> NoHandlerFoundException 예외 발생 핸들링
+    @ExceptionHandler(NoHandlerFoundException.class)
+    public ResponseEntity<String> handleNoHandlerFoundException(NoHandlerFoundException ex){
+        return ResponseEntity.status(404)
+                             .body("지원하지 않는 API입니다.");
+    }
+
 }
