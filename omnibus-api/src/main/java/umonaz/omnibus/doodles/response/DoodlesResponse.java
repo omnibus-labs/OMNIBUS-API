@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.doodles.rdb.Doodles;
+import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 
 @Getter
 @Builder

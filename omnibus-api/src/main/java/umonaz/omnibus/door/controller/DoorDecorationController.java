@@ -1,5 +1,7 @@
 package umonaz.omnibus.door.controller;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -15,10 +17,9 @@ import umonaz.omnibus.door.request.decoration.DoorDecorationRequest;
 import umonaz.omnibus.door.response.decoration.ListDoorDecorationResponse;
 import umonaz.omnibus.door.response.decoration.nested.DoorDecorationResponse;
 import umonaz.omnibus.door.swagger.DoorDecorationControllerSwagger;
-import umonaz.omnibus.global.response.ApiEntity;
+import umonaz.omnibus.response.ApiEntity;
 
 import org.springframework.web.bind.annotation.RequestMethod;
-import static umonaz.omnibus.global.group.CrudGroup.*;
 
 
 /**

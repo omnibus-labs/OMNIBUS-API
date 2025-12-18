@@ -1,12 +1,12 @@
 package umonaz.omnibus.doodles.request;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.util.List;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
-import umonaz.omnibus.doodles.rdb.command.DoodleCommand;
-
-import static umonaz.omnibus.global.group.CrudGroup.*;
+import umonaz.omnibus.doodle.domain.command.DoodleContentCommand;
 
 @Builder
 public record DoodlesRequest(
@@ -24,8 +24,8 @@ public record DoodlesRequest(
     List<DoodleContentRequest> doodleLines
 ) {
 
-    public DoodleCommand toCommand() {
-        return DoodleCommand.builder()
+    public DoodleContentCommand toCommand() {
+        return DoodleContentCommand.builder()
                             .doodleLines(
                                 doodleLines.stream()
                                            .map((doodleLine) -> doodleLine.toCommand())

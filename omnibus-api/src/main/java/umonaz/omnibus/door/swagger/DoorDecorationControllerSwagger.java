@@ -9,7 +9,7 @@ import umonaz.omnibus.door.request.decoration.DoorDecorationPatchRequest;
 import umonaz.omnibus.door.request.decoration.DoorDecorationRequest;
 import umonaz.omnibus.door.response.decoration.ListDoorDecorationResponse;
 import umonaz.omnibus.door.response.decoration.nested.DoorDecorationResponse;
-import umonaz.omnibus.global.response.ApiEntity;
+import umonaz.omnibus.response.ApiEntity;
 
 @Tag(name = "door-decoration", description = "문 꾸미기 API")
 public interface DoorDecorationControllerSwagger {

@@ -4,7 +4,7 @@ import java.util.List;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import umonaz.omnibus.global.response.ApiEntity;
+import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.secrets.request.SecretsRequest;
 import umonaz.omnibus.secrets.response.SecretsResponse;
 

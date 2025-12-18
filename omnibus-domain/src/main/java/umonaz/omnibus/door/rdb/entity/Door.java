@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 
 import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.doodles.rdb.Doodles;
+import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.door.rdb.entity.current.CurrentDoorDecoration;
 import umonaz.omnibus.postits.rdb.entity.Postits;
 import umonaz.omnibus.users.rdb.entity.Users;

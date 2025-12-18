@@ -1,13 +1,13 @@
 package umonaz.omnibus.interior.request.nested;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import umonaz.omnibus.interior.rdb.command.param.FloorParam;
 import umonaz.omnibus.interior.rdb.core.constant.FloorType;
-
-import static umonaz.omnibus.global.group.CrudGroup.*;
 
 @Builder
 public record FloorRequest(

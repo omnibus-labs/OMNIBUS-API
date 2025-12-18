@@ -28,6 +28,7 @@ dependencies {
 
     //import omnibus-domain
     implementation project(":omnibus-domain")
+
 }
 
 //Querydsl 설정

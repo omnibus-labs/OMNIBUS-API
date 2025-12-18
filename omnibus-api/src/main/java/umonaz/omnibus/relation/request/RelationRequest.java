@@ -2,13 +2,14 @@ package umonaz.omnibus.relation.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import umonaz.omnibus.global.annotation.VDUD;
 import umonaz.omnibus.relation.rdb.command.RelationCommand;
 import umonaz.omnibus.relation.rdb.core.constant.RelationName;
 import umonaz.omnibus.relation.rdb.core.constant.Status;
+import umonaz.omnibus.validator.ValidUUID;
+
+import static umonaz.omnibus.common.CrudGroup.*;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import static umonaz.omnibus.global.group.CrudGroup.*;
 
 
 public record RelationRequest(
@@ -19,7 +20,7 @@ public record RelationRequest(
     })
     RelationName relationName,
 
-    @VDUD( 
+    @ValidUUID( 
     groups = {
         Create.class,
         Update.class

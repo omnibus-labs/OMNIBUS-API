@@ -5,7 +5,7 @@ import java.util.Map;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.doodles.rdb.core.vo.DoodleContent;
+import umonaz.omnibus.doodle.domain.model.vo.DoodleContent;
 
 @Getter
 @Builder

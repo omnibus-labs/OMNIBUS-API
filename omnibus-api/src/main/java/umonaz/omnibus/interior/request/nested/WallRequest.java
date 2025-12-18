@@ -1,12 +1,12 @@
 package umonaz.omnibus.interior.request.nested;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import umonaz.omnibus.interior.rdb.command.param.WallParam;
-
-import static umonaz.omnibus.global.group.CrudGroup.*;
 
 @Builder
 public record WallRequest(

@@ -1,6 +1,9 @@
 plugins {
-	id 'org.springframework.boot' version '3.5.8'
-	id 'io.spring.dependency-management' version '1.1.7'
+	id 'java'
+	id 'java-library'
+	id 'java-test-fixtures'
+	id 'org.springframework.boot' version '3.5.8' apply false
+	id 'io.spring.dependency-management' version '1.1.7' apply false
 }
 
 allprojects {
@@ -10,6 +13,21 @@ allprojects {
 
 	repositories {
 		mavenCentral()
+	}
+}
+
+project(":omnibus-test-support") {
+	apply plugin: 'java-library'
+	apply plugin: 'java-test-fixtures'
+
+	java {
+		toolchain {
+			languageVersion = JavaLanguageVersion.of(21)
+		}
+	}
+	
+	tasks.test {
+		enabled = false
 	}
 }
 
@@ -42,6 +60,9 @@ subprojects {
     	// Spring Boot 기본 의존성(context, core ...)
     	implementation 'org.springframework.boot:spring-boot-starter'
 
+		// spring boot web
+    	implementation 'org.springframework.boot:spring-boot-starter-web'
+		
 		//lombok
 		compileOnly 'org.projectlombok:lombok'
 		annotationProcessor 'org.projectlombok:lombok'
@@ -58,14 +79,18 @@ subprojects {
 		testImplementation 'org.junit.jupiter:junit-jupiter-api'
 		testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 		testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
-
-	
 	}
-
 
 	tasks.named('test') {
 		useJUnitPlatform()
 	}
 
+}
+
+// data-jpa, service 3개 모듈에 공통 설정 적용
+configure([project(":omnibus-data-jpa"), project(":omnibus-service")]) {
+	dependencies {
+		testImplementation(testFixtures(project(":omnibus-test-support")))
+	}
 }
 

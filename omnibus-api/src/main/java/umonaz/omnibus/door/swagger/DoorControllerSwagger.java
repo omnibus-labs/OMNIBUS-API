@@ -6,17 +6,17 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import umonaz.omnibus.door.rdb.core.constant.DoorSortBy;
 import umonaz.omnibus.door.response.door.DoorResponse;
 import umonaz.omnibus.door.response.door.PageDoorResponse;
-import umonaz.omnibus.global.annotation.VDUD;
-import umonaz.omnibus.global.response.ApiEntity;
+import umonaz.omnibus.response.ApiEntity;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Tag(name = "door", description = "문 API")
 public interface DoorControllerSwagger {
 
     @Operation(description = "문을 조회합니다.", summary = "ID로 문 조회")
-    public ApiEntity<DoorResponse> requestFindDoor(@VDUD  String doorId);
+    public ApiEntity<DoorResponse> requestFindDoor(@ValidUUID  String doorId);
 
     @Operation(description = "문을 조회합니다.", summary = "유저 ID로 문 조회")
-    public ApiEntity<DoorResponse> requestFindDoorForUser(@VDUD String userId);
+    public ApiEntity<DoorResponse> requestFindDoorForUser(@ValidUUID String userId);
 
     @Operation(description = "모든 문을 페이징 조회합니다.", summary = "문 페이징 조회")
     public ApiEntity<PageDoorResponse> requestFindDoors(  

@@ -3,7 +3,7 @@ package umonaz.omnibus.timeline.swagger;
 import java.util.List;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import umonaz.omnibus.global.response.ApiEntity;
+import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.timeline.request.TimeLineFavoriteRequest;
 import umonaz.omnibus.timeline.request.TimeLineOrderRequest;
 import umonaz.omnibus.timeline.request.TimeLineRequest;

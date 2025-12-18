@@ -1,0 +1,14 @@
+jar {
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+    
+    // tika
+	implementation 'org.apache.tika:tika-core:3.2.2'
+    
+}

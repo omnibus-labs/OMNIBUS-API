@@ -1,13 +1,12 @@
 package umonaz.omnibus.door.request.door.nested;
 
+import static umonaz.omnibus.common.CrudGroup.*;
+
 import java.util.Map;
 import lombok.Builder;
-
-import umonaz.omnibus.global.annotation.VDUD;
 import umonaz.omnibus.common.annotation.ExistDoorDecoration;
 import umonaz.omnibus.door.rdb.command.param.CurrentSignParam;
-
-import static umonaz.omnibus.global.group.CrudGroup.*;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Builder
 public record CurrentSignRequest(
@@ -19,7 +18,7 @@ public record CurrentSignRequest(
             Update.class
         }
     )
-    @VDUD
+    @ValidUUID
     String signId,
 
     Map<String, Object> settings
