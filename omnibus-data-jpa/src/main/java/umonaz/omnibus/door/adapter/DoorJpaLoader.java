@@ -1,22 +1,21 @@
-package umonaz.omnibus.door.query;
+package umonaz.omnibus.door.adapter;
 
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Repository;
+import com.querydsl.core.types.Order;
 import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.common.annotation.Loader;
 import umonaz.omnibus.door.rdb.core.constant.DoorSortBy;
 import umonaz.omnibus.door.rdb.entity.Door;
-
-import com.querydsl.core.types.Order;
+import umonaz.omnibus.door.rdb.port.out.DoorLoader;
 
 import static umonaz.omnibus.door.rdb.entity.QDoor.*;
 import static umonaz.omnibus.door.rdb.entity.current.QCurrentDoorDecoration.*;
@@ -26,14 +25,15 @@ import static umonaz.omnibus.door.rdb.entity.decoration.QPaint.*;
 import static umonaz.omnibus.users.rdb.entity.QUsers.*;
 import static umonaz.omnibus.assets.projection.QAssetsAlias.*;
 
-@Repository
+
+@Loader
 @RequiredArgsConstructor
-public class DoorRepositoryImpl implements DoorRepositoryQueryDsl{
+public class DoorJpaLoader implements DoorLoader {
 
     private final JPAQueryFactory jpaQueryFactory;
 
     @Override
-    public Page<Door> findPagingAll(Pageable pageable, DoorSortBy doorSortBy) {
+    public Page<Door> loadWithPageAndSort(Pageable pageable, DoorSortBy doorSortBy) {
         List<UUID> doorIds = getDoorIds(pageable);
 
         JPAQuery<Door> query = getDefaultQuery(doorIds);
