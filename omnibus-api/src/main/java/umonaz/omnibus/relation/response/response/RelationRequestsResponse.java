@@ -8,7 +8,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.common.response.Pagination;
-import umonaz.omnibus.relation.projection.relation.RelationRequestReponse;
+import umonaz.omnibus.relation.rdb.projection.relation.RelationRequestReponse;
 
 @Getter
 @RequiredArgsConstructor

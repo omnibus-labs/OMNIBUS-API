@@ -12,7 +12,6 @@ import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.assets.rdb.command.AssetsCommmand;
 import umonaz.omnibus.assets.rdb.entity.Assets;
 import umonaz.omnibus.assets.repository.AssetsRepository;
-import umonaz.omnibus.utils.FileManageMent;
 
 @Service
 @RequiredArgsConstructor
