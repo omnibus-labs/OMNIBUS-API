@@ -3,10 +3,11 @@ package umonaz.omnibus.seed.config;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 
+import umonaz.omnibus.client.config.AmazonS3Config;
 import umonaz.omnibus.common.config.DataSourceConfig;
 
 @Configuration
-@Import(DataSourceConfig.class)
+@Import(value = {DataSourceConfig.class, AmazonS3Config.class})
 public class SeedConfig {
 
 }

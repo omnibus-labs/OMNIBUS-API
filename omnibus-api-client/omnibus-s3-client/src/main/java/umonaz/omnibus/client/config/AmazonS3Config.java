@@ -5,8 +5,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.Primary;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.regions.Region;
@@ -17,7 +17,7 @@ import umonaz.omnibus.client.common.AmazonS3Properties;
 @Configuration
 @EnableConfigurationProperties(AmazonS3Properties.class)
 @RequiredArgsConstructor
-@Primary
+@Slf4j
 public class AmazonS3Config {
 
     private final AmazonS3Properties amazonS3Properties;
@@ -25,6 +25,9 @@ public class AmazonS3Config {
     @Bean
     @ConditionalOnMissingBean(S3AsyncClient.class)
     S3AsyncClient s3AsyncClient(){
+
+        log.info("amazonS3Properties: " + amazonS3Properties);
+
         //AwsBasicCredentials를 통해 자격 증명 생성
         AwsBasicCredentials awsBasicCredentials = AwsBasicCredentials.create(amazonS3Properties.accessKey(), amazonS3Properties.secretKey());
 
