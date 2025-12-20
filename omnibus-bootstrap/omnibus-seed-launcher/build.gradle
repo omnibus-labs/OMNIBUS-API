@@ -10,7 +10,8 @@ bootJar {
 dependencies {
 
     implementation "me.tongfei:progressbar:0.10.0"
-
+    implementation 'software.amazon.awssdk:s3:2.31.77'
+    
     implementation project(":omnibus-api-client:omnibus-s3-client")
     implementation project(":omnibus-data-jpa")
 }
