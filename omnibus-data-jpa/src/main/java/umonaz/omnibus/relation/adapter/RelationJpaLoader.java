@@ -1,17 +1,21 @@
-package umonaz.omnibus.relation.query;
+package umonaz.omnibus.relation.adapter;
 
 import java.util.List;
 import java.util.UUID;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Repository;
+
 import com.querydsl.core.group.GroupBy;
 import com.querydsl.jpa.impl.JPAQueryFactory;
+
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.relation.projection.relation.RelationDetailReponse;
-import umonaz.omnibus.relation.projection.relation.RelationRequestReponse;
+import umonaz.omnibus.common.annotation.Loader;
 import umonaz.omnibus.relation.rdb.core.constant.Status;
+import umonaz.omnibus.relation.rdb.port.out.RelationLoader;
+import umonaz.omnibus.relation.rdb.projection.relation.RelationDetailReponse;
+import umonaz.omnibus.relation.rdb.projection.relation.RelationRequestReponse;
 import static umonaz.omnibus.door.rdb.entity.decoration.QHandle.*;
 import static umonaz.omnibus.door.rdb.entity.decoration.QPaint.*;
 import static umonaz.omnibus.door.rdb.entity.decoration.QSign.*;
@@ -23,15 +27,14 @@ import static umonaz.omnibus.door.rdb.entity.QDoor.*;
 import static umonaz.omnibus.door.rdb.entity.current.QCurrentDoorDecoration.*;
 import static umonaz.omnibus.door.rdb.entity.current.QCurrentSign.*;
 import static umonaz.omnibus.relation.rdb.entity.QRelation.*;
-
-@Repository
+@Loader
 @RequiredArgsConstructor
-public class RelationRepositoryImpl implements RelationRepositoryQueryDsl{
-    
+public class RelationJpaLoader implements RelationLoader{
+
     private final JPAQueryFactory jpaQueryFactory;
 
     @Override
-    public Page<RelationRequestReponse> findAllByUserId(Pageable pageable,UUID userId) {
+    public Page<RelationRequestReponse> loadByUserId(Pageable pageable, UUID userId) {
         return new PageImpl<>(
             jpaQueryFactory.selectFrom(relation)
                            .leftJoin(relation.relationUser, qRelationUser)
@@ -48,7 +51,7 @@ public class RelationRepositoryImpl implements RelationRepositoryQueryDsl{
     }
 
     @Override
-    public Page<RelationDetailReponse> findAllConCluded(Pageable pageable,final UUID userId) {
+    public Page<RelationDetailReponse> loadByUserIdWithDetails(Pageable pageable, UUID userId) {
         return new PageImpl<>(
            jpaQueryFactory.selectFrom(relation)
                           .leftJoin(relation.user, users)
