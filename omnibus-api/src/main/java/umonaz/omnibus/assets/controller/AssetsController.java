@@ -1,5 +1,6 @@
 package umonaz.omnibus.assets.controller;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.http.MediaType;
@@ -28,24 +29,25 @@ public class AssetsController implements AssetsControllerSwagger{
     @RequestMapping(method = RequestMethod.GET)
     public ResponseEntity<List<AssetsResponse>> findImages(){
         return ResponseEntity.ok().body(
-              assetService.findAssets()
-                            .stream()
-                            .map(AssetsResponse::of)
-                            .collect(Collectors.toList())
+            //   assetService.findAssets()
+            //                 .stream()
+            //                 .map(AssetsResponse::of)
+            //                 .collect(Collectors.toList())
+            Collections.emptyList()
         );
     }
 
     @Override
     @RequestMapping(value = "/{path}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_GIF_VALUE})
     public ResponseEntity<byte[]> requestLoadImage(@PathVariable(value = "path") final String path){
-        return ResponseEntity.ok(assetService.loadAssets(path));
+        return ResponseEntity.ok( null );
     }
 
     @Override
     @RequestMapping(value = "/upload", method = RequestMethod.POST, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<AssetsResponse> requestUploadFile(@RequestPart("file") MultipartFile file){
         return ResponseEntity.ok().body(
-            AssetsResponse.of(assetService.createAssets(AssetsRequest.of(ImageFile.of(file)).toCommmand()))
+            AssetsResponse.of( null)
         );
     }
 
