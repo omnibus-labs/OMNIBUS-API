@@ -1,4 +1,4 @@
-package umonaz.omnibus.seed.annotation;
+package umonaz.omnibus.seed.common.annotation;
 
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
