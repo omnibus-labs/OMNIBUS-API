@@ -29,20 +29,14 @@ public class EnsureBucketService {
                                                                                              .build();
 
     public boolean execute() {
-        try{
-            ProgressBarProvider progressBarProvider = ProgressBarProvider.of( "운영 버킷 확인 및 생성", BUCKET_ENSURE_PROGRESS_BAR_STYLE );
-            progressBarProvider.execute( RequiredBucketName.values() , requiredBucketName -> {
-                 //버킷 존재 유무 확인
-                 if( checkBucketService.validateExistenceBucket( requiredBucketName ) ) {
-                     //버킷이 존재하지 않는다면, properties 정보에 근거해서 버킷 생성
-                     registerBucketService.createBucket( requiredBucketName );
-                 }
-            });
-            return true;
-        }
-        catch(Exception e){
-            e.printStackTrace();
-            return false;
-        }
+        ProgressBarProvider progressBarProvider = ProgressBarProvider.of( "운영 버킷 확인 및 생성", BUCKET_ENSURE_PROGRESS_BAR_STYLE );
+        progressBarProvider.execute( RequiredBucketName.values() , requiredBucketName -> {
+             //버킷 존재 유무 확인
+             if( !checkBucketService.validateExistenceBucket( requiredBucketName ) ) {
+                 //버킷이 존재하지 않는다면, properties 정보에 근거해서 버킷 생성
+                 registerBucketService.createBucket( requiredBucketName );
+             }
+        });
+        return true;
     }
 }

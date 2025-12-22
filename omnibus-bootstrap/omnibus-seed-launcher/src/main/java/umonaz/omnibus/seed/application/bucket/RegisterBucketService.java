@@ -19,11 +19,12 @@ public class RegisterBucketService {
             CreateBucketRequest createBucketRequest = CreateBucketRequest.builder()
                                                                          .bucket( bucketName.getBucketName() )
                                                                          .build();
-            s3AsyncClient.createBucket(createBucketRequest);
+            s3AsyncClient.createBucket(createBucketRequest).join();
+            
         }
         catch(Exception e){
             log.error("버킷 생성 중 오류가 발생했습니다. Error Message: {}", e.getMessage());
-            e.printStackTrace();
+            throw new IllegalArgumentException("버킷 생성 중 오류가 발생했습니다.");
         }
     }
 }
