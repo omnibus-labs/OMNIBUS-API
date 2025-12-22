@@ -7,6 +7,7 @@ public record AmazonS3Properties(
     String accessKey,
     String secretKey,
     String endpoint,
-    String bucket
+    String bucket,
+    Boolean local
 ) {
 } 
