@@ -4,7 +4,7 @@ package umonaz.omnibus.seed.application.bucket;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import me.tongfei.progressbar.ProgressBarStyle;
-import umonaz.omnibus.seed.application.bucket.constant.RequiredBucketName;
+import umonaz.omnibus.seed.common.constant.RequiredBucketName;
 import umonaz.omnibus.seed.util.ProgressBarProvider;
 
 /**

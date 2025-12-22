@@ -1,4 +1,4 @@
-package umonaz.omnibus.seed.config;
+package umonaz.omnibus.seed.common.config;
 
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;

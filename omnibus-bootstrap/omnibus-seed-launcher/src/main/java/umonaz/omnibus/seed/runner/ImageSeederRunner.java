@@ -4,8 +4,8 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import umonaz.omnibus.seed.annotation.Runner;
 import umonaz.omnibus.seed.application.bucket.EnsureBucketService;
+import umonaz.omnibus.seed.common.annotation.Runner;
 
 @Runner
 @RequiredArgsConstructor
