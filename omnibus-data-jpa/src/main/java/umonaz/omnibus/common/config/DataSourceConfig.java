@@ -3,6 +3,8 @@ package umonaz.omnibus.common.config;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.SQLException;
+import java.util.Map;
+
 import javax.sql.DataSource;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -44,6 +46,10 @@ public class DataSourceConfig {
         em.setBeanName("omnibus-api-local-EntityMangerFactory");
         em.setPackagesToScan("umonaz.omnibus");
         em.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
+
+        em.setJpaPropertyMap(Map.of(
+            "hibernate.hbm2ddl.auto", "update"
+        ));
 
         if(log.isInfoEnabled()){
             log.info("[DB 연결 설정이 되어있지 않습니다. 로컬로 진행합니다]");

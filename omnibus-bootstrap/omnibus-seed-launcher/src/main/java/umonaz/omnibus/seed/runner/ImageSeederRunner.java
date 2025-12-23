@@ -1,10 +1,17 @@
 package umonaz.omnibus.seed.runner;
 
+import java.util.List;
+import java.util.Map;
+
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import umonaz.omnibus.seed.application.bucket.EnsureBucketService;
+import umonaz.omnibus.seed.application.bucket.BucketProvisioner;
+import umonaz.omnibus.seed.application.folder.FolderCheckService;
+import umonaz.omnibus.seed.application.folder.FolderCheckService.FileDescriptor;
+import umonaz.omnibus.seed.application.upload.AssetProvisioner;
+import umonaz.omnibus.seed.application.upload.ResourceUploadService;
 import umonaz.omnibus.seed.common.annotation.Runner;
 
 @Runner
@@ -12,21 +19,28 @@ import umonaz.omnibus.seed.common.annotation.Runner;
 @Slf4j
 public class ImageSeederRunner implements ApplicationRunner{
 
-    private final EnsureBucketService ensureBucketService;
+    private final BucketProvisioner ensureBucketInitializer;
+
+    private final FolderCheckService folderCheckService;
+
+    private final ResourceUploadService resourceUploadService;
+
+    private final AssetProvisioner assetProvisioner;
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
         
-        if( ensureBucketService.execute() ){
-            if( log.isInfoEnabled() ){
-                log.info("운영에 필요한 버킷이 정상적으로 존재합니다.");
-            }
-        }
-        else{
-            log.error("운영에 필요한 버킷 확인 및 생성에 실패했습니다.");
-            return;
-        }
+        //운영에 반드시 필요한 버킷이 존재하는지 확인하고, 존재하지 않는다면 생성
+        ensureBucketInitializer.execute();
 
+        //리소스 생성에 필요한 서버 자원(폴더)이 존재하는지 확인하고, 존재하지 않는다면 예외 발생
+        Map<String, List<FileDescriptor>> results = folderCheckService.execute();
+
+        //서버 자원(폴더)을 버킷에 업로드
+        resourceUploadService.execute( results );
+
+        //데이터베이스에 자원(Asset) 반영
+        assetProvisioner.execute( results.values() );
     }
     
 }

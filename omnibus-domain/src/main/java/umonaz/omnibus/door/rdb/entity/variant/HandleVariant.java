@@ -2,7 +2,7 @@ package umonaz.omnibus.door.rdb.entity.variant;
 
 import java.util.UUID;
 
-import umonaz.omnibus.assets.rdb.entity.Assets;
+import umonaz.omnibus.asset.rdb.entity.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.rdb.entity.decoration.Handle;
 import jakarta.persistence.Column;
@@ -44,13 +44,13 @@ public class HandleVariant extends BasicTime{
     @MapsId(value = "imageId")
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "image_id", referencedColumnName = "assets_id", nullable= false)
-    private Assets image;
+    private Asset image;
 
     @Column(name = "slot", nullable = false)
     @Setter(AccessLevel.PUBLIC)
     private String slot;
     
-    public HandleVariant assignImage(final Assets image){
+    public HandleVariant assignImage(final Asset image){
         this.image = image;
         return this;
     }

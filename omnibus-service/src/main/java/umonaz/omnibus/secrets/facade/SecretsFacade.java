@@ -9,8 +9,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.asset.rdb.entity.Asset;
 import umonaz.omnibus.assets.AssetsService;
-import umonaz.omnibus.assets.rdb.entity.Assets;
 import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
 import umonaz.omnibus.secrets.SecretService;
 import umonaz.omnibus.secrets.rdb.command.SecretsCommand;
@@ -30,7 +30,7 @@ public class SecretsFacade {
 
     private Secrets setRelationShip(final Secrets secrets,final Set<String> assets){
         if(Objects.nonNull(assets) && !assets.isEmpty()){
-            List<Assets> result = assetService.execute(
+            List<Asset> result = assetService.execute(
                 assets.stream()
                       .map(UUID::fromString)
                       .toList()

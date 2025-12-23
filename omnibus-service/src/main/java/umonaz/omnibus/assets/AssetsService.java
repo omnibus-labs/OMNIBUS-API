@@ -9,8 +9,8 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;  
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.assets.rdb.command.AssetsCommmand;
-import umonaz.omnibus.assets.rdb.entity.Assets;
+import umonaz.omnibus.asset.rdb.command.AssetsCommmand;
+import umonaz.omnibus.asset.rdb.entity.Asset;
 import umonaz.omnibus.assets.repository.AssetsRepository;
 
 @Service

@@ -1,8 +1,6 @@
 package umonaz.omnibus.basic.rdb;
 
 import java.sql.Timestamp;
-import org.hibernate.annotations.SQLDelete;
-import org.hibernate.annotations.SQLRestriction;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
@@ -21,12 +19,12 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @SuperBuilder(toBuilder = true)
-@SQLDelete(sql = 
-        "update omnibus.user_room_items "+
-        "set delete_at = CURRENT_TIMESTAMP "+
-        "where id = ?"
-)
-@SQLRestriction(value = "delete_at is null")
+// @SQLDelete(sql = 
+//         "update omnibus.user_room_items "+
+//         "set delete_at = CURRENT_TIMESTAMP "+
+//         "where id = ?"
+// )
+// @SQLRestriction(value = "delete_at is null")
 public abstract class BasicTime {
 
     @CreatedDate

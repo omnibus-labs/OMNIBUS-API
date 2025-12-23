@@ -26,6 +26,6 @@ public final class RelationCurrentSignResponse extends RelationCurrentDecoration
     }
 
     public static ConstructorExpression<RelationCurrentSignResponse> of(final QCurrentSign qCurrentSign){
-        return new QRelationCurrentSignResponse(qCurrentSign.sign.id, qCurrentSign.sign.image.fullUrl, qCurrentSign.sign.width, PositionResponse.of(qCurrentSign.sign.position), qCurrentSign.sign.aspectRatio);
+        return new QRelationCurrentSignResponse(qCurrentSign.sign.id, qCurrentSign.sign.image.fullURI, qCurrentSign.sign.width, PositionResponse.of(qCurrentSign.sign.position), qCurrentSign.sign.aspectRatio);
     }
 }

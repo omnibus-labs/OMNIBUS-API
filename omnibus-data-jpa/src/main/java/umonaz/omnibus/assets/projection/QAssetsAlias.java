@@ -1,10 +1,10 @@
 package umonaz.omnibus.assets.projection;
-import umonaz.omnibus.assets.rdb.entity.QAssets;
+import umonaz.omnibus.asset.rdb.entity.QAsset;
 
 public class QAssetsAlias {
-    public static QAssets qPaintImage = new QAssets("paintImage");
-    public static QAssets qHandleImage = new QAssets("haintImage");
-    public static QAssets qSignImage = new QAssets("saintImage");
-    public static QAssets qSignAsset = new QAssets("signAsset");
-    public static QAssets qUserImage = new QAssets("userImage");
+    public static QAsset qPaintImage = new QAsset("paintImage");
+    public static QAsset qHandleImage = new QAsset("haintImage");
+    public static QAsset qSignImage = new QAsset("saintImage");
+    public static QAsset qSignAsset = new QAsset("signAsset");
+    public static QAsset qUserImage = new QAsset("userImage");
 }

@@ -25,6 +25,6 @@ public final class RelationCurrentHandleResponse extends RelationCurrentDecorati
     }
 
     public static ConstructorExpression<RelationCurrentHandleResponse> of(QHandle qhandle){
-        return new QRelationCurrentHandleResponse(qhandle.id, qhandle.image.fullUrl, PositionResponse.of(qhandle.position), qhandle.size);
+        return new QRelationCurrentHandleResponse(qhandle.id, qhandle.image.fullURI, PositionResponse.of(qhandle.position), qhandle.size);
     }
 }

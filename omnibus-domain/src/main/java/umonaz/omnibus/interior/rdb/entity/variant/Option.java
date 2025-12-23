@@ -7,7 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import umonaz.omnibus.assets.rdb.entity.Assets;
+import umonaz.omnibus.asset.rdb.entity.Asset;
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -36,7 +36,7 @@ public class Option {
     @MapsId(value = "imageId")
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "option_image", referencedColumnName = "assets_id", nullable = false)
-    private Assets image;
+    private Asset image;
 
     @Column(name = "option_name")
     private String name;
@@ -47,7 +47,7 @@ public class Option {
     @Column(name = "option_price")
     private Integer price;
 
-    public void setOptionId(InteriorVariant variant, Assets image){
+    public void setOptionId(InteriorVariant variant, Asset image){
         this.variant = variant;
         this.image = image;
         this.optionId = OptionId.of(image.getId(), variant.getId());

@@ -24,6 +24,23 @@ public final class ProgressBarProvider {
                                   .build();
     }
 
+
+    public final void execute( Object obj, Runnable runner ){
+        try( ProgressBar pb = ProgressBar.builder()
+                                    .setTaskName( taskName )
+                                    .setInitialMax( 1 )
+                                    .setStyle( progressBarStyle )
+                                    .build() ){
+            
+            runner.run();
+            pb.step();
+        }
+        catch( Exception e ){
+            e.printStackTrace();
+            assert 1 == -1: "Progress Bar 실행 중 오류가 발생했습니다.";
+        }                    
+    }
+
     public final <T> void execute(T[] objs, Consumer<T> consumer){
 
         final Integer length = objs.length;

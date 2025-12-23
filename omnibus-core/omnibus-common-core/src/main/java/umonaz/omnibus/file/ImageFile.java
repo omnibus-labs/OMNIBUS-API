@@ -2,74 +2,64 @@ package umonaz.omnibus.file;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.file.Path;
 import java.util.UUID;
-
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import org.springframework.core.io.Resource;
+import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
 
 import umonaz.omnibus.utils.Sha256Generator;
 
 public class ImageFile implements UploadFile{
 
-    private final MultipartFile file;
+    private final Resource resource;
     private final String uuidFileName;
     private final String encryptFileName;
 
-    public ImageFile(final MultipartFile file){
-        this.file = file;
-        this.uuidFileName = UUID.randomUUID().toString().concat(file.getOriginalFilename());
+    public ImageFile(final Resource resource){
+        this.resource = resource;
+        this.uuidFileName = UUID.randomUUID().toString().concat(resource.getFilename());
         this.encryptFileName = Sha256Generator.execute(uuidFileName);
     }
 
-    public static ImageFile of(final MultipartFile file){
-        return new ImageFile(file);
+    public static ImageFile of(final Resource resource){
+        return new ImageFile(resource);
     }
 
     @Override
     public String originalFilename() {
-        return file.getOriginalFilename();
+        return resource.getFilename();
     }
 
     @Override
     public String contentType() {
-        return file.getContentType();
+        return MediaTypeFactory.getMediaType(resource)
+                        .map(mediaType -> mediaType.toString())
+                        .orElse( MediaType.APPLICATION_OCTET_STREAM_VALUE );
     }
 
     @Override
     public long getSize() {
-        return file.getSize();
+        try {
+            return resource.contentLength();
+        } catch (IOException e) {
+            e.printStackTrace();
+            throw new IllegalStateException("Cannot determine file size");
+        }
     }
 
     @Override
     public InputStream getInputStream() throws IOException {
-        return file.getInputStream();
-    }
-
-    @Override
-    public void transferTo(Path dest) throws IOException, IllegalStateException {
-        file.transferTo(dest);
+        return resource.getInputStream();
     }
 
     @Override
     public String uuidFileName() {
         return uuidFileName;
     }
-    
-
-    @Override
-    public String basicUrl() {
-        return ServletUriComponentsBuilder.fromCurrentRequestUri()
-                                          .replacePath(null)
-                                          .build()
-                                          .toUriString();
-    }
 
     @Override
     public String encryptFileName() {
         return encryptFileName;
     }
-
-    
 
 }

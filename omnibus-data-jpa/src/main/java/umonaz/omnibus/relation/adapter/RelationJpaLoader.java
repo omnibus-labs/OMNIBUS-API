@@ -22,11 +22,12 @@ import static umonaz.omnibus.door.rdb.entity.decoration.QSign.*;
 import static umonaz.omnibus.users.rdb.entity.QUsers.*;
 import static umonaz.omnibus.assets.projection.QAssetsAlias.*;
 import static umonaz.omnibus.users.projection.QUsersAlias.*;
-import static umonaz.omnibus.assets.rdb.entity.QAssets.*;
+import static umonaz.omnibus.asset.rdb.entity.QAsset.*;
 import static umonaz.omnibus.door.rdb.entity.QDoor.*;
 import static umonaz.omnibus.door.rdb.entity.current.QCurrentDoorDecoration.*;
 import static umonaz.omnibus.door.rdb.entity.current.QCurrentSign.*;
 import static umonaz.omnibus.relation.rdb.entity.QRelation.*;
+
 @Loader
 @RequiredArgsConstructor
 public class RelationJpaLoader implements RelationLoader{
@@ -39,7 +40,7 @@ public class RelationJpaLoader implements RelationLoader{
             jpaQueryFactory.selectFrom(relation)
                            .leftJoin(relation.relationUser, qRelationUser)
                            .leftJoin(relation.user, qUser)
-                           .leftJoin(qUser.image, assets)
+                           .leftJoin(qUser.image, asset)
                            .where(relation.id.in(getRelationIds(pageable, userId)))
                            .transform(GroupBy.groupBy(relation.id).list(RelationRequestReponse.of(relation))) ,
             pageable,
