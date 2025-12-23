@@ -29,6 +29,6 @@ public final class RequesterResponse {
             qUsers.id,
             qUsers.name,
             qUsers.userCode,
-            qUsers.image.fullUrl);
+            qUsers.image.fullURI);
     }
 }

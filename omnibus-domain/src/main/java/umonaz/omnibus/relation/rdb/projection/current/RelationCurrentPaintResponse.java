@@ -21,6 +21,6 @@ public final class RelationCurrentPaintResponse extends RelationCurrentDecoratio
     }
    
     public static ConstructorExpression<RelationCurrentPaintResponse> of(QPaint qPaint){
-        return new QRelationCurrentPaintResponse(qPaint.id, qPaint.image.fullUrl, qPaint.handleColorName, qPaint.paintAspectRatio);
+        return new QRelationCurrentPaintResponse(qPaint.id, qPaint.image.fullURI, qPaint.handleColorName, qPaint.paintAspectRatio);
     }
 }

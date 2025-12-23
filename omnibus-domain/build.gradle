@@ -20,6 +20,7 @@ dependencies {
     implementation project(":omnibus-core:omnibus-common-core")
 }
 
+
 //Querydsl 설정
 sourceSets {
     main {

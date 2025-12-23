@@ -5,13 +5,14 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
-import umonaz.omnibus.assets.rdb.entity.Assets;
 
-public interface AssetsRepository extends JpaRepository<Assets, UUID>{
-    
-    Optional<Assets> findByEncryptFileName(final String encryptFileName);
-    
-    Optional<Assets> findByFileName(final String fileName);
+import umonaz.omnibus.asset.rdb.entity.Asset;
 
-    List<Assets> findByIdIn(Collection<UUID> ids);
+public interface AssetsRepository extends JpaRepository<Asset, UUID>{
+    
+    Optional<Asset> findByEncryptFileName(final String encryptFileName);
+    
+    Optional<Asset> findByFileName(final String fileName);
+
+    List<Asset> findByIdIn(Collection<UUID> ids);
 }
