@@ -2,16 +2,14 @@ package umonaz.omnibus.seed.application.upload;
 
 import java.util.List;
 import java.util.Map;
-
 import org.springframework.stereotype.Service;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import me.tongfei.progressbar.ProgressBarStyle;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
-import umonaz.omnibus.seed.application.folder.FolderCheckService.FileDescriptor;
+import umonaz.omnibus.seed.application.folder.command.FileCommand;
 import umonaz.omnibus.seed.util.ProgressBarProvider;
 
 public interface ResourceUploadService {
@@ -39,7 +37,7 @@ public interface ResourceUploadService {
                                                                               .rightSideFractionSymbol(' ')
                                                                               .build();
 
-    public void execute( final Map<String, List<FileDescriptor>> fileDescriptorMap );
+    public void execute( final Map<String, List<FileCommand>> fileDescriptorMap );
     
     @Service
     @Slf4j
@@ -49,7 +47,7 @@ public interface ResourceUploadService {
         private final S3Client s3Client;
 
         @Override
-        public void execute( final Map<String, List<FileDescriptor>> fileDescriptorMap ) {
+        public void execute( final Map<String, List<FileCommand>> fileDescriptorMap ) {
             ProgressBarProvider uploadManageProgressBarProvider = ProgressBarProvider.of( "자원 업로드", UPLOAD_MANAGE_PROGRESS_BAR_STYLE );
 
             uploadManageProgressBarProvider.execute( fileDescriptorMap.keySet() , name -> {

@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.UUID;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.asset.rdb.entity.Asset;
-import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.asset.usecase.GetAssetUseCase;
 import umonaz.omnibus.common.annotation.UseCase;
 import umonaz.omnibus.door.rdb.entity.decoration.DoorDecoration;
 import umonaz.omnibus.door.rdb.entity.decoration.Handle;
@@ -22,7 +22,7 @@ import umonaz.omnibus.door.repository.DoorDecorationRepository;
 public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationService{
     
     //service - usecase
-    private final GetAssetsUseCase getAssetsUseCase;
+    private final GetAssetUseCase getAssetsUseCase;
 
     //loader - general component
     private final HandleVariantRelationLoader handleVariantRelationLoader;

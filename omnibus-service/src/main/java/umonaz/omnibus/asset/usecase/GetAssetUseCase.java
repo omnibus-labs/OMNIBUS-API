@@ -1,0 +1,41 @@
+package umonaz.omnibus.asset.usecase;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.transaction.annotation.Transactional;
+import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.asset.port.in.GetAssetService;
+import umonaz.omnibus.asset.port.out.AssetLoader;
+import umonaz.omnibus.common.annotation.UseCase;
+
+@UseCase
+@RequiredArgsConstructor
+public class GetAssetUseCase implements GetAssetService{
+    
+    private final AssetLoader assetLoader;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Asset> execute(){
+        return assetLoader.load();
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public Asset execute(final UUID id){
+        return assetLoader.loadById( id );
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Asset> execute(final Collection<UUID> ids){
+        return assetLoader.loadByIds( ids );
+    }
+
+    @Override
+    public Asset execute(String encryptFileName) {
+        return assetLoader.loadByEncryptFileName( encryptFileName );
+    }
+}

@@ -9,9 +9,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.asset.rdb.entity.Asset;
-import umonaz.omnibus.assets.AssetsService;
-import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.asset.usecase.GetAssetUseCase;
 import umonaz.omnibus.secrets.SecretService;
 import umonaz.omnibus.secrets.rdb.command.SecretsCommand;
 import umonaz.omnibus.secrets.rdb.entity.Secrets;
@@ -21,7 +20,7 @@ import umonaz.omnibus.secrets.rdb.entity.Secrets;
 @Transactional
 public class SecretsFacade {
     private final SecretService secretsService;
-    private final GetAssetsUseCase assetService;
+    private final GetAssetUseCase assetService;
     
     public Secrets createSecrets(final SecretsCommand secretsRequest){
         Secrets secrets = secretsService.createSecrets(secretsRequest);

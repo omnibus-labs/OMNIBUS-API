@@ -1,4 +1,4 @@
-package umonaz.omnibus.assets;
+package umonaz.omnibus.asset;
 
 import java.io.IOException;
 import java.util.List;
@@ -9,16 +9,16 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;  
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.asset.rdb.command.AssetsCommmand;
-import umonaz.omnibus.asset.rdb.entity.Asset;
-import umonaz.omnibus.assets.repository.AssetsRepository;
+import umonaz.omnibus.asset.domain.command.AssetCommmand;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.asset.repository.AssetRepository;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class AssetsService {
 
-    private final AssetsRepository assetsRepository;
+    private final AssetRepository assetsRepository;
 
     // public Assets createAssets(final AssetsCommmand assetsCommmand){
     //     try {

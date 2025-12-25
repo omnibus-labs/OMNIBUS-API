@@ -4,7 +4,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
+import umonaz.omnibus.asset.usecase.GetAssetUseCase;
 import umonaz.omnibus.interior.rdb.command.param.OptionCommand;
 import umonaz.omnibus.interior.rdb.entity.Interior;
 import umonaz.omnibus.interior.rdb.entity.Prop;
@@ -16,7 +16,7 @@ import umonaz.omnibus.interior.repository.InteriorRepository;
 public class RegisterOptionForInteriorUseCase {
 
     //service - useCase
-    private final GetAssetsUseCase getAssetsUseCase;
+    private final GetAssetUseCase getAssetsUseCase;
 
     // repository
     private final InteriorRepository interiorRepository;

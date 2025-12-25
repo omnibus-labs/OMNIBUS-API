@@ -2,7 +2,7 @@ package umonaz.omnibus.door.rdb.entity.variant;
 
 import java.util.UUID;
 
-import umonaz.omnibus.asset.rdb.entity.Asset;
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.rdb.entity.decoration.Handle;
 import jakarta.persistence.Column;

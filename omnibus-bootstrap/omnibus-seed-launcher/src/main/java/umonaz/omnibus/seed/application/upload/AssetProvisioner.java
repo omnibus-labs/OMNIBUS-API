@@ -3,8 +3,6 @@ package umonaz.omnibus.seed.application.upload;
 import java.nio.ByteBuffer;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -14,7 +12,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import me.tongfei.progressbar.ProgressBarStyle;
-import umonaz.omnibus.seed.application.folder.FolderCheckService.FileDescriptor;
+import umonaz.omnibus.asset.domain.model.constant.AssetType;
+import umonaz.omnibus.seed.application.folder.command.FileCommand;
 import umonaz.omnibus.seed.common.annotation.Provisioner;
 import umonaz.omnibus.seed.util.ProgressBarProvider;
 
@@ -37,9 +36,9 @@ public class AssetProvisioner {
     private final JdbcTemplate jdbcTemplate;
 
     @Transactional( propagation = Propagation.REQUIRED )
-    public void execute( final Collection<List<FileDescriptor>> fileDescriptorMap ){
+    public void execute( final Collection<List<FileCommand>> fileDescriptorMap ){
 
-        List<FileDescriptor> flatFileDescriptors = fileDescriptorMap.stream()
+        List<FileCommand> flatFileDescriptors = fileDescriptorMap.stream()
                                                                     .flatMap( Collection::stream )
                                                                     .toList();
 
@@ -47,23 +46,27 @@ public class AssetProvisioner {
 
         progressBarProvider.execute( null , () -> {
                 try{
-                    jdbcTemplate.batchUpdate("INSERT INTO asset ( assets_id, content_type, file_name, encrypt_file_name, created_at, updated_at ) VALUES ( ?, ?, ?, ?, ?, ? )", 
+                    jdbcTemplate.batchUpdate("INSERT INTO asset ( assets_id, content_type, file_name, encrypt_file_name, full_uri, asset_type,  created_at, updated_at ) VALUES ( ?, ?, ?, ?, ?, ?, ?, ? )", 
                         new BatchPreparedStatementSetter() {
 
                         @Override
                         public void setValues( PreparedStatement ps, int i ) throws SQLException {
-                            FileDescriptor fileDescriptor = flatFileDescriptors.get(i);
-                            UUID uuid = UUID.randomUUID();
-                            ByteBuffer bb = ByteBuffer.wrap(new byte[16]);
-                            bb.putLong(uuid.getMostSignificantBits());
-                            bb.putLong(uuid.getLeastSignificantBits());
-                            ps.setBytes(1, bb.array());
+                            FileCommand fileDescriptor = flatFileDescriptors.get(i);
+
+                            UUID uuid = fileDescriptor.getAsset().getId();
+
+                            ByteBuffer bb = ByteBuffer.wrap(new byte[16])
+                                                      .putLong(uuid.getMostSignificantBits())
+                                                      .putLong(uuid.getLeastSignificantBits());
+
+                            ps.setBytes(1, bb.array() );
                             ps.setString( 2, fileDescriptor.getAsset().getContentType() );
                             ps.setString( 3, fileDescriptor.getAsset().getFileName() );
                             ps.setString(4, fileDescriptor.getAsset().getEncryptFileName() );
-                            Timestamp timestamp = Timestamp.from( Instant.now() );
-                            ps.setTimestamp(5, timestamp);
-                            ps.setTimestamp(6, timestamp);
+                            ps.setString(5, fileDescriptor.getAsset().getFullURI() );
+                            ps.setString(6, AssetType.STATIC.toString() );
+                            ps.setTimestamp(7, fileDescriptor.getAsset().getCreatedAt() );
+                            ps.setTimestamp(8, fileDescriptor.getAsset().getUpdatedAt() );
 
                         }
 
@@ -77,7 +80,6 @@ public class AssetProvisioner {
                 throw new IllegalStateException("자원 정보 저장에 실패하였습니다.", e);
             }
         });
-
 
     }
 }

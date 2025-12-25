@@ -7,7 +7,7 @@ import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
-import umonaz.omnibus.asset.rdb.entity.Asset;
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.interior.rdb.core.vo.Position;
 import umonaz.omnibus.interior.rdb.entity.variant.InteriorVariant;
 import umonaz.omnibus.interior.rdb.entity.variant.Option;

@@ -8,8 +8,8 @@ import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.asset.rdb.entity.Asset;
-import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.asset.usecase.GetAssetUseCase;
 import umonaz.omnibus.interior.mapper.InteriorMapper;
 import umonaz.omnibus.interior.rdb.command.InteriorCommand;
 import umonaz.omnibus.interior.rdb.command.InteriorPatchCommand;
@@ -29,7 +29,7 @@ public class InteriorFacade {
 
     //service - useCase
     private final GetInteriorUseCase getInteriorUsecase;
-    private final GetAssetsUseCase getAssetsUseCase;
+    private final GetAssetUseCase getAssetsUseCase;
     private final RegisterOptionForInteriorUseCase registerOptionForInteriorUseCase;
 
     // repository
