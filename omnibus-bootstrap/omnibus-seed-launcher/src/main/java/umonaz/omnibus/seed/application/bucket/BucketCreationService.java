@@ -5,7 +5,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
 import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
-import umonaz.omnibus.seed.common.constant.RequiredBucketName;
+import umonaz.omnibus.seed.common.constant.required.RequiredBucketName;
 
 @Service
 @RequiredArgsConstructor

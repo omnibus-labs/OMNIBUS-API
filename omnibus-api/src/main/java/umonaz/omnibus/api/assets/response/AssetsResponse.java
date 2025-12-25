@@ -4,7 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 
 import lombok.Builder;
 import lombok.Getter;
-import umonaz.omnibus.asset.rdb.entity.Asset;
+import umonaz.omnibus.asset.domain.model.Asset;
 
 @Getter
 public final class AssetsResponse {

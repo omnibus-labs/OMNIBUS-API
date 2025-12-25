@@ -17,13 +17,13 @@ import umonaz.omnibus.door.rdb.core.constant.DoorSortBy;
 import umonaz.omnibus.door.rdb.entity.Door;
 import umonaz.omnibus.door.rdb.port.out.DoorLoader;
 
+import static umonaz.omnibus.asset.projection.QAssetAlias.*;
 import static umonaz.omnibus.door.rdb.entity.QDoor.*;
 import static umonaz.omnibus.door.rdb.entity.current.QCurrentDoorDecoration.*;
 import static umonaz.omnibus.door.rdb.entity.current.QCurrentSign.*;
 import static umonaz.omnibus.door.rdb.entity.decoration.QHandle.*;
 import static umonaz.omnibus.door.rdb.entity.decoration.QPaint.*;
 import static umonaz.omnibus.users.rdb.entity.QUsers.*;
-import static umonaz.omnibus.assets.projection.QAssetsAlias.*;
 
 
 @Loader

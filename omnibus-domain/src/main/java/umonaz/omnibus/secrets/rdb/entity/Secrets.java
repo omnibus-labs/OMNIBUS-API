@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
-import umonaz.omnibus.asset.rdb.entity.Asset;
+
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.secrets.rdb.core.constant.SecretsType;
 import umonaz.omnibus.secrets.rdb.core.converter.SecretsTypeConverter;

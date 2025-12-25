@@ -8,8 +8,8 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
 
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.asset.rdb.entity.Asset;
-import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.asset.usecase.GetAssetUseCase;
 import umonaz.omnibus.door.rdb.entity.decoration.Handle;
 import umonaz.omnibus.door.rdb.entity.variant.HandleVariant;
 import umonaz.omnibus.door.rdb.service.command.param.VariantParam;
@@ -20,7 +20,7 @@ import umonaz.omnibus.door.rdb.service.loader.HandleVariantRelationLoader;
 public class DefaultHandleVariantRelationLoader implements HandleVariantRelationLoader{
 
     //service - usecase
-    private final GetAssetsUseCase getAssetsUseCase;
+    private final GetAssetUseCase getAssetsUseCase;
 
     @Override
     public void apply(List<VariantParam> variantParams, Handle handle){

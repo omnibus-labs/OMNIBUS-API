@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import me.tongfei.progressbar.ProgressBarStyle;
 import umonaz.omnibus.seed.common.annotation.Provisioner;
-import umonaz.omnibus.seed.common.constant.RequiredBucketName;
+import umonaz.omnibus.seed.common.constant.required.RequiredBucketName;
 import umonaz.omnibus.seed.util.ProgressBarProvider;
 
 /**

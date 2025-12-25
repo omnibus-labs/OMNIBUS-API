@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 
-import umonaz.omnibus.asset.rdb.entity.Asset;
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.rdb.entity.Door;
 import umonaz.omnibus.door.rdb.entity.current.CurrentDoorDecoration;

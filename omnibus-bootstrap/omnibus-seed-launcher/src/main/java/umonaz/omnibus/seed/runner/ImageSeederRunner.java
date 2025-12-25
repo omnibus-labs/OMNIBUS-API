@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import umonaz.omnibus.seed.application.bucket.BucketProvisioner;
 import umonaz.omnibus.seed.application.folder.FolderCheckService;
-import umonaz.omnibus.seed.application.folder.FolderCheckService.FileDescriptor;
+import umonaz.omnibus.seed.application.folder.command.FileCommand;
 import umonaz.omnibus.seed.application.upload.AssetProvisioner;
 import umonaz.omnibus.seed.application.upload.ResourceUploadService;
 import umonaz.omnibus.seed.common.annotation.Runner;
@@ -34,7 +34,7 @@ public class ImageSeederRunner implements ApplicationRunner{
         ensureBucketInitializer.execute();
 
         //리소스 생성에 필요한 서버 자원(폴더)이 존재하는지 확인하고, 존재하지 않는다면 예외 발생
-        Map<String, List<FileDescriptor>> results = folderCheckService.execute();
+        Map<String, List<FileCommand>> results = folderCheckService.execute();
 
         //서버 자원(폴더)을 버킷에 업로드
         resourceUploadService.execute( results );

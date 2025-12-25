@@ -8,7 +8,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
+import umonaz.omnibus.asset.usecase.GetAssetUseCase;
 import umonaz.omnibus.common.annotation.UseCase;
 import umonaz.omnibus.door.mapper.DoorDecorationMapper;
 import umonaz.omnibus.door.mapper.HandleVariantMapper;
@@ -28,7 +28,7 @@ import umonaz.omnibus.door.repository.DoorDecorationRepository;
 public class EditDoorDecorationUseCase implements EditDoorDecorationSerivce{
 
     //service - usecase
-    private final GetAssetsUseCase getAssetsUseCase;
+    private final GetAssetUseCase getAssetsUseCase;
     private final GetDoorDecorationUseCase getDoorDecorationUseCase;
 
     //loader - general component

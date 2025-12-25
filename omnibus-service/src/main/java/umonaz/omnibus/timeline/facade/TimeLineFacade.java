@@ -9,9 +9,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.asset.rdb.entity.Asset;
-import umonaz.omnibus.assets.AssetsService;
-import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.asset.usecase.GetAssetUseCase;
 import umonaz.omnibus.timeline.TimeLineService;
 import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
 import umonaz.omnibus.timeline.rdb.command.TimeLineFavoriteCommand;
@@ -24,7 +23,7 @@ import umonaz.omnibus.timeline.rdb.entity.TimeLine;
 public class TimeLineFacade {
 
     private final TimeLineService timeLineService;
-    private final GetAssetsUseCase assetService;
+    private final GetAssetUseCase assetService;
     
     @Transactional
     public TimeLine createTimeLine(final TimeLineCommand timeLineCommand){

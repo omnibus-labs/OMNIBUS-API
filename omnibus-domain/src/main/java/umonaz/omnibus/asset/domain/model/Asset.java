@@ -1,14 +1,17 @@
-package umonaz.omnibus.asset.rdb.entity;
+package umonaz.omnibus.asset.domain.model;
 
 import java.util.UUID;
 
 import org.hibernate.annotations.BatchSize;
 
+import umonaz.omnibus.asset.domain.model.constant.AssetType;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.secrets.rdb.entity.Secrets;
 import umonaz.omnibus.timeline.rdb.entity.TimeLine;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -18,10 +21,10 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 
 @Entity
 @Table(name = "asset", schema = "omnibus")
@@ -29,7 +32,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Getter
-@Builder
+@SuperBuilder
 
 //N+1 방지
 @BatchSize(size = 10)
@@ -51,6 +54,10 @@ public class Asset extends BasicTime{
 
     @Column(unique = true, name = "full_uri")
     private String fullURI;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "asset_type")
+    private AssetType assetType;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "timeline_id", referencedColumnName = "timeline_id", nullable = true)

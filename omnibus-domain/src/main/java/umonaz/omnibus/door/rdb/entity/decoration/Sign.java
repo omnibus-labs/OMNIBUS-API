@@ -1,6 +1,6 @@
 package umonaz.omnibus.door.rdb.entity.decoration;
 
-import umonaz.omnibus.asset.rdb.entity.Asset;
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.door.rdb.core.vo.decoration.Position;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;

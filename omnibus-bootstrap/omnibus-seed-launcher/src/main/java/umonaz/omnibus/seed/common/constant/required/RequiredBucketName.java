@@ -1,4 +1,4 @@
-package umonaz.omnibus.seed.common.constant;
+package umonaz.omnibus.seed.common.constant.required;
 
 import lombok.Getter;
 

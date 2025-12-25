@@ -15,7 +15,7 @@ import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.api.assets.request.AssetsRequest;
 import umonaz.omnibus.api.assets.response.AssetsResponse;
 import umonaz.omnibus.api.assets.swagger.AssetsControllerSwagger;
-import umonaz.omnibus.assets.AssetsService;
+import umonaz.omnibus.asset.AssetsService;
 import umonaz.omnibus.file.MultipartImageFile;
 
 @RestController

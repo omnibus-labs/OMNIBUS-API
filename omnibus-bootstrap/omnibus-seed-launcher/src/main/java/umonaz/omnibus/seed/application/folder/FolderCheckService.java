@@ -10,36 +10,14 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Service;
-import lombok.Builder;
-import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import me.tongfei.progressbar.ProgressBarStyle;
-import umonaz.omnibus.asset.rdb.command.AssetsCommmand;
-import umonaz.omnibus.asset.rdb.entity.Asset;
-import umonaz.omnibus.file.ImageFile;
-import umonaz.omnibus.seed.common.constant.RequiredFolderName;
+import umonaz.omnibus.seed.application.folder.command.FileCommand;
+import umonaz.omnibus.seed.common.constant.required.RequiredFolderName;
 import umonaz.omnibus.seed.util.ProgressBarProvider;
 
 public interface FolderCheckService {
 
-    @Getter
-    @Builder
-    public class FileDescriptor{
-        private final byte[] file;
-        private final Asset asset;
-
-        public static FileDescriptor of( final Resource resource, final byte[] fileBytes, final String prefixPath ){
-            return FileDescriptor.builder()
-                                 .file( fileBytes )
-                                 .asset( 
-                                    AssetsCommmand.builder()
-                                                  .file( ImageFile.of(resource) )
-                                                  .prefixPath(prefixPath)
-                                                  .build().toEntity()
-                                  )
-                                 .build();
-        }
-    }
 
     //progress bar style
     final static ProgressBarStyle FILE_CHECK_PROGRESS_BAR_STYLE = ProgressBarStyle.builder()
@@ -54,7 +32,7 @@ public interface FolderCheckService {
                                                                                   .build();
 
 
-    public Map<String, List<FileDescriptor>> execute();
+    public Map<String, List<FileCommand>> execute();
 
 
     @Service
@@ -68,10 +46,11 @@ public interface FolderCheckService {
         }
 
         @Override
-        public Map<String, List<FileDescriptor>> execute() {
+        public Map<String, List<FileCommand>> execute() {
+
             ProgressBarProvider progressBarProvider = ProgressBarProvider.of( "필요한 서버 자원 확인", FILE_CHECK_PROGRESS_BAR_STYLE );
 
-            Map<String, List<FileDescriptor> > fileDescriptorMap = new HashMap<String, List<FileDescriptor>>();
+            Map<String, List<FileCommand> > fileDescriptorMap = new HashMap<String, List<FileCommand>>();
 
             progressBarProvider.execute( RequiredFolderName.values() , requiredFolderName -> {
 
@@ -85,7 +64,7 @@ public interface FolderCheckService {
                 }
 
                 if( !fileDescriptorMap.containsKey( folderName ) ){
-                    fileDescriptorMap.put( folderName, new ArrayList<FileDescriptor>() );
+                    fileDescriptorMap.put( folderName, new ArrayList<FileCommand>() );
                 }
 
                 PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
@@ -94,7 +73,7 @@ public interface FolderCheckService {
                     for( Resource resource : resources ){
                         byte[] fileBytes = resource.getInputStream().readAllBytes();
 
-                        FileDescriptor fileDescriptor = FileDescriptor.of( resource, fileBytes, prefixPath );
+                        FileCommand fileDescriptor = FileCommand.of( resource, fileBytes, prefixPath );
                         fileDescriptorMap.get( folderName ).add( fileDescriptor );
                     }
 
