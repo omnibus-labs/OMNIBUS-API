@@ -5,6 +5,6 @@ WORKDIR /omnibus
 # 호스트와 컨테이너 사이에서 파일을 복사
 COPY omnibus-bootstrap/omnibus-api-launcher/build/libs/omnibus.jar omnibus.jar
 # 시드 jar 파일 복사
-COPY omnibus-bootstrap/omnibus-seed-launcher/build/libs/omnibus-seed-launcher omnibus-seed.jar
+COPY omnibus-bootstrap/omnibus-seed-launcher/build/libs/omnibus-seed.jar omnibus-seed.jar
 # Dockerfile에서 컨테이너가 시작될 때 실행되는 기본 명령어 지정
 CMD ["java","-jar","omnibus.jar"]
