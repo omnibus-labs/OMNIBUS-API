@@ -46,13 +46,21 @@ jobs:
     - name: Build Test with Gradle
       run: ./gradlew test --info
 
-    # application.yml 복사
+    # application.yml 복사(API Launcher)
     - name: Copy application.yml
       env:
         APPLICATION_YML_FILE: ${{ secrets.APPLICATION_YML }}
       run: |
           mkdir -p omnibus-bootstrap/omnibus-api-launcher/src/main/resources
           echo "$APPLICATION_YML_FILE" | base64 --decode > omnibus-bootstrap/omnibus-api-launcher/src/main/resources/application.yml
+
+    # application.yml 복사(Seed Launcher)
+    - name: Copy application.yml
+      env:
+        APPLICATION_YML_FILE: ${{ secrets.SEED_APPLICATION_YML }}
+      run: |
+          mkdir -p omnibus-bootstrap/omnibus-seed-launcher/src/main/resources
+          echo "$APPLICATION_YML_FILE" | base64 --decode > omnibus-bootstrap/omnibus-seed-launcher/src/main/resources/application.yml
     
     # build
     - name: Build
