@@ -44,6 +44,10 @@ include "omnibus-worker:omnibus-asset-worker"
 
 findProject(':omnibus-worker:omnibus-asset-worker')?.name = 'omnibus-asset-worker'
 
+include "omnibus-worker:omnibus-common-worker"
+
+findProject(':omnibus-worker:omnibus-common-worker')?.name = 'omnibus-common-worker'
+
 buildCache {
     local {
         enabled = true

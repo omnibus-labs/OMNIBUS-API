@@ -35,6 +35,7 @@ public class GetAssetUseCase implements GetAssetService{
     }
 
     @Override
+    @Transactional(readOnly = true)
     public Asset execute(String encryptFileName) {
         return assetLoader.loadByEncryptFileName( encryptFileName );
     }
