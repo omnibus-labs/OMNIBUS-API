@@ -6,10 +6,9 @@ import java.util.UUID;
 import org.springframework.core.io.Resource;
 import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
-
 import umonaz.omnibus.utils.Sha256Generator;
 
-public class ImageFile implements UploadFile{
+public final class ImageFile implements UploadFile{
 
     private final Resource resource;
     private final String uuidFileName;
@@ -60,6 +59,11 @@ public class ImageFile implements UploadFile{
     @Override
     public String encryptFileName() {
         return encryptFileName;
+    }
+
+    @Override
+    public byte[] getBytes() throws IOException {
+        return resource.getInputStream().readAllBytes();
     }
 
 }

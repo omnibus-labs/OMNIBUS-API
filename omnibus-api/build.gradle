@@ -23,4 +23,5 @@ dependencies {
     implementation project(":omnibus-domain")
     implementation project(":omnibus-core:omnibus-common-core")
     implementation project(":omnibus-core:omnibus-api-core")
+    implementation project(":omnibus-worker:omnibus-asset-worker")
 }

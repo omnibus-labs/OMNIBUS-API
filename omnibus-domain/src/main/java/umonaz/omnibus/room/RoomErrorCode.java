@@ -4,7 +4,7 @@ import org.springframework.http.HttpStatus;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.common.ErrorCode;
+import umonaz.omnibus.error.ErrorCode;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public enum RoomErrorCode implements ErrorCode{

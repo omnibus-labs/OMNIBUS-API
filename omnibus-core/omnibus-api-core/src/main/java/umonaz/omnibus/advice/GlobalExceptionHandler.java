@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import jakarta.validation.ConstraintViolationException;
-import umonaz.omnibus.common.BusinessException;
+import umonaz.omnibus.exception.BusinessException;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.response.ErrorDto;
 import umonaz.omnibus.utils.ExceptionMapper;

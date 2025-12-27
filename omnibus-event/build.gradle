@@ -5,9 +5,3 @@ jar {
 bootJar {
     enabled = false
 }
-
-subprojects {
-    dependencies {
-        implementation project(":omnibus-domain")
-    }
-}

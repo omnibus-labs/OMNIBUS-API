@@ -1,6 +1,7 @@
-package umonaz.omnibus.common;
+package umonaz.omnibus.error;
 
 import org.springframework.http.HttpStatus;
+
 public interface ErrorCode {
 
     public String code();

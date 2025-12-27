@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.springframework.web.multipart.MultipartFile;
 import umonaz.omnibus.utils.Sha256Generator;
 
-public class MultipartImageFile implements UploadFile{
+public final class MultipartImageFile implements UploadFile{
 
     private final MultipartFile file;
     private final String uuidFileName;
@@ -50,6 +50,11 @@ public class MultipartImageFile implements UploadFile{
     @Override
     public String encryptFileName() {
         return encryptFileName;
+    }
+
+    @Override
+    public byte[] getBytes() throws IOException {
+        return file.getBytes();
     }
 
 }

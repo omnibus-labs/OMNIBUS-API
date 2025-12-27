@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.io.InputStream;
 
 public interface UploadFile{
+
+    byte[] getBytes() throws IOException;
+    
     String originalFilename();
 
     String contentType();

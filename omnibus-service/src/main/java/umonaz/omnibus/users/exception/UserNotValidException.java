@@ -1,6 +1,6 @@
 package umonaz.omnibus.users.exception;
 
-import umonaz.omnibus.common.BusinessException;
+import umonaz.omnibus.exception.BusinessException;
 import umonaz.omnibus.users.UserErrorCode;
 
 public class UserNotValidException extends BusinessException{

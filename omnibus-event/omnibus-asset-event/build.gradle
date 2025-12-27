@@ -7,5 +7,7 @@ bootJar {
 }
 
 dependencies {
+
+    implementation project(":omnibus-core:omnibus-common-core")
     implementation project(":omnibus-event:omnibus-event-publisher")
 }
