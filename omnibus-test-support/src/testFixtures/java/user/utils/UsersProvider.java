@@ -6,6 +6,7 @@ import umonaz.omnibus.users.rdb.entity.Users;
 import static user.utils.RandomProvider.*;
 
 import java.time.LocalDate;
+import java.util.UUID;
 public class UsersProvider {
 
     @Getter

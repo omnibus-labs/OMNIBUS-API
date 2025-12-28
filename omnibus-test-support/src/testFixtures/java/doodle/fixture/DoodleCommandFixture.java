@@ -23,8 +23,8 @@ public enum DoodleCommandFixture {
                                                     )
                                                     .build()
                             )
-                            .ownerUserId( UserForDoodleFixtures.낙서_대표_소유자.getUser().getId().toString() )
-                            .authorUserId( UserForDoodleFixtures.낙서_대표_작성자.getUser().getId().toString() )
+                            .ownerUserId( UserForDoodleFixtures.낙서_대표_소유자.getId().toString() )
+                            .authorUserId( UserForDoodleFixtures.낙서_대표_작성자.getId().toString() )
                             .build()
     ),
     예시_낙서_2(
@@ -41,8 +41,8 @@ public enum DoodleCommandFixture {
                                                     )
                                                     .build()
                             )
-                            .ownerUserId( UserForDoodleFixtures.낙서_대표_소유자.getUser().getId().toString() )
-                            .authorUserId( UserForDoodleFixtures.낙서_대표_작성자.getUser().getId().toString() )
+                            .ownerUserId( UserForDoodleFixtures.낙서_대표_소유자.getId().toString() )
+                            .authorUserId( UserForDoodleFixtures.낙서_대표_작성자.getId().toString() )
                             .build()
     );
 
