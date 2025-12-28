@@ -11,22 +11,27 @@ import user.utils.UsersProvider;
 public enum UserForDoodleFixtures {
 
     낙서_대표_작성자(
-        UsersProvider.createDummyUser()
+        UsersProvider.createDummyUser(),
+        UUID.randomUUID()
     ),
 
     낙서_대표_소유자(
-        UsersProvider.createDummyUser()
+        UsersProvider.createDummyUser(),
+        UUID.randomUUID()
     );
 
     private final Users user; 
 
-    UserForDoodleFixtures(final Users user){
+    private final UUID id;
+
+    UserForDoodleFixtures(final Users user, final UUID id){
         this.user = user;
+        this.id = id;
     }
 
     public static UserForDoodleFixtures of(final UUID id){
         return Stream.of(values())
-                     .filter( user -> user.getUser().getId().equals(id) )
+                     .filter( user -> user.getId().equals(id) )
                      .findFirst()
                      .orElseThrow(() -> new IllegalArgumentException("해당 ID를 가진 UserForDoodleFixtures가 없습니다."));
     }
