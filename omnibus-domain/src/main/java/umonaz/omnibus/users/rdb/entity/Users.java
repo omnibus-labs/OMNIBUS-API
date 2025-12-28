@@ -6,7 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
-import umonaz.omnibus.assets.rdb.entity.Assets;
+
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.rdb.entity.Door;
 import umonaz.omnibus.door.rdb.entity.current.CurrentDoorDecoration;
@@ -49,7 +50,7 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Getter
 @BatchSize(size = 10)
-@Builder
+@Builder(toBuilder = true)
 public class Users extends BasicTime {
 
     @Id
@@ -67,7 +68,7 @@ public class Users extends BasicTime {
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @JoinColumn(name = "assets_id", referencedColumnName = "assets_id")
-    private Assets image;
+    private Asset image;
 
     @OneToMany(mappedBy = "user",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 10)

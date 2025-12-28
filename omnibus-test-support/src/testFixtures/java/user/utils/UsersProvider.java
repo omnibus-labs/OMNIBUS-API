@@ -25,7 +25,6 @@ public class UsersProvider {
 
     public static Users createDummyUser(){
         return Users.builder()
-                    .id(UUID.randomUUID())
                     .name(createSecureKoreanName())
                     .birthdate(LocalDate.now())
                     .phoneNumber("010-0000-0000")

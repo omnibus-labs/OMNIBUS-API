@@ -43,4 +43,5 @@ omnibus-assets
 .env
 docker-compose.yml
 application.yml
+application-s3.yml
 settings.local.json

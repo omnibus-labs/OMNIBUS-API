@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.UUID;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.assets.rdb.entity.Assets;
-import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.asset.usecase.GetAssetUseCase;
 import umonaz.omnibus.common.annotation.UseCase;
 import umonaz.omnibus.door.rdb.entity.decoration.DoorDecoration;
 import umonaz.omnibus.door.rdb.entity.decoration.Handle;
@@ -22,7 +22,7 @@ import umonaz.omnibus.door.repository.DoorDecorationRepository;
 public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationService{
     
     //service - usecase
-    private final GetAssetsUseCase getAssetsUseCase;
+    private final GetAssetUseCase getAssetsUseCase;
 
     //loader - general component
     private final HandleVariantRelationLoader handleVariantRelationLoader;
@@ -35,7 +35,7 @@ public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationServ
     public DoorDecoration execute(DoorDecorationCommand doorDecorationCommand) {
 
         // previewAssetsId 입력 유효성은 컨트롤러단에서 검증
-        Assets previewImage = getAssetsUseCase.execute(UUID.fromString(doorDecorationCommand.previewAssetsId()));
+        Asset previewImage = getAssetsUseCase.execute(UUID.fromString(doorDecorationCommand.previewAssetsId()));
 
         DoorDecoration instance = doorDecorationCommand.toEntity().assignImage(previewImage);
 

@@ -51,8 +51,8 @@ public class RegisterDoodleUseCaseTest {
         
         lenient().when(userService.findUsers(isNotNull())).thenReturn(
             List.of(
-                UserForDoodleFixtures.of(UUID.fromString(doodleCommand.authorUserId())).getUser(), 
-                UserForDoodleFixtures.of(UUID.fromString(doodleCommand.ownerUserId())).getUser()
+                UserForDoodleFixtures.of(UUID.fromString(doodleCommand.authorUserId())).getUserIncludingId(), 
+                UserForDoodleFixtures.of(UUID.fromString(doodleCommand.ownerUserId())).getUserIncludingId()
             )
         );
 

@@ -10,10 +10,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.relation.RelationService;
-import umonaz.omnibus.relation.projection.relation.RelationDetailReponse;
-import umonaz.omnibus.relation.projection.relation.RelationRequestReponse;
 import umonaz.omnibus.relation.rdb.command.RelationCommand;
 import umonaz.omnibus.relation.rdb.entity.Relation;
+import umonaz.omnibus.relation.rdb.projection.relation.RelationDetailReponse;
+import umonaz.omnibus.relation.rdb.projection.relation.RelationRequestReponse;
 import umonaz.omnibus.users.UserService;
 import umonaz.omnibus.users.rdb.entity.Users;
 

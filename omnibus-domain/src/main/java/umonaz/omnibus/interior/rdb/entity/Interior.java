@@ -4,7 +4,7 @@ import java.util.UUID;
 
 import org.hibernate.annotations.BatchSize;
 
-import umonaz.omnibus.assets.rdb.entity.Assets;
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -48,7 +48,7 @@ public abstract class Interior extends BasicTime {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "interior_main_image", referencedColumnName = "assets_id" ,nullable = false)
-    private Assets image;
+    private Asset image;
 
     @Column(name = "is_paid", columnDefinition = "BOOLEAN DEFAULT FALSE")
     private Boolean isPaid;
@@ -60,7 +60,7 @@ public abstract class Interior extends BasicTime {
     @Column(name = "price")
     private Integer price;
     
-    public Interior setRelationShip(final Assets image){
+    public Interior setRelationShip(final Asset image){
         this.image = image;
         return this;
     }

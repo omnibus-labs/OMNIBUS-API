@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
-import umonaz.omnibus.assets.rdb.entity.Assets;
+
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -52,7 +53,7 @@ public class TimeLine extends BasicTime{
     @OneToMany(mappedBy = "timeLine", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @BatchSize(size = 10)
     @Builder.Default
-    private List<Assets> assets = new ArrayList<Assets>();
+    private List<Asset> assets = new ArrayList<Asset>();
 
     @Column(name = "is_favorite", columnDefinition = "boolean default false")
     private Boolean isFavorite;

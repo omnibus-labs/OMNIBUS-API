@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
-import umonaz.omnibus.assets.rdb.entity.Assets;
+
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.secrets.rdb.core.constant.SecretsType;
 import umonaz.omnibus.secrets.rdb.core.converter.SecretsTypeConverter;
@@ -78,5 +79,5 @@ public class Secrets extends BasicTime{
     @OneToMany(mappedBy = "secrets",fetch = FetchType.LAZY, cascade = CascadeType.ALL)
     @BatchSize(size = 10)
     @Builder.Default
-    private List<Assets> assets = new ArrayList<Assets>();
+    private List<Asset> assets = new ArrayList<Asset>();
 }
