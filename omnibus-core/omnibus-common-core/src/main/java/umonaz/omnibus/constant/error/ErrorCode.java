@@ -1,4 +1,4 @@
-package umonaz.omnibus.error;
+package umonaz.omnibus.constant.error;
 
 import org.springframework.http.HttpStatus;
 

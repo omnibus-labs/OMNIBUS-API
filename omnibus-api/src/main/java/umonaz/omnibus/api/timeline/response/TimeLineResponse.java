@@ -7,7 +7,7 @@ import java.util.stream.Collectors;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.api.assets.response.AssetsResponse;
+import umonaz.omnibus.api.asset.response.AssetsResponse;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.timeline.rdb.entity.TimeLine;
 import umonaz.omnibus.utils.HangulGenerator;

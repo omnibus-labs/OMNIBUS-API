@@ -3,8 +3,8 @@ package umonaz.omnibus.seed.application.upload;
 import java.nio.ByteBuffer;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -13,7 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import me.tongfei.progressbar.ProgressBarStyle;
 import umonaz.omnibus.asset.domain.model.constant.AssetType;
+import umonaz.omnibus.constant.required.RequiredBucketName;
 import umonaz.omnibus.seed.application.folder.command.FileCommand;
+import umonaz.omnibus.seed.application.folder.command.FileIntegrationCommand;
 import umonaz.omnibus.seed.common.annotation.Provisioner;
 import umonaz.omnibus.seed.util.ProgressBarProvider;
 
@@ -36,11 +38,11 @@ public class AssetProvisioner {
     private final JdbcTemplate jdbcTemplate;
 
     @Transactional( propagation = Propagation.REQUIRED )
-    public void execute( final Collection<List<FileCommand>> fileDescriptorMap ){
+    public void execute( final Map<RequiredBucketName, List<FileCommand>> fileDescriptorMap ){
 
-        List<FileCommand> flatFileDescriptors = fileDescriptorMap.stream()
-                                                                    .flatMap( Collection::stream )
-                                                                    .toList();
+        List<FileIntegrationCommand> flatFileDescriptors = fileDescriptorMap.entrySet().stream()
+                                                                            .flatMap( fileDescriptorEntrySet -> FileIntegrationCommand.of( fileDescriptorEntrySet ) )
+                                                                            .toList();
 
         ProgressBarProvider progressBarProvider = ProgressBarProvider.of( "데이터베이스 반영 (Domain - Asset)", ASSET_PROVISIONER_PROGRESS_BAR_STYLE );
 
@@ -51,7 +53,9 @@ public class AssetProvisioner {
 
                         @Override
                         public void setValues( PreparedStatement ps, int i ) throws SQLException {
-                            FileCommand fileDescriptor = flatFileDescriptors.get(i);
+                            FileIntegrationCommand fileIntegrationCommand = flatFileDescriptors.get(i);
+
+                            FileCommand fileDescriptor = fileIntegrationCommand.fileCommand();
 
                             UUID uuid = fileDescriptor.getAsset().getId();
 
@@ -64,7 +68,7 @@ public class AssetProvisioner {
                             ps.setString( 3, fileDescriptor.getAsset().getFileName() );
                             ps.setString(4, fileDescriptor.getAsset().getEncryptFileName() );
                             ps.setString(5, fileDescriptor.getAsset().getFullURI() );
-                            ps.setString(6, AssetType.STATIC.toString() );
+                            ps.setString(6, AssetType.of(fileIntegrationCommand.requiredBucketName()).getAssetCode().toString() );
                             ps.setTimestamp(7, fileDescriptor.getAsset().getCreatedAt() );
                             ps.setTimestamp(8, fileDescriptor.getAsset().getUpdatedAt() );
 

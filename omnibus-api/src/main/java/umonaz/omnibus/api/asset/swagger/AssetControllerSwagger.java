@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.assets.swagger;
+package umonaz.omnibus.api.asset.swagger;
 
 import java.util.List;
 
@@ -8,7 +8,7 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import umonaz.omnibus.api.assets.response.AssetsResponse;
+import umonaz.omnibus.api.asset.response.AssetsResponse;
 
 @Tag(name = "assets", description = "파일 처리 API")
 public interface AssetControllerSwagger {

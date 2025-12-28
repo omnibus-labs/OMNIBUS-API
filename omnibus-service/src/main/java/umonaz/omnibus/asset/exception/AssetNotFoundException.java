@@ -1,6 +1,6 @@
 package umonaz.omnibus.asset.exception;
 
-import umonaz.omnibus.error.ErrorCode;
+import umonaz.omnibus.constant.error.ErrorCode;
 import umonaz.omnibus.exception.BusinessException;
 
 public final class AssetNotFoundException extends BusinessException{

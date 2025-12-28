@@ -7,6 +7,8 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import umonaz.omnibus.constant.required.RequiredBucketName;
+import umonaz.omnibus.constant.required.RequiredFolderName;
 import umonaz.omnibus.seed.application.bucket.BucketProvisioner;
 import umonaz.omnibus.seed.application.folder.FolderCheckService;
 import umonaz.omnibus.seed.application.folder.command.FileCommand;
@@ -34,13 +36,13 @@ public class ImageSeederRunner implements ApplicationRunner{
         ensureBucketInitializer.execute();
 
         //리소스 생성에 필요한 서버 자원(폴더)이 존재하는지 확인하고, 존재하지 않는다면 예외 발생
-        Map<String, List<FileCommand>> results = folderCheckService.execute();
+        Map<RequiredBucketName, List<FileCommand>> results = folderCheckService.execute();
 
         //서버 자원(폴더)을 버킷에 업로드
         resourceUploadService.execute( results );
 
         //데이터베이스에 자원(Asset) 반영
-        assetProvisioner.execute( results.values() );
+        assetProvisioner.execute( results );
     }
     
 }

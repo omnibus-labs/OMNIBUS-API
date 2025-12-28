@@ -4,14 +4,14 @@ import java.util.UUID;
 
 import org.hibernate.annotations.BatchSize;
 
+import umonaz.omnibus.asset.domain.converter.AssetTypeConverter;
 import umonaz.omnibus.asset.domain.model.constant.AssetType;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.secrets.rdb.entity.Secrets;
 import umonaz.omnibus.timeline.rdb.entity.TimeLine;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -55,8 +55,8 @@ public class Asset extends BasicTime{
     @Column(unique = true, name = "full_uri")
     private String fullURI;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "asset_type")
+    @Convert( converter = AssetTypeConverter.class )
     private AssetType assetType;
 
     @ManyToOne(fetch = FetchType.LAZY)

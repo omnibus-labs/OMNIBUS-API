@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.api.assets.response.AssetsResponse;
+import umonaz.omnibus.api.asset.response.AssetsResponse;
 import umonaz.omnibus.api.secrets.response.nested.PositionResponse;
 import umonaz.omnibus.secrets.rdb.entity.Secrets;
 import umonaz.omnibus.utils.HangulGenerator;

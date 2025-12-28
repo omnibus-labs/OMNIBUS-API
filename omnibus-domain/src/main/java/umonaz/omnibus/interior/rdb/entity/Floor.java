@@ -33,7 +33,7 @@ import umonaz.omnibus.interior.rdb.core.converter.FloorTypeConverter;
 @Getter
 public class Floor extends Interior{
     
-    @Enumerated(EnumType.ORDINAL)
+    @Enumerated(EnumType.STRING)
     @Convert(converter = FloorTypeConverter.class)
     @Column(name = "floor_type")
     private FloorType floorType;
