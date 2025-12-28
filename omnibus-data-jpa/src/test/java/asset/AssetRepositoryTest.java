@@ -7,11 +7,13 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase.Replace;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestPropertySource;
@@ -50,17 +52,16 @@ public class AssetRepositoryTest {
         CountDownLatch latch = new CountDownLatch(2);
 
         //when
-        UUID id = transactionTemplate.execute( status -> {
-            return assetRepository.saveAndFlush(예시_이미지_1).getId();
+        transactionTemplate.execute( status -> {
+            return assetRepository.saveAndFlush(예시_이미지_1);
         });
-        
+    
+
         executorService.submit(() -> {
             try{
-                Asset asset = assetRepository.findById(id).get();
+                예시_이미지_1.assignFullURI("http://changed-uri.com/image1.png");
 
-                asset.assignFullURI("http://changed-uri.com/image1.png");
-
-                assetRepository.saveAndFlush(asset);
+                Assertions.assertThrows(ObjectOptimisticLockingFailureException.class, () -> assetRepository.saveAndFlush(예시_이미지_1));
             } catch (Exception e){
                 e.printStackTrace();
             } finally {
