@@ -6,7 +6,6 @@ import umonaz.omnibus.users.rdb.entity.Users;
 import static user.utils.RandomProvider.*;
 
 import java.time.LocalDate;
-import java.util.UUID;
 public class UsersProvider {
 
     @Getter
@@ -25,7 +24,6 @@ public class UsersProvider {
 
     public static Users createDummyUser(){
         return Users.builder()
-                    .id(UUID.randomUUID())
                     .name(createSecureKoreanName())
                     .birthdate(LocalDate.now())
                     .phoneNumber("010-0000-0000")

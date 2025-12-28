@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.asset.domain.command.AssetCommmand;
+import umonaz.omnibus.asset.domain.command.AssetCommand;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.port.in.GetAssetService;
 import umonaz.omnibus.asset.port.in.GetImageService;
@@ -31,7 +31,7 @@ public class AssetFacade implements AssetService{
 
     @Override
     @Transactional
-    public Asset createAsset(AssetCommmand assetCommmand) {
+    public Asset createAsset(AssetCommand assetCommmand) {
         Asset creationAsset = registerAssetService.execute( assetCommmand.toEntity() );
 
         eventPublisher.publish(

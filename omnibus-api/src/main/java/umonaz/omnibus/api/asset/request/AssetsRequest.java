@@ -4,7 +4,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.ToString;
-import umonaz.omnibus.asset.domain.command.AssetCommmand;
+import umonaz.omnibus.asset.domain.command.AssetCommand;
 import umonaz.omnibus.file.UploadFile;
 
 @Getter
@@ -14,8 +14,8 @@ import umonaz.omnibus.file.UploadFile;
 public class AssetsRequest {
     private final UploadFile file;
 
-    public AssetCommmand toCommmand(){
-        return AssetCommmand.builder()
+    public AssetCommand toCommmand(){
+        return AssetCommand.builder()
                              .file(file)
                              .build();
     }
