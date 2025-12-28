@@ -14,7 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import umonaz.omnibus.api.asset.response.AssetsResponse;
 import umonaz.omnibus.api.asset.swagger.AssetControllerSwagger;
-import umonaz.omnibus.asset.domain.command.AssetCommmand;
+import umonaz.omnibus.asset.domain.command.AssetCommand;
 import umonaz.omnibus.asset.service.AssetService;
 import umonaz.omnibus.file.MultipartImageFile;
 
@@ -50,7 +50,7 @@ public class AssetController implements AssetControllerSwagger{
     @RequestMapping(value = "/upload", method = RequestMethod.POST, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<AssetsResponse> requestUploadFile(@RequestPart("file") MultipartFile file){
         return ResponseEntity.ok().body(
-            AssetsResponse.of( assetService.createAsset( AssetCommmand.builder().file( MultipartImageFile.of(file) ).prefixPath(IMAGE_PREFIX).build() ))
+            AssetsResponse.of( assetService.createAsset( AssetCommand.builder().file( MultipartImageFile.of(file) ).prefixPath(IMAGE_PREFIX).build() ))
         );
     }
 

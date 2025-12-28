@@ -19,6 +19,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -67,6 +68,9 @@ public class Asset extends BasicTime{
     @JoinColumn(name = "secrets_id", referencedColumnName = "secrets_id", nullable = true)
     private Secrets secrets;
 
+    @Version
+    private Long version;
+
     public void setRelationShip(final TimeLine timeLine){
         this.timeLine = timeLine;
         this.timeLine.getAssets().add(this);
@@ -75,5 +79,9 @@ public class Asset extends BasicTime{
     public void setRelationShip(final Secrets secrets){
         this.secrets = secrets;
         this.secrets.getAssets().add(this);
+    }
+
+    public void assignFullURI(final String fullURI){
+        this.fullURI = fullURI;
     }
 }

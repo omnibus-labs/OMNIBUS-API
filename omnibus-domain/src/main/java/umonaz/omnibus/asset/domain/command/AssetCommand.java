@@ -6,7 +6,7 @@ import umonaz.omnibus.asset.domain.model.constant.AssetType;
 import umonaz.omnibus.file.UploadFile;
 
 @Builder
-public record AssetCommmand(
+public record AssetCommand(
     UploadFile file,
     String prefixPath 
 ) {
