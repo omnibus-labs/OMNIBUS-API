@@ -35,4 +35,10 @@ public enum UserForDoodleFixtures {
                      .findFirst()
                      .orElseThrow(() -> new IllegalArgumentException("해당 ID를 가진 UserForDoodleFixtures가 없습니다."));
     }
+
+    public Users getUserIncludingId(){
+        return this.user.toBuilder()
+                        .id( this.id )
+                        .build();
+    }
 }
