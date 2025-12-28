@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.constant.error.ErrorCode;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public enum AssetWorkerErrorCode implements ErrorCode{

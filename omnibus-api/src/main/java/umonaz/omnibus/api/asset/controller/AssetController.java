@@ -1,6 +1,8 @@
-package umonaz.omnibus.api.assets.controller;
+package umonaz.omnibus.api.asset.controller;
 
 import java.util.List;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -10,19 +12,24 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
-import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.api.assets.response.AssetsResponse;
-import umonaz.omnibus.api.assets.swagger.AssetControllerSwagger;
+import umonaz.omnibus.api.asset.response.AssetsResponse;
+import umonaz.omnibus.api.asset.swagger.AssetControllerSwagger;
 import umonaz.omnibus.asset.domain.command.AssetCommmand;
 import umonaz.omnibus.asset.service.AssetService;
 import umonaz.omnibus.file.MultipartImageFile;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping(value = "/asset")
 public class AssetController implements AssetControllerSwagger{
 
     private final AssetService assetService;
+
+    private final String IMAGE_PREFIX;
+
+    public AssetController( AssetService assetService, @Value("${asset.full-url}") String prefixPath  ) {
+        this.assetService =  assetService;
+        this.IMAGE_PREFIX = prefixPath;
+    }
 
     @Override
     @RequestMapping(method = RequestMethod.GET)
@@ -43,7 +50,7 @@ public class AssetController implements AssetControllerSwagger{
     @RequestMapping(value = "/upload", method = RequestMethod.POST, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<AssetsResponse> requestUploadFile(@RequestPart("file") MultipartFile file){
         return ResponseEntity.ok().body(
-            AssetsResponse.of( assetService.createAsset( AssetCommmand.builder().file( MultipartImageFile.of(file) ).build() ))
+            AssetsResponse.of( assetService.createAsset( AssetCommmand.builder().file( MultipartImageFile.of(file) ).prefixPath(IMAGE_PREFIX).build() ))
         );
     }
 

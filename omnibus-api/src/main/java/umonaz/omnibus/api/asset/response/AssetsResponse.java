@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.assets.response;
+package umonaz.omnibus.api.asset.response;
 
 import org.springframework.beans.factory.annotation.Value;
 

@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.assets.request;
+package umonaz.omnibus.api.asset.request;
 
 import lombok.Builder;
 import lombok.Getter;
