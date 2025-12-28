@@ -1,8 +1,10 @@
 package umonaz.omnibus.api.asset.controller;
 
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -43,7 +45,9 @@ public class AssetController implements AssetControllerSwagger{
     @Override
     @RequestMapping(value = "/{path}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_GIF_VALUE})
     public ResponseEntity<StreamingResponseBody> requestLoadImage(@PathVariable(value = "path") final String path){
-        return ResponseEntity.ok( assetService.findImage( path ) );
+        return ResponseEntity.ok()
+                             .cacheControl( CacheControl.maxAge(15, TimeUnit.DAYS ).cachePublic() )
+                             .body( assetService.findImage( path ) );
     }
 
     @Override
