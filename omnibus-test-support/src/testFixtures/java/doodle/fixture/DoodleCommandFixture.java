@@ -51,6 +51,5 @@ public enum DoodleCommandFixture {
     DoodleCommandFixture(final DoodleCommand doodleCommand) {
         this.doodleCommand = doodleCommand;
     }
-
     
 }

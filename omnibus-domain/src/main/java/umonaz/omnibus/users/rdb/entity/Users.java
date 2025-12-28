@@ -50,7 +50,7 @@ import lombok.NoArgsConstructor;
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Getter
 @BatchSize(size = 10)
-@Builder
+@Builder(toBuilder = true)
 public class Users extends BasicTime {
 
     @Id
