@@ -3,7 +3,7 @@ package umonaz.omnibus.utils;
 import java.io.IOException;
 import org.apache.tika.Tika;
 
-import umonaz.omnibus.utils.file.UploadFile;
+import umonaz.omnibus.file.UploadFile;
 
 public class TikaProvider {
     private final static Tika tika = new Tika();

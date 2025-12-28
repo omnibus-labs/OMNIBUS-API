@@ -1,6 +1,6 @@
 package umonaz.omnibus.room.exception;
 
-import umonaz.omnibus.common.BusinessException;
+import umonaz.omnibus.exception.BusinessException;
 import umonaz.omnibus.room.RoomErrorCode;
 
 /**

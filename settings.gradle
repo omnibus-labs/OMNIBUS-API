@@ -1,11 +1,22 @@
 rootProject.name = "omnibus"
 
-include ("omnibus-domain","omnibus-data-jpa","omnibus-core","omnibus-service", "omnibus-api","omnibus-bootstrap","omnibus-test-support")
+include (
+    "omnibus-domain","omnibus-data-jpa","omnibus-core",
+    "omnibus-service", "omnibus-api","omnibus-api-client",
+    "omnibus-event","omnibus-bootstrap","omnibus-worker",
+    "omnibus-test-support"
+)
 
+//bootstrap modules
 include "omnibus-bootstrap:omnibus-api-launcher"
 
 findProject(':omnibus-bootstrap:omnibus-api-launcher')?.name = 'omnibus-api-launcher'
 
+include "omnibus-bootstrap:omnibus-seed-launcher"
+
+findProject(':omnibus-bootstrap:omnibus-seed-launcher')?.name = 'omnibus-seed-launcher'
+
+//core modules
 include "omnibus-core:omnibus-api-core"
 
 findProject(':omnibus-core:omnibus-api-core')?.name = 'omnibus-api-core'
@@ -13,6 +24,29 @@ findProject(':omnibus-core:omnibus-api-core')?.name = 'omnibus-api-core'
 include "omnibus-core:omnibus-common-core"
 
 findProject(':omnibus-core:omnibus-common-core')?.name = 'omnibus-common-core'
+
+//api client modules
+include "omnibus-api-client:omnibus-s3-client"
+
+findProject(':omnibus-api-client:omnibus-s3-client')?.name = 'omnibus-s3-client'
+
+//event modules
+include "omnibus-event:omnibus-event-publisher"
+
+findProject(':omnibus-event:omnibus-event-publisher')?.name = 'omnibus-event-publisher'
+
+include "omnibus-event:omnibus-asset-event"
+
+findProject(':omnibus-event:omnibus-asset-event')?.name = 'omnibus-asset-event'
+
+//worker modules
+include "omnibus-worker:omnibus-asset-worker"
+
+findProject(':omnibus-worker:omnibus-asset-worker')?.name = 'omnibus-asset-worker'
+
+include "omnibus-worker:omnibus-common-worker"
+
+findProject(':omnibus-worker:omnibus-common-worker')?.name = 'omnibus-common-worker'
 
 buildCache {
     local {

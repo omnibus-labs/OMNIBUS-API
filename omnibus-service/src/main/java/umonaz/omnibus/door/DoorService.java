@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.door.rdb.command.PageCommand;
 import umonaz.omnibus.door.rdb.entity.Door;
+import umonaz.omnibus.door.rdb.port.out.DoorLoader;
 import umonaz.omnibus.door.repository.DoorRepository;
 
 @Service
@@ -15,6 +16,7 @@ import umonaz.omnibus.door.repository.DoorRepository;
 @Transactional(readOnly = true)
 public class DoorService {
 
+    private final DoorLoader doorLoader;
     private final DoorRepository doorRepository;
 
     @Transactional
@@ -38,7 +40,7 @@ public class DoorService {
     }
 
     public Page<Door> findDoors(final PageCommand doorPage){
-        return doorRepository.findPagingAll(doorPage.getPage(), doorPage.sort());
+        return doorLoader.loadWithPageAndSort(doorPage.getPage(), doorPage.sort());
     }
 
     public Boolean existsDoorForUser(final String userId){

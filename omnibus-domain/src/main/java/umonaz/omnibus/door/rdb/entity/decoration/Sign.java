@@ -1,6 +1,6 @@
 package umonaz.omnibus.door.rdb.entity.decoration;
 
-import umonaz.omnibus.assets.rdb.entity.Assets;
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.door.rdb.core.vo.decoration.Position;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
@@ -28,7 +28,7 @@ public class Sign extends DoorDecoration{
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sign_assets_id", nullable = true, referencedColumnName = "assets_id")
-    private Assets asset;
+    private Asset asset;
 
     @Setter(AccessLevel.PUBLIC)
     @Column(name = "sign_width")
@@ -48,7 +48,7 @@ public class Sign extends DoorDecoration{
     @Column(name = "sign_aspect_ratio")
     private Double aspectRatio;
 
-    public Sign assignAsset(Assets asset){
+    public Sign assignAsset(Asset asset){
         this.asset = asset;
         return this;
     }

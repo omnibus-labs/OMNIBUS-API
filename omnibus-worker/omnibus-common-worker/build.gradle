@@ -1,0 +1,12 @@
+jar{
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+    implementation project(":omnibus-event:omnibus-event-publisher")
+    implementation project(":omnibus-event:omnibus-asset-event")
+}

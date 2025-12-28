@@ -4,7 +4,7 @@ import java.util.UUID;
 
 import org.hibernate.annotations.BatchSize;
 
-import umonaz.omnibus.assets.rdb.entity.Assets;
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
@@ -50,7 +50,7 @@ public abstract class DoorDecoration extends BasicTime{
 
     @OneToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assets_id", nullable = true, referencedColumnName = "assets_id", unique = false)
-    private Assets image;
+    private Asset image;
 
     @Setter(AccessLevel.PUBLIC)
     @Column(name = "is_paid", columnDefinition = "BOOLEAN DEFAULT FALSE")
@@ -62,7 +62,7 @@ public abstract class DoorDecoration extends BasicTime{
     @Setter(AccessLevel.PUBLIC)
     private Integer price;
 
-    public DoorDecoration assignImage(Assets image){
+    public DoorDecoration assignImage(Asset image){
         this.image = image;
         return this;
     }

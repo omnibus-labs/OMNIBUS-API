@@ -3,7 +3,7 @@ package umonaz.omnibus.users;
 import org.springframework.http.HttpStatus;
 
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.common.ErrorCode;
+import umonaz.omnibus.constant.error.ErrorCode;
 
 @RequiredArgsConstructor(access = lombok.AccessLevel.PACKAGE)
 public enum UserErrorCode implements ErrorCode{

@@ -8,8 +8,8 @@ import org.springframework.stereotype.Service;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.assets.rdb.entity.Assets;
-import umonaz.omnibus.assets.usecase.GetAssetsUseCase;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.asset.usecase.GetAssetUseCase;
 import umonaz.omnibus.interior.mapper.InteriorMapper;
 import umonaz.omnibus.interior.rdb.command.InteriorCommand;
 import umonaz.omnibus.interior.rdb.command.InteriorPatchCommand;
@@ -29,7 +29,7 @@ public class InteriorFacade {
 
     //service - useCase
     private final GetInteriorUseCase getInteriorUsecase;
-    private final GetAssetsUseCase getAssetsUseCase;
+    private final GetAssetUseCase getAssetsUseCase;
     private final RegisterOptionForInteriorUseCase registerOptionForInteriorUseCase;
 
     // repository
@@ -78,7 +78,7 @@ public class InteriorFacade {
         Interior instance = initalize(interiorCommand);
 
         //이미지 조회
-        Assets asset = getAssetsUseCase.execute(UUID.fromString(interiorCommand.previewAssetsId()));
+        Asset asset = getAssetsUseCase.execute(UUID.fromString(interiorCommand.previewAssetsId()));
 
         //연관관계 설정
         return instance.setRelationShip(asset);
@@ -87,7 +87,7 @@ public class InteriorFacade {
     private Interior setDefaultImage(final InteriorPatchCommand interiorPatchCommand, final Interior interior){
 
         //이미지 조회
-        Assets asset = getAssetsUseCase.execute(UUID.fromString(interiorPatchCommand.previewAssetsId()));
+        Asset asset = getAssetsUseCase.execute(UUID.fromString(interiorPatchCommand.previewAssetsId()));
 
         //연관관계 설정
         return interior.setRelationShip(asset);
