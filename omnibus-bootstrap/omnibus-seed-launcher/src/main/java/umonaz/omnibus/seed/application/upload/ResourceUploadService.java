@@ -2,6 +2,8 @@ package umonaz.omnibus.seed.application.upload;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -53,9 +55,12 @@ public interface ResourceUploadService {
 
             uploadManageProgressBarProvider.execute( fileDescriptorMap.keySet() , name -> {
 
-                ProgressBarProvider uploadProgressBarProvider = ProgressBarProvider.of( name.getBucketName() , UPLOAD_PROGRESS_BAR_STYLE );
+                List<FileCommand> fileCommands = fileDescriptorMap.get( name );
+                if( Objects.nonNull( fileCommands ) ){
 
-                uploadProgressBarProvider.execute( fileDescriptorMap.get( name ) , fileDescriptor -> {
+                    ProgressBarProvider uploadProgressBarProvider = ProgressBarProvider.of( name.getBucketName() , UPLOAD_PROGRESS_BAR_STYLE );
+
+                    uploadProgressBarProvider.execute( fileCommands , fileDescriptor -> {
                     PutObjectRequest putObjectRequest = PutObjectRequest.builder()
                                                                         .bucket( name.getBucketName() )
                                                                         .key( fileDescriptor.getAsset().getFileName() )
@@ -63,7 +68,9 @@ public interface ResourceUploadService {
                     
                     s3Client.putObject( putObjectRequest, RequestBody.fromBytes( fileDescriptor.getFile() ));
 
-                });
+                    });
+                }
+
             });
 
         }
