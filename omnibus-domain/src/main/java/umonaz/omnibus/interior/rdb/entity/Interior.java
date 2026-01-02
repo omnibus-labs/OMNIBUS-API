@@ -47,7 +47,7 @@ public abstract class Interior extends BasicTime {
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "interior_main_image", referencedColumnName = "assets_id" ,nullable = false)
+    @JoinColumn(name = "interior_main_image", referencedColumnName = "asset_id" ,nullable = false)
     private Asset image;
 
     @Column(name = "is_paid", columnDefinition = "BOOLEAN DEFAULT FALSE")

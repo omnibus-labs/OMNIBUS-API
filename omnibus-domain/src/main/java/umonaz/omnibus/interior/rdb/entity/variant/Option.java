@@ -35,7 +35,7 @@ public class Option {
 
     @MapsId(value = "imageId")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "option_image", referencedColumnName = "assets_id", nullable = false)
+    @JoinColumn(name = "option_image", referencedColumnName = "asset_id", nullable = false)
     private Asset image;
 
     @Column(name = "option_name")

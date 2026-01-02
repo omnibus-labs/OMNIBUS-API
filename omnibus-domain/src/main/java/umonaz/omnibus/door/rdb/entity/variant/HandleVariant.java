@@ -43,7 +43,7 @@ public class HandleVariant extends BasicTime{
 
     @MapsId(value = "imageId")
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "image_id", referencedColumnName = "assets_id", nullable= false)
+    @JoinColumn(name = "image_id", referencedColumnName = "asset_id", nullable= false)
     private Asset image;
 
     @Column(name = "slot", nullable = false)

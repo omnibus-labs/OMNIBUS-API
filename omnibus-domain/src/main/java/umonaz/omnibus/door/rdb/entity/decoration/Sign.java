@@ -27,7 +27,7 @@ import lombok.experimental.SuperBuilder;
 public class Sign extends DoorDecoration{
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "sign_assets_id", nullable = true, referencedColumnName = "assets_id")
+    @JoinColumn(name = "sign_asset_id", nullable = true, referencedColumnName = "asset_id")
     private Asset asset;
 
     @Setter(AccessLevel.PUBLIC)

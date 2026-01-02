@@ -6,6 +6,7 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 import lombok.Getter;
+import umonaz.omnibus.door.rdb.core.vo.decoration.Position;
 import umonaz.omnibus.door.rdb.entity.decoration.Sign;
 import umonaz.omnibus.seed.common.constant.image.ImageDescriptor;
 
@@ -20,6 +21,7 @@ public enum SignTemplate implements ResourceTemplate {
             .aspectRatio(2.3149032419703443)
             .isPaid( false )
             .price( 0 )
+            .position( Position.builder().dx(0.15).dy(0.36).build() )
             .createdAt( Timestamp.from(Instant.now()) )
             .updatedAt( Timestamp.from(Instant.now()) )
             .build()
@@ -33,6 +35,7 @@ public enum SignTemplate implements ResourceTemplate {
             .aspectRatio(0.7154)
             .isPaid( false )
             .price( 0 )
+            .position( Position.builder().dx(0.15).dy(0.36).build() )
             .createdAt( Timestamp.from(Instant.now()) )
             .updatedAt( Timestamp.from(Instant.now()) )
             .build()
@@ -45,6 +48,7 @@ public enum SignTemplate implements ResourceTemplate {
             .aspectRatio(0.6710243407672205)
             .isPaid( false )
             .price( 0 )
+            .position( Position.builder().dx(0.15).dy(0.36).build() )
             .createdAt( Timestamp.from(Instant.now()) )
             .updatedAt( Timestamp.from(Instant.now()) )
             .build()
@@ -52,6 +56,7 @@ public enum SignTemplate implements ResourceTemplate {
 
     private final ImageDescriptor imageDescriptor;
     private final Sign sign;
+    
     SignTemplate( final ImageDescriptor imageDescriptor, final Sign sign ) {
         this.imageDescriptor = imageDescriptor;
         this.sign = sign;

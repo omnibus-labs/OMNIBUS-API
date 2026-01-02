@@ -67,7 +67,7 @@ public class Users extends BasicTime {
     private Room room;
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL)
-    @JoinColumn(name = "assets_id", referencedColumnName = "assets_id")
+    @JoinColumn(name = "image_id", referencedColumnName = "asset_id")
     private Asset image;
 
     @OneToMany(mappedBy = "user",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
