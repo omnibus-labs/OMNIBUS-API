@@ -11,15 +11,15 @@ import lombok.Getter;
 import umonaz.omnibus.door.rdb.core.vo.decoration.Position;
 import umonaz.omnibus.door.rdb.entity.decoration.Handle;
 import umonaz.omnibus.seed.common.constant.image.ImageDescriptor;
-
+import static umonaz.omnibus.seed.common.constant.template.HandleVariantTemplate.*;
 @Getter
 public enum HandleTemplate implements ResourceTemplate {
 
     클래식_손잡이(
         ImageDescriptor.HANDLE_0,
-        List.of(ImageDescriptor.HANDLE_0_GREEN,
-                ImageDescriptor.HANDLE_0_PURPLE,
-                ImageDescriptor.HANDLE_0_WOOD ),
+        List.of( 클래식_손잡이_1_VARIANT,
+                 클래식_손잡이_2_VARIANT,
+                 클래식_손잡이_3_VARIANT ),
         Handle.builder()
               .name( "클래식 손잡이" )
               .position( 
@@ -43,9 +43,9 @@ public enum HandleTemplate implements ResourceTemplate {
 
     모던바_손잡이(
         ImageDescriptor.HANDLE_1,
-        List.of(ImageDescriptor.HANDLE_1_GREEN,
-                ImageDescriptor.HANDLE_1_PURPLE,
-                ImageDescriptor.HANDLE_1_WOOD ),
+        List.of( 모던바_손잡이_1_VARIANT,
+                 모던바_손잡이_2_VARIANT,
+                 모던바_손잡이_3_VARIANT ),
         Handle.builder()
               .name( "모던바 손잡이" )
               .position( 
@@ -69,9 +69,9 @@ public enum HandleTemplate implements ResourceTemplate {
 
     작은_손잡이(
         ImageDescriptor.HANDLE_2,
-        List.of(ImageDescriptor.HANDLE_2_GREEN,
-                ImageDescriptor.HANDLE_2_PURPLE,
-                ImageDescriptor.HANDLE_2_WOOD ),
+        List.of( 작은_손잡이_1_VARIANT,
+                 작은_손잡이_2_VARIANT,
+                 작은_손잡이_3_VARIANT ),
         Handle.builder()
               .name( "작은 손잡이" )
               .position( 
@@ -95,9 +95,9 @@ public enum HandleTemplate implements ResourceTemplate {
 
     장식_손잡이(
         ImageDescriptor.HANDLE_3,
-        List.of(ImageDescriptor.HANDLE_3_GREEN,
-                ImageDescriptor.HANDLE_3_PURPLE,
-                ImageDescriptor.HANDLE_3_WOOD ),
+        List.of( 장식_손잡이_1_VARIANT,
+                 장식_손잡이_2_VARIANT,
+                 장식_손잡이_3_VARIANT ),
         Handle.builder()
               .name( "장식 손잡이" )
               .position( 
@@ -120,11 +120,11 @@ public enum HandleTemplate implements ResourceTemplate {
     );
 
     private final ImageDescriptor imageDescriptor;
-    private final List<ImageDescriptor> variantsDescriptors;
+    private final List<HandleVariantTemplate> variantsDescriptors;
     private final Handle handle;
 
     HandleTemplate( final ImageDescriptor imageDescriptor,
-                    final List<ImageDescriptor> variantsDescriptors,
+                    final List<HandleVariantTemplate> variantsDescriptors,
                     final Handle handle ) {
         this.variantsDescriptors = variantsDescriptors;
         this.imageDescriptor = imageDescriptor;
@@ -143,4 +143,5 @@ public enum HandleTemplate implements ResourceTemplate {
                      .findAny()
                      .orElse( null );
     }
+
 }

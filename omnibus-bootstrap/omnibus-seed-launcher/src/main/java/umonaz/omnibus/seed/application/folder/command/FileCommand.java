@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.core.io.Resource;
 import lombok.Builder;
 import lombok.Getter;
+import lombok.ToString;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.file.ImageFile;
 import umonaz.omnibus.seed.common.constant.template.ResourceTemplate;
@@ -13,6 +14,7 @@ import umonaz.omnibus.seed.util.ResourceTemplateProvider;
 
 @Getter
 @Builder
+@ToString(exclude = {"file", "asset"})
 public final class FileCommand{
     private final byte[] file;
     private final ResourceTemplate resourceTemplate;

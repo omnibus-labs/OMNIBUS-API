@@ -13,6 +13,7 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import umonaz.omnibus.constant.required.RequiredBucketName;
 import umonaz.omnibus.seed.application.folder.command.FileCommand;
+import umonaz.omnibus.seed.common.constant.image.ImageDescriptor;
 import umonaz.omnibus.seed.util.ProgressBarProvider;
 
 public interface ResourceUploadService {
@@ -40,7 +41,7 @@ public interface ResourceUploadService {
                                                                               .rightSideFractionSymbol(' ')
                                                                               .build();
 
-    public void execute( final Map<RequiredBucketName, List<FileCommand>> fileDescriptorMap );
+    public void execute( final Map<RequiredBucketName, Map<ImageDescriptor,FileCommand>> fileDescriptorMap );
     
     @Service
     @Slf4j
@@ -50,13 +51,14 @@ public interface ResourceUploadService {
         private final S3Client s3Client;
 
         @Override
-        public void execute( final Map<RequiredBucketName, List<FileCommand>> fileDescriptorMap ) {
+        public void execute( final Map<RequiredBucketName, Map<ImageDescriptor,FileCommand>> fileDescriptorMap ) {
             ProgressBarProvider uploadManageProgressBarProvider = ProgressBarProvider.of( "자원 업로드", UPLOAD_MANAGE_PROGRESS_BAR_STYLE );
 
             uploadManageProgressBarProvider.execute( fileDescriptorMap.keySet() , name -> {
 
-                List<FileCommand> fileCommands = fileDescriptorMap.get( name );
-                if( Objects.nonNull( fileCommands ) ){
+                List<FileCommand> fileCommands = fileDescriptorMap.get( name ).values().stream().toList();
+
+                if( Objects.nonNull( fileCommands ) && !fileCommands.isEmpty() ){
 
                     ProgressBarProvider uploadProgressBarProvider = ProgressBarProvider.of( name.getBucketName() , UPLOAD_PROGRESS_BAR_STYLE );
 
