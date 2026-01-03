@@ -58,8 +58,9 @@ docker run -d \
   --name omnibus \
   --network=host \
   ncsual/omnibus:latest
+
+  또는 docker-compose 기반 실행 가능
 ```
-또는 docker-compose 기반 실행 가능
 
 ### 3. Container Access
 
@@ -72,7 +73,7 @@ docker exec -it omnibus bash
 java -jar omnibus-seed.jar
 ```
 ## 🖥 Execution Output
-
+<img width="1533" height="795" alt="image" src="https://github.com/user-attachments/assets/506c89ee-b4d9-47bd-872a-c4cb1513aa42" />
 
 ## 📌 Notes
 
