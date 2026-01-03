@@ -41,7 +41,7 @@ public class Asset extends BasicTime{
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "assets_id")
+    @Column(name = "asset_id")
     private UUID id;
     
     @Column(name = "content_type")

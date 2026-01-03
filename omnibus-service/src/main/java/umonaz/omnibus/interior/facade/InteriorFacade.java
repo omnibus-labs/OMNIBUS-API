@@ -67,7 +67,7 @@ public class InteriorFacade {
     private Interior initalize(final InteriorCommand interiorCommand){
         if(interiorCommand.type().equals(InteriorType.PROP) && Objects.nonNull(interiorCommand.propParam().variantParam())){
             Prop prop = (Prop)interiorCommand.toEntity();
-            return prop.setRelationShip(interiorCommand.propParam().variantParam().toEntity());
+            return prop.assignInteriorVariant(interiorCommand.propParam().variantParam().toEntity());
         }
 
         return interiorCommand.toEntity();
@@ -81,7 +81,7 @@ public class InteriorFacade {
         Asset asset = getAssetsUseCase.execute(UUID.fromString(interiorCommand.previewAssetsId()));
 
         //연관관계 설정
-        return instance.setRelationShip(asset);
+        return instance.assignImage(asset);
     }
 
     private Interior setDefaultImage(final InteriorPatchCommand interiorPatchCommand, final Interior interior){
@@ -90,7 +90,7 @@ public class InteriorFacade {
         Asset asset = getAssetsUseCase.execute(UUID.fromString(interiorPatchCommand.previewAssetsId()));
 
         //연관관계 설정
-        return interior.setRelationShip(asset);
+        return interior.assignImage(asset);
     }
 
     public Interior findInterior(final String id){

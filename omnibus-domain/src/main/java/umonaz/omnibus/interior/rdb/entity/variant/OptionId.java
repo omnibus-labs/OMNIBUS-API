@@ -22,10 +22,10 @@ import lombok.ToString;
 @ToString
 public class OptionId implements Serializable{
 
-    @Column(name = "variant_id")
+    @Column(name = "interior_variant_id")
     private UUID variantId;
 
-    @Column(name = "option_image")
+    @Column(name = "image_id")
     private UUID imageId;
 
     public static OptionId of(final UUID variantId, final UUID imageId){

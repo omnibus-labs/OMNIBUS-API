@@ -1,9 +1,7 @@
 package umonaz.omnibus.seed.application.folder;
 
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
@@ -14,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import me.tongfei.progressbar.ProgressBarStyle;
 import umonaz.omnibus.constant.required.RequiredBucketName;
 import umonaz.omnibus.seed.application.folder.command.FileCommand;
+import umonaz.omnibus.seed.common.constant.image.ImageDescriptor;
 import umonaz.omnibus.seed.util.ProgressBarProvider;
 
 public interface FolderCheckService {
@@ -32,7 +31,7 @@ public interface FolderCheckService {
                                                                                   .build();
 
 
-    public Map<RequiredBucketName, List<FileCommand>> execute();
+    public Map<RequiredBucketName, Map<ImageDescriptor,FileCommand>> execute();
 
 
     @Service
@@ -46,11 +45,11 @@ public interface FolderCheckService {
         }
 
         @Override
-        public Map<RequiredBucketName, List<FileCommand>> execute() {
+        public Map<RequiredBucketName, Map<ImageDescriptor,FileCommand>> execute() {
 
             ProgressBarProvider progressBarProvider = ProgressBarProvider.of( "필요한 서버 자원 확인", FILE_CHECK_PROGRESS_BAR_STYLE );
 
-            Map<RequiredBucketName, List<FileCommand> > fileDescriptorMap = new HashMap<RequiredBucketName, List<FileCommand>>();
+            Map<RequiredBucketName, Map<ImageDescriptor,FileCommand>> fileDescriptorMap = new HashMap<RequiredBucketName, Map<ImageDescriptor,FileCommand>>();
 
             progressBarProvider.execute( RequiredBucketName.values() , requiredBucketName -> {
 
@@ -64,7 +63,7 @@ public interface FolderCheckService {
                 }
 
                 if( !fileDescriptorMap.containsKey( requiredBucketName ) ){
-                    fileDescriptorMap.put( requiredBucketName, new ArrayList<FileCommand>() );
+                    fileDescriptorMap.put( requiredBucketName, new HashMap<ImageDescriptor,FileCommand>() );
                 }
 
                 PathMatchingResourcePatternResolver resolver = new PathMatchingResourcePatternResolver();
@@ -72,8 +71,8 @@ public interface FolderCheckService {
                     Resource[] resources = resolver.getResources( requiredBucketName.getFolderName().getFolderName().concat("/*") );
                     for( Resource resource : resources ){
                         byte[] fileBytes = resource.getInputStream().readAllBytes();
-                                         FileCommand fileDescriptor = FileCommand.of( resource, fileBytes, prefixPath );
-                        fileDescriptorMap.get( requiredBucketName ).add( fileDescriptor );
+                        FileCommand fileDescriptor = FileCommand.of( resource, fileBytes, prefixPath );
+                        fileDescriptorMap.get( requiredBucketName ).put( ImageDescriptor.of(resource.getFilename()), fileDescriptor );
                     }
 
                 } catch (IOException e) {
