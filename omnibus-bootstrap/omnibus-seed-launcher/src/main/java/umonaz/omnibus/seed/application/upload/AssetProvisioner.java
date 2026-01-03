@@ -40,7 +40,7 @@ public class AssetProvisioner {
                                                                             .flatMap( fileDescriptorEntrySet -> FileIntegrationCommand.of( fileDescriptorEntrySet ) )
                                                                             .toList();
 
-        ProgressBarProvider progressBarProvider = ProgressBarProvider.of( "데이터베이스 반영 (Domain - Asset)", ASSET_PROVISIONER_PROGRESS_BAR_STYLE );
+        ProgressBarProvider progressBarProvider = ProgressBarProvider.of( "데이터베이스 반영 (ASSET Domain)", ASSET_PROVISIONER_PROGRESS_BAR_STYLE );
 
         progressBarProvider.execute( null , () -> {
             assetProvisioningRepository.saveAll( flatFileDescriptors );

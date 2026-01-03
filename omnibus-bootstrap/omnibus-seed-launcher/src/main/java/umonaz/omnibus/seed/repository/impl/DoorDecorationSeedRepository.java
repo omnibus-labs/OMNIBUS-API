@@ -1,19 +1,17 @@
 package umonaz.omnibus.seed.repository.impl;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
-
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.jdbc.core.namedparam.SqlParameterSourceUtils;
 import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -26,9 +24,9 @@ import umonaz.omnibus.seed.common.constant.progress.ProgressBarColorCode;
 import umonaz.omnibus.seed.common.constant.query.DoorDecorationInsertQuery;
 import umonaz.omnibus.seed.repository.ResourceSeedRepository;
 import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
-import umonaz.omnibus.seed.repository.impl.mapper.HandleInsertRowMapper;
-import umonaz.omnibus.seed.repository.impl.mapper.PaintInsertRowMapper;
-import umonaz.omnibus.seed.repository.impl.mapper.SignInsertRowMapper;
+import umonaz.omnibus.seed.repository.impl.mapper.decoration.HandleInsertRowMapper;
+import umonaz.omnibus.seed.repository.impl.mapper.decoration.PaintInsertRowMapper;
+import umonaz.omnibus.seed.repository.impl.mapper.decoration.SignInsertRowMapper;
 import umonaz.omnibus.seed.repository.impl.mapper.variant.HandleVariantInsertRowMapper;
 import umonaz.omnibus.seed.util.ProgressBarProvider;
 import umonaz.omnibus.seed.util.ProgressBarStyleProvider;
@@ -64,12 +62,12 @@ public class DoorDecorationSeedRepository implements ResourceSeedRepository<Door
     @Override
     public boolean saveAll( Iterable<DoorDecoration> entities ) {
         
-        Map<DecorationType, List<AbstractInsertRowMapper>> map = new HashMap<DecorationType, List<AbstractInsertRowMapper>>(){
+        Map<DecorationType, List<AbstractInsertRowMapper>> map = new LinkedHashMap<DecorationType, List<AbstractInsertRowMapper>>(){
             {
                 put( DecorationType.PAINT, new ArrayList<AbstractInsertRowMapper>() );
                 put( DecorationType.HANDLE, new ArrayList<AbstractInsertRowMapper>() );
-                put( DecorationType.SIGN, new ArrayList<AbstractInsertRowMapper>() );
                 put( DecorationType.HANDLE_VARIANT, new ArrayList<AbstractInsertRowMapper>() );
+                put( DecorationType.SIGN, new ArrayList<AbstractInsertRowMapper>() );
             }
         };
 
@@ -113,19 +111,19 @@ public class DoorDecorationSeedRepository implements ResourceSeedRepository<Door
     }
 
     private void bulkInsert(  Map<DecorationType, List<AbstractInsertRowMapper>> map ){
-        ProgressBarProvider progressBarProvider = ProgressBarProvider.of("데이터베이스 반영 (ALL DOMAIN)", ProgressBarStyleProvider.commonStyle(ProgressBarColorCode.CYAN));
+        ProgressBarProvider progressBarProvider = ProgressBarProvider.of("데이터베이스 반영 (DECORATION DOMAIN)", ProgressBarStyleProvider.commonStyle(ProgressBarColorCode.CYAN));
         
         progressBarProvider.execute( map.entrySet() , ( entry ) -> {
 
             final String query = switch( entry.getKey() ){
-                    case PAINT:
-                        yield DoorDecorationInsertQuery.PAINT_QUERY.getQuery();
-
                     case HANDLE:
                         yield DoorDecorationInsertQuery.HANDLE_QUERY.getQuery();
 
                     case HANDLE_VARIANT:
                         yield DoorDecorationInsertQuery.HANDLE_VARIANT_QUERY.getQuery();
+
+                    case PAINT:
+                        yield DoorDecorationInsertQuery.PAINT_QUERY.getQuery();
 
                     case SIGN:
                         yield DoorDecorationInsertQuery.SIGN_QUERY.getQuery();

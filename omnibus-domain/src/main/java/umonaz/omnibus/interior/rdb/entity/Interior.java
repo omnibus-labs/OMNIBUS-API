@@ -1,9 +1,7 @@
 package umonaz.omnibus.interior.rdb.entity;
 
 import java.util.UUID;
-
 import org.hibernate.annotations.BatchSize;
-
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import jakarta.persistence.Column;
@@ -29,7 +27,7 @@ import lombok.experimental.SuperBuilder;
 
 @Entity
 @Table(schema = "omnibus", name = "interior")
-@DiscriminatorColumn(name = "interioir_type", discriminatorType = DiscriminatorType.STRING)
+@DiscriminatorColumn(name = "INTERIOR_TYPE", discriminatorType = DiscriminatorType.STRING)
 @Inheritance(strategy = InheritanceType.SINGLE_TABLE)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -47,7 +45,7 @@ public abstract class Interior extends BasicTime {
     private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "interior_main_image", referencedColumnName = "asset_id" ,nullable = false)
+    @JoinColumn(name = "image_id", referencedColumnName = "asset_id" ,nullable = false)
     private Asset image;
 
     @Column(name = "is_paid", columnDefinition = "BOOLEAN DEFAULT FALSE")
@@ -60,7 +58,7 @@ public abstract class Interior extends BasicTime {
     @Column(name = "price")
     private Integer price;
     
-    public Interior setRelationShip(final Asset image){
+    public Interior assignImage(final Asset image){
         this.image = image;
         return this;
     }
