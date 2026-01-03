@@ -38,7 +38,7 @@ public class InteriorVariant extends BasicTime{
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "variant_id")
+    @Column(name = "interior_variant_id")
     private UUID id;
 
     @OneToOne(fetch = FetchType.LAZY, mappedBy = "variant")

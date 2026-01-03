@@ -1,4 +1,4 @@
-package umonaz.omnibus.seed.repository.impl.mapper;
+package umonaz.omnibus.seed.repository.impl.mapper.decoration;
 
 import java.nio.ByteBuffer;
 import java.sql.Timestamp;
@@ -8,6 +8,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.door.rdb.entity.decoration.Sign;
+import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
 
 /**
  *  DoorDecorationInsertQuery 기준으로 생성

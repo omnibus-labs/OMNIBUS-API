@@ -14,32 +14,43 @@ import umonaz.omnibus.door.rdb.entity.decoration.Handle;
 import umonaz.omnibus.door.rdb.entity.decoration.Paint;
 import umonaz.omnibus.door.rdb.entity.decoration.Sign;
 import umonaz.omnibus.door.rdb.entity.variant.HandleVariant;
+import umonaz.omnibus.interior.rdb.entity.Interior;
+import umonaz.omnibus.interior.rdb.entity.Prop;
+import umonaz.omnibus.interior.rdb.entity.variant.InteriorVariant;
+import umonaz.omnibus.interior.rdb.entity.variant.Option;
 import umonaz.omnibus.seed.application.folder.command.FileCommand;
 import umonaz.omnibus.seed.common.annotation.Provisioner;
 import umonaz.omnibus.seed.common.constant.image.ImageDescriptor;
 import umonaz.omnibus.seed.common.constant.template.HandleTemplate;
+import umonaz.omnibus.seed.common.constant.template.InteriorVariantTemplate;
 import umonaz.omnibus.seed.common.constant.template.PaintTemplate;
+import umonaz.omnibus.seed.common.constant.template.PropTemplate;
 import umonaz.omnibus.seed.common.constant.template.ResourceTemplate;
 import umonaz.omnibus.seed.common.constant.template.SignTemplate;
 import umonaz.omnibus.seed.repository.impl.DoorDecorationSeedRepository;
+import umonaz.omnibus.seed.repository.impl.InteriorSeedRepository;
 
 @Provisioner
 @RequiredArgsConstructor
 public class DataBaseProvisioner {
 
+    //repository
     private final DoorDecorationSeedRepository decorationSeedRepository;
+
+    private final InteriorSeedRepository interiorSeedRepository;
 
     @Transactional( propagation = Propagation.REQUIRED )
     public void execute( Map<RequiredBucketName, Map<ImageDescriptor,FileCommand>> fileCommandsMap ) {
         
         final List<DoorDecoration> decorations = new ArrayList<DoorDecoration>();
-
+        final List<Interior> interiors = new ArrayList<Interior>();
 
         final List<FileCommand> allCommands = fileCommandsMap.values()
                                                              .stream()
                                                              .flatMap( fileMaps -> fileMaps.values().stream() )
                                                              .toList();
         
+        // ImageDescriptor(이미지) -> FileCommand(리소스 템플릿 포함) 평탄화 맵
         final Map<ImageDescriptor,FileCommand> fileCommandMap = fileCommandsMap.values()
                                                                                .stream()
                                                                                .flatMap( fileCommandElement -> fileCommandElement.entrySet().stream() )
@@ -71,18 +82,8 @@ public class DataBaseProvisioner {
                     Handle handle = handleTemplate.getHandle();
                     handle.assignImage( command.getAsset() );
 
-                    //handleVariant 설정
-                    handleTemplate.getVariantsDescriptors().stream()
-                                                           .forEach( variantDescriptor -> {
-
-                                                              HandleVariant handleVariant = HandleVariant.builder()
-                                                                                                         .slot( variantDescriptor.getSlot())
-                                                                                                         .build();
-
-                                                              handleVariant.assignImage( fileCommandMap.get( variantDescriptor.getImageDescriptor() ).getAsset() );
-                                                              //연결만 해줌(연관관계 설정 X)
-                                                              handleVariant.attachHandle( handle );
-                                                           });
+                    //handleVariant 생성
+                    generateHandleVariants(handleTemplate, handle, fileCommandMap);
 
                     decorations.add( handle );
                 }
@@ -95,10 +96,50 @@ public class DataBaseProvisioner {
                     decorations.add( sign );
                 }
 
+                case PropTemplate propTemplate -> {
+
+                    Prop prop = propTemplate.getProp();
+                    prop.assignImage( command.getAsset() );
+                    
+                    InteriorVariantTemplate interiorVariantTemplate = propTemplate.getInteriorVariantTemplate();
+                    if( Objects.nonNull( interiorVariantTemplate ) ){
+
+                        InteriorVariant interiorVariant = interiorVariantTemplate.getInteriorVariant();
+                        
+                        interiorVariantTemplate.getOptionVariants()
+                                               .forEach( optionVariantTemplate -> {
+                                                    Option option = optionVariantTemplate.getOption();
+                                                    option.assignImage( fileCommandMap.get( optionVariantTemplate.getImageDescriptor() ).getAsset() );
+
+                                                    // 연관관계(X) 연결만 진행
+                                                    option.attachVariant( interiorVariant );
+                                                });
+
+                        // 연관관계(X) 연결만 진행
+                        prop.assignInteriorVariant( interiorVariant );
+                    }
+                    
+                    interiors.add( prop );
+
+                }
                 default -> {}
             }
         }
 
+        interiorSeedRepository.saveAll( interiors );
         decorationSeedRepository.saveAll( decorations ); 
+    }
+
+    private void generateHandleVariants( HandleTemplate handleTemplate, Handle handle, Map<ImageDescriptor,FileCommand> fileCommandMap ){
+        handleTemplate.getVariantsDescriptors().stream()
+                                               .forEach( variantDescriptor -> {
+                                               HandleVariant handleVariant = HandleVariant.builder()
+                                                                                          .slot( variantDescriptor.getSlot())
+                                                                                          .build();
+
+                                               handleVariant.assignImage( fileCommandMap.get( variantDescriptor.getImageDescriptor() ).getAsset() );
+                                               //연결만 해줌(연관관계 설정 X)
+                                               handleVariant.attachHandle( handle );
+                                            });
     }
 }
