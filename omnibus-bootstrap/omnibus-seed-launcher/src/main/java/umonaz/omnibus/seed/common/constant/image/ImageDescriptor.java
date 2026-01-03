@@ -49,7 +49,7 @@ public enum ImageDescriptor {
 
     BOOK_SHELF_0( ImageGroup.PROP ,"book_shelf_0.png" ),
     BOOK_SHELF_BEIGE( ImageGroup.PROP_VARIANT ,"book_shelf_beige.png" ),
-    BOOK_SHELF_BLACK( ImageGroup.PROP_VARIANT ,"book_shelf_brown.png" ),
+    BOOK_SHELF_BROWN( ImageGroup.PROP_VARIANT ,"book_shelf_brown.png" ),
     BOOK_SHELF_WHITE( ImageGroup.PROP_VARIANT ,"book_shelf_white.png" ),
 
     CLOCK_0( ImageGroup.PROP ,"clock_0.png" ),

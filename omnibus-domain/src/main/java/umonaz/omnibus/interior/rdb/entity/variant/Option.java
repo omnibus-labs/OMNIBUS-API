@@ -30,12 +30,12 @@ public class Option {
 
     @MapsId(value = "variantId")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "variant_id", referencedColumnName = "variant_id", nullable = false)
+    @JoinColumn(name = "interior_variant_id", referencedColumnName = "interior_variant_id", nullable = false)
     private InteriorVariant variant;
 
     @MapsId(value = "imageId")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "option_image", referencedColumnName = "assets_id", nullable = false)
+    @JoinColumn(name = "image_id", referencedColumnName = "asset_id", nullable = false)
     private Asset image;
 
     @Column(name = "option_name")
@@ -47,9 +47,20 @@ public class Option {
     @Column(name = "option_price")
     private Integer price;
 
+    public Option assignImage( Asset image ){
+        this.image = image;
+        return this;
+    }
+
     public void setOptionId(InteriorVariant variant, Asset image){
         this.variant = variant;
         this.image = image;
         this.optionId = OptionId.of(image.getId(), variant.getId());
+    }
+
+    public Option attachVariant( InteriorVariant variant ){
+        this.variant = variant;
+        variant.getOptions().add(this);
+        return this;
     }
 }

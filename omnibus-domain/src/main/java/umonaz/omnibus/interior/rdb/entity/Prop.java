@@ -6,7 +6,6 @@ import java.util.Objects;
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.interior.rdb.core.vo.Position;
 import umonaz.omnibus.interior.rdb.entity.variant.InteriorVariant;
@@ -40,7 +39,7 @@ import lombok.experimental.SuperBuilder;
 public class Prop extends Interior{
 
     @OneToOne(fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
-    @JoinColumn(name = "variant_id", referencedColumnName = "variant_id", nullable = true)
+    @JoinColumn(name = "interior_variant_id", referencedColumnName = "interior_variant_id", nullable = true)
     private InteriorVariant variant;
 
     @Column(name = "prop_width")
@@ -64,7 +63,7 @@ public class Prop extends Interior{
     @Column(name = "prop_layer_order")
     private Integer layerOrder;
 
-    public Prop setRelationShip(final InteriorVariant variant){
+    public Prop assignInteriorVariant(final InteriorVariant variant){
         this.variant = variant;
         variant.setProp(this);
         return this;

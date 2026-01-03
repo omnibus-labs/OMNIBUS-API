@@ -2,7 +2,8 @@ package umonaz.omnibus.door.rdb.core.vo.decoration;
 
 import java.util.ArrayList;
 import java.util.List;
-
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
@@ -36,8 +37,12 @@ public class Gradient {
     private Position end;
 
     @Builder.Default
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "stops", columnDefinition = "json")
     private List<Double> stops = new ArrayList<Double>();
 
     @Builder.Default
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "colors", columnDefinition = "json")
     private List<String> colors = new ArrayList<String>();;
 }

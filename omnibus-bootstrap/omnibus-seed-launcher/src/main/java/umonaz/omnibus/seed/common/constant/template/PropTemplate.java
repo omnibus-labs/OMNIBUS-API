@@ -3,8 +3,6 @@ package umonaz.omnibus.seed.common.constant.template;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.Collections;
-import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
@@ -19,7 +17,7 @@ public enum PropTemplate implements ResourceTemplate {
 
     Address_Book( 
         ImageDescriptor.BOOK_0,
-        Collections.emptyList(),
+        null,
         Prop.builder()
             .name( "Address Book" )
             .width(0.0857)
@@ -41,11 +39,7 @@ public enum PropTemplate implements ResourceTemplate {
 
     DESK_CHAIR(
         ImageDescriptor.DESK_CHAIR_0,
-        List.of(
-            ImageDescriptor.DESK_CHAIR_0,
-            ImageDescriptor.DESK_CHAIR_BEIGE,
-            ImageDescriptor.DESK_CHAIR_BROWN
-        ),
+        InteriorVariantTemplate.DESK_CHAIR_INTERIOR_VARIANT,
         Prop.builder()
             .name( "Desk & Chair" )
             .width(0.394)
@@ -67,12 +61,7 @@ public enum PropTemplate implements ResourceTemplate {
 
     BOOK_SHELF(
         ImageDescriptor.BOOK_SHELF_0,
-        List.of(
-            ImageDescriptor.BOOK_SHELF_0,
-            ImageDescriptor.BOOK_SHELF_BEIGE,
-            ImageDescriptor.BOOK_SHELF_BLACK,
-            ImageDescriptor.BOOK_SHELF_WHITE
-        ),
+        InteriorVariantTemplate.BOOK_SHELF_INTERIOR_VARIANT,
         Prop.builder()
             .name( "Book Shelf" )
             .width(0.2159)
@@ -94,10 +83,7 @@ public enum PropTemplate implements ResourceTemplate {
 
     RUG(
         ImageDescriptor.RUG_0,
-        List.of(
-            ImageDescriptor.RUG_0,
-            ImageDescriptor.RUG_BROWN
-        ),
+        InteriorVariantTemplate.RUG_INTERIOR_VARIANT,
         Prop.builder()
             .name( "Rug" )
             .width(0.5129)
@@ -119,11 +105,7 @@ public enum PropTemplate implements ResourceTemplate {
 
     FLOOR_LAMP(
         ImageDescriptor.FLOOR_LAMP_0,
-        List.of(
-            ImageDescriptor.FLOOR_LAMP_0,
-            ImageDescriptor.FLOOR_LAMP_BEIGE,
-            ImageDescriptor.FLOOR_LAMP_WHITE
-        ),
+        InteriorVariantTemplate.FLOOR_LAMP_INTERIOR_VARIANT,
         Prop.builder()
             .name( "Floor Lamp" )
             .width(0.1484)
@@ -145,10 +127,7 @@ public enum PropTemplate implements ResourceTemplate {
 
     WALL_CLOCK(
         ImageDescriptor.CLOCK_0,
-        List.of(
-            ImageDescriptor.CLOCK_0,
-            ImageDescriptor.CLOCK_MINT
-        ),
+        InteriorVariantTemplate.CLOCK_INTERIOR_VARIANT,
         Prop.builder()
             .name( "Wall Clock" )
             .width(0.0801)
@@ -169,12 +148,12 @@ public enum PropTemplate implements ResourceTemplate {
     );
 
     private final ImageDescriptor imageDescriptor;
-    private final List<ImageDescriptor> variantImageDescriptors;
+    private final InteriorVariantTemplate interiorVariantTemplate;
     private final Prop prop;
 
-    PropTemplate( final ImageDescriptor imageDescriptor, final List<ImageDescriptor> variantImageDescriptors , final Prop prop ) {
+    PropTemplate( final ImageDescriptor imageDescriptor, InteriorVariantTemplate interiorVariantTemplate , final Prop prop ) {
         this.imageDescriptor = imageDescriptor;
-        this.variantImageDescriptors = variantImageDescriptors;
+        this.interiorVariantTemplate = interiorVariantTemplate;
         this.prop = prop;
     }
 

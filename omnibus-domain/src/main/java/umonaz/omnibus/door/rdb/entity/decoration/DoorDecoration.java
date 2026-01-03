@@ -49,7 +49,7 @@ public abstract class DoorDecoration extends BasicTime{
     private String name;
 
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "assets_id", nullable = true, referencedColumnName = "assets_id", unique = false)
+    @JoinColumn(name = "image_id", nullable = true, referencedColumnName = "asset_id", unique = false)
     private Asset image;
 
     @Setter(AccessLevel.PUBLIC)

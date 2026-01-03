@@ -1,6 +1,7 @@
 package umonaz.omnibus.seed.util;
 
 import java.util.Collection;
+import java.util.Map;
 import java.util.function.Consumer;
 import lombok.Builder;
 import lombok.RequiredArgsConstructor;
@@ -60,6 +61,26 @@ public final class ProgressBarProvider {
             e.printStackTrace();
             assert 1 == -1: "Progress Bar 실행 중 오류가 발생했습니다.";
         }                    
+    }
+
+    public final <ID,V> void execute( Map<ID, V> map, Consumer<V> consumer ){
+        final Integer length = map.size();
+
+        try( ProgressBar pb = ProgressBar.builder()
+                                         .setTaskName( taskName )
+                                         .setInitialMax( length )
+                                         .setStyle( progressBarStyle )
+                                         .build()){
+             
+            for( ID key: map.keySet() ){
+                consumer.accept(map.get( key ));
+                pb.step();
+            }
+        }
+        catch( Exception e ){
+            e.printStackTrace();
+            assert 1 == -1: "Progress Bar 실행 중 오류가 발생했습니다.";
+        }     
     }
 
     public final <T> void execute(Collection<T> objs, Consumer<T> consumer){
