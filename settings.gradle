@@ -16,6 +16,13 @@ include "omnibus-bootstrap:omnibus-seed-launcher"
 
 findProject(':omnibus-bootstrap:omnibus-seed-launcher')?.name = 'omnibus-seed-launcher'
 
+//service modules
+include "omnibus-service:omnibus-api-service"
+
+findProject(':omnibus-service:omnibus-api-service')?.name = 'omnibus-api-service'
+
+findProject(':omnibus-service:omnibus-auth-service')?.name = 'omnibus-auth-service'
+
 //core modules
 include "omnibus-core:omnibus-api-core"
 
