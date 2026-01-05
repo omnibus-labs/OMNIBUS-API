@@ -7,6 +7,20 @@ include (
     "omnibus-test-support"
 )
 
+//domain modules
+include "omnibus-domain:omnibus-api-domain"
+
+findProject(':omnibus-domain:omnibus-api-domain')?.name = 'omnibus-api-domain'
+
+findProject(':omnibus-domain:omnibus-auth-domain')?.name = 'omnibus-auth-domain'
+
+//service modules
+include "omnibus-service:omnibus-api-service"
+
+findProject(':omnibus-service:omnibus-api-service')?.name = 'omnibus-api-service'
+
+findProject(':omnibus-service:omnibus-auth-service')?.name = 'omnibus-auth-service'
+
 //bootstrap modules
 include "omnibus-bootstrap:omnibus-api-launcher"
 
@@ -15,13 +29,6 @@ findProject(':omnibus-bootstrap:omnibus-api-launcher')?.name = 'omnibus-api-laun
 include "omnibus-bootstrap:omnibus-seed-launcher"
 
 findProject(':omnibus-bootstrap:omnibus-seed-launcher')?.name = 'omnibus-seed-launcher'
-
-//service modules
-include "omnibus-service:omnibus-api-service"
-
-findProject(':omnibus-service:omnibus-api-service')?.name = 'omnibus-api-service'
-
-findProject(':omnibus-service:omnibus-auth-service')?.name = 'omnibus-auth-service'
 
 //core modules
 include "omnibus-core:omnibus-api-core"

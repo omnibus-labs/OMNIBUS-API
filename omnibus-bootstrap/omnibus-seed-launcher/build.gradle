@@ -15,6 +15,6 @@ dependencies {
 
     implementation project(":omnibus-api-client:omnibus-s3-client")
     implementation project(":omnibus-data-jpa")
-    implementation project(":omnibus-domain")
+    implementation project(":omnibus-domain:omnibus-api-domain")
     implementation project(":omnibus-core:omnibus-common-core")
 }

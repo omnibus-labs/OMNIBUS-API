@@ -27,7 +27,7 @@ dependencies {
     testRuntimeOnly 'com.h2database:h2'
 
     //import omnibus-domain
-    implementation project(":omnibus-domain")
+    implementation project(":omnibus-domain:omnibus-api-domain")
 
 }
 
