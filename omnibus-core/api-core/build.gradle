@@ -13,8 +13,8 @@ dependencies {
 
     implementation "commons-io:commons-io:2.16.1"
     
-    implementation project(':omnibus-core:omnibus-common-core')
-    implementation project(':omnibus-domain:omnibus-api-domain')
+    implementation project(':omnibus-core:common-core')
+    implementation project(':omnibus-domain:api-domain')
     implementation project(':omnibus-data-jpa')
-    implementation project(':omnibus-service')
+    implementation project(':omnibus-service:api-service')
 }

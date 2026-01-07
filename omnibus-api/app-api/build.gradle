@@ -18,10 +18,10 @@ dependencies {
     //swagger
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.3'
 
-    implementation project(":omnibus-service:omnibus-api-service")
+    implementation project(":omnibus-service:api-service")
     implementation project(":omnibus-data-jpa")
-    implementation project(":omnibus-domain:omnibus-api-domain")
-    implementation project(":omnibus-core:omnibus-common-core")
-    implementation project(":omnibus-core:omnibus-api-core")
-    implementation project(":omnibus-worker:omnibus-asset-worker")
+    implementation project(":omnibus-domain:api-domain")
+    implementation project(":omnibus-core:common-core")
+    implementation project(":omnibus-core:api-core")
+    implementation project(":omnibus-worker:asset-worker")
 }
