@@ -1,4 +1,4 @@
-package umonaz.omnibus.domain;
+package umonaz.omnibus.api;
 
 public class Main {
     public static void main(String[] args) {

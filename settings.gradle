@@ -12,9 +12,9 @@ include "omnibus-domain:api-domain"
 
 findProject(':omnibus-domain:api-domain')?.name = 'api-domain'
 
-include "omnibus-domain:auth-domain"
+include "omnibus-domain:account-domain"
 
-findProject(':omnibus-domain:auth-domain')?.name = 'auth-domain'
+findProject(':omnibus-domain:account-domain')?.name = 'account-domain'
 
 //service modules
 include "omnibus-service:api-service"
@@ -34,6 +34,10 @@ include "omnibus-api:auth-api"
 
 findProject(':omnibus-api:auth-api')?.name = 'auth-api'
 
+include "omnibus-api:account-api"
+
+findProject(':omnibus-api:account-api')?.name = 'account-api'
+
 //bootstrap modules
 include "omnibus-bootstrap:api-launcher"
 
@@ -42,6 +46,14 @@ findProject(':omnibus-bootstrap:api-launcher')?.name = 'api-launcher'
 include "omnibus-bootstrap:seed-launcher"
 
 findProject(':omnibus-bootstrap:seed-launcher')?.name = 'seed-launcher'
+
+include "omnibus-bootstrap:account-launcher"
+
+findProject(':omnibus-bootstrap:account-launcher')?.name = 'account-launcher'
+
+include "omnibus-bootstrap:auth-launcher"
+
+findProject(':omnibus-bootstrap:auth-launcher')?.name = 'auth-launcher'
 
 //core modules
 include "omnibus-core:api-core"
