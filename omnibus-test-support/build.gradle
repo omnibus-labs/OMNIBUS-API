@@ -17,5 +17,5 @@ dependencies {
     testFixturesCompileOnly 'org.projectlombok:lombok'
     testFixturesAnnotationProcessor 'org.projectlombok:lombok'
     
-    api project(':omnibus-domain:omnibus-api-domain')
+    api project(':omnibus-domain:api-domain')
 }

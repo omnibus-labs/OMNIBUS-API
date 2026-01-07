@@ -17,7 +17,7 @@ dependencies {
     // QueryDsl
     annotationProcessor 'com.querydsl:querydsl-apt:5.1.0:jakarta'
 
-    implementation project(":omnibus-core:omnibus-common-core")
+    implementation project(":omnibus-core:common-core")
 }
 
 

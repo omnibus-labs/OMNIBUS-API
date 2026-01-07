@@ -20,9 +20,9 @@ dependencies {
     implementation 'software.amazon.awssdk:s3:2.31.77'
 
     implementation project(":omnibus-data-jpa")
-    implementation project(":omnibus-domain:omnibus-api-domain")
-    implementation project(":omnibus-core:omnibus-common-core")
-    implementation project(":omnibus-api-client:omnibus-s3-client")
-    implementation project(":omnibus-event:omnibus-event-publisher")
-    implementation project(":omnibus-event:omnibus-asset-event")
+    implementation project(":omnibus-domain:api-domain")
+    implementation project(":omnibus-core:common-core")
+    implementation project(":omnibus-api-client:s3-client")
+    implementation project(":omnibus-event:event-publisher")
+    implementation project(":omnibus-event:asset-event")
 }
