@@ -59,9 +59,6 @@ subprojects {
 
     	// Spring Boot 기본 의존성(context, core ...)
     	implementation 'org.springframework.boot:spring-boot-starter'
-
-		// spring boot web
-    	implementation 'org.springframework.boot:spring-boot-starter-web'
 		
 		//lombok
 		compileOnly 'org.projectlombok:lombok'
