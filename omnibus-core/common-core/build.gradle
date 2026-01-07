@@ -8,6 +8,9 @@ bootJar {
 
 dependencies {
     
+    // spring boot web
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
     // tika
 	implementation 'org.apache.tika:tika-core:3.2.2'
     
