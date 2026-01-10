@@ -1,0 +1,15 @@
+jar {
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+    //webflux 기반
+    implementation 'org.springframework.boot:spring-boot-starter-webflux:2.7.18'
+
+    implementation project(":omnibus-domain:account-domain")
+    implementation project(":omnibus-api-client:nice-client")
+}

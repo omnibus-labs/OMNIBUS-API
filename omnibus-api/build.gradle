@@ -1,27 +1,7 @@
 jar {
-    enabled = true
+    enabled = false
 }
 
 bootJar {
     enabled = false 
-}
-
-dependencies {
-
-    //spring boot web
-    implementation 'org.springframework.boot:spring-boot-starter-web'
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-
-    //spring boot web validation
-    implementation 'org.springframework.boot:spring-boot-starter-validation'
-    
-    //swagger
-    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.3'
-
-    implementation project(":omnibus-service")
-    implementation project(":omnibus-data-jpa")
-    implementation project(":omnibus-domain")
-    implementation project(":omnibus-core:omnibus-common-core")
-    implementation project(":omnibus-core:omnibus-api-core")
-    implementation project(":omnibus-worker:omnibus-asset-worker")
 }

@@ -1,0 +1,17 @@
+jar{
+    enabled = true
+}
+
+bootJar {
+    enabled = true
+    archiveFileName = "omnibus.jar"
+}
+
+dependencies {
+    
+    //etc
+	//실시간 핫 리로딩
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    implementation project(":omnibus-api:app-api")
+}
