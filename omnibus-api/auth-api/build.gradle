@@ -11,4 +11,8 @@ dependencies {
     
     //spring boot web
     implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    implementation project(":omnibus-core:common-core")
+    implementation project(":omnibus-service:auth-service")
+    implementation project(":omnibus-domain:api-domain")
 }
