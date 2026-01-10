@@ -25,6 +25,10 @@ include "omnibus-service:auth-service"
 
 findProject(':omnibus-service:auth-service')?.name = 'auth-service'
 
+include "omnibus-service:account-service"
+
+findProject(':omnibus-service:account-service')?.name = 'account-service'
+
 //api modules
 include "omnibus-api:app-api"
 
@@ -72,6 +76,10 @@ findProject(':omnibus-api-client:http-client')?.name = 'http-client'
 include "omnibus-api-client:s3-client"
 
 findProject(':omnibus-api-client:s3-client')?.name = 's3-client'
+
+include "omnibus-api-client:nice-client"
+
+findProject(':omnibus-api-client:nice-client')?.name = 'nice-client'
 
 //event modules
 include "omnibus-event:event-publisher"

@@ -5,5 +5,5 @@
 ╚██████╔╝██║ ╚═╝ ██║██║ ╚████║██║██████╔╝╚██████╔╝███████║    
  ╚═════╝ ╚═╝     ╚═╝╚═╝  ╚═══╝╚═╝╚═════╝  ╚═════╝ ╚══════╝ 
 
-🚀 Omnibus API Server
+📝 Omnibus Account Server
 Powered by Spring Boot ${spring-boot.version}
