@@ -1,37 +1,7 @@
 jar {
-    enabled = true
+    enabled = false
 }
 
 bootJar {
     enabled = false
-}
-
-dependencies {
-
-    // JPA
-    compileOnly 'jakarta.persistence:jakarta.persistence-api'
-    annotationProcessor 'jakarta.persistence:jakarta.persistence-api'
-    compileOnly 'org.hibernate.orm:hibernate-core'
-    compileOnly 'org.springframework.data:spring-data-jpa'
-    
-    // QueryDsl
-    annotationProcessor 'com.querydsl:querydsl-apt:5.1.0:jakarta'
-
-    implementation project(":omnibus-core:omnibus-common-core")
-}
-
-
-//Querydsl 설정
-sourceSets {
-    main {
-        java {
-            srcDirs += "$buildDir/generated/sources/annotationProcessor/java/main"
-        }
-    }
-}
-
-configurations {
-	querydsl {
-        extendsFrom compileClasspath
-    }
 }

@@ -1,0 +1,16 @@
+jar {
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+    //spring boot web
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    // Spring boot data jpa
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    implementation project(":omnibus-domain:api-domain")
+}

@@ -1,0 +1,20 @@
+jar{
+    enabled = true
+}
+
+bootJar {
+    enabled = true
+    archiveFileName = "omnibus-account.jar"
+}
+
+dependencies {
+    
+    //webflux 기반
+    implementation 'org.springframework.boot:spring-boot-starter-webflux:2.7.18'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+    
+	//실시간 핫 리로딩
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    implementation project(":omnibus-api:account-api")
+}
