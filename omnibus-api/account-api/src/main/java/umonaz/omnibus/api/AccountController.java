@@ -16,10 +16,9 @@ public class AccountController {
     private final NiceCredentialIssuer niceCredentialIssuer;
 
     @RequestMapping( value = "/nice", method = RequestMethod.GET )
-    public Mono<String> nice( Model model ){
+    public Mono<String> processNiceSignUp( Model model ){
         return niceCredentialIssuer.issue()
                                    .doOnNext( response -> {
-                                    System.out.println( response );
                                      model.addAttribute("niceForm", response);
                                    })
                                    .thenReturn("nice");
