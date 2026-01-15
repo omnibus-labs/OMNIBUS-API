@@ -8,7 +8,7 @@ import lombok.Builder;
  * 암호화토큰요청_API 요청, 응답값 이용 req_dtim.trim() + req_no.trim() + token_val.trim() 후, Sha256 및 base64 encoding하여 앞에서부터 32byte가 암호화값 위변조 체크용(hmac_key)
  */
 @Builder
-public record NiceSymMetricKey(
+public record NiceSymMetricSalt(
     String key,
     String iv,
     String hmacKey

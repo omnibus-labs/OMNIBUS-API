@@ -1,13 +1,6 @@
 package umonaz.omnibus.service;
 
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.util.Base64;
-import javax.crypto.Cipher;
-import javax.crypto.Mac;
-import javax.crypto.SecretKey;
-import javax.crypto.spec.IvParameterSpec;
-import javax.crypto.spec.SecretKeySpec;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -17,16 +10,26 @@ import reactor.core.publisher.Mono;
 import umonaz.omnibus.account.domain.credential.NiceCredential;
 import umonaz.omnibus.account.domain.credential.NiceCredentialFoundation;
 import umonaz.omnibus.account.domain.credential.NiceKeyMaterial;
-import umonaz.omnibus.account.domain.credential.NiceSymMetricKey;
+import umonaz.omnibus.account.domain.credential.NiceSymMetricSalt;
+import umonaz.omnibus.account.service.HasingService;
 import umonaz.omnibus.account.service.NiceCredentialIssuer;
 import umonaz.omnibus.client.error.APIM;
 import umonaz.omnibus.client.properties.NiceProperties;
 import umonaz.omnibus.client.request.NiceAuthRequest;
 import umonaz.omnibus.client.response.NiceAuthResponseBody;
 import umonaz.omnibus.client.response.NiceAuthResponsePayload;
+import umonaz.omnibus.service.crypto.NiceAesCbcCryptoService;
+import umonaz.omnibus.service.crypto.NiceHmacIntegrityService;
 
 @Service
 public class NiceHttpCredentialIssuer implements NiceCredentialIssuer{
+
+    //service
+    private final NiceAesCbcCryptoService niceAesCbcCryptoService;
+    private final NiceHmacIntegrityService niceHmacIntegrityService;
+
+    @Qualifier("nice")
+    private final HasingService hasingService;
 
     private final WebClient webClient;
 
@@ -34,9 +37,15 @@ public class NiceHttpCredentialIssuer implements NiceCredentialIssuer{
 
     private final ObjectMapper objectMapper;
     
-    public NiceHttpCredentialIssuer( WebClient webClient, NiceProperties niceProperties ){
+    public NiceHttpCredentialIssuer( 
+        WebClient webClient, NiceProperties niceProperties, NiceAesCbcCryptoService niceAesCbcCryptoService,
+        NiceHmacIntegrityService niceHmacIntegrityService, @Qualifier("nice") HasingService hasingService 
+    ) {
         this.webClient = webClient;
         this.niceProperties = niceProperties;
+        this.niceAesCbcCryptoService = niceAesCbcCryptoService;
+        this.niceHmacIntegrityService = niceHmacIntegrityService;
+        this.hasingService = hasingService;
         this.objectMapper = new ObjectMapper();
     }
 
@@ -67,11 +76,11 @@ public class NiceHttpCredentialIssuer implements NiceCredentialIssuer{
                                 // 암호화토큰요청 API를 통해 요청 및 응답 받은 값으로 대칭키에 필요한 DTO 생성
                                 NiceKeyMaterial niceKey = NiceKeyMaterial.of( niceAuthRequest.body().dataBody(), responseBody );
                                 
-                                // DTO를 활용해 대칭키 생성
-                                NiceSymMetricKey niceSymMetricKey = generateSymmetricKey( niceKey );
+                                // DTO를 활용해 대칭키(솔트) 생성
+                                NiceSymMetricSalt niceSymMetricSalt = generateSymmetricSalt( niceKey );
 
                                 // 대칭키를 사용하여 각각 패턴에 맞게 암호화 진행
-                                NiceCredentialFoundation niceCredentialFoundation = encryptedKeyMaterial( responseBody ,niceSymMetricKey );
+                                NiceCredentialFoundation niceCredentialFoundation = encryptedKeyMaterial( responseBody ,niceSymMetricSalt );
 
                                 // 최종적으로 NiceCredential 생성
                                 NiceCredential niceCredential = generateNiceCredential( niceCredentialFoundation, responseBody );
@@ -86,26 +95,16 @@ public class NiceHttpCredentialIssuer implements NiceCredentialIssuer{
 
 
     @Override
-    public NiceSymMetricKey generateSymmetricKey(NiceKeyMaterial niceKeyMaterial) {
-        try{
-            final String content = niceKeyMaterial.reqDtim().trim() + niceKeyMaterial.reqNo().trim() + niceKeyMaterial.tokenVal().trim();
+    public NiceSymMetricSalt generateSymmetricSalt(NiceKeyMaterial niceKeyMaterial) {
+        final String content = niceKeyMaterial.reqDtim().trim() + niceKeyMaterial.reqNo().trim() + niceKeyMaterial.tokenVal().trim();
+        
+        String cipherText = hasingService.hash( content );
 
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
-    
-            md.update( content.getBytes(StandardCharsets.UTF_8) );
-            
-            String cipherText = Base64.getEncoder().encodeToString( md.digest() );
-    
-            return NiceSymMetricKey.builder()
-                                   .key( cipherText.substring(0,16) )
-                                   .iv( cipherText.substring(cipherText.length()-16) )
-                                   .hmacKey( cipherText.substring(0,32) )
-                                   .build();
-        }
-        catch(Exception exception){
-            exception.getStackTrace();
-            throw new UnsupportedOperationException("encryptSHA256 아직 구현중입니다!");
-        }
+        return NiceSymMetricSalt.builder()
+                                .key( cipherText.substring(0,16) )
+                                .iv( cipherText.substring(cipherText.length()-16) )
+                                .hmacKey( cipherText.substring(0,32) )
+                                .build();
     }
 
     public NiceAuthResponsePayload convertNicePayload(final String response){
@@ -118,26 +117,16 @@ public class NiceHttpCredentialIssuer implements NiceCredentialIssuer{
     }
 
     @Override
-    public NiceCredentialFoundation encryptedKeyMaterial( NiceAuthResponseBody niceAuthResponseBody, NiceSymMetricKey niceSymMetricKey ) {
+    public NiceCredentialFoundation encryptedKeyMaterial( NiceAuthResponseBody niceAuthResponseBody, NiceSymMetricSalt niceSymMetricSalt ) {
         try{
-            ObjectMapper objectMapper = new ObjectMapper();
             final String plain = objectMapper.writeValueAsString( niceProperties.getRequestContext(niceAuthResponseBody) );
-
-            SecretKey secretKey = new SecretKeySpec( niceSymMetricKey.key().getBytes(StandardCharsets.US_ASCII), "AES" );
-            Cipher cipher = Cipher.getInstance("AES/CBC/PKCS5Padding");
-            cipher.init( Cipher.ENCRYPT_MODE, secretKey, new IvParameterSpec(niceSymMetricKey.iv().getBytes(StandardCharsets.US_ASCII)) );
-
-            String plainEncrypt = Base64.getEncoder().encodeToString( cipher.doFinal(plain.trim().getBytes(StandardCharsets.UTF_8)) );
             
-            Mac mac = Mac.getInstance("HmacSHA256");
-            secretKey = new SecretKeySpec( niceSymMetricKey.hmacKey().getBytes(StandardCharsets.US_ASCII), "HmacSHA256" );
-            mac.init(secretKey);
-
-            String plainHmacEncrypt = Base64.getEncoder().encodeToString(mac.doFinal(plainEncrypt.getBytes(StandardCharsets.US_ASCII)));
+            String aesCryptoPlain = niceAesCbcCryptoService.encrypt( plain, niceSymMetricSalt );
+            String hmacCrpyoPlain = niceHmacIntegrityService.generateHmac( aesCryptoPlain, niceSymMetricSalt );
 
             return NiceCredentialFoundation.builder()
-                                           .encryptedCipherText( plainEncrypt )
-                                           .hmacEncryptedCipherText( plainHmacEncrypt )
+                                           .encryptedCipherText( aesCryptoPlain )
+                                           .hmacEncryptedCipherText( hmacCrpyoPlain )
                                            .build();
         }
         catch(Exception exception){
