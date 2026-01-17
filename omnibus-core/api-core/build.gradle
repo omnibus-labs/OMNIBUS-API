@@ -21,6 +21,6 @@ dependencies {
     
     implementation project(':omnibus-core:common-core')
     implementation project(':omnibus-domain:api-domain')
-    implementation project(':omnibus-data-jpa')
+    implementation project(':omnibus-data:data-jpa')
     implementation project(':omnibus-service:api-service')
 }

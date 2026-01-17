@@ -9,7 +9,7 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Service;
 import umonaz.omnibus.account.domain.credential.NiceSymMetricSalt;
-import umonaz.omnibus.account.service.CryptoService;
+import umonaz.omnibus.account.domain.port.in.CryptoService;
 
 @Service
 public class NiceAesCbcCryptoService implements CryptoService<NiceSymMetricSalt> {

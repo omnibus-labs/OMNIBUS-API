@@ -6,7 +6,7 @@ import java.util.Base64;
 
 import org.springframework.stereotype.Service;
 
-import umonaz.omnibus.account.service.HasingService;
+import umonaz.omnibus.account.domain.port.in.HasingService;
 
 @Service(value = "nice")
 public class NiceSha256HasingService implements HasingService {
