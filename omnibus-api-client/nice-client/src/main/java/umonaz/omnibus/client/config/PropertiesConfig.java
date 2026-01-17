@@ -5,7 +5,7 @@ import org.springframework.context.annotation.Configuration;
 import umonaz.omnibus.client.properties.NiceProperties;
 
 @Configuration
-@EnableConfigurationProperties(NiceProperties.class)
+@EnableConfigurationProperties( NiceProperties.class )
 public class PropertiesConfig {
 
 }

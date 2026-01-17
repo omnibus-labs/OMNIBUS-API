@@ -11,7 +11,7 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Service;
 
 import umonaz.omnibus.account.domain.credential.NiceSymMetricSalt;
-import umonaz.omnibus.account.service.HmacIntegrityService;
+import umonaz.omnibus.account.domain.port.in.HmacIntegrityService;
 
 @Service
 public class NiceHmacIntegrityService implements HmacIntegrityService<NiceSymMetricSalt>{

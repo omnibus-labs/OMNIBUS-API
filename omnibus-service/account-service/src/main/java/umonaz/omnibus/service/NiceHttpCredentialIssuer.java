@@ -11,7 +11,7 @@ import umonaz.omnibus.account.domain.credential.NiceCredential;
 import umonaz.omnibus.account.domain.credential.NiceCredentialFoundation;
 import umonaz.omnibus.account.domain.credential.NiceKeyMaterial;
 import umonaz.omnibus.account.domain.credential.NiceSymMetricSalt;
-import umonaz.omnibus.account.service.HasingService;
+import umonaz.omnibus.account.domain.port.in.HasingService;
 import umonaz.omnibus.account.service.NiceCredentialIssuer;
 import umonaz.omnibus.client.error.APIM;
 import umonaz.omnibus.client.properties.NiceProperties;

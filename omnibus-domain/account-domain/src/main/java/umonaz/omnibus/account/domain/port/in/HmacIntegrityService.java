@@ -1,4 +1,4 @@
-package umonaz.omnibus.account.service;
+package umonaz.omnibus.account.domain.port.in;
 
 public interface HmacIntegrityService<Salt> {
 
