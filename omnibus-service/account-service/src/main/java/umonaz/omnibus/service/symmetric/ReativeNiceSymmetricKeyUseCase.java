@@ -1,19 +1,20 @@
 package umonaz.omnibus.service.symmetric;
 
-import org.springframework.stereotype.Service;
-
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 import umonaz.omnibus.account.domain.model.NiceSymmetricKey;
+import umonaz.omnibus.account.domain.port.in.reactive.ReativeNiceSymmetricKeyService;
 import umonaz.omnibus.account.domain.port.out.reactive.ReactiveNiceSymmetricKeySaver;
+import umonaz.omnibus.service.annotation.UseCase;
 
-@Service
+@UseCase
 @RequiredArgsConstructor
-public class ReativeNiceSymmetricKeyUseCase {
+public class ReativeNiceSymmetricKeyUseCase implements ReativeNiceSymmetricKeyService {
 
     private final ReactiveNiceSymmetricKeySaver reactiveNiceSymmetricKeySaver;
 
-    public Mono<NiceSymmetricKey> createSymmetricKey( NiceSymmetricKey niceSymmetricKey ) {
+    @Override
+    public Mono<Void> createSymmetricKey( NiceSymmetricKey niceSymmetricKey ) {
         return reactiveNiceSymmetricKeySaver.execute( niceSymmetricKey );
     }
 }

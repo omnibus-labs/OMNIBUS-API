@@ -41,6 +41,10 @@ include "omnibus-service:account-service"
 
 findProject(':omnibus-service:account-service')?.name = 'account-service'
 
+include "omnibus-service:common-service"
+
+findProject(':omnibus-service:common-service')?.name = 'common-service'
+
 //api modules
 include "omnibus-api:app-api"
 

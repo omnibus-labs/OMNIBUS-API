@@ -10,12 +10,12 @@ import umonaz.omnibus.account.service.NiceCredentialIssuer;
 
 @Controller
 @RequiredArgsConstructor
-@RequestMapping( value = "/account/sign-up" )
+@RequestMapping( value = "/account" )
 public class AccountController {
 
     private final NiceCredentialIssuer niceCredentialIssuer;
 
-    @RequestMapping( value = "/nice", method = RequestMethod.GET )
+    @RequestMapping( value = "/sign-up/nice", method = RequestMethod.GET )
     public Mono<String> processNiceSignUp( Model model ){
         return niceCredentialIssuer.issue()
                                    .doOnNext( response -> {

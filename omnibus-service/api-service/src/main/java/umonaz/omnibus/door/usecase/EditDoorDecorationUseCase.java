@@ -9,7 +9,7 @@ import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.asset.usecase.GetAssetUseCase;
-import umonaz.omnibus.common.annotation.UseCase;
+import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.door.mapper.DoorDecorationMapper;
 import umonaz.omnibus.door.mapper.HandleVariantMapper;
 import umonaz.omnibus.door.rdb.entity.decoration.DoorDecoration;

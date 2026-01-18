@@ -5,6 +5,6 @@ import umonaz.omnibus.account.domain.model.NiceSymmetricKey;
 
 public interface ReactiveNiceSymmetricKeySaver {
 
-    public Mono<NiceSymmetricKey> execute( NiceSymmetricKey niceSymmetricKey );
+    public Mono<Void> execute( NiceSymmetricKey niceSymmetricKey );
     
 }
