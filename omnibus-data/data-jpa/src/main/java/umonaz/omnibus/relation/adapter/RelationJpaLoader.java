@@ -2,16 +2,13 @@ package umonaz.omnibus.relation.adapter;
 
 import java.util.List;
 import java.util.UUID;
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
-
 import com.querydsl.core.group.GroupBy;
 import com.querydsl.jpa.impl.JPAQueryFactory;
-
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.common.annotation.Loader;
+import umonaz.omnibus.data.annotation.Loader;
 import umonaz.omnibus.relation.rdb.core.constant.Status;
 import umonaz.omnibus.relation.rdb.port.out.RelationLoader;
 import umonaz.omnibus.relation.rdb.projection.relation.RelationDetailReponse;

@@ -1,4 +1,4 @@
-package umonaz.omnibus.common.config;
+package umonaz.omnibus.config;
 
 import javax.sql.DataSource;
 

@@ -1,4 +1,4 @@
-package umonaz.omnibus.common.config;
+package umonaz.omnibus.config;
 
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
@@ -30,7 +30,7 @@ public class DataSourceConfig {
 
     @Bean
     @ConditionalOnMissingBean(DataSource.class)
-    @ConfigurationProperties("spring.omnibus-api-local")
+    @ConfigurationProperties("omnibus-rdb-local")
     DataSource localDataSourceBean(){
         return DataSourceBuilder.create().build();
     }

@@ -24,6 +24,10 @@ include "omnibus-data:data-redis"
 
 findProject(':omnibus-data:data-redis')?.name = 'data-redis'
 
+include "omnibus-data:common-data"
+
+findProject(':omnibus-data:common-data')?.name = 'common-data'
+
 //service modules
 include "omnibus-service:api-service"
 

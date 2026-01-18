@@ -12,11 +12,10 @@ import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.jpa.impl.JPAQuery;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.common.annotation.Loader;
+import umonaz.omnibus.data.annotation.Loader;
 import umonaz.omnibus.door.rdb.core.constant.DoorSortBy;
 import umonaz.omnibus.door.rdb.entity.Door;
 import umonaz.omnibus.door.rdb.port.out.DoorLoader;
-
 import static umonaz.omnibus.asset.projection.QAssetAlias.*;
 import static umonaz.omnibus.door.rdb.entity.QDoor.*;
 import static umonaz.omnibus.door.rdb.entity.current.QCurrentDoorDecoration.*;
