@@ -4,6 +4,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.redis.connection.ReactiveRedisConnectionFactory;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceClientConfiguration;
@@ -13,18 +14,23 @@ import org.springframework.data.redis.serializer.GenericJackson2JsonRedisSeriali
 import org.springframework.data.redis.serializer.RedisSerializationContext;
 import org.springframework.data.redis.serializer.StringRedisSerializer;
 import io.lettuce.core.ClientOptions;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import umonaz.omnibus.data.config.RedisPropertiesConfig;
 import umonaz.omnibus.data.properties.RedisProperties;
 
 @Configuration
 @Import( RedisPropertiesConfig.class )
+@RequiredArgsConstructor
+@Profile("reactive")
 @Slf4j
 public class ReactiveRedisConfig {
 
+    private final RedisProperties redisProperties;
+
     @Bean
     @ConditionalOnMissingBean( ReactiveRedisConnectionFactory.class)
-    ReactiveRedisConnectionFactory redisConnectionFactory( final RedisProperties redisProperties) {
+    ReactiveRedisConnectionFactory redisConnectionFactory( ) {
         RedisStandaloneConfiguration configuration = new RedisStandaloneConfiguration();
         configuration.setHostName( redisProperties.host() );
         configuration.setPort( redisProperties.port() );
@@ -55,8 +61,13 @@ public class ReactiveRedisConfig {
 
     @Bean
     @ConditionalOnMissingBean( ReactiveRedisTemplate.class )
-    ReactiveRedisTemplate<String,Object> reactiveRedisTemplate( final ReactiveRedisConnectionFactory redisConnectionFactory, final RedisSerializationContext<String,Object> redisSerializationContext ) {
-        return new ReactiveRedisTemplate<>( redisConnectionFactory, redisSerializationContext );
+    ReactiveRedisTemplate<String,Object> reactiveRedisTemplate( ) {
+        ReactiveRedisTemplate<String,Object> reactiveRedisTemplate = new ReactiveRedisTemplate<>( redisConnectionFactory() , redisSerializationContext() );
+        reactiveRedisTemplate.execute( connection -> connection.ping() )
+                             .doOnNext( pong -> log.info("[ACCOUNT: Redis 연결 성공: {}]", pong ) )
+                             .doOnError( error -> log.error("[ACCOUNT: Redis 연결 실패]: ", error ) )
+                             .subscribe();
+        return reactiveRedisTemplate;
     }
 
 

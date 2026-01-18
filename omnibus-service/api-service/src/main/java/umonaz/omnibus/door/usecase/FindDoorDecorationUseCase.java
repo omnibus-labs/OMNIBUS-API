@@ -6,7 +6,7 @@ import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.common.annotation.UseCase;
+import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.door.rdb.service.decoration.FindDoorDecorationService;
 import umonaz.omnibus.door.repository.DoorDecorationRepository;
 

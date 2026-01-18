@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.port.in.GetAssetService;
 import umonaz.omnibus.asset.port.out.AssetLoader;
-import umonaz.omnibus.common.annotation.UseCase;
+import umonaz.omnibus.service.annotation.UseCase;
 
 @UseCase
 @RequiredArgsConstructor

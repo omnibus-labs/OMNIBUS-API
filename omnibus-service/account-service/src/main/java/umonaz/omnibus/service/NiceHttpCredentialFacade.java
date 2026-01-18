@@ -9,9 +9,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import reactor.core.publisher.Mono;
 import umonaz.omnibus.account.domain.credential.NiceCredential;
 import umonaz.omnibus.account.domain.credential.NiceCredentialFoundation;
+import umonaz.omnibus.account.domain.credential.NiceCredentialMaterial;
 import umonaz.omnibus.account.domain.credential.NiceKeyMaterial;
 import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
+import umonaz.omnibus.account.domain.model.NiceSymmetricKey;
 import umonaz.omnibus.account.domain.port.in.HasingService;
+import umonaz.omnibus.account.domain.port.in.reactive.ReativeNiceSymmetricKeyService;
 import umonaz.omnibus.account.service.NiceCredentialIssuer;
 import umonaz.omnibus.client.error.APIM;
 import umonaz.omnibus.client.properties.NiceProperties;
@@ -27,6 +30,7 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
     //service
     private final NiceAesCbcCryptoService niceAesCbcCryptoService;
     private final NiceHmacIntegrityService niceHmacIntegrityService;
+    private final ReativeNiceSymmetricKeyService reativeNiceSymmetricKeyService;
 
     @Qualifier("nice")
     private final HasingService hasingService;
@@ -39,13 +43,15 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
     
     public NiceHttpCredentialFacade( 
         WebClient webClient, NiceProperties niceProperties, NiceAesCbcCryptoService niceAesCbcCryptoService,
-        NiceHmacIntegrityService niceHmacIntegrityService, @Qualifier("nice") HasingService hasingService 
-    ) {
+        NiceHmacIntegrityService niceHmacIntegrityService, @Qualifier("nice") HasingService hasingService,
+        ReativeNiceSymmetricKeyService reativeNiceSymmetricKeyService) {
+        
         this.webClient = webClient;
         this.niceProperties = niceProperties;
         this.niceAesCbcCryptoService = niceAesCbcCryptoService;
         this.niceHmacIntegrityService = niceHmacIntegrityService;
         this.hasingService = hasingService;
+        this.reativeNiceSymmetricKeyService = reativeNiceSymmetricKeyService;
         this.objectMapper = new ObjectMapper();
     }
 
@@ -79,18 +85,40 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
                                 // DTO를 활용해 대칭키(솔트) 생성
                                 NiceSymmetricSalt niceSymMetricSalt = generateSymmetricSalt( niceKey );
 
-                                // 대칭키를 사용하여 각각 패턴에 맞게 암호화 진행
-                                NiceCredentialFoundation niceCredentialFoundation = encryptedKeyMaterial( responseBody ,niceSymMetricSalt );
+                                // payload에서 받은 body와 대칭키(솔트)로 NiceCredentialMaterial 생성
+                                NiceCredentialMaterial niceCredentialMaterial = NiceCredentialMaterial.of( responseBody, niceSymMetricSalt );
 
-                                // 최종적으로 NiceCredential 생성
-                                NiceCredential niceCredential = generateNiceCredential( niceCredentialFoundation, responseBody );
-
-                                return Mono.just( niceCredential );
+                                return Mono.just( niceCredentialMaterial );
                             }
                             else{
                                 throw new UnsupportedOperationException("client 아직 구현중입니다!");
                             }
-                        });
+                        })
+                        .flatMap( niceCredentialMaterial -> 
+                            //대칭키 Redis 저장
+                            reativeNiceSymmetricKeyService.createSymmetricKey( NiceSymmetricKey.of(niceCredentialMaterial) )
+                                                          .thenReturn( niceCredentialMaterial )
+                        )
+                        .flatMap( niceCredentialMaterial -> {
+
+                                //값 추출(재활용)
+                                final NiceAuthResponseBody responseBody = niceCredentialMaterial.niceAuthResponseBody();
+                                
+                                final NiceSymmetricSalt niceSymMetricSalt = niceCredentialMaterial.niceSymMetricSalt();
+
+                                // 대칭키를 사용하여 각각 패턴에 맞게 암호화 진행
+                                NiceCredentialFoundation niceCredentialFoundation = encryptedKeyMaterial( NiceCredentialMaterial.of( responseBody, niceSymMetricSalt ) );
+
+                                // 최종적으로 NiceCredential 생성
+                                NiceCredential niceCredential = generateNiceCredential( niceCredentialFoundation, responseBody );
+                                
+                                //대칭키 Redis 저장
+                                reativeNiceSymmetricKeyService.createSymmetricKey( NiceSymmetricKey.of( responseBody, niceSymMetricSalt ) );
+
+                                return Mono.just( niceCredential );
+                            }
+                        );
+                        
     }
 
 
@@ -117,10 +145,12 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
     }
 
     @Override
-    public NiceCredentialFoundation encryptedKeyMaterial( NiceAuthResponseBody niceAuthResponseBody, NiceSymmetricSalt niceSymMetricSalt ) {
+    public NiceCredentialFoundation encryptedKeyMaterial( final NiceCredentialMaterial niceCredentialMaterial ) {
         try{
-            final String plain = objectMapper.writeValueAsString( niceProperties.getRequestContext(niceAuthResponseBody) );
+            final String plain = objectMapper.writeValueAsString( niceProperties.getRequestContext(niceCredentialMaterial.niceAuthResponseBody()) );
             
+            final NiceSymmetricSalt niceSymMetricSalt = niceCredentialMaterial.niceSymMetricSalt();
+
             String aesCryptoPlain = niceAesCbcCryptoService.encrypt( plain, niceSymMetricSalt );
             String hmacCrpyoPlain = niceHmacIntegrityService.generateHmac( aesCryptoPlain, niceSymMetricSalt );
 

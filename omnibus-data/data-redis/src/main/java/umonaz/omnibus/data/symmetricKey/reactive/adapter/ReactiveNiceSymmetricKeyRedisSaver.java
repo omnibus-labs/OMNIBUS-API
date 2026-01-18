@@ -13,7 +13,8 @@ public class ReactiveNiceSymmetricKeyRedisSaver implements ReactiveNiceSymmetric
 
     private final ReativeNiceSymmetricKeyRepository reativeNiceSymmetricKeyRepository;
 
-    public Mono<NiceSymmetricKey> execute( NiceSymmetricKey niceSymmetricKey ) {
+    @Override
+    public Mono<Void> execute( NiceSymmetricKey niceSymmetricKey ) {
         return reativeNiceSymmetricKeyRepository.save( niceSymmetricKey );
     }
 }
