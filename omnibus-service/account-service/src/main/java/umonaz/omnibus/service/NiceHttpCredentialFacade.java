@@ -10,7 +10,7 @@ import reactor.core.publisher.Mono;
 import umonaz.omnibus.account.domain.credential.NiceCredential;
 import umonaz.omnibus.account.domain.credential.NiceCredentialFoundation;
 import umonaz.omnibus.account.domain.credential.NiceKeyMaterial;
-import umonaz.omnibus.account.domain.credential.NiceSymMetricSalt;
+import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
 import umonaz.omnibus.account.domain.port.in.HasingService;
 import umonaz.omnibus.account.service.NiceCredentialIssuer;
 import umonaz.omnibus.client.error.APIM;
@@ -22,7 +22,7 @@ import umonaz.omnibus.service.crypto.NiceAesCbcCryptoService;
 import umonaz.omnibus.service.crypto.NiceHmacIntegrityService;
 
 @Service
-public class NiceHttpCredentialIssuer implements NiceCredentialIssuer{
+public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
 
     //service
     private final NiceAesCbcCryptoService niceAesCbcCryptoService;
@@ -37,7 +37,7 @@ public class NiceHttpCredentialIssuer implements NiceCredentialIssuer{
 
     private final ObjectMapper objectMapper;
     
-    public NiceHttpCredentialIssuer( 
+    public NiceHttpCredentialFacade( 
         WebClient webClient, NiceProperties niceProperties, NiceAesCbcCryptoService niceAesCbcCryptoService,
         NiceHmacIntegrityService niceHmacIntegrityService, @Qualifier("nice") HasingService hasingService 
     ) {
@@ -77,7 +77,7 @@ public class NiceHttpCredentialIssuer implements NiceCredentialIssuer{
                                 NiceKeyMaterial niceKey = NiceKeyMaterial.of( niceAuthRequest.body().dataBody(), responseBody );
                                 
                                 // DTO를 활용해 대칭키(솔트) 생성
-                                NiceSymMetricSalt niceSymMetricSalt = generateSymmetricSalt( niceKey );
+                                NiceSymmetricSalt niceSymMetricSalt = generateSymmetricSalt( niceKey );
 
                                 // 대칭키를 사용하여 각각 패턴에 맞게 암호화 진행
                                 NiceCredentialFoundation niceCredentialFoundation = encryptedKeyMaterial( responseBody ,niceSymMetricSalt );
@@ -95,12 +95,12 @@ public class NiceHttpCredentialIssuer implements NiceCredentialIssuer{
 
 
     @Override
-    public NiceSymMetricSalt generateSymmetricSalt(NiceKeyMaterial niceKeyMaterial) {
+    public NiceSymmetricSalt generateSymmetricSalt( NiceKeyMaterial niceKeyMaterial ) {
         final String content = niceKeyMaterial.reqDtim().trim() + niceKeyMaterial.reqNo().trim() + niceKeyMaterial.tokenVal().trim();
         
         String cipherText = hasingService.hash( content );
 
-        return NiceSymMetricSalt.builder()
+        return NiceSymmetricSalt.builder()
                                 .key( cipherText.substring(0,16) )
                                 .iv( cipherText.substring(cipherText.length()-16) )
                                 .hmacKey( cipherText.substring(0,32) )
@@ -117,7 +117,7 @@ public class NiceHttpCredentialIssuer implements NiceCredentialIssuer{
     }
 
     @Override
-    public NiceCredentialFoundation encryptedKeyMaterial( NiceAuthResponseBody niceAuthResponseBody, NiceSymMetricSalt niceSymMetricSalt ) {
+    public NiceCredentialFoundation encryptedKeyMaterial( NiceAuthResponseBody niceAuthResponseBody, NiceSymmetricSalt niceSymMetricSalt ) {
         try{
             final String plain = objectMapper.writeValueAsString( niceProperties.getRequestContext(niceAuthResponseBody) );
             

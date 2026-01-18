@@ -10,26 +10,27 @@ import javax.crypto.spec.SecretKeySpec;
 
 import org.springframework.stereotype.Service;
 
-import umonaz.omnibus.account.domain.credential.NiceSymMetricSalt;
+import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
 import umonaz.omnibus.account.domain.port.in.HmacIntegrityService;
 
 @Service
-public class NiceHmacIntegrityService implements HmacIntegrityService<NiceSymMetricSalt>{
+public class NiceHmacIntegrityService implements HmacIntegrityService<NiceSymmetricSalt>{
 
     private final static String ENCRYPT_ALGORITHM = "HmacSHA256";
-    private final Mac mac;
-
-    public NiceHmacIntegrityService(){
-        try{
-            this.mac = Mac.getInstance( ENCRYPT_ALGORITHM );
-        } catch( Exception e ){
-            throw new RuntimeException("Failed to initialize NiceHmacIntegrityService", e);
+    private final static ThreadLocal<Mac> macTL = ThreadLocal.withInitial(
+        () -> {
+            try {
+                return Mac.getInstance( ENCRYPT_ALGORITHM );
+            } catch( Exception e ){
+                throw new RuntimeException("Failed to initialize NiceHmacIntegrityService", e);
+            }
         }
-    }
+    );
 
     @Override
-    public String generateHmac( String plainText, NiceSymMetricSalt salt) {
+    public String generateHmac( String plainText, NiceSymmetricSalt salt) {
         try {
+            Mac mac = macTL.get();
             SecretKey secretKey = new SecretKeySpec( salt.hmacKey().getBytes(StandardCharsets.US_ASCII), "HmacSHA256" );
             mac.init(secretKey);
             return  Base64.getEncoder().encodeToString( mac.doFinal(plainText.getBytes(StandardCharsets.US_ASCII)) );
@@ -40,7 +41,6 @@ public class NiceHmacIntegrityService implements HmacIntegrityService<NiceSymMet
 
     @Override
     public boolean verifyHmac(String plainText, String hmac) {
-
         throw new UnsupportedOperationException("Unimplemented method 'verifyHmac'");
     }
 

@@ -1,7 +1,7 @@
 package umonaz.omnibus.doodles.adapter;
 
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.common.annotation.Saver;
+import umonaz.omnibus.data.annotation.Saver;
 import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.doodle.port.out.DoodleSaver;
 import umonaz.omnibus.doodles.repository.DoodleRepository;

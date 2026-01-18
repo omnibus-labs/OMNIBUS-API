@@ -4,7 +4,7 @@ import reactor.core.publisher.Mono;
 import umonaz.omnibus.account.domain.credential.NiceCredential;
 import umonaz.omnibus.account.domain.credential.NiceCredentialFoundation;
 import umonaz.omnibus.account.domain.credential.NiceKeyMaterial;
-import umonaz.omnibus.account.domain.credential.NiceSymMetricSalt;
+import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
 import umonaz.omnibus.client.response.NiceAuthResponseBody;
 
 public interface NiceCredentialIssuer {
@@ -15,12 +15,12 @@ public interface NiceCredentialIssuer {
     /**
      * 암호화토큰요청_API 요청, 응답값을 이용해 대칭키(솔트) 생성
     */
-    public NiceSymMetricSalt generateSymmetricSalt( NiceKeyMaterial niceKeyMaterial );
+    public NiceSymmetricSalt generateSymmetricSalt( NiceKeyMaterial niceKeyMaterial );
 
     /**
      *  요청 데이터(reqData)의 JSON 구성		
      */
-    public NiceCredentialFoundation encryptedKeyMaterial( final NiceAuthResponseBody niceAuthResponseBody, final NiceSymMetricSalt niceSymMetricKey );
+    public NiceCredentialFoundation encryptedKeyMaterial( final NiceAuthResponseBody niceAuthResponseBody, final NiceSymmetricSalt niceSymMetricKey );
 
     /**
     * 본인인증 인증 폼 모델 생성
