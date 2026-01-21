@@ -13,5 +13,6 @@ dependencies {
     implementation project(":omnibus-service:common-service")
     implementation project(":omnibus-data:data-redis")
     implementation project(":omnibus-domain:account-domain")
+    implementation project(":omnibus-domain:auth-domain")
     implementation project(":omnibus-api-client:nice-client")
 }

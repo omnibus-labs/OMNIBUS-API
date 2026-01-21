@@ -1,101 +1,106 @@
-package umonaz.omnibus.account.domain;
+package umonaz.omnibus.auth.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
 
 /**
  * 나이스 본인인증 API-> 검증된 데이터
+ * 
+ *  # SETTER 사용 X
+ *  # Gateway에서는 조회용으로만 사용
  */
-@Getter
-@RequiredArgsConstructor
-public final class CertificatedNiceUser {
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record NiceVerifiedUser(
 
     /**
      * 응답고유번호
      */
     @JsonProperty("requestno")
-    private final String requestno;
+    String requestno,
 
     /**
      * 암호화 일시(YYYYMMDDHH24MISS)	
      */
     @JsonProperty("enctime")
-    private final String encTime;
+    String encTime,
 
     /**
      * 사이트코드
      */
     @JsonProperty("sitecode")
-    private final String siteCode;
+    String siteCode,
     
     /**
      * 응답고유번호
      */
     @JsonProperty("responseno")
-    private final String responseNo;
+     String responseNo,
 
     /**
      * 인증수단
      */
     @JsonProperty("authtype")
-    private final String authType;
+     String authType,
 
     /**
      * 이름
      */
-    private final String name;
+    String name,
     
     /**
      * UTF8로 URLEncoding된 이름 값
      */
     @JsonProperty("utf8_name")
-    private final String utf8Name;
+     String utf8Name,
 
     /**
      * 생년월일 8자리
      */
     @JsonProperty("birthdate")
-    private final String birthDate;
+    String birthDate,
 
     /**
      * 성별
      */
-    private final String gender;
+    String gender,
 
     /**
      * 내외국인
      */
     @JsonProperty("nationalinfo")
-    private final String nationalInfo;
+    String nationalInfo,
 
     /**
      * 이통사 구분(휴대폰 인증 시)	
      */
-    @JsonProperty("mobile_co")
-    private final String mobileCo;
+    @JsonProperty("mobileco")
+    String mobileCo,
 
     /**
      * 휴대폰 번호(휴대폰 인증 시)	
      */
-    @JsonProperty("mobile_no")
-    private final String mobileNo;
+    @JsonProperty("mobileno")
+    String mobileNo,
     
     /**
      * 개인 식별 코드(CI)	
      */
-    private final String ci;
+    String ci,
 
     /**
      * 개인 식별 코드(CI)	
      */
-    private final String di;
+    String di,
 
     /**
-     * 사업자번호(법인인증서 인증시)
+     * 추가 데이터
      */
-    @JsonProperty("businessno")
-    private final String businessNo;
+    @JsonProperty("receivedata")
+    String receiveData,
 
-}
+    /**
+     * 결과 상태
+     */
+    @JsonProperty("resultcode")
+    String resultCode
+){}

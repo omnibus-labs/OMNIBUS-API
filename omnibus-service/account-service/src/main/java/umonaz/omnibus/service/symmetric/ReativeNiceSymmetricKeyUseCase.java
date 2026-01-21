@@ -2,7 +2,7 @@ package umonaz.omnibus.service.symmetric;
 
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
-import umonaz.omnibus.account.domain.model.NiceSymmetricKey;
+import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricKey;
 import umonaz.omnibus.account.domain.port.in.reactive.ReativeNiceSymmetricKeyService;
 import umonaz.omnibus.account.domain.port.out.reactive.ReactiveNiceSymmetricKeySaver;
 import umonaz.omnibus.service.annotation.UseCase;

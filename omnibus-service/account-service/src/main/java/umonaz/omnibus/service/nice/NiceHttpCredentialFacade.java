@@ -1,4 +1,4 @@
-package umonaz.omnibus.service;
+package umonaz.omnibus.service.nice;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
@@ -12,7 +12,7 @@ import umonaz.omnibus.account.domain.credential.NiceCredentialFoundation;
 import umonaz.omnibus.account.domain.credential.NiceCredentialMaterial;
 import umonaz.omnibus.account.domain.credential.NiceKeyMaterial;
 import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
-import umonaz.omnibus.account.domain.model.NiceSymmetricKey;
+import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricKey;
 import umonaz.omnibus.account.domain.port.in.HasingService;
 import umonaz.omnibus.account.domain.port.in.reactive.ReativeNiceSymmetricKeyService;
 import umonaz.omnibus.account.service.NiceCredentialIssuer;
@@ -86,7 +86,7 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
                                 NiceSymmetricSalt niceSymMetricSalt = generateSymmetricSalt( niceKey );
 
                                 // payload에서 받은 body와 대칭키(솔트)로 NiceCredentialMaterial 생성
-                                NiceCredentialMaterial niceCredentialMaterial = NiceCredentialMaterial.of( responseBody, niceSymMetricSalt );
+                                NiceCredentialMaterial niceCredentialMaterial =  NiceCredentialMaterial.of( responseBody, niceSymMetricSalt, niceProperties );
 
                                 return Mono.just( niceCredentialMaterial );
                             }
@@ -103,17 +103,15 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
 
                                 //값 추출(재활용)
                                 final NiceAuthResponseBody responseBody = niceCredentialMaterial.niceAuthResponseBody();
-                                
-                                final NiceSymmetricSalt niceSymMetricSalt = niceCredentialMaterial.niceSymMetricSalt();
 
                                 // 대칭키를 사용하여 각각 패턴에 맞게 암호화 진행
-                                NiceCredentialFoundation niceCredentialFoundation = encryptedKeyMaterial( NiceCredentialMaterial.of( responseBody, niceSymMetricSalt ) );
+                                NiceCredentialFoundation niceCredentialFoundation = encryptedKeyMaterial( niceCredentialMaterial );
 
                                 // 최종적으로 NiceCredential 생성
                                 NiceCredential niceCredential = generateNiceCredential( niceCredentialFoundation, responseBody );
                                 
                                 //대칭키 Redis 저장
-                                reativeNiceSymmetricKeyService.createSymmetricKey( NiceSymmetricKey.of( responseBody, niceSymMetricSalt ) );
+                                reativeNiceSymmetricKeyService.createSymmetricKey( NiceSymmetricKey.of( niceCredentialMaterial ) );
 
                                 return Mono.just( niceCredential );
                             }

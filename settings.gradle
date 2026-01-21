@@ -16,6 +16,12 @@ include "omnibus-domain:account-domain"
 
 findProject(':omnibus-domain:account-domain')?.name = 'account-domain'
 
+include "omnibus-domain:auth-domain"
+
+findProject(':omnibus-domain:auth-domain')?.name = 'auth-domain'
+
+//data modules
+
 include "omnibus-data:data-jpa"
 
 findProject(':omnibus-data:data-jpa')?.name = 'data-jpa'
