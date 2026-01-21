@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
-
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.rdb.entity.Door;
@@ -14,7 +13,9 @@ import umonaz.omnibus.door.rdb.entity.current.CurrentDoorDecoration;
 import umonaz.omnibus.relation.rdb.entity.Relation;
 import umonaz.omnibus.room.rdb.entity.Room;
 import umonaz.omnibus.users.rdb.core.constant.Gender;
+import umonaz.omnibus.users.rdb.core.constant.VerificationAgency;
 import umonaz.omnibus.users.rdb.core.converter.GenderTypeConverter;
+import umonaz.omnibus.users.rdb.core.converter.VerificationAgencyConverter;
 import umonaz.omnibus.users.rdb.core.vo.PrimarySetting;
 import umonaz.omnibus.users.rdb.core.vo.Setting;
 import jakarta.persistence.CascadeType;
@@ -92,6 +93,12 @@ public class Users extends BasicTime {
     @Enumerated(EnumType.STRING)
     @Convert(converter = GenderTypeConverter.class) 
     private Gender gender;
+
+    /** 본인 인증 기관 */
+    @Column(name = "verification_agency", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Convert(converter = VerificationAgencyConverter.class)
+    private VerificationAgency verificationAgency;
 
     /** 사용자 고유 코드  */
     @Column(name = "user_code")

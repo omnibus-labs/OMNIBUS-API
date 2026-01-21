@@ -7,7 +7,6 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Service;
-
 import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
 import umonaz.omnibus.account.domain.port.in.CryptoService;
 
@@ -41,8 +40,16 @@ public class NiceAesCbcCryptoService implements CryptoService<NiceSymmetricSalt>
     }
 
     @Override
-    public String decrypt( String cipherText ) {
-        throw new UnsupportedOperationException("Unimplemented method 'decrypt'");
+    public String decrypt( final String cipherText, NiceSymmetricSalt salt ) {
+        try {
+            //secretkey 생성
+            Cipher cipher = cipherTL.get();
+            SecretKey secretKey = new SecretKeySpec( salt.key().getBytes(StandardCharsets.US_ASCII), KEY_ALGORITHM );
+            cipher.init( Cipher.DECRYPT_MODE, secretKey, new IvParameterSpec(salt.iv().getBytes(StandardCharsets.US_ASCII)) );
+            return new String( cipher.doFinal(Base64.getDecoder().decode(cipherText)), "euc-kr" );
+        } catch ( Exception exception ) {
+            throw new UnsupportedOperationException("Unimplemented method 'decrypt'");
+        }
     }
 
 }

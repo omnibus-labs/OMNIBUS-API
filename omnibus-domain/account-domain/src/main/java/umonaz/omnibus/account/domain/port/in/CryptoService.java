@@ -4,6 +4,6 @@ public interface CryptoService<Salt> {
 
     public String encrypt( String plainText, Salt salt ); 
 
-    public String decrypt( String cipherText );
+    public String decrypt( String cipherText, Salt salt );
 
 }
