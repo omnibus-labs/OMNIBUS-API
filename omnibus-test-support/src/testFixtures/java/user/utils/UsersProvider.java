@@ -30,6 +30,7 @@ public class UsersProvider {
                     .phoneNumber("010-0000-0000")
                     .gender(Gender.MALE)
                     .userCode(Gender.MALE.getGenderType().toString().concat(createRandomSecureString(5)))
+                    .ciHash(null)
                     .usedStorage(createRandomSecureLong(Number.UsedStorage.getNumber()))
                     .totalStroage(createRandomSecureLong(Number.TotalStroage.getNumber()))
                     .build();

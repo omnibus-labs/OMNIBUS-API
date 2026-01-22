@@ -1,7 +1,7 @@
 rootProject.name = "omnibus"
 
 include (
-    "omnibus-domain","omnibus-data-jpa","omnibus-core",
+    "omnibus-domain","omnibus-data","omnibus-core",
     "omnibus-service", "omnibus-api","omnibus-api-client",
     "omnibus-event","omnibus-bootstrap","omnibus-worker",
     "omnibus-test-support"
@@ -16,6 +16,24 @@ include "omnibus-domain:account-domain"
 
 findProject(':omnibus-domain:account-domain')?.name = 'account-domain'
 
+include "omnibus-domain:auth-domain"
+
+findProject(':omnibus-domain:auth-domain')?.name = 'auth-domain'
+
+//data modules
+
+include "omnibus-data:data-jpa"
+
+findProject(':omnibus-data:data-jpa')?.name = 'data-jpa'
+
+include "omnibus-data:data-redis"
+
+findProject(':omnibus-data:data-redis')?.name = 'data-redis'
+
+include "omnibus-data:common-data"
+
+findProject(':omnibus-data:common-data')?.name = 'common-data'
+
 //service modules
 include "omnibus-service:api-service"
 
@@ -28,6 +46,10 @@ findProject(':omnibus-service:auth-service')?.name = 'auth-service'
 include "omnibus-service:account-service"
 
 findProject(':omnibus-service:account-service')?.name = 'account-service'
+
+include "omnibus-service:common-service"
+
+findProject(':omnibus-service:common-service')?.name = 'common-service'
 
 //api modules
 include "omnibus-api:app-api"

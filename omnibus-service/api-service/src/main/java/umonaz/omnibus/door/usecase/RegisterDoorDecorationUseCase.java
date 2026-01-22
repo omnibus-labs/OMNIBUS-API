@@ -6,7 +6,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.usecase.GetAssetUseCase;
-import umonaz.omnibus.common.annotation.UseCase;
+import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.door.rdb.entity.decoration.DoorDecoration;
 import umonaz.omnibus.door.rdb.entity.decoration.Handle;
 import umonaz.omnibus.door.rdb.entity.decoration.Sign;
