@@ -1,0 +1,8 @@
+# 도커 이미지를 만들기 위한 '베이스 이미지'를 지정하는 명령어
+FROM eclipse-temurin:21-jdk-jammy
+# Dockerfile에서 컨테이너 내부의 작업 디렉토리를 지정하는 명령어
+WORKDIR /omnibus
+# 호스트와 컨테이너 사이에서 파일을 복사
+COPY omnibus-bootstrap/account-launcher/build/libs/omnibus-account.jar omnibus-account.jar
+# Dockerfile에서 컨테이너가 시작될 때 실행되는 기본 명령어 지정
+CMD ["java","-jar","omnibus-account.jar"]

@@ -14,7 +14,7 @@ import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.exception.AssetNotFoundException;
 import umonaz.omnibus.asset.port.in.GetImageService;
 import umonaz.omnibus.asset.port.out.AssetLoader;
-import umonaz.omnibus.common.annotation.UseCase;
+import umonaz.omnibus.service.annotation.UseCase;
 
 @UseCase
 @RequiredArgsConstructor

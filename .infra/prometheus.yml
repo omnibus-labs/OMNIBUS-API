@@ -1,0 +1,18 @@
+#https://prometheus.io/docs/prometheus/latest/configuration/configuration/
+#기본 적용되는 설정 
+global:
+  # 10초마다 메트릭 수집
+  scrape_interval: 10s
+
+# Prometheus가 metric을 수집할 타겟(Exporter/서비스) 을 정의
+scrape_configs:
+  #이 스크랩 작업 이름
+  #수집되는 metric에 job="prometheus" 라는 레이블(label)이 붙음
+  - job_name: prometheus
+    #기본적으로 Prometheus는 /metrics 경로를 호출하여 데이터를 수집
+    #수집 경로를 재정의
+    metrics_path: '/actuator/prometheus'
+    # 서비스 디스커버리가 아닌 정적으로 지정된 타겟 목록
+    static_configs:
+      # 실제 메트릭 데이터를 스크랩할 HTTP 서버 주소입니다
+      - targets: ['3.37.125.9:8808']

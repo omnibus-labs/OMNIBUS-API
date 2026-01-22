@@ -1,24 +1,27 @@
 package umonaz.omnibus.api;
 
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
-
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.auth.domain.NiceVerifiedUser;
+import umonaz.omnibus.auth.service.AuthService.NiceAuthService;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.users.rdb.entity.Users;
+
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping( value = "/auth" )
 public class AuthController {
 
-    @RequestMapping( value = "/sign-up/nice/callback")
+    private final NiceAuthService<Users> niceAuthService;
+
+    @RequestMapping( value = "/register/nice", method = RequestMethod.POST )
     public ApiEntity<Users> handleNiceSignUpCallback(
-        @RequestParam("token_version_id") String tokenVersionId,
-        @RequestParam("enc_data") String encData,
-        @RequestParam("integrity_value") String integrityValue
+        @RequestBody NiceVerifiedUser niceVerifiedUser
     ){  
-        return null;
+        return ApiEntity.ok( niceAuthService.enroll(niceVerifiedUser) );
     }
 }

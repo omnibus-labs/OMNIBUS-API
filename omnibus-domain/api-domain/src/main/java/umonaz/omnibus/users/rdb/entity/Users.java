@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
-
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.rdb.entity.Door;
@@ -14,7 +13,9 @@ import umonaz.omnibus.door.rdb.entity.current.CurrentDoorDecoration;
 import umonaz.omnibus.relation.rdb.entity.Relation;
 import umonaz.omnibus.room.rdb.entity.Room;
 import umonaz.omnibus.users.rdb.core.constant.Gender;
+import umonaz.omnibus.users.rdb.core.constant.VerificationAgency;
 import umonaz.omnibus.users.rdb.core.converter.GenderTypeConverter;
+import umonaz.omnibus.users.rdb.core.converter.VerificationAgencyConverter;
 import umonaz.omnibus.users.rdb.core.vo.PrimarySetting;
 import umonaz.omnibus.users.rdb.core.vo.Setting;
 import jakarta.persistence.CascadeType;
@@ -32,6 +33,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -44,7 +46,15 @@ import lombok.NoArgsConstructor;
  * 옴니버스 서비스의 사용자 정보를 관리하는 엔티티
  */
 @Entity
-@Table(name = "users", schema = "omnibus")
+@Table(
+    name = "users",
+    schema = "omnibus",
+    //index 자동 생성
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_users_ci_hash",
+        columnNames = {"ci_hash"}
+    )
+)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(of = "id", callSuper = false)
@@ -92,6 +102,20 @@ public class Users extends BasicTime {
     @Enumerated(EnumType.STRING)
     @Convert(converter = GenderTypeConverter.class) 
     private Gender gender;
+
+    /** 본인 인증 기관 */
+    @Column(name = "verification_agency", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Convert(converter = VerificationAgencyConverter.class)
+    private VerificationAgency verificationAgency;
+
+    /** CI 해시 값 */
+    @Column(name = "ci_hash", nullable = false)
+    private String ciHash;
+
+    /** DI 해시 값 */
+    @Column(name = "di_hash", nullable = false)
+    private String diHash;
 
     /** 사용자 고유 코드  */
     @Column(name = "user_code")

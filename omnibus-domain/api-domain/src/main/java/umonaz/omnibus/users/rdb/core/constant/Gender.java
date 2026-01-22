@@ -2,8 +2,6 @@ package umonaz.omnibus.users.rdb.core.constant;
 
 import java.util.stream.Stream;
 
-// import com.omnibus.infrastructure.exception.BadRequestException;
-
 import lombok.Getter;
 
 @Getter
