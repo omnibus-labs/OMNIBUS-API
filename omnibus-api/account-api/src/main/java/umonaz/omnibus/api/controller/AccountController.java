@@ -1,5 +1,6 @@
 package umonaz.omnibus.api.controller;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,18 +32,20 @@ public class AccountController {
 
     @ResponseBody
     @RequestMapping( value = "/sign-in/nice", method = RequestMethod.GET )
-    public Mono<String> processNiceSignIn( 
+    public ResponseEntity<Mono<String>> processNiceSignIn( 
         @RequestParam("token_version_id") String tokenVersionId,
         @RequestParam("enc_data") String encData,
         @RequestParam("integrity_value") String integrityValue
     ){
-        return niceAccountService.authenticate( 
+        return ResponseEntity.ok().body(
+            niceAccountService.authenticate( 
             NiceCallbackCommand.builder()
                                .encData(encData)
                                .integrityValue(integrityValue)
                                .tokenVersionId(tokenVersionId)
                                .build() 
-        ).thenReturn("본인인증 성공!");
+            ).thenReturn("본인 인증이 완료되었어요!")
+            );
 
     }
 

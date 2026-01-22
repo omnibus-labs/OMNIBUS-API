@@ -20,4 +20,5 @@ dependencies {
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
     implementation project(":omnibus-api:app-api")
+    implementation project(":omnibus-api:auth-api")
 }

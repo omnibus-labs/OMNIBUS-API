@@ -1,6 +1,7 @@
 package umonaz.omnibus.service.nice;
 
 import org.springframework.stereotype.Service;
+import org.springframework.web.reactive.function.client.WebClient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -10,6 +11,7 @@ import umonaz.omnibus.account.domain.port.in.nice.GetNiceSymmetricContextService
 import umonaz.omnibus.account.domain.port.in.nice.NiceVertificationService;
 import umonaz.omnibus.account.service.NiceAccountService;
 import umonaz.omnibus.auth.domain.NiceVerifiedUser;
+import umonaz.omnibus.client.properties.NicePepperProperties;
 import umonaz.omnibus.service.crypto.NiceAesCbcCryptoService;
 
 @Service
@@ -21,6 +23,9 @@ public class NiceAccountFacade implements NiceAccountService{
     private final NiceVertificationService niceVertificationService;
     private final NiceAesCbcCryptoService niceAesCbcCryptoService;
     private final ObjectMapper objectMapper;
+
+    private final WebClient webClient;
+    private final NicePepperProperties nicePepperProperties;
 
     @Override
     public Mono<Void> authenticate(NiceCallbackCommand niceCallbackCommand) {
@@ -35,10 +40,24 @@ public class NiceAccountFacade implements NiceAccountService{
                                                   NiceVerifiedUser createNiceVerifiedUser = objectMapper.readValue( decryptedPayload, NiceVerifiedUser.class );
                                                   
                                                   //세션 검증
-                                                  return niceVertificationService.verify(NSC, createNiceVerifiedUser.requestno() );
+                                                  niceVertificationService.verify(NSC, createNiceVerifiedUser.requestno() );
+
+                                                  return Mono.just( createNiceVerifiedUser );
                                                 } catch (Exception e) {
                                                   throw new RuntimeException(e);
                                                 }
-                                              });      
+                                              }).flatMap( niceVerifiedUser -> 
+                                                processEnrollUser( niceVerifiedUser )
+                                              );     
+    }
+
+    //추후 리팩토링
+    private Mono<Void> processEnrollUser( final NiceVerifiedUser niceVerifiedUser ){
+        return webClient.post()
+                        .uri( nicePepperProperties.requestUrl() )
+                        .bodyValue( niceVerifiedUser )
+                        .retrieve()
+                        .bodyToMono( Void.class );
+
     }
 }

@@ -34,13 +34,13 @@ public record NiceVerifiedUser(
      * 응답고유번호
      */
     @JsonProperty("responseno")
-     String responseNo,
+    String responseNo,
 
     /**
      * 인증수단
      */
     @JsonProperty("authtype")
-     String authType,
+    String authType,
 
     /**
      * 이름
@@ -103,4 +103,17 @@ public record NiceVerifiedUser(
      */
     @JsonProperty("resultcode")
     String resultCode
-){}
+) implements AuthCommand {
+
+    public NiceVerifiedUser {
+
+        if( gender.equals("1") ){
+            gender = "M";
+        }
+
+        if( gender.equals("2") ){
+            gender = "F";
+        }
+        
+    }
+}
