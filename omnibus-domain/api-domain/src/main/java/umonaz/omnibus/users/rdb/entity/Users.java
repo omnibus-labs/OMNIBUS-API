@@ -110,11 +110,11 @@ public class Users extends BasicTime {
     private VerificationAgency verificationAgency;
 
     /** CI 해시 값 */
-    @Column(name = "ci_hash")
+    @Column(name = "ci_hash", nullable = false)
     private String ciHash;
 
     /** DI 해시 값 */
-    @Column(name = "di_hash")
+    @Column(name = "di_hash", nullable = false)
     private String diHash;
 
     /** 사용자 고유 코드  */
