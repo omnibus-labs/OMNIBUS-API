@@ -33,6 +33,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -45,7 +46,15 @@ import lombok.NoArgsConstructor;
  * 옴니버스 서비스의 사용자 정보를 관리하는 엔티티
  */
 @Entity
-@Table(name = "users", schema = "omnibus")
+@Table(
+    name = "users",
+    schema = "omnibus",
+    //index 자동 생성
+    uniqueConstraints = @UniqueConstraint(
+        name = "uk_users_ci_hash",
+        columnNames = {"ci_hash"}
+    )
+)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(of = "id", callSuper = false)
@@ -99,6 +108,14 @@ public class Users extends BasicTime {
     @Enumerated(EnumType.STRING)
     @Convert(converter = VerificationAgencyConverter.class)
     private VerificationAgency verificationAgency;
+
+    /** CI 해시 값 */
+    @Column(name = "ci_hash")
+    private String ciHash;
+
+    /** DI 해시 값 */
+    @Column(name = "di_hash")
+    private String diHash;
 
     /** 사용자 고유 코드  */
     @Column(name = "user_code")

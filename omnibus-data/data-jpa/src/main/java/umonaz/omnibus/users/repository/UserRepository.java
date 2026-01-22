@@ -55,5 +55,6 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
     @EntityGraph(attributePaths = {"door","door.currentDoorDecoration","door.user"})
     List<Users> findByIdIn(Collection<UUID> id);
 
+    Optional<Users> findByCiHash( String ciHash );
 
 }

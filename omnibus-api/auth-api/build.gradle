@@ -14,5 +14,6 @@ dependencies {
 
     implementation project(":omnibus-core:common-core")
     implementation project(":omnibus-service:auth-service")
+    implementation project(":omnibus-domain:auth-domain")
     implementation project(":omnibus-domain:api-domain")
 }
