@@ -21,7 +21,7 @@ import umonaz.omnibus.room.rdb.command.RoomCommand;
 import umonaz.omnibus.room.rdb.entity.Room;
 import umonaz.omnibus.room.rdb.entity.current.CurrentInterior;
 import umonaz.omnibus.room.rdb.entity.current.CurrentProp;
-import umonaz.omnibus.users.rdb.entity.Users;
+import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.repository.UserRepository;
 import umonaz.omnibus.users.usecase.GetUserForRoomUseCase;
 
