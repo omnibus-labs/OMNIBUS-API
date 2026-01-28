@@ -2,8 +2,8 @@ package umonaz.omnibus.users.adapter;
 
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.data.annotation.Saver;
-import umonaz.omnibus.users.rdb.entity.Users;
-import umonaz.omnibus.users.rdb.port.out.UserSaver;
+import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.port.out.UserSaver;
 import umonaz.omnibus.users.repository.UserRepository;
 
 @Saver

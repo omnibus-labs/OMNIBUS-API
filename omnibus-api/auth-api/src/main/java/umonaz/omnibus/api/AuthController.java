@@ -8,7 +8,7 @@ import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.auth.domain.NiceVerifiedUser;
 import umonaz.omnibus.auth.service.AuthService.NiceAuthService;
 import umonaz.omnibus.response.ApiEntity;
-import umonaz.omnibus.users.rdb.entity.Users;
+import umonaz.omnibus.users.domain.model.entity.Users;
 
 
 @RestController

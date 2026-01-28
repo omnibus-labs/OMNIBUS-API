@@ -8,8 +8,8 @@ import umonaz.omnibus.auth.domain.NiceVerifiedUser;
 import umonaz.omnibus.auth.domain.PepperCommand;
 import umonaz.omnibus.auth.service.AuthService.NiceAuthService;
 import umonaz.omnibus.client.properties.NicePepperProperties;
+import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.mapper.UserMapper;
-import umonaz.omnibus.users.rdb.entity.Users;
 import umonaz.omnibus.users.repository.UserRepository;
 import umonaz.omnibus.utils.Sha256Generator;
 

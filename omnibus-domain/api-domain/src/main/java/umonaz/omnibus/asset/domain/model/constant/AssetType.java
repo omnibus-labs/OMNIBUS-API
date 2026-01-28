@@ -5,7 +5,7 @@ import java.util.stream.Stream;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.asset.core.error.AssetErrorCode;
+import umonaz.omnibus.asset.AssetErrorCode;
 import umonaz.omnibus.asset.domain.converter.AssetTypeConverterException;
 import umonaz.omnibus.constant.required.RequiredBucketName;
 
