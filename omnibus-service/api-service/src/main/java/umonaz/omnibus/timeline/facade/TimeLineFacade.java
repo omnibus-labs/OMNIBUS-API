@@ -23,25 +23,10 @@ import umonaz.omnibus.timeline.rdb.entity.TimeLine;
 public class TimeLineFacade {
 
     private final TimeLineService timeLineService;
-    private final GetAssetUseCase assetService;
     
     @Transactional
     public TimeLine createTimeLine(final TimeLineCommand timeLineCommand){
-        TimeLine timeLine = timeLineService.createTimeLine(timeLineCommand);
-        return setRelationShip(timeLine, timeLineCommand.assets());
-    }
-
-    private TimeLine setRelationShip(final TimeLine timeLine,final Set<String> assets){
-        if(Objects.nonNull(assets) && !assets.isEmpty()){
-            List<Asset> result = assetService.execute(
-                assets.stream()
-                      .map(UUID::fromString)
-                      .toList()
-            );
-            result.stream().forEach(asset -> asset.setRelationShip(timeLine));
-        }
-
-        return timeLineService.updateTimeLine(timeLine);
+        return timeLineService.createTimeLine(timeLineCommand);
     }
 
     public List<TimeLine> findTimeLines(){
@@ -91,15 +76,7 @@ public class TimeLineFacade {
 
     @Transactional
     public TimeLine patchTimeLine(final String id, final TimeLineCommand timeLineCommand){
-        TimeLine timeLine = timeLineService.findTimeLine(id);
-
-        if(Objects.nonNull(timeLineCommand.assets()) && !timeLineCommand.assets().isEmpty()){
-            timeLineService.patchTimeLine(id, timeLineCommand);
-            return setRelationShip(timeLine, timeLineCommand.assets());
-        }
-        else{
-            return timeLineService.patchTimeLine(id, timeLineCommand);
-        }
+        return timeLineService.patchTimeLine(id, timeLineCommand);
     }
 
     public void deleteTimeLines(){
