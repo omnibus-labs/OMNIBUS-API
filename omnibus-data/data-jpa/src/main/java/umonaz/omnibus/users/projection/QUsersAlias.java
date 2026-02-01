@@ -1,5 +1,5 @@
 package umonaz.omnibus.users.projection;
-import umonaz.omnibus.users.rdb.entity.QUsers;
+import umonaz.omnibus.users.domain.model.entity.QUsers;
 
 public class QUsersAlias {
 

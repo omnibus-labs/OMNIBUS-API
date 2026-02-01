@@ -8,6 +8,7 @@ import umonaz.omnibus.api.timeline.request.TimeLineOrderRequest;
 import umonaz.omnibus.api.timeline.request.TimeLineRequest;
 import umonaz.omnibus.api.timeline.response.TimeLineResponse;
 import umonaz.omnibus.response.ApiEntity;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Tag(name = "timeLine", description = "인생연혁 API")
 public interface TimeLineControllerSwagger {
@@ -25,7 +26,7 @@ public interface TimeLineControllerSwagger {
     public ApiEntity<TimeLineResponse> requestCreateTimeLine(TimeLineRequest timeLineRequest);
 
     @Operation(description = "인생연혁을 수정합니다.", summary = "인생연혁 수정")
-    public ApiEntity<TimeLineResponse> requestUpdateTimeLine( final String id, TimeLineRequest timeLineRequest);
+    public ApiEntity<TimeLineResponse> requestUpdateTimeLine( @ValidUUID final String id, TimeLineRequest timeLineRequest);
 
     @Operation(description = "인생연혁 순서를 변경합니다.", summary = "인생연혁 순서 변경")
     public ApiEntity<List<TimeLineResponse>> requestUpdateTimeLines(TimeLineOrderRequest timeLineOrderRequest);

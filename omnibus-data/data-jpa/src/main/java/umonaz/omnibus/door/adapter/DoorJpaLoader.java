@@ -22,7 +22,7 @@ import static umonaz.omnibus.door.rdb.entity.current.QCurrentDoorDecoration.*;
 import static umonaz.omnibus.door.rdb.entity.current.QCurrentSign.*;
 import static umonaz.omnibus.door.rdb.entity.decoration.QHandle.*;
 import static umonaz.omnibus.door.rdb.entity.decoration.QPaint.*;
-import static umonaz.omnibus.users.rdb.entity.QUsers.*;
+import static umonaz.omnibus.users.domain.model.entity.QUsers.*;
 
 
 @Loader
