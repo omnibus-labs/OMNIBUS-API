@@ -3,8 +3,8 @@ package umonaz.omnibus.api.users.response;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.users.rdb.core.constant.GenderType;
-import umonaz.omnibus.users.rdb.entity.Users;
+import umonaz.omnibus.users.domain.model.constant.GenderType;
+import umonaz.omnibus.users.domain.model.entity.Users;
 
 @Getter
 @RequiredArgsConstructor

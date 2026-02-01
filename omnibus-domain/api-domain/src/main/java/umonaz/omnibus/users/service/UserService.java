@@ -1,0 +1,26 @@
+package umonaz.omnibus.users.service;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Function;
+
+import org.springframework.data.domain.Pageable;
+
+import umonaz.omnibus.users.domain.model.entity.Users;
+
+public interface UserService {
+
+    public Users findUser(final String userId);
+    
+    public List<Users> findUsers();
+
+    public List<Users> findUsers(final List<UUID> userIds);
+
+    public List<Users> findUsers(final String userId, Pageable pageable);
+
+    public <T> T findUsers(List<UUID> ids, Function<List<Users>, T> users);
+
+    public Users updateUser(final Users user);
+
+
+} 

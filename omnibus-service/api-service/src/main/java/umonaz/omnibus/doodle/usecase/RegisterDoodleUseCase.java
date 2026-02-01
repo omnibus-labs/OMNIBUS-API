@@ -13,16 +13,16 @@ import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.doodle.port.in.RegisterDoodleService;
 import umonaz.omnibus.doodle.port.out.DoodleSaver;
 import umonaz.omnibus.room.exception.RoomNotFoundException;
-import umonaz.omnibus.users.UserService;
+import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.exception.UserNotValidException;
-import umonaz.omnibus.users.rdb.entity.Users;
+import umonaz.omnibus.users.facade.UserFacade;
 
 @UseCase
 @RequiredArgsConstructor
 public class RegisterDoodleUseCase implements RegisterDoodleService{
 
     // service 
-    private final UserService userService;
+    private final UserFacade userService;
 
     // saver
     private final DoodleSaver doodleSaver;

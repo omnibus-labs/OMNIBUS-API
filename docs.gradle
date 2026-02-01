@@ -1,0 +1,44 @@
+subprojects {
+
+    apply plugin: 'org.asciidoctor.jvm.convert'
+
+    configurations {
+        asciidoctorExtensions
+    }
+    
+    dependencies {
+	    asciidoctorExtensions 'org.springframework.restdocs:spring-restdocs-asciidoctor:4.0.0' 
+	    testImplementation 'org.springframework.restdocs:spring-restdocs-mockmvc:4.0.0' 
+    }
+
+    // Extra Properties
+    /*
+        build.gradle 파일에서 사용자 정의 전역 변수(프로퍼티)를 설정하는 블록
+     */
+    ext {
+        snippetsDir = rootProject.file('build/generated-snippets/${project.name}')
+    }
+
+    test {
+        // 생성된 스니펫의 출력 위치를 정의하는 속성
+        outputs.dir snippetsDir
+    }
+
+    asciidoctor {
+        // 	Gradle에게 작업 실행 시 snippetsDir에서 입력을 읽는다는 점을 알려줌
+        inputs.dir snippetsDir
+
+        // 	확장 프로그램 사용 구성 설정
+        configurations 'asciidoctorExtensions'
+
+        //작업이 작업에 의존하도록 만들어서 문서가 생성되기 전에 테스트가 실행
+        /**
+         * test 작업 뒤에 달려있다는 의미
+         */
+        dependsOn test
+
+        // Asciidoctor에 문서 변수(속성) snippets 값을 주입
+        attributes "snippets": snippetsDir
+    }
+}
+

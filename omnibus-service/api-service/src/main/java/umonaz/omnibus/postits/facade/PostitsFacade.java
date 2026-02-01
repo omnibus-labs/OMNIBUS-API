@@ -13,8 +13,8 @@ import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.postits.PostitService;
 import umonaz.omnibus.postits.rdb.command.PostitsCommand;
 import umonaz.omnibus.postits.rdb.entity.Postits;
-import umonaz.omnibus.users.UserService;
-import umonaz.omnibus.users.rdb.entity.Users;
+import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.facade.UserFacade;
 
 @Component
 @RequiredArgsConstructor
@@ -23,7 +23,7 @@ public class PostitsFacade {
     
     private final PostitService postitService;
 
-    private final UserService userService;
+    private final UserFacade userService;
 
     /**
      * 피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임

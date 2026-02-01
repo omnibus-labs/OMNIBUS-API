@@ -7,7 +7,7 @@ import umonaz.omnibus.relation.rdb.core.constant.RelationName;
 import umonaz.omnibus.relation.rdb.core.constant.Status;
 import umonaz.omnibus.relation.rdb.core.converter.RelationNameConverter;
 import umonaz.omnibus.relation.rdb.core.converter.StatusConverter;
-import umonaz.omnibus.users.rdb.entity.Users;
+import umonaz.omnibus.users.domain.model.entity.Users;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;

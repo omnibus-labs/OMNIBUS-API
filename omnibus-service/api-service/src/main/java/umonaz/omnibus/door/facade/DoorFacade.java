@@ -22,8 +22,8 @@ import umonaz.omnibus.door.rdb.entity.decoration.Handle;
 import umonaz.omnibus.door.rdb.entity.decoration.Paint;
 import umonaz.omnibus.door.rdb.entity.decoration.Sign;
 import umonaz.omnibus.door.rdb.service.decoration.DoorDecorationService;
-import umonaz.omnibus.users.UserService;
-import umonaz.omnibus.users.rdb.entity.Users;
+import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.facade.UserFacade;
 
 @Component
 @RequiredArgsConstructor
@@ -34,7 +34,7 @@ public class DoorFacade {
 
     private final DoorService doorService;
 
-    private final UserService userService;
+    private final UserFacade userService;
 
     //유저 정보를 찾아서 개인 문을 조회
     //문이 존재하지 않으면 새로 생성 

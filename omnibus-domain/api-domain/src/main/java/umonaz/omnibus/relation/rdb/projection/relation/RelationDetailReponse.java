@@ -9,7 +9,7 @@ import umonaz.omnibus.door.rdb.entity.current.QCurrentDoorDecoration;
 import umonaz.omnibus.door.rdb.entity.current.QCurrentSign;
 import umonaz.omnibus.relation.rdb.core.constant.RelationName;
 import umonaz.omnibus.relation.rdb.entity.QRelation;
-import umonaz.omnibus.users.rdb.entity.QUsers;
+import umonaz.omnibus.users.domain.model.entity.QUsers;
 
 @Getter
 public final class RelationDetailReponse {

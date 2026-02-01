@@ -9,7 +9,7 @@ import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectResponse;
-import umonaz.omnibus.asset.core.error.AssetErrorCode;
+import umonaz.omnibus.asset.AssetErrorCode;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.exception.AssetNotFoundException;
 import umonaz.omnibus.asset.port.in.GetImageService;

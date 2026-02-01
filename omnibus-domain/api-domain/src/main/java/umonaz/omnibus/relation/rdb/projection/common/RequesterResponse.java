@@ -4,7 +4,7 @@ import java.util.UUID;
 import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.ConstructorExpression;
 import lombok.Getter;
-import umonaz.omnibus.users.rdb.entity.QUsers;
+import umonaz.omnibus.users.domain.model.entity.QUsers;
 @Getter
 public final class RequesterResponse {
 
