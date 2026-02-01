@@ -29,6 +29,11 @@ public class UserFacade implements UserService{
     }
 
     @Override
+    public List<Users> findUsers(List<UUID> userIds) {
+        return getUserService.execute( userIds );
+    }
+
+    @Override
     public List<Users> findUsers(String userId, Pageable pageable) {
         return getUserService.execute( UUID.fromString( userId ) , pageable );
     }

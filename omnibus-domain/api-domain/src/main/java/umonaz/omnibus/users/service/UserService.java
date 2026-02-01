@@ -14,6 +14,8 @@ public interface UserService {
     
     public List<Users> findUsers();
 
+    public List<Users> findUsers(final List<UUID> userIds);
+
     public List<Users> findUsers(final String userId, Pageable pageable);
 
     public <T> T findUsers(List<UUID> ids, Function<List<Users>, T> users);

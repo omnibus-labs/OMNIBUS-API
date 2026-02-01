@@ -54,7 +54,7 @@ public class TimeLineService {
 
     @Transactional
     public TimeLine createTimeLine(final TimeLineCommand timeLineRequest){
-        return timeLineRepository.save(timeLineRequest.toEntity(timeLineRepository.count()));
+        return timeLineRepository.save( timeLineMapper.map(timeLineRequest) );
     }
 
     @Transactional

@@ -4,17 +4,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
-
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToMany;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -33,7 +33,7 @@ import lombok.ToString;
 @Getter
 @Setter(AccessLevel.PUBLIC)
 @Builder
-@ToString(exclude = {"assets"})
+@ToString(exclude = {"images"})
 public class TimeLine extends BasicTime{
     
     @Id
@@ -50,12 +50,25 @@ public class TimeLine extends BasicTime{
     @Column(name = "sort_order")
     private Long order;
 
-    @OneToMany(mappedBy = "timeLine", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToMany(fetch = FetchType.LAZY)
     @BatchSize(size = 10)
     @Builder.Default
-    private List<Asset> assets = new ArrayList<Asset>();
+    @JoinTable(
+        name = "timeline_image_map",
+        schema = "omnibus",
+        joinColumns = @JoinColumn( name = "timeline_id", referencedColumnName = "timeline_id", nullable = false ),
+        inverseJoinColumns = @JoinColumn( name = "asset_id", referencedColumnName = "asset_id", nullable = false )
+    )
+    private List<Asset> images = new ArrayList<Asset>();
 
     @Column(name = "is_favorite", columnDefinition = "boolean default false")
-    private Boolean isFavorite;
+    @Builder.Default
+    private Boolean isFavorite = false;
+
+    public TimeLine attachAssets(final List<Asset> assets){
+        this.images.clear();
+        this.images.addAll(assets);
+        return this;
+    }
 
 }

@@ -35,10 +35,10 @@ public interface TimeLineControllerSwagger {
     public ApiEntity<List<TimeLineResponse>> requestUpdateFavoriteTimeLines(TimeLineFavoriteRequest timeLineFavoriteRequest);
 
     @Operation(description = "인생연혁을 패치합니다.", summary = "인생연혁 패치")
-    public ApiEntity<TimeLineResponse> requestPatchTimeLine(final String id,TimeLineRequest timeLineRequest);
+    public ApiEntity<TimeLineResponse> requestPatchTimeLine( @ValidUUID final String id,TimeLineRequest timeLineRequest);
 
     @Operation(description = "인생연혁을 삭제합니다.", summary = "인생연혁 삭제")
-    public ApiEntity<String> requestDeleteTimeLine(final String id);
+    public ApiEntity<String> requestDeleteTimeLine( @ValidUUID final String id );
 
     @Operation(description = "인생연혁을 전부 삭제합니다.", summary = "인생연혁 전부 삭제")
     public ApiEntity<String> requestDeleteTimeLines();
