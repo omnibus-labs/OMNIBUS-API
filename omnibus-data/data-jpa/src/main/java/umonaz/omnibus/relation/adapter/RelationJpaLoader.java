@@ -16,7 +16,7 @@ import umonaz.omnibus.relation.rdb.projection.relation.RelationRequestReponse;
 import static umonaz.omnibus.door.rdb.entity.decoration.QHandle.*;
 import static umonaz.omnibus.door.rdb.entity.decoration.QPaint.*;
 import static umonaz.omnibus.door.rdb.entity.decoration.QSign.*;
-import static umonaz.omnibus.users.rdb.entity.QUsers.*;
+import static umonaz.omnibus.users.domain.model.entity.QUsers.*;
 import static umonaz.omnibus.users.projection.QUsersAlias.*;
 import static umonaz.omnibus.asset.projection.QAssetAlias.*;
 import static umonaz.omnibus.asset.domain.model.QAsset.*;
