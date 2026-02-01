@@ -73,7 +73,7 @@ public class TimeLineController implements TimeLineControllerSwagger{
 
     @Override
     @RequestMapping(value = "/{id}",method = RequestMethod.PUT)
-    public ApiEntity<TimeLineResponse> requestUpdateTimeLine(@PathVariable(value = "id") final String id, @Validated(Update.class) @RequestBody TimeLineRequest timeLineRequest){
+    public ApiEntity<TimeLineResponse> requestUpdateTimeLine(@PathVariable(value = "id") @ValidUUID final String id, @Validated(Update.class) @RequestBody TimeLineRequest timeLineRequest){
         return ApiEntity.ok(
             TimeLineResponse.of(timeLineFacade.updateTimeLine(id,timeLineRequest.toCommand()))
         );

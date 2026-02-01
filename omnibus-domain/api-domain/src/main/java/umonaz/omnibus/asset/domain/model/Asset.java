@@ -1,14 +1,11 @@
 package umonaz.omnibus.asset.domain.model;
 
 import java.util.UUID;
-
 import org.hibernate.annotations.BatchSize;
-
 import umonaz.omnibus.asset.domain.converter.AssetTypeConverter;
 import umonaz.omnibus.asset.domain.model.constant.AssetType;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.secrets.rdb.entity.Secrets;
-import umonaz.omnibus.timeline.rdb.entity.TimeLine;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -61,20 +58,11 @@ public class Asset extends BasicTime{
     private AssetType assetType;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "timeline_id", referencedColumnName = "timeline_id", nullable = true)
-    private TimeLine timeLine;
-
-    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "secrets_id", referencedColumnName = "secrets_id", nullable = true)
     private Secrets secrets;
 
     @Version
     private Long version;
-
-    public void setRelationShip(final TimeLine timeLine){
-        this.timeLine = timeLine;
-        this.timeLine.getAssets().add(this);
-    }
 
     public void setRelationShip(final Secrets secrets){
         this.secrets = secrets;

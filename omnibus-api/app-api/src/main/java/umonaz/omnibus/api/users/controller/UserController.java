@@ -13,7 +13,7 @@ import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.api.users.response.UserResponse;
 import umonaz.omnibus.api.users.swagger.UserControllerSwagger;
 import umonaz.omnibus.response.ApiEntity;
-import umonaz.omnibus.users.UserService;
+import umonaz.omnibus.users.facade.UserFacade;
 import umonaz.omnibus.validator.ValidUUID;
 
 import org.springframework.web.bind.annotation.RequestParam;
@@ -25,7 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @RequestMapping(value = "/users")
 public class UserController implements UserControllerSwagger{
 
-    private final UserService userService; 
+    private final UserFacade userService; 
 
     @Override
     @RequestMapping(method = RequestMethod.GET)
@@ -54,11 +54,5 @@ public class UserController implements UserControllerSwagger{
     @RequestMapping(value = "/{userId}", method = RequestMethod.GET)
     public ApiEntity<UserResponse> requestFindUser(@PathVariable("userId") @ValidUUID String userId){
         return ApiEntity.ok(UserResponse.of(userService.findUser(userId)));
-    }
-
-    @Override
-    @RequestMapping(value = "dummy", method = RequestMethod.GET)
-    public ApiEntity<UserResponse> requestCreateDummyUser(){
-        return ApiEntity.ok(UserResponse.of(userService.createDummyUser()));
     }
 }

@@ -4,7 +4,7 @@ import java.util.UUID;
 import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.room.rdb.entity.current.CurrentInterior;
-import umonaz.omnibus.users.rdb.entity.Users;
+import umonaz.omnibus.users.domain.model.entity.Users;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

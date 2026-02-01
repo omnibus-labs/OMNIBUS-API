@@ -1,8 +1,9 @@
 package user.utils;
 
 import lombok.Getter;
-import umonaz.omnibus.users.rdb.core.constant.Gender;
-import umonaz.omnibus.users.rdb.entity.Users;
+import umonaz.omnibus.users.domain.model.constant.Gender;
+import umonaz.omnibus.users.domain.model.entity.Users;
+
 import static user.utils.RandomProvider.*;
 
 import java.time.LocalDate;

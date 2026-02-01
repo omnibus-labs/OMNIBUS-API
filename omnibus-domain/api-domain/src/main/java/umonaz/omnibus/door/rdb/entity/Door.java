@@ -9,7 +9,7 @@ import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.door.rdb.entity.current.CurrentDoorDecoration;
 import umonaz.omnibus.postits.rdb.entity.Postits;
-import umonaz.omnibus.users.rdb.entity.Users;
+import umonaz.omnibus.users.domain.model.entity.Users;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

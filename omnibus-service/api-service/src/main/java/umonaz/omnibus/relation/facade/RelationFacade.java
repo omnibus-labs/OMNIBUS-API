@@ -14,8 +14,8 @@ import umonaz.omnibus.relation.rdb.command.RelationCommand;
 import umonaz.omnibus.relation.rdb.entity.Relation;
 import umonaz.omnibus.relation.rdb.projection.relation.RelationDetailReponse;
 import umonaz.omnibus.relation.rdb.projection.relation.RelationRequestReponse;
-import umonaz.omnibus.users.UserService;
-import umonaz.omnibus.users.rdb.entity.Users;
+import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.facade.UserFacade;
 
 @Component
 @RequiredArgsConstructor
@@ -23,7 +23,7 @@ import umonaz.omnibus.users.rdb.entity.Users;
 public class RelationFacade {
 
     private final RelationService relationService;
-    private final UserService userService;
+    private final UserFacade userService;
 
     public Relation createRelation(final String ownerId,final RelationCommand relationRequest){
 

@@ -17,9 +17,6 @@ public interface UserControllerSwagger {
     @Operation(description = "특정 사용자를 조회합니다.", summary = "특정 사용자 조회")
     public ApiEntity<UserResponse> requestFindUser(@ValidUUID  String userId);
 
-    @Operation(description = "더미 사용자를 생성합니다", summary = "더미 사용자 생성")
-    public ApiEntity<UserResponse> requestCreateDummyUser();
-
     @Operation(description = "사용자가 문을 선택했을 때, 앞으로 스와이프할 전체 피드의 순서를 받습니다", summary = "피드 순서 조회")
     public ApiEntity<List<UserResponse>> requestFeedUsers(
         @ValidUUID String userId,

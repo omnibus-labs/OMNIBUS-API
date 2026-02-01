@@ -4,7 +4,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 import lombok.Getter;
-import umonaz.omnibus.users.rdb.entity.Users;
+import umonaz.omnibus.users.domain.model.entity.Users;
 import user.utils.UsersProvider;
 
 @Getter

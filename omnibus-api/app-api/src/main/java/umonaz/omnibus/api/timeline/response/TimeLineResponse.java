@@ -33,7 +33,7 @@ public final class TimeLineResponse {
                                .keyword(timeline.getKeyword())
                                .content(timeline.getContent())
                                .assets(
-                                    timeline.getAssets()
+                                    timeline.getImages()
                                     .stream()
                                     .map(AssetsResponse::of)
                                     .collect(Collectors.toList())
