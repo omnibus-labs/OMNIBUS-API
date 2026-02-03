@@ -12,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.postits.PostitService;
 import umonaz.omnibus.postits.rdb.command.PostitsCommand;
-import umonaz.omnibus.postits.rdb.entity.Postits;
+import umonaz.omnibus.postits.rdb.entity.Postit;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.facade.UserFacade;
 
@@ -34,7 +34,7 @@ public class PostitsFacade {
      * @return Postits 
      */
     @Transactional
-    public Postits createPostit(final String authorUserId,final String ownerUserId ,final PostitsCommand postitsCommand){
+    public Postit createPostit(final String authorUserId,final String ownerUserId ,final PostitsCommand postitsCommand){
         List<String> ids = List.of(authorUserId,ownerUserId);
         List<Users> users = userService.findUsers(ids.stream().map(UUID::fromString).toList());
 
@@ -53,7 +53,7 @@ public class PostitsFacade {
             throw new UnsupportedOperationException("해당 유저는 문을 만들지 않았습니다!");
         }
 
-        Postits postit = postitsCommand.toEntity();
+        Postit postit = postitsCommand.toEntity();
         ownerUser.getDoor().setRelationShip(postit);
         postit.setRelationShip(authorUser);
 
@@ -66,7 +66,7 @@ public class PostitsFacade {
      * @param userId(String)
      * @return List<Postits> 
      */
-    public List<Postits> findPostits(final String userId){
+    public List<Postit> findPostits(final String userId){
         Users user = userService.findUser(userId);
 
         if(Objects.nonNull(user.getDoor()) && Objects.nonNull(user.getDoor().getPostits()) &&  !user.getDoor().getPostits().isEmpty()){
@@ -82,7 +82,7 @@ public class PostitsFacade {
      * @param postitId(String)
      * @return Postits 
      */
-    public Postits findPostit(final String postitId){
+    public Postit findPostit(final String postitId){
         return postitService.findPostit(UUID.fromString(postitId));
     }
 
@@ -92,7 +92,7 @@ public class PostitsFacade {
      * @param postitsCommand(PostitsCommand)
      * @return Postits
      */
-    public Postits patchPostit(final String postitId, final PostitsCommand postitsCommand){
+    public Postit patchPostit(final String postitId, final PostitsCommand postitsCommand){
         return postitService.patchPostit(UUID.fromString(postitId), postitsCommand);
     }
 }

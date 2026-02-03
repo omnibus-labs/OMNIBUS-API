@@ -33,7 +33,7 @@ import lombok.Setter;
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @Builder
 @Getter
-public class Postits extends BasicTime{
+public class Postit extends BasicTime{
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -75,7 +75,7 @@ public class Postits extends BasicTime{
     @Setter
     private List<Map<String, Object>> hiddenRanges = new ArrayList<>();
 
-    public Postits setRelationShip(final Users authorUser){
+    public Postit setRelationShip(final Users authorUser){
         this.authorUser = authorUser;
         return this;
     }

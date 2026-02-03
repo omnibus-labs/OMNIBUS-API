@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.postits.rdb.entity.Postits;
+import umonaz.omnibus.postits.rdb.entity.Postit;
 
 @Getter
 @Builder
@@ -21,7 +21,7 @@ public final class PostitResponses {
     @Builder.Default
     private final List<ArchivedPostitResponse> archivedPostits = new ArrayList<ArchivedPostitResponse>();
 
-    public static PostitResponses of( final List<Postits> postits ){
+    public static PostitResponses of( final List<Postit> postits ){
         return PostitResponses.builder()
                               .activePostits( postits.stream().map(postit -> ActivePostitResponse.of(postit)).toList() )
                               .build();

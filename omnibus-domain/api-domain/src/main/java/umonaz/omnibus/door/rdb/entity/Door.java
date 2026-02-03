@@ -8,7 +8,7 @@ import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.door.rdb.entity.current.CurrentDoorDecoration;
-import umonaz.omnibus.postits.rdb.entity.Postits;
+import umonaz.omnibus.postits.rdb.entity.Postit;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -55,7 +55,7 @@ public class Door extends BasicTime{
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "ownerDoor", cascade = CascadeType.ALL)
     @Builder.Default
     @BatchSize(size = 20)
-    private List<Postits> postits = new ArrayList<Postits>();
+    private List<Postit> postits = new ArrayList<Postit>();
 
     //양방향
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "ownerDoor", cascade = CascadeType.ALL)
@@ -75,7 +75,7 @@ public class Door extends BasicTime{
     @Builder.Default
     private Integer eraserCount = 3;
 
-    public Door setRelationShip(final Postits postits){
+    public Door setRelationShip(final Postit postits){
         this.postits.add(postits);
         postits.setOwnerDoor(this);
         return this;

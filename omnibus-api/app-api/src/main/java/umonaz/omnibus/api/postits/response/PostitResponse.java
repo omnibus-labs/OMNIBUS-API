@@ -1,12 +1,11 @@
 package umonaz.omnibus.api.postits.response;
 
 import java.util.Objects;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.postits.rdb.entity.Postits;
+import umonaz.omnibus.postits.rdb.entity.Postit;
 
 @RequiredArgsConstructor
 @Builder
@@ -32,7 +31,7 @@ public final class PostitResponse {
     /** 포스트잇 색상 이름  */
     private final String color;
 
-    public static PostitResponse of(final Postits postits){
+    public static PostitResponse of(final Postit postits){
         return PostitResponse.builder()
                              .postitId(postits.getId().toString())
                              .senderUserId(postits.getAuthorUser().getId().toString())
