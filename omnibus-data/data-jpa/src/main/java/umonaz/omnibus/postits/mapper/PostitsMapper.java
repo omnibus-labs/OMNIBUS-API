@@ -8,7 +8,7 @@ import org.mapstruct.ReportingPolicy;
 import umonaz.omnibus.postits.rdb.command.PostitsCommand;
 import umonaz.omnibus.postits.rdb.command.param.PositionParam;
 import umonaz.omnibus.postits.rdb.core.vo.Position;
-import umonaz.omnibus.postits.rdb.entity.Postits;
+import umonaz.omnibus.postits.rdb.entity.Postit;
 
 @Mapper(
     componentModel = "spring",
@@ -20,7 +20,7 @@ public interface PostitsMapper{
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "ownerDoor", ignore = true)
     @Mapping(target = "authorUser", ignore = true)
-    void patchMap(@MappingTarget Postits postits, PostitsCommand postitsCommand);
+    void patchMap(@MappingTarget Postit postits, PostitsCommand postitsCommand);
 
     Position map(PositionParam positionParam);
 } 

@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.postits.rdb.entity.Postits;
+import umonaz.omnibus.postits.rdb.entity.Postit;
 
 @RequiredArgsConstructor
 @Builder
@@ -45,7 +45,7 @@ public final class ActivePostitResponse {
     /** 생성 일시 */
     private final String createAt;
 
-    public static ActivePostitResponse of(final Postits postits){
+    public static ActivePostitResponse of(final Postit postits){
         return ActivePostitResponse.builder()
                                    .postitId(postits.getId().toString())
                                    .doorOwnerId(postits.getOwnerDoor().getUser().getId().toString())

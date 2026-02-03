@@ -2,7 +2,7 @@ package umonaz.omnibus.postits.rdb.command;
 
 import lombok.Builder;
 import umonaz.omnibus.postits.rdb.command.param.PositionParam;
-import umonaz.omnibus.postits.rdb.entity.Postits;
+import umonaz.omnibus.postits.rdb.entity.Postit;
 
 import java.util.Collections;
 import java.util.List;
@@ -21,8 +21,8 @@ public record PostitsCommand(
     List<Map<String, Object>> hiddenRanges
 ) {
     
-    public Postits toEntity(){
-        return Postits.builder()
+    public Postit toEntity(){
+        return Postit.builder()
                       .message(message)
                       .color(color)
                       .position(positionParam.toEntity())
