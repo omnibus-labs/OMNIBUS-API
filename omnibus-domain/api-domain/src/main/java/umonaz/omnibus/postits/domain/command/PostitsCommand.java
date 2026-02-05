@@ -1,8 +1,8 @@
-package umonaz.omnibus.postits.rdb.command;
+package umonaz.omnibus.postits.domain.command;
 
 import lombok.Builder;
-import umonaz.omnibus.postits.rdb.command.param.PositionParam;
-import umonaz.omnibus.postits.rdb.entity.Postit;
+import umonaz.omnibus.postits.domain.command.param.PositionParam;
+import umonaz.omnibus.postits.domain.model.entity.Postit;
 
 import java.util.Collections;
 import java.util.List;

@@ -8,7 +8,7 @@ import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.door.rdb.entity.current.CurrentDoorDecoration;
-import umonaz.omnibus.postits.rdb.entity.Postit;
+import umonaz.omnibus.postits.domain.model.entity.Postit;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;

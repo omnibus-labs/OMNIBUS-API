@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.postits.rdb.entity.Postit;
+import umonaz.omnibus.postits.domain.model.entity.Postit;
 
 @Getter
 @Builder

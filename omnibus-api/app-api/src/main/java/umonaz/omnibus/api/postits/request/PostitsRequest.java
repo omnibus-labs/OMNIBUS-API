@@ -3,7 +3,7 @@ package umonaz.omnibus.api.postits.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
-import umonaz.omnibus.postits.rdb.command.PostitsCommand;
+import umonaz.omnibus.postits.domain.command.PostitsCommand;
 
 import static umonaz.omnibus.common.CrudGroup.*;
 

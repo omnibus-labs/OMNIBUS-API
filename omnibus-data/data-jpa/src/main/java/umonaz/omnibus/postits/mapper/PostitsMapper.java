@@ -5,10 +5,11 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
-import umonaz.omnibus.postits.rdb.command.PostitsCommand;
-import umonaz.omnibus.postits.rdb.command.param.PositionParam;
-import umonaz.omnibus.postits.rdb.core.vo.Position;
-import umonaz.omnibus.postits.rdb.entity.Postit;
+
+import umonaz.omnibus.postits.domain.command.PostitsCommand;
+import umonaz.omnibus.postits.domain.command.param.PositionParam;
+import umonaz.omnibus.postits.domain.model.entity.Postit;
+import umonaz.omnibus.postits.domain.model.vo.Position;
 
 @Mapper(
     componentModel = "spring",

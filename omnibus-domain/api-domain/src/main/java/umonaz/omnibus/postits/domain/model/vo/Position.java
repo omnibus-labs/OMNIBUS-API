@@ -1,4 +1,4 @@
-package umonaz.omnibus.postits.rdb.core.vo;
+package umonaz.omnibus.postits.domain.model.vo;
 
 import jakarta.persistence.Embeddable;
 import lombok.AccessLevel;
