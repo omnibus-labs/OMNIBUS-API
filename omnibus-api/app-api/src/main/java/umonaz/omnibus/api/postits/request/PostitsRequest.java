@@ -3,12 +3,11 @@ package umonaz.omnibus.api.postits.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
-import umonaz.omnibus.postits.domain.command.PostitsCommand;
-
+import umonaz.omnibus.postit.domain.command.PostitsCommand;
 import static umonaz.omnibus.common.CrudGroup.*;
-
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
+import java.util.Objects;
 
 @Builder
 public record PostitsRequest(
@@ -44,15 +43,25 @@ public record PostitsRequest(
     })
     PositionRequest positionRequest,
 
-    List<Map<String, Object>> hiddenRanges
+    List<HiddenRangeForPostitRequest> hiddenRanges
 ) {
     
+    public PostitsRequest{
+        if( Objects.isNull(hiddenRanges) ){
+            hiddenRanges = Collections.emptyList();
+        }
+    }
+
     public PostitsCommand toCommand() {
         return PostitsCommand.builder()
                              .message(message)
                              .color(color)
                              .positionParam(positionRequest.toField())
-                             .hiddenRanges(hiddenRanges)
+                             .hiddenRangeParams(
+                                hiddenRanges.stream()
+                                            .map( HiddenRangeForPostitRequest::toParam )
+                                            .toList()
+                             )
                              .build();
     }
 }

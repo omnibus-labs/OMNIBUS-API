@@ -10,9 +10,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.postit.domain.command.PostitsCommand;
+import umonaz.omnibus.postit.domain.model.entity.Postit;
 import umonaz.omnibus.postits.PostitService;
-import umonaz.omnibus.postits.domain.command.PostitsCommand;
-import umonaz.omnibus.postits.domain.model.entity.Postit;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.facade.UserFacade;
 

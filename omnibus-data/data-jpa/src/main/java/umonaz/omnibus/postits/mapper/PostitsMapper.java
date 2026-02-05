@@ -6,10 +6,10 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
-import umonaz.omnibus.postits.domain.command.PostitsCommand;
-import umonaz.omnibus.postits.domain.command.param.PositionParam;
-import umonaz.omnibus.postits.domain.model.entity.Postit;
-import umonaz.omnibus.postits.domain.model.vo.Position;
+import umonaz.omnibus.postit.domain.command.PostitsCommand;
+import umonaz.omnibus.postit.domain.command.param.PositionParam;
+import umonaz.omnibus.postit.domain.model.entity.Postit;
+import umonaz.omnibus.postit.domain.model.vo.Position;
 
 @Mapper(
     componentModel = "spring",

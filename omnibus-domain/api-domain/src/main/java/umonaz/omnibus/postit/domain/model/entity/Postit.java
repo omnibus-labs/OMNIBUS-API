@@ -1,16 +1,16 @@
-package umonaz.omnibus.postits.domain.model.entity;
+package umonaz.omnibus.postit.domain.model.entity;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.rdb.entity.Door;
-import umonaz.omnibus.postits.domain.model.vo.Position;
+import umonaz.omnibus.postit.domain.model.vo.HiddenRange;
+import umonaz.omnibus.postit.domain.model.vo.Position;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -37,7 +37,7 @@ public class Postit extends BasicTime{
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    @Column(name = "postits_id")
+    @Column(name = "postit_id")
     private UUID id;
 
     @Setter
@@ -69,12 +69,23 @@ public class Postit extends BasicTime{
     @Setter
     private Position position; 
 
-    @Column(name = "hidden_ranges", columnDefinition = "json")
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Builder.Default
     @Setter
-    private List<Map<String, Object>> hiddenRanges = new ArrayList<>();
+    @Builder.Default
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+        name = "postit_hidden_range",
+        schema = "omnibus",
+        joinColumns = @JoinColumn( 
+            name = "postit_id", referencedColumnName = "postit_id", nullable = false
+        )
+    )
+    private List<HiddenRange> hiddenRanges = new ArrayList<>();
 
+    public Postit assignHiddenRanges(final List<HiddenRange> hiddenRanges){
+        this.hiddenRanges = hiddenRanges;
+        return this;
+    }
+    
     public Postit setRelationShip(final Users authorUser){
         this.authorUser = authorUser;
         return this;

@@ -1,7 +1,7 @@
-package umonaz.omnibus.postits.domain.command.param;
+package umonaz.omnibus.postit.domain.command.param;
 
 import lombok.Builder;
-import umonaz.omnibus.postits.domain.model.vo.Position;
+import umonaz.omnibus.postit.domain.model.vo.Position;
 
 
 @Builder
