@@ -2,6 +2,7 @@ plugins {
 	id 'java'
 	id 'java-library'
 	id 'java-test-fixtures'
+	id "org.asciidoctor.jvm.convert" version "4.0.0" apply false
 	id 'org.springframework.boot' version '3.5.10' apply false
 	id 'io.spring.dependency-management' version '1.1.7' apply false
 }
@@ -80,6 +81,12 @@ subprojects {
 
 	tasks.named('test') {
 		useJUnitPlatform()
+	}
+
+	// api로 끝나는 모듈에만 docs.gradle 파일 적용
+	if( name.endsWith("-api") ){
+		//최상단 docs.gradle 파일 적용
+		apply from: rootProject.file("docs.gradle")
 	}
 
 }

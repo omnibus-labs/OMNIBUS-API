@@ -1,5 +1,7 @@
 subprojects {
 
+    apply plugin: "java"
+    apply plugin: 'org.springframework.boot'
     apply plugin: 'org.asciidoctor.jvm.convert'
 
     configurations {
@@ -16,7 +18,7 @@ subprojects {
         build.gradle 파일에서 사용자 정의 전역 변수(프로퍼티)를 설정하는 블록
      */
     ext {
-        snippetsDir = rootProject.file('build/generated-snippets/${project.name}')
+        snippetsDir = rootProject.file("build/generated-snippets/${project.name}")
     }
 
     test {
@@ -39,6 +41,10 @@ subprojects {
 
         // Asciidoctor에 문서 변수(속성) snippets 값을 주입
         attributes "snippets": snippetsDir
+    }
+
+    build {
+        dependsOn asciidoctor
     }
 }
 
