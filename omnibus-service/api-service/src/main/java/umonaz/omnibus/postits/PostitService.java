@@ -5,8 +5,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.postits.domain.command.PostitsCommand;
-import umonaz.omnibus.postits.domain.model.entity.Postit;
+import umonaz.omnibus.postit.domain.command.PostitsCommand;
+import umonaz.omnibus.postit.domain.model.entity.Postit;
 import umonaz.omnibus.postits.mapper.PostitsMapper;
 import umonaz.omnibus.postits.repository.PostitsRepository;
 

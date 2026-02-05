@@ -4,7 +4,7 @@ import static umonaz.omnibus.common.CrudGroup.*;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
-import umonaz.omnibus.postits.domain.command.param.PositionParam;
+import umonaz.omnibus.postit.domain.command.param.PositionParam;
 
 @Builder
 public record PositionRequest(
