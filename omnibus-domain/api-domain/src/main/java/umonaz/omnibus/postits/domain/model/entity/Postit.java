@@ -1,4 +1,4 @@
-package umonaz.omnibus.postits.rdb.entity;
+package umonaz.omnibus.postits.domain.model.entity;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -8,7 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.rdb.entity.Door;
-import umonaz.omnibus.postits.rdb.core.vo.Position;
+import umonaz.omnibus.postits.domain.model.vo.Position;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;

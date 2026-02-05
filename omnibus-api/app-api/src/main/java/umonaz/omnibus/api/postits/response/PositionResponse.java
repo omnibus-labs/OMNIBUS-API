@@ -3,7 +3,7 @@ package umonaz.omnibus.api.postits.response;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.postits.rdb.core.vo.Position;
+import umonaz.omnibus.postits.domain.model.vo.Position;
 
 @RequiredArgsConstructor
 @Getter

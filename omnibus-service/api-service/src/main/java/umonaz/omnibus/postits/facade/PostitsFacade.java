@@ -11,8 +11,8 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.postits.PostitService;
-import umonaz.omnibus.postits.rdb.command.PostitsCommand;
-import umonaz.omnibus.postits.rdb.entity.Postit;
+import umonaz.omnibus.postits.domain.command.PostitsCommand;
+import umonaz.omnibus.postits.domain.model.entity.Postit;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.facade.UserFacade;
 
