@@ -12,6 +12,8 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.postit.domain.command.PostitsCommand;
 import umonaz.omnibus.postit.domain.model.entity.Postit;
+import umonaz.omnibus.postit.exception.AttachOwnDoorForBiddenException;
+import umonaz.omnibus.postit.exception.AttachTargetDoorNotFoundException;
 import umonaz.omnibus.postits.PostitService;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.facade.UserFacade;
@@ -43,14 +45,14 @@ public class PostitsFacade {
         );
 
         if(map.size() != 2){
-            throw new UnsupportedOperationException("예기치 않은 오류가 발생했습니다.");
+            throw new AttachOwnDoorForBiddenException();
         }
 
         Users authorUser = map.get(authorUserId);
         Users ownerUser = map.get(ownerUserId);
         
         if(Objects.isNull(ownerUser.getDoor())){
-            throw new UnsupportedOperationException("해당 유저는 문을 만들지 않았습니다!");
+            throw new AttachTargetDoorNotFoundException();
         }
 
         Postit postit = postitsCommand.toEntity();

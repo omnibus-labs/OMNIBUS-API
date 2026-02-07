@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.postit.domain.command.PostitsCommand;
 import umonaz.omnibus.postit.domain.model.entity.Postit;
+import umonaz.omnibus.postit.exception.PostitNotFoundException;
 import umonaz.omnibus.postits.mapper.PostitsMapper;
 import umonaz.omnibus.postits.repository.PostitsRepository;
 
@@ -24,7 +25,7 @@ public class PostitService {
 
     public Postit findPostit(final UUID postitId){
         return postitsRepository.findById(postitId)
-                                .orElseThrow(() -> new UnsupportedOperationException("해당 포스트잇은 없습니다."));
+                                .orElseThrow(() -> new PostitNotFoundException("해당 포스트잇은 없습니다."));
     }
 
     public Postit createPostit(Postit postits){
