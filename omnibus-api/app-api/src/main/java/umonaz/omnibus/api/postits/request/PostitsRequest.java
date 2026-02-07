@@ -3,7 +3,7 @@ package umonaz.omnibus.api.postits.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
-import umonaz.omnibus.postit.domain.command.PostitsCommand;
+import umonaz.omnibus.postit.domain.command.PostitCommand;
 import static umonaz.omnibus.common.CrudGroup.*;
 import java.util.Collections;
 import java.util.List;
@@ -52,8 +52,8 @@ public record PostitsRequest(
         }
     }
 
-    public PostitsCommand toCommand() {
-        return PostitsCommand.builder()
+    public PostitCommand toCommand() {
+        return PostitCommand.builder()
                              .message(message)
                              .color(color)
                              .positionParam(positionRequest.toField())

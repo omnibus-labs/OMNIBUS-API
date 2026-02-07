@@ -1,31 +1,35 @@
 package umonaz.omnibus.postits.facade;
 
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.postit.domain.command.PostitsCommand;
+import umonaz.omnibus.postit.domain.command.PostitCommand;
 import umonaz.omnibus.postit.domain.model.entity.Postit;
 import umonaz.omnibus.postit.exception.AttachOwnDoorForBiddenException;
 import umonaz.omnibus.postit.exception.AttachTargetDoorNotFoundException;
-import umonaz.omnibus.postits.PostitService;
+import umonaz.omnibus.postit.port.in.EditPostitService;
+import umonaz.omnibus.postit.port.in.GetPostitByUserIdService;
+import umonaz.omnibus.postit.port.in.GetPostitService;
+import umonaz.omnibus.postit.port.in.RegisterPostitService;
 import umonaz.omnibus.users.domain.model.entity.Users;
-import umonaz.omnibus.users.facade.UserFacade;
+import umonaz.omnibus.users.port.in.GetUserService;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(propagation = Propagation.REQUIRED)
-public class PostitsFacade {
-    
-    private final PostitService postitService;
+public class PostitFacade implements umonaz.omnibus.postit.service.PostitService{
 
-    private final UserFacade userService;
+    //usecase
+    private final GetPostitService getPostitService;
+    private final GetPostitByUserIdService getPostitByUserIdService;
+
+    private final RegisterPostitService registerPostitService;
+    private final EditPostitService editPostitService;
+
+    private final GetUserService getUserService;
 
     /**
      * 피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임
@@ -35,10 +39,10 @@ public class PostitsFacade {
      * @param postitsCommand(PostitsCommand)
      * @return Postits 
      */
-    @Transactional
-    public Postit createPostit(final String authorUserId,final String ownerUserId ,final PostitsCommand postitsCommand){
+    @Override
+    public Postit createPostit(final String authorUserId,final String ownerUserId ,final PostitCommand postitsCommand){
         List<String> ids = List.of(authorUserId,ownerUserId);
-        List<Users> users = userService.findUsers(ids.stream().map(UUID::fromString).toList());
+        List<Users> users = getUserService.execute(ids.stream().map(UUID::fromString).toList());
 
         Map<String, Users> map = users.stream().collect(
             Collectors.toMap(user -> user.getId().toString(), user -> user)
@@ -53,14 +57,10 @@ public class PostitsFacade {
         
         if(Objects.isNull(ownerUser.getDoor())){
             throw new AttachTargetDoorNotFoundException();
-        }
-
-        Postit postit = postitsCommand.toEntity();
-        ownerUser.getDoor().setRelationShip(postit);
-        postit.setRelationShip(authorUser);
-
-        return postitService.createPostit(postit);
+        };
+        return registerPostitService.register( authorUser, ownerUser, postitsCommand.toEntity() );
     }
+
 
     /**
      * 특정 사용자의 문(My Door 또는 다른 사용자의 Door)에 붙어있는 포스트잇 목록을 조회
@@ -68,15 +68,11 @@ public class PostitsFacade {
      * @param userId(String)
      * @return List<Postits> 
      */
-    public List<Postit> findPostits(final String userId){
-        Users user = userService.findUser(userId);
-
-        if(Objects.nonNull(user.getDoor()) && Objects.nonNull(user.getDoor().getPostits()) &&  !user.getDoor().getPostits().isEmpty()){
-            return user.getDoor().getPostits();
-        }
-
-        return Collections.emptyList();
+    @Override
+    public List<Postit> findPostitsByUserId(String userId) {
+        return getPostitByUserIdService.execute( UUID.fromString(userId) );
     }
+
 
     /**
      * 포스트잇 조회
@@ -84,8 +80,9 @@ public class PostitsFacade {
      * @param postitId(String)
      * @return Postits 
      */
+    @Override
     public Postit findPostit(final String postitId){
-        return postitService.findPostit(UUID.fromString(postitId));
+        return getPostitService.execute( UUID.fromString(postitId) );
     }
 
     /**
@@ -94,7 +91,9 @@ public class PostitsFacade {
      * @param postitsCommand(PostitsCommand)
      * @return Postits
      */
-    public Postit patchPostit(final String postitId, final PostitsCommand postitsCommand){
-        return postitService.patchPostit(UUID.fromString(postitId), postitsCommand);
+    @Override
+    public Postit patchPostit(final String postitId, final PostitCommand postitsCommand){
+        return editPostitService.patch( UUID.fromString(postitId), postitsCommand );
     }
+
 }

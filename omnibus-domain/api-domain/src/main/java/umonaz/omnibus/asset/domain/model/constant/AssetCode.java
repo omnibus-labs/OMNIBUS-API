@@ -2,8 +2,8 @@ package umonaz.omnibus.asset.domain.model.constant;
 
 import java.util.stream.Stream;
 
-import umonaz.omnibus.asset.AssetErrorCode;
 import umonaz.omnibus.asset.domain.converter.AssetTypeConverterException;
+import umonaz.omnibus.asset.exception.AssetErrorCode;
 
 public enum AssetCode {
 

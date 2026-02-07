@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Objects;
 
 @Builder
-public record PostitsCommand(
+public record PostitCommand(
 
     String message,
 
@@ -21,7 +21,7 @@ public record PostitsCommand(
     List<HiddenRangeParam> hiddenRangeParams
 ) {
     
-    public PostitsCommand{
+    public PostitCommand{
         if(Objects.isNull(hiddenRangeParams)){
             hiddenRangeParams = Collections.emptyList();
         }

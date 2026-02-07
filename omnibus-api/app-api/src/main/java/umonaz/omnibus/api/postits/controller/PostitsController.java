@@ -12,7 +12,7 @@ import umonaz.omnibus.api.postits.request.PostitsRequest;
 import umonaz.omnibus.api.postits.response.PostitResponse;
 import umonaz.omnibus.api.postits.response.PostitResponses;
 import umonaz.omnibus.api.postits.swagger.PostitsControllerSwagger;
-import umonaz.omnibus.postits.facade.PostitsFacade;
+import umonaz.omnibus.postits.facade.PostitFacade;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.validator.ValidUUID;
 
@@ -23,7 +23,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 @RequestMapping("/postits")
 public class PostitsController implements PostitsControllerSwagger{
 
-    private final PostitsFacade postitsFacade;
+    private final PostitFacade postitsFacade;
 
     @Override
     @RequestMapping(value = "/by-user/{id}", method=RequestMethod.POST)
@@ -34,7 +34,7 @@ public class PostitsController implements PostitsControllerSwagger{
     @Override
     @RequestMapping(value = "/by-user/{id}", method=RequestMethod.GET)
     public ApiEntity<PostitResponses> requestFindPostitForUser(@ValidUUID @PathVariable(value = "id") String id) {
-        return ApiEntity.ok( PostitResponses.of(postitsFacade.findPostits(id)) );
+        return ApiEntity.ok( PostitResponses.of(postitsFacade.findPostitsByUserId(id)) );
     }
 
     @Override

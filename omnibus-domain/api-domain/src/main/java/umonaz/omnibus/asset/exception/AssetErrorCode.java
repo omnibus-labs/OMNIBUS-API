@@ -1,4 +1,4 @@
-package umonaz.omnibus.asset;
+package umonaz.omnibus.asset.exception;
 
 import org.springframework.http.HttpStatus;
 import lombok.AccessLevel;
