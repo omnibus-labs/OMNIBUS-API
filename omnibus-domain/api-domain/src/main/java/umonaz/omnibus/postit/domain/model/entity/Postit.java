@@ -86,8 +86,13 @@ public class Postit extends BasicTime{
         return this;
     }
     
-    public Postit setRelationShip(final Users authorUser){
+    public Postit assignAuthorUser(final Users authorUser){
         this.authorUser = authorUser;
+        return this;
+    }
+
+    public Postit assignOwnerDoor(final Users ownerUser){
+        ownerUser.getDoor().setRelationShip(this);
         return this;
     }
 }

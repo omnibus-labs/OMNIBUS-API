@@ -3,7 +3,6 @@ package umonaz.omnibus.asset.facade;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.asset.domain.command.AssetCommand;
@@ -30,7 +29,6 @@ public class AssetFacade implements AssetService{
     private final EventPublisher eventPublisher;
 
     @Override
-    @Transactional
     public Asset createAsset(AssetCommand assetCommmand) {
         Asset creationAsset = registerAssetService.execute( assetCommmand.toEntity() );
 
@@ -44,13 +42,11 @@ public class AssetFacade implements AssetService{
     }
 
     @Override
-    @Transactional( readOnly = true )
     public StreamingResponseBody findImage(String encryptFileName) {
         return getImageService.execute( encryptFileName );
     }
 
     @Override
-    @Transactional( readOnly = true )
     public List<Asset> findAssets() {
         return getAssetService.execute();
     }
