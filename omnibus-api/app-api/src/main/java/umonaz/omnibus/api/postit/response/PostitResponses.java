@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.postits.response;
+package umonaz.omnibus.api.postit.response;
 
 import java.util.ArrayList;
 import java.util.List;

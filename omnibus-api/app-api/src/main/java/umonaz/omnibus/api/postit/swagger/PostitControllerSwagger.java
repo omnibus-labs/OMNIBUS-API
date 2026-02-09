@@ -1,15 +1,15 @@
-package umonaz.omnibus.api.postits.swagger;
+package umonaz.omnibus.api.postit.swagger;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import umonaz.omnibus.api.postits.request.PostitsRequest;
-import umonaz.omnibus.api.postits.response.PostitResponse;
-import umonaz.omnibus.api.postits.response.PostitResponses;
+import umonaz.omnibus.api.postit.request.PostitsRequest;
+import umonaz.omnibus.api.postit.response.PostitResponse;
+import umonaz.omnibus.api.postit.response.PostitResponses;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.validator.ValidUUID;
 
 @Tag(name = "postit", description = "포스트잇 API")
-public interface PostitsControllerSwagger {
+public interface PostitControllerSwagger {
 
     @Operation(description = "피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임", summary = "포스트잇 생성")
     public ApiEntity<PostitResponse> requestCreatePostit( PostitsRequest postitsRequest ,@ValidUUID String id);

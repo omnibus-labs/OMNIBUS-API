@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.postits.request;
+package umonaz.omnibus.api.postit.request;
 
 import lombok.Builder;
 import umonaz.omnibus.postit.domain.command.param.HiddenRangeParam;

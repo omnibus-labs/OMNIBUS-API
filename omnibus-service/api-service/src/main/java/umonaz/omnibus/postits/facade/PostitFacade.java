@@ -15,12 +15,13 @@ import umonaz.omnibus.postit.port.in.EditPostitService;
 import umonaz.omnibus.postit.port.in.GetPostitByUserIdService;
 import umonaz.omnibus.postit.port.in.GetPostitService;
 import umonaz.omnibus.postit.port.in.RegisterPostitService;
+import umonaz.omnibus.postit.service.PostitService;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.in.GetUserService;
 
 @Component
 @RequiredArgsConstructor
-public class PostitFacade implements umonaz.omnibus.postit.service.PostitService{
+public class PostitFacade implements PostitService{
 
     //usecase
     private final GetPostitService getPostitService;

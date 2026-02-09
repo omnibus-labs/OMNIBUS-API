@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.postits.request;
+package umonaz.omnibus.api.postit.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

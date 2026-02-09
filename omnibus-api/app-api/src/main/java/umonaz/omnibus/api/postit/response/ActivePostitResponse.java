@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.postits.response;
+package umonaz.omnibus.api.postit.response;
 
 import java.util.List;
 import java.util.Objects;
@@ -59,7 +59,7 @@ public final class ActivePostitResponse {
                                                             .map( HiddenRangeForPostitResponse::of )
                                                             .toList()
                                                  )
-                                   .createAt(postit.getCreatedAt().toString())
+                                   .createAt( Objects.isNull(postit.getCreatedAt()) ? null : postit.getCreatedAt().toString() )
                                    .build();
     }
 }
