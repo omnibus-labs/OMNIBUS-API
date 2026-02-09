@@ -1,0 +1,21 @@
+import org.gradle.api.tasks.Sync
+
+def snippetsDir = layout.projectDirectory.dir("docs/api")
+
+// 멀티모듈에 정의된 스니펫들을 한 곳에 모으는 작업(동기화)
+tasks.register("syncDocs", Sync) {
+
+    // 모든 모듈의 test를 수행한 다음에 실행되도록 설정
+    dependsOn( rootProject.subprojects.collect{ it.tasks.matching{ t-> t.name == "test"} } )
+
+    // 각 모듈의 스니펫들을 모아서 하나의 디렉토리에 복사
+    into(snippetsDir)
+
+    // 모듈별로 폴더 분리
+    rootProject.subprojects.each { p -> 
+        from( p.layout.buildDirectory.dir("docs/asciidoc") ) {
+            into(p.name)
+        }
+    }
+
+}

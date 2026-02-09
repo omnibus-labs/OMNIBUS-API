@@ -14,9 +14,8 @@ jobs:
       run:
         working-directory: ./
     
-    # 우선 읽기만 허용
     permissions:
-      contents: read
+      contents: write
 
     steps:
     - uses: actions/checkout@v4

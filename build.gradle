@@ -2,6 +2,7 @@ plugins {
 	id 'java'
 	id 'java-library'
 	id 'java-test-fixtures'
+	id "org.asciidoctor.jvm.convert" version "4.0.5" apply false
 	id 'org.springframework.boot' version '3.5.10' apply false
 	id 'io.spring.dependency-management' version '1.1.7' apply false
 }
@@ -82,12 +83,29 @@ subprojects {
 		useJUnitPlatform()
 	}
 
+	// api로 끝나는 모듈에만 docs.gradle 파일 적용
+	if( name.endsWith("-api") ){
+		//최상단 docs.gradle 파일 적용
+		apply from: rootProject.file("docs.gradle")
+	}
+	
 }
 
 // data-jpa, service 3개 모듈에 공통 설정 적용
-configure([project(":omnibus-data:data-jpa"), project(":omnibus-service:api-service")]) {
+configure([
+	project(":omnibus-api:app-api"),
+	project(":omnibus-data:data-jpa"), 
+	project(":omnibus-service:api-service")
+	]) {
 	dependencies {
 		testImplementation(testFixtures(project(":omnibus-test-support")))
 	}
 }
 
+test{
+	// test 수행 직후, 멀티모듈 docs 동기화
+	finalizedBy("syncDocs")
+}
+
+// 멀티모듈 동기화
+apply from: rootProject.file("sync.gradle")
