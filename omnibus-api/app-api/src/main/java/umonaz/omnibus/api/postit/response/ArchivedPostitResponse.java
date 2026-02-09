@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.postits.response;
+package umonaz.omnibus.api.postit.response;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;

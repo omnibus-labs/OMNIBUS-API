@@ -1,25 +1,19 @@
-subprojects {
-
-    apply plugin: "java"
-    apply plugin: 'org.springframework.boot'
     apply plugin: 'org.asciidoctor.jvm.convert'
 
     configurations {
-        asciidoctorExtensions
+        // resolvable configuration을 직접 만든다
+        asciidoctorExtensions {
+            canBeResolved = true
+            canBeConsumed = false
+        }
     }
     
     dependencies {
-	    asciidoctorExtensions 'org.springframework.restdocs:spring-restdocs-asciidoctor:4.0.0' 
-	    testImplementation 'org.springframework.restdocs:spring-restdocs-mockmvc:4.0.0' 
+	    asciidoctorExtensions 'org.springframework.restdocs:spring-restdocs-asciidoctor' 
+	    testImplementation 'org.springframework.restdocs:spring-restdocs-mockmvc' 
     }
-
-    // Extra Properties
-    /*
-        build.gradle 파일에서 사용자 정의 전역 변수(프로퍼티)를 설정하는 블록
-     */
-    ext {
-        snippetsDir = rootProject.file("build/generated-snippets/${project.name}")
-    }
+    
+    def snippetsDir = layout.buildDirectory.dir("generated-snippets")
 
     test {
         // 생성된 스니펫의 출력 위치를 정의하는 속성
@@ -27,11 +21,22 @@ subprojects {
     }
 
     asciidoctor {
+
+        // config cache 예외 처리
+        notCompatibleWithConfigurationCache("Asciidoctor task touches non-resolvable internal configuration.")
+
         // 	Gradle에게 작업 실행 시 snippetsDir에서 입력을 읽는다는 점을 알려줌
         inputs.dir snippetsDir
 
         // 	확장 프로그램 사용 구성 설정
         configurations 'asciidoctorExtensions'
+
+        // html로 반환하기 위해 sourceDir과 .adoc 파일 지정
+        sourceDir = file("src/docs")
+        
+        sources {
+            include("**/*.adoc")
+        }
 
         //작업이 작업에 의존하도록 만들어서 문서가 생성되기 전에 테스트가 실행
         /**
@@ -40,11 +45,26 @@ subprojects {
         dependsOn test
 
         // Asciidoctor에 문서 변수(속성) snippets 값을 주입
-        attributes "snippets": snippetsDir
+        attributes([
+            'snippets': snippetsDir.get().asFile.absolutePath
+        ])
+
+        // 특정 .adoc에 다른 adoc 파일을 가져와서(include) 사용하고 싶을 경우 경로를 baseDir로 맞춰주는 설정입니다.
+        // 개별 adoc으로 운영한다면 필요 없는 옵션입니다.
+        baseDirFollowsSourceFile()
+    }
+
+    tasks.register('copyApiDocument', Copy) {
+        dependsOn asciidoctor // copyApiDocument를 수행하기전 asciidoctor를 수행하도록 선언
+        doFirst { // 작업이 실행되기전 수행하는 작업 선언
+           delete file("build/docs/${project.name}") // 기존 문서 삭제
+        }  
+        // 생성된 문서를 static/docs로 이동
+        from asciidoctor.outputDir
+        into file("build/docs/${project.name}")  
     }
 
     build {
         dependsOn asciidoctor
     }
-}
 

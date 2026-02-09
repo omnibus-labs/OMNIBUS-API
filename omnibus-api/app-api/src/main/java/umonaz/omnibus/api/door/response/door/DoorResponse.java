@@ -12,8 +12,9 @@ import umonaz.omnibus.api.doodles.response.DoodlesResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentHandleResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentPaintResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentSignResponse;
-import umonaz.omnibus.api.postits.response.PostitResponse;
+import umonaz.omnibus.api.postit.response.PostitResponse;
 import umonaz.omnibus.door.rdb.entity.Door;
+
 @Builder
 @Getter
 @RequiredArgsConstructor
