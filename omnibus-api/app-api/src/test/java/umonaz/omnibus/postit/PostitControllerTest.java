@@ -11,6 +11,7 @@ import org.springframework.boot.autoconfigure.EnableAutoConfiguration;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
 import org.springframework.restdocs.RestDocumentationContextProvider;
 import org.springframework.restdocs.RestDocumentationExtension;
 import org.springframework.restdocs.mockmvc.RestDocumentationResultHandler;
@@ -20,8 +21,6 @@ import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 import org.springframework.web.filter.CharacterEncodingFilter;
-import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-
 import postit.fixture.PostitFixture;
 import umonaz.omnibus.api.postit.controller.PostitController;
 import umonaz.omnibus.configuration.RestDocsConfig;
@@ -29,13 +28,18 @@ import umonaz.omnibus.postit.service.PostitService;
 import java.util.List;
 import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.any;
+// any(), list(), given(), when() etc ...
 import static org.mockito.Mockito.*;
-import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.*;
-import static org.springframework.restdocs.request.RequestDocumentation.*;
-import static org.springframework.restdocs.payload.PayloadDocumentation.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+//status().isOk(), content() etc ...
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+//get(), post() etc ...
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+//documentationConfiguration(), document(), pathParameters(), parameterWithName()  etc ...
+import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.*;
+//parameterWithName() etc ...
+import static org.springframework.restdocs.request.RequestDocumentation.*;
+// responseFields(), fieldWithPath() etc ...
+import static org.springframework.restdocs.payload.PayloadDocumentation.*;
 
 @TestInstance(Lifecycle.PER_CLASS)
 @WebMvcTest(controllers = PostitController.class)
@@ -70,6 +74,36 @@ public class PostitControllerTest {
                                  .build();
     }
 
+    @Test
+    public void 특정_포스트잇_조회() throws Exception {
+
+        //given
+        final UUID postitId = UUID.randomUUID();
+
+        //when
+        when( postitService.findPostit( any(String.class) )).thenReturn( PostitFixture.포스트잇_응답_예시_1.getPostit() );
+
+        mockMvc.perform( get("/postit/{id}", postitId) )
+               .andDo( restDoc.document(
+                    pathParameters(parameterWithName("id").description("포스트잇 아이디")),
+                    responseFields(
+                        fieldWithPath("success").description("요청 성공 여부"),
+                        fieldWithPath("error").description("에러 목록"),
+                        fieldWithPath("data").description("응답 데이터"),
+
+                        fieldWithPath("data.id").description("포스트잇 아이디"),
+                        fieldWithPath("data.senderUserId").description("포스트잇 작성자 유저 아이디"),
+                        fieldWithPath("data.senderUserName").description("포스트잇 작성자 이름"),
+                        fieldWithPath("data.senderUserProfileImageUrl").description("포스트잇 작성자 프로필 이미지 URL"),
+                        fieldWithPath("data.content").description("포스트잇 내용"),
+                        fieldWithPath("data.color").description("포스트잇 색상 이름")
+                    )
+               ))
+        //then
+             .andExpect( status().isOk() )
+             .andExpect( content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON) ); 
+    }
+    
 
     @Test
     public void 사용자의_문_포스트잇_조회() throws Exception {
