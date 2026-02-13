@@ -1,5 +1,6 @@
 package umonaz.omnibus.api.door.response.door;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -44,6 +45,10 @@ public final class DoorResponse {
 
     @JsonProperty("doodles")
     private final List<DoodlesResponse> doodlesResponses;
+
+    @JsonProperty("ads")
+    @Builder.Default
+    private final List<?> advertisements = new ArrayList();
 
     public static DoorResponse ofMy(final Door door){
             return DoorResponse.builder()
