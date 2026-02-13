@@ -1,15 +1,15 @@
 package umonaz.omnibus.doodle.domain.command.param;
 
 import java.util.List;
-import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.Builder;
+import umonaz.omnibus.doodle.domain.command.field.PathField;
 import umonaz.omnibus.doodle.domain.model.vo.DoodleContent;
 
 @Builder
 public record DoodleContentParam(
     
-    List<Map<String,Double>> path,
+    List<PathField> path,
 
     String color,
 
@@ -24,7 +24,11 @@ public record DoodleContentParam(
 
     public DoodleContent toEntity(){
         return DoodleContent.builder()
-                            .path(path)
+                            .path(
+                                path.stream()
+                                    .map( p -> p.toEntity() )
+                                    .collect(Collectors.toList())
+                            )
                             .color(color)
                             .width(width)
                             .build();
