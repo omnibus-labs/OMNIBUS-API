@@ -13,7 +13,7 @@ import umonaz.omnibus.api.doodles.response.DoodlesResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentHandleResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentPaintResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentSignResponse;
-import umonaz.omnibus.api.postit.response.PostitResponse;
+import umonaz.omnibus.api.postit.response.PostitSummaryResponse;
 import umonaz.omnibus.door.rdb.entity.Door;
 
 @Builder
@@ -41,7 +41,7 @@ public final class DoorResponse {
     private final List<CurrentSignResponse> currentSigns;
     
     @JsonProperty("postits")
-    private final List<PostitResponse> postitsResponses;
+    private final List<PostitSummaryResponse> postitSummaryResponses;
 
     @JsonProperty("doodles")
     private final List<DoodlesResponse> doodlesResponses;
@@ -70,9 +70,9 @@ public final class DoorResponse {
                                     CurrentSignResponse.of(door.getCurrentDoorDecoration().getSigns()):
                                     Collections.emptyList()
                                     )
-                                 .postitsResponses(
+                                 .postitSummaryResponses(
                                     Objects.nonNull(door.getPostits())? 
-                                    door.getPostits().stream().map(postit -> PostitResponse.of(postit)).toList()
+                                    door.getPostits().stream().map(postit -> PostitSummaryResponse.of(postit)).toList()
                                     : Collections.emptyList()
                                  )
                                  .doodlesResponses(
