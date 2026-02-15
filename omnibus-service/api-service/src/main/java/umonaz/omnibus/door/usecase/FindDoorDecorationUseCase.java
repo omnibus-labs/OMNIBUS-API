@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.decoration.port.in.FindDoorDecorationService;
-import umonaz.omnibus.door.repository.DoorDecorationRepository;
+import umonaz.omnibus.decoration.repository.DoorDecorationRepository;
 
 @UseCase
 @RequiredArgsConstructor

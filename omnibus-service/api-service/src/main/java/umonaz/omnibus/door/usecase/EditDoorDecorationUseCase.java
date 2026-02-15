@@ -16,12 +16,12 @@ import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.decoration.domain.model.Paint;
 import umonaz.omnibus.decoration.domain.model.Sign;
 import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
+import umonaz.omnibus.decoration.mapper.DoorDecorationMapper;
+import umonaz.omnibus.decoration.mapper.HandleVariantMapper;
 import umonaz.omnibus.decoration.port.in.EditDoorDecorationSerivce;
 import umonaz.omnibus.decoration.port.out.HandleVariantRelationLoader;
+import umonaz.omnibus.decoration.repository.DoorDecorationRepository;
 import umonaz.omnibus.service.annotation.UseCase;
-import umonaz.omnibus.door.mapper.DoorDecorationMapper;
-import umonaz.omnibus.door.mapper.HandleVariantMapper;
-import umonaz.omnibus.door.repository.DoorDecorationRepository;
 
 @UseCase
 @RequiredArgsConstructor

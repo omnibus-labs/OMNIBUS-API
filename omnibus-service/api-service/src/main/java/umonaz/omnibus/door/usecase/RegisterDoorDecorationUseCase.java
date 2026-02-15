@@ -13,8 +13,8 @@ import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.decoration.domain.model.Sign;
 import umonaz.omnibus.decoration.port.in.RegisterDoorDecorationService;
 import umonaz.omnibus.decoration.port.out.HandleVariantRelationLoader;
+import umonaz.omnibus.decoration.repository.DoorDecorationRepository;
 import umonaz.omnibus.service.annotation.UseCase;
-import umonaz.omnibus.door.repository.DoorDecorationRepository;
 
 
 @UseCase

@@ -1,4 +1,4 @@
-package umonaz.omnibus.door.repository;
+package umonaz.omnibus.decoration.repository;
 
 import java.util.Collection;
 import java.util.List;

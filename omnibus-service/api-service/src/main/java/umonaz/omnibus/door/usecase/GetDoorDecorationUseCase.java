@@ -9,7 +9,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.decoration.domain.model.DoorDecoration;
 import umonaz.omnibus.decoration.port.in.GetDoorDecorationService;
-import umonaz.omnibus.door.repository.DoorDecorationRepository;
+import umonaz.omnibus.decoration.repository.DoorDecorationRepository;
 
 @Service
 @RequiredArgsConstructor
