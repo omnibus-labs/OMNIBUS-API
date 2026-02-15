@@ -5,13 +5,13 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.door.rdb.entity.decoration.DoorDecoration;
-import umonaz.omnibus.door.rdb.service.command.DoorDecorationCommand;
-import umonaz.omnibus.door.rdb.service.command.DoorDecorationPatchCommand;
-import umonaz.omnibus.door.rdb.service.decoration.DoorDecorationService;
-import umonaz.omnibus.door.rdb.service.decoration.EditDoorDecorationSerivce;
-import umonaz.omnibus.door.rdb.service.decoration.GetDoorDecorationService;
-import umonaz.omnibus.door.rdb.service.decoration.RegisterDoorDecorationService;
+import umonaz.omnibus.decoration.domain.command.DoorDecorationCommand;
+import umonaz.omnibus.decoration.domain.command.DoorDecorationPatchCommand;
+import umonaz.omnibus.decoration.domain.model.DoorDecoration;
+import umonaz.omnibus.decoration.port.in.EditDoorDecorationSerivce;
+import umonaz.omnibus.decoration.port.in.GetDoorDecorationService;
+import umonaz.omnibus.decoration.port.in.RegisterDoorDecorationService;
+import umonaz.omnibus.decoration.service.DoorDecorationService;
 
 @Service
 @RequiredArgsConstructor

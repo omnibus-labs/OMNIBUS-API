@@ -6,7 +6,7 @@ import java.util.Objects;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.door.rdb.core.vo.decoration.Gradient;
+import umonaz.omnibus.decoration.domain.model.vo.Gradient;
 
 @Getter
 @Builder

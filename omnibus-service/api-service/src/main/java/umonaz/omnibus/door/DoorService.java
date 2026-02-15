@@ -6,9 +6,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.door.rdb.command.PageCommand;
-import umonaz.omnibus.door.rdb.entity.Door;
-import umonaz.omnibus.door.rdb.port.out.DoorLoader;
+import umonaz.omnibus.door.domain.command.PageCommand;
+import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.door.port.out.DoorLoader;
 import umonaz.omnibus.door.repository.DoorRepository;
 
 @Service

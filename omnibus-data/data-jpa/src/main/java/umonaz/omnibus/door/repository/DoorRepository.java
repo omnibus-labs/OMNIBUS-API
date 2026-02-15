@@ -4,7 +4,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import umonaz.omnibus.door.rdb.entity.Door;
+
+import umonaz.omnibus.door.domain.model.Door;
 
 public interface DoorRepository extends JpaRepository<Door, UUID>{
 

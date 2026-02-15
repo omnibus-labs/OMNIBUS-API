@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import umonaz.omnibus.door.rdb.entity.current.CurrentSign;
+import umonaz.omnibus.door.domain.model.CurrentSign;
 
 @SuperBuilder
 @Getter

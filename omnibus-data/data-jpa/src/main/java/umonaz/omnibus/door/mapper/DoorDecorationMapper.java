@@ -5,14 +5,15 @@ import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
-import umonaz.omnibus.door.rdb.core.vo.decoration.Gradient;
-import umonaz.omnibus.door.rdb.core.vo.decoration.Position;
-import umonaz.omnibus.door.rdb.entity.decoration.Handle;
-import umonaz.omnibus.door.rdb.entity.decoration.Paint;
-import umonaz.omnibus.door.rdb.entity.decoration.Sign;
-import umonaz.omnibus.door.rdb.service.command.DoorDecorationPatchCommand;
-import umonaz.omnibus.door.rdb.service.command.field.PositionField;
-import umonaz.omnibus.door.rdb.service.command.param.GradientParam;
+
+import umonaz.omnibus.decoration.domain.command.DoorDecorationPatchCommand;
+import umonaz.omnibus.decoration.domain.command.field.PositionField;
+import umonaz.omnibus.decoration.domain.command.param.GradientParam;
+import umonaz.omnibus.decoration.domain.model.Handle;
+import umonaz.omnibus.decoration.domain.model.Paint;
+import umonaz.omnibus.decoration.domain.model.Sign;
+import umonaz.omnibus.decoration.domain.model.vo.Gradient;
+import umonaz.omnibus.decoration.domain.model.vo.Position;
 
 
 @Mapper(componentModel = "spring",

@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.door.rdb.entity.decoration.Paint;
+import umonaz.omnibus.decoration.domain.model.Paint;
 import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
 
 /**

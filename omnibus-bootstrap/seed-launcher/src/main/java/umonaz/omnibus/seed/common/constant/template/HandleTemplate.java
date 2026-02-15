@@ -8,8 +8,8 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 import lombok.Getter;
-import umonaz.omnibus.door.rdb.core.vo.decoration.Position;
-import umonaz.omnibus.door.rdb.entity.decoration.Handle;
+import umonaz.omnibus.decoration.domain.model.Handle;
+import umonaz.omnibus.decoration.domain.model.vo.Position;
 import umonaz.omnibus.seed.common.constant.image.ImageDescriptor;
 import static umonaz.omnibus.seed.common.constant.template.HandleVariantTemplate.*;
 @Getter

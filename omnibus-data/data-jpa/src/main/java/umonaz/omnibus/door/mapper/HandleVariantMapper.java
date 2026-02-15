@@ -6,8 +6,8 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
 
-import umonaz.omnibus.door.rdb.entity.variant.HandleVariant;
-import umonaz.omnibus.door.rdb.service.command.param.VariantParam;
+import umonaz.omnibus.decoration.domain.command.param.VariantParam;
+import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
 
 
 @Mapper(

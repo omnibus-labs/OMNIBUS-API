@@ -6,8 +6,8 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import umonaz.omnibus.door.rdb.core.vo.door.CurrentPaintSetting;
-import umonaz.omnibus.door.rdb.entity.decoration.Paint;
+import umonaz.omnibus.decoration.domain.model.Paint;
+import umonaz.omnibus.door.domain.model.vo.CurrentPaintSetting;
 
 @SuperBuilder
 @Getter

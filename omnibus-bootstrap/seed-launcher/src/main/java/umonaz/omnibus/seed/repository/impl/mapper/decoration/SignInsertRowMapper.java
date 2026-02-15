@@ -7,7 +7,7 @@ import java.util.UUID;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.door.rdb.entity.decoration.Sign;
+import umonaz.omnibus.decoration.domain.model.Sign;
 import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
 
 /**

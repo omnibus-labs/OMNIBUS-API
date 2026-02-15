@@ -11,8 +11,8 @@ import lombok.Builder;
 import umonaz.omnibus.api.door.request.decoration.nested.HandleRequest;
 import umonaz.omnibus.api.door.request.decoration.nested.PaintRequest;
 import umonaz.omnibus.api.door.request.decoration.nested.SignRequet;
-import umonaz.omnibus.door.rdb.service.command.DoorDecorationCommand;
-import umonaz.omnibus.door.rdb.service.command.constant.DoorDecorationType;
+import umonaz.omnibus.decoration.domain.command.DoorDecorationCommand;
+import umonaz.omnibus.decoration.domain.command.constant.DoorDecorationType;
 import umonaz.omnibus.validator.ValidUUID;
 
 @Builder

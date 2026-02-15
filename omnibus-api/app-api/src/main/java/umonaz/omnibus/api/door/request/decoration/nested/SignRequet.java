@@ -2,7 +2,7 @@ package umonaz.omnibus.api.door.request.decoration.nested;
 
 
 import lombok.Builder;
-import umonaz.omnibus.door.rdb.service.command.SignCommand;
+import umonaz.omnibus.decoration.domain.command.SignCommand;
 
 @Builder
 public record SignRequet(
