@@ -1,4 +1,4 @@
-package umonaz.omnibus.door.mapper;
+package umonaz.omnibus.decoration.mapper;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
