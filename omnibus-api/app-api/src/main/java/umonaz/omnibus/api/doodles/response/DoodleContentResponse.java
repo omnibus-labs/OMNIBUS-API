@@ -5,7 +5,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.doodle.domain.model.vo.DoodleContent;
-import umonaz.omnibus.doodle.domain.model.vo.Path;
 
 @Getter
 @Builder
