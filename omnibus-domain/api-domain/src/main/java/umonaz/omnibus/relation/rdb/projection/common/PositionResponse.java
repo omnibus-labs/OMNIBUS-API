@@ -7,7 +7,7 @@ import com.querydsl.core.types.Expression;
 import com.querydsl.core.types.dsl.Expressions;
 
 import lombok.Getter;
-import umonaz.omnibus.door.rdb.core.vo.decoration.QPosition;
+import umonaz.omnibus.decoration.domain.model.vo.QPosition;
 
 @Getter
 public final class PositionResponse {

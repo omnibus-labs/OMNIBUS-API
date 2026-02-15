@@ -11,8 +11,8 @@ import umonaz.omnibus.api.door.request.door.DoorRequest;
 import umonaz.omnibus.api.door.response.door.DoorResponse;
 import umonaz.omnibus.api.door.swagger.MyDoorControllerSwagger;
 import umonaz.omnibus.common.CrudGroup.Patch;
+import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.facade.DoorFacade;
-import umonaz.omnibus.door.rdb.entity.Door;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.validator.ValidUUID;
 

@@ -6,7 +6,8 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import umonaz.omnibus.door.rdb.entity.decoration.DoorDecoration;
+
+import umonaz.omnibus.decoration.domain.model.DoorDecoration;
 
 public interface DoorDecorationRepository extends JpaRepository<DoorDecoration, UUID>{
 

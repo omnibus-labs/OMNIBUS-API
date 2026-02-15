@@ -6,7 +6,7 @@ import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.door.rdb.entity.Door;
+import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.postit.domain.model.entity.Postit;
 import umonaz.omnibus.postit.domain.model.vo.HiddenRange;
 import umonaz.omnibus.postit.domain.model.vo.Position;

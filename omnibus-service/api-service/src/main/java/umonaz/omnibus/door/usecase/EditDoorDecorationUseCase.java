@@ -9,18 +9,18 @@ import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.asset.usecase.GetAssetUseCase;
+import umonaz.omnibus.decoration.domain.command.DoorDecorationPatchCommand;
+import umonaz.omnibus.decoration.domain.command.param.VariantParam;
+import umonaz.omnibus.decoration.domain.model.DoorDecoration;
+import umonaz.omnibus.decoration.domain.model.Handle;
+import umonaz.omnibus.decoration.domain.model.Paint;
+import umonaz.omnibus.decoration.domain.model.Sign;
+import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
+import umonaz.omnibus.decoration.port.in.EditDoorDecorationSerivce;
+import umonaz.omnibus.decoration.port.out.HandleVariantRelationLoader;
 import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.door.mapper.DoorDecorationMapper;
 import umonaz.omnibus.door.mapper.HandleVariantMapper;
-import umonaz.omnibus.door.rdb.entity.decoration.DoorDecoration;
-import umonaz.omnibus.door.rdb.entity.decoration.Handle;
-import umonaz.omnibus.door.rdb.entity.decoration.Paint;
-import umonaz.omnibus.door.rdb.entity.decoration.Sign;
-import umonaz.omnibus.door.rdb.entity.variant.HandleVariant;
-import umonaz.omnibus.door.rdb.service.command.DoorDecorationPatchCommand;
-import umonaz.omnibus.door.rdb.service.command.param.VariantParam;
-import umonaz.omnibus.door.rdb.service.decoration.EditDoorDecorationSerivce;
-import umonaz.omnibus.door.rdb.service.loader.HandleVariantRelationLoader;
 import umonaz.omnibus.door.repository.DoorDecorationRepository;
 
 @UseCase

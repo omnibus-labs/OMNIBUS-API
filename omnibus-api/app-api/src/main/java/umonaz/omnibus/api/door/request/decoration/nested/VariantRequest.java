@@ -4,7 +4,7 @@ import static umonaz.omnibus.common.CrudGroup.*;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import umonaz.omnibus.door.rdb.service.command.param.VariantParam;
+import umonaz.omnibus.decoration.domain.command.param.VariantParam;
 import umonaz.omnibus.validator.ValidUUID;
 
 public record VariantRequest(

@@ -10,7 +10,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.door.rdb.entity.decoration.Handle;
+import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
 
 /**

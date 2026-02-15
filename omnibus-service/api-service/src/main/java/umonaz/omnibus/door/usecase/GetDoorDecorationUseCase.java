@@ -7,8 +7,8 @@ import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.door.rdb.entity.decoration.DoorDecoration;
-import umonaz.omnibus.door.rdb.service.decoration.GetDoorDecorationService;
+import umonaz.omnibus.decoration.domain.model.DoorDecoration;
+import umonaz.omnibus.decoration.port.in.GetDoorDecorationService;
 import umonaz.omnibus.door.repository.DoorDecorationRepository;
 
 @Service

@@ -9,7 +9,7 @@ import lombok.Getter;
 import lombok.experimental.SuperBuilder;
 import umonaz.omnibus.api.door.response.decoration.nested.DoorDecorationResponse;
 import umonaz.omnibus.api.door.response.decoration.nested.PositionResponse;
-import umonaz.omnibus.door.rdb.entity.decoration.Sign;
+import umonaz.omnibus.decoration.domain.model.Sign;
 import umonaz.omnibus.serializer.OptionalToEmptyListSerializer;
 
 @Getter

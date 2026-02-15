@@ -8,7 +8,7 @@ import lombok.Builder;
 import umonaz.omnibus.api.door.request.decoration.nested.GradientRequest;
 import umonaz.omnibus.api.door.request.decoration.nested.PositionRequest;
 import umonaz.omnibus.api.door.request.decoration.nested.VariantRequest;
-import umonaz.omnibus.door.rdb.service.command.DoorDecorationPatchCommand;
+import umonaz.omnibus.decoration.domain.command.DoorDecorationPatchCommand;
 import umonaz.omnibus.validator.ValidUUID;
 
 @Builder

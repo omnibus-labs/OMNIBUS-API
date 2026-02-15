@@ -14,7 +14,7 @@ import umonaz.omnibus.api.door.response.door.nested.CurrentHandleResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentPaintResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentSignResponse;
 import umonaz.omnibus.api.postit.response.PostitSummaryResponse;
-import umonaz.omnibus.door.rdb.entity.Door;
+import umonaz.omnibus.door.domain.model.Door;
 
 @Builder
 @Getter

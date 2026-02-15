@@ -7,7 +7,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import lombok.Builder;
-import umonaz.omnibus.door.rdb.entity.variant.HandleVariant;
+import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
 import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
 
 @Builder

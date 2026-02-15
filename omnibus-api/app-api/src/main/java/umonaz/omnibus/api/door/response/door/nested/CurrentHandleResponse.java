@@ -6,10 +6,10 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import umonaz.omnibus.door.rdb.core.vo.door.CurrentHandleSetting;
-import umonaz.omnibus.door.rdb.entity.decoration.Handle;
-import umonaz.omnibus.door.rdb.entity.decoration.Paint;
-import umonaz.omnibus.door.rdb.entity.variant.HandleVariant;
+import umonaz.omnibus.decoration.domain.model.Handle;
+import umonaz.omnibus.decoration.domain.model.Paint;
+import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
+import umonaz.omnibus.door.domain.model.vo.CurrentHandleSetting;
 
 @SuperBuilder
 @Getter

@@ -8,7 +8,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.common.response.Pagination;
-import umonaz.omnibus.door.rdb.entity.Door;
+import umonaz.omnibus.door.domain.model.Door;
 
 @Builder
 @Getter
