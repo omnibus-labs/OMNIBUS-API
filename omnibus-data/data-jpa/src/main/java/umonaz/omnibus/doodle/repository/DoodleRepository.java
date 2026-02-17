@@ -1,4 +1,4 @@
-package umonaz.omnibus.doodles.repository;
+package umonaz.omnibus.doodle.repository;
 
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;

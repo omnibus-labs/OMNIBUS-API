@@ -19,7 +19,7 @@ public class DoodleFacade implements DoodleService{
     public Doodles createDoodle(String authorUserId, String ownerUserId, DoodleContentCommand doodlesCommand) {
         return registerDoodleUseCase.register(
                 DoodleCommand.builder()
-                             .authorUserId(authorUserId)
+                             .senderUserId(authorUserId)
                              .ownerUserId(ownerUserId)
                              .doodleContentCommand(doodlesCommand)
                              .build()

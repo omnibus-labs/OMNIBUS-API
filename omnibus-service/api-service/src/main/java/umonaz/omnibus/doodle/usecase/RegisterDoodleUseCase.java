@@ -11,7 +11,7 @@ import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.doodle.domain.command.DoodleCommand;
 import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.doodle.port.in.RegisterDoodleService;
-import umonaz.omnibus.doodle.port.out.DoodleSaver;
+import umonaz.omnibus.doodle.port.out.DoodleWriterPort;
 import umonaz.omnibus.room.exception.RoomNotFoundException;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.exception.UserNotValidException;
@@ -25,7 +25,7 @@ public class RegisterDoodleUseCase implements RegisterDoodleService{
     private final UserFacade userService;
 
     // saver
-    private final DoodleSaver doodleSaver;
+    private final DoodleWriterPort.Saver doodleSaver;
 
     /**
      * 피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임
@@ -45,7 +45,7 @@ public class RegisterDoodleUseCase implements RegisterDoodleService{
         //유저 검증
         validateUsers( loadUser );
 
-        Users authorUser = loadUser.get(doodleCommand.authorUserId());
+        Users authorUser = loadUser.get(doodleCommand.senderUserId());
         Users ownerUser = loadUser.get(doodleCommand.ownerUserId());
 
         Doodles doodle = doodleCommand.doodleContentCommand().toEntity();
@@ -62,7 +62,7 @@ public class RegisterDoodleUseCase implements RegisterDoodleService{
 
     //유저 조회
     private Map<String, Users> loadUsers(DoodleCommand doodleCommand){
-        List<String> ids = List.of(doodleCommand.authorUserId(),doodleCommand.ownerUserId());
+        List<String> ids = List.of(doodleCommand.senderUserId(),doodleCommand.ownerUserId());
         List<Users> users = userService.findUsers(ids.stream().map(UUID::fromString).toList());
 
         return users.stream().collect(
