@@ -104,11 +104,11 @@ public class Release_109_MyDoorControllerTest {
     *  }
     */
     @Nested
-    class DoodleResponseHasAdsField{
+    class DoorResponseHasAdsField{
         
         @ParameterizedTest
         @ArgumentsSource(DoorArgumentsProvider.class)
-        public void 낙서_응답에_ads_필드가_반드시_존재한다(
+        public void 사용자_문_응답에_ads_필드가_반드시_존재한다(
             //given
             Door door
         ) throws Exception{
