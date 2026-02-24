@@ -17,14 +17,13 @@ public enum DoodleCommandFixture {
                                                     .doodleLines(
                                                         List.of(
                                                             예시_낙서_내용1.getDoodleContentParam(),
-                                                            예시_낙서_내용2.getDoodleContentParam(),
-                                                            경로_누락.getDoodleContentParam()
+                                                            예시_낙서_내용2.getDoodleContentParam()
                                                         )
                                                     )
                                                     .build()
                             )
                             .ownerUserId( UserForDoodleFixtures.낙서_대표_소유자.getId().toString() )
-                            .authorUserId( UserForDoodleFixtures.낙서_대표_작성자.getId().toString() )
+                            .senderUserId( UserForDoodleFixtures.낙서_대표_작성자.getId().toString() )
                             .build()
     ),
     예시_낙서_2(
@@ -42,7 +41,7 @@ public enum DoodleCommandFixture {
                                                     .build()
                             )
                             .ownerUserId( UserForDoodleFixtures.낙서_대표_소유자.getId().toString() )
-                            .authorUserId( UserForDoodleFixtures.낙서_대표_작성자.getId().toString() )
+                            .senderUserId( UserForDoodleFixtures.낙서_대표_작성자.getId().toString() )
                             .build()
     );
 
