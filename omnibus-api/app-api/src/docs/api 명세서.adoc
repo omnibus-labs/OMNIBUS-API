@@ -31,3 +31,14 @@ include::{snippets}/postit-controller-test/특정_포스트잇_조회/http-respo
 
 include::{snippets}/postit-controller-test/특정_포스트잇_조회/response-fields.adoc[]
 
+== ** 문 API **
+
+=== 본인 문에 광고가 붙었는지 조회
+
+==== 요청
+include::{snippets}/doodle-response-has-ads-field/낙서_응답에_ads_필드가_반드시_존재한다/http-request.adoc[]
+
+==== 응답
+include::{snippets}/doodle-response-has-ads-field/낙서_응답에_ads_필드가_반드시_존재한다/http-response.adoc[]
+
+include::{snippets}/doodle-response-has-ads-field/낙서_응답에_ads_필드가_반드시_존재한다/response-fields.adoc[]

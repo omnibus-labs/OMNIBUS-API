@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.door.controller;
+package umonaz.omnibus.api.decoration;
 
 import static umonaz.omnibus.common.CrudGroup.*;
 import org.springframework.validation.annotation.Validated;
