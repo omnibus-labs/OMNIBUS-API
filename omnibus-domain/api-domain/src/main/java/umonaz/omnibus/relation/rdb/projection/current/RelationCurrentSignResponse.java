@@ -5,7 +5,7 @@ import java.util.UUID;
 import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.ConstructorExpression;
 import lombok.Getter;
-import umonaz.omnibus.door.rdb.entity.current.QCurrentSign;
+import umonaz.omnibus.door.domain.model.QCurrentSign;
 import umonaz.omnibus.relation.rdb.projection.common.PositionResponse;
 
 @Getter

@@ -3,7 +3,7 @@ package umonaz.omnibus.api.door.request.decoration.nested;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.Builder;
-import umonaz.omnibus.door.rdb.service.command.field.PositionField;
+import umonaz.omnibus.decoration.domain.command.field.PositionField;
 
 @Builder
 public record PositionRequest(

@@ -1,7 +1,7 @@
 package umonaz.omnibus.api.door.request.decoration.nested;
 
 import lombok.Builder;
-import umonaz.omnibus.door.rdb.service.command.PaintCommand;
+import umonaz.omnibus.decoration.domain.command.PaintCommand;
 
 @Builder
 public record PaintRequest(

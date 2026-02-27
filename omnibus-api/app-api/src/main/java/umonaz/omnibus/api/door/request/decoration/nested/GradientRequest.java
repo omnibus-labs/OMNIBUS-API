@@ -2,7 +2,7 @@ package umonaz.omnibus.api.door.request.decoration.nested;
 
 import java.util.List;
 import lombok.Builder;
-import umonaz.omnibus.door.rdb.service.command.param.GradientParam;
+import umonaz.omnibus.decoration.domain.command.param.GradientParam;
 
 @Builder
 public record GradientRequest(

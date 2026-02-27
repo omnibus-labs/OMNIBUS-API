@@ -6,7 +6,7 @@ import lombok.Getter;
 import lombok.experimental.SuperBuilder;
 import umonaz.omnibus.api.door.response.decoration.nested.DoorDecorationResponse;
 import umonaz.omnibus.api.door.response.decoration.nested.GradientResponse;
-import umonaz.omnibus.door.rdb.entity.decoration.Paint;
+import umonaz.omnibus.decoration.domain.model.Paint;
 
 @SuperBuilder(toBuilder = true)
 @Getter

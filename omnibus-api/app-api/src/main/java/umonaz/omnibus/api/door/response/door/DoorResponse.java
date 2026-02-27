@@ -1,5 +1,6 @@
 package umonaz.omnibus.api.door.response.door;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -12,8 +13,8 @@ import umonaz.omnibus.api.doodles.response.DoodlesResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentHandleResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentPaintResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentSignResponse;
-import umonaz.omnibus.api.postit.response.PostitResponse;
-import umonaz.omnibus.door.rdb.entity.Door;
+import umonaz.omnibus.api.postit.response.PostitSummaryResponse;
+import umonaz.omnibus.door.domain.model.Door;
 
 @Builder
 @Getter
@@ -40,10 +41,14 @@ public final class DoorResponse {
     private final List<CurrentSignResponse> currentSigns;
     
     @JsonProperty("postits")
-    private final List<PostitResponse> postitsResponses;
+    private final List<PostitSummaryResponse> postitSummaryResponses;
 
     @JsonProperty("doodles")
     private final List<DoodlesResponse> doodlesResponses;
+
+    @JsonProperty("ads")
+    @Builder.Default
+    private final List<?> advertisements = new ArrayList();
 
     public static DoorResponse ofMy(final Door door){
             return DoorResponse.builder()
@@ -65,9 +70,9 @@ public final class DoorResponse {
                                     CurrentSignResponse.of(door.getCurrentDoorDecoration().getSigns()):
                                     Collections.emptyList()
                                     )
-                                 .postitsResponses(
+                                 .postitSummaryResponses(
                                     Objects.nonNull(door.getPostits())? 
-                                    door.getPostits().stream().map(postit -> PostitResponse.of(postit)).toList()
+                                    door.getPostits().stream().map(postit -> PostitSummaryResponse.of(postit)).toList()
                                     : Collections.emptyList()
                                  )
                                  .doodlesResponses(

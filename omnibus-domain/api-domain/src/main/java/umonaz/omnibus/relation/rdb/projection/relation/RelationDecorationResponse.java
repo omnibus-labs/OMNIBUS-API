@@ -6,8 +6,8 @@ import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-import umonaz.omnibus.door.rdb.entity.current.QCurrentDoorDecoration;
-import umonaz.omnibus.door.rdb.entity.current.QCurrentSign;
+import umonaz.omnibus.door.domain.model.QCurrentDoorDecoration;
+import umonaz.omnibus.door.domain.model.QCurrentSign;
 import umonaz.omnibus.relation.rdb.projection.current.RelationCurrentHandleResponse;
 import umonaz.omnibus.relation.rdb.projection.current.RelationCurrentPaintResponse;
 import umonaz.omnibus.relation.rdb.projection.current.RelationCurrentSignResponse;

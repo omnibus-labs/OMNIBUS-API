@@ -2,9 +2,7 @@ package umonaz.omnibus.api.doodles.request;
 
 
 import static umonaz.omnibus.common.CrudGroup.*;
-
 import java.util.List;
-import java.util.Map;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -24,7 +22,7 @@ public record DoodleContentRequest(
         Create.class,
         Update.class
     })
-    List<Map<String,Double>> path,
+    List<PathRequest> path,
 
     @NotBlank(message = "값이 빈 값입니다.",
     groups = {
@@ -48,7 +46,11 @@ public record DoodleContentRequest(
 
     public DoodleContentParam toCommand() {
         return DoodleContentParam.builder()
-                                 .path(path)
+                                 .path(
+                                    path.stream()
+                                        .map( PathRequest::toField )
+                                        .toList()
+                                    )
                                  .color(color)
                                  .width(width)
                                  .build();

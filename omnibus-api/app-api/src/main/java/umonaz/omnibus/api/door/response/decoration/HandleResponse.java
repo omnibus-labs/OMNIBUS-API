@@ -10,7 +10,7 @@ import lombok.experimental.SuperBuilder;
 import umonaz.omnibus.api.door.response.decoration.nested.DoorDecorationResponse;
 import umonaz.omnibus.api.door.response.decoration.nested.PositionResponse;
 import umonaz.omnibus.api.door.response.decoration.nested.VariantResponse;
-import umonaz.omnibus.door.rdb.entity.decoration.Handle;
+import umonaz.omnibus.decoration.domain.model.Handle;
 
 @Getter
 @SuperBuilder(toBuilder = true)
