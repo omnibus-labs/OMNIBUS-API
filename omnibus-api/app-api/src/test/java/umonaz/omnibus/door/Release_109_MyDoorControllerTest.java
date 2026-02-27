@@ -104,11 +104,11 @@ public class Release_109_MyDoorControllerTest {
     *  }
     */
     @Nested
-    class DoorResponseHasAdsField{
+    class DoorResponseTest{
         
         @ParameterizedTest
         @ArgumentsSource(DoorArgumentsProvider.class)
-        public void 사용자_문_응답에_ads_필드가_반드시_존재한다(
+        public void 필드_응답_테스트(
             //given
             Door door
         ) throws Exception{
@@ -135,9 +135,27 @@ public class Release_109_MyDoorControllerTest {
 
                                 fieldWithPath("data.currentPaint").description("현재 문에 배치된 Decoration(PAINT)"),
                                 fieldWithPath("data.currentHandle").description("현재 문에 배치된 Decoration(HANDLE)"),
+
                                 fieldWithPath("data.postits").description("문에 붙은 포스트잇 목록"),
+                                fieldWithPath("data.postits[].id").description("포스트잇 아이디"),
+                                fieldWithPath("data.postits[].color").description("포스트잇 색상 이름"),
+                                fieldWithPath("data.postits[].position").description("포스트잇의 상대 좌표"),
+                                fieldWithPath("data.postits[].position.dx").description("포스트잇의 상대 좌표"),
+                                fieldWithPath("data.postits[].position.dy").description("포스트잇의 상대 좌표"),
+
                                 fieldWithPath("data.signs").description("문에 배치된 표지판 목록"),
+
                                 fieldWithPath("data.doodles").description("문에 배치된 낙서 목록"),
+                                fieldWithPath("data.doodles[].id").description("낙서 아이디"),
+                                fieldWithPath("data.doodles[].senderUserId").description("낙서 작성자 아이디"),
+                                fieldWithPath("data.doodles[].doodleResponses").description("낙서 내용 목록"),
+                                fieldWithPath("data.doodles[].doodleResponses[].color").description("낙서 내용 색상"),
+                                fieldWithPath("data.doodles[].doodleResponses[].width").description("낙서 내용 선 굵기"),
+                                fieldWithPath("data.doodles[].doodleResponses[].path").description("낙서 내용 경로"),
+                                fieldWithPath("data.doodles[].doodleResponses[].path[].dx").description("낙서 내용 경로 상대 좌표"),
+                                fieldWithPath("data.doodles[].doodleResponses[].path[].dy").description("낙서 내용 경로 상대 좌표"),
+                                fieldWithPath("data.doodles[].createdAt").description("낙서 생성 시각"),
+
                                 fieldWithPath("data.ads").description("문에 배치된 광고 목록")
                             )
                         )
