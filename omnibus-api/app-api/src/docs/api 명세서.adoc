@@ -33,12 +33,12 @@ include::{snippets}/postit-controller-test/특정_포스트잇_조회/response-f
 
 == ** 문 API **
 
-=== 본인 문에 광고가 붙었는지 조회
+=== 사용자 문 조회
 
 ==== 요청
-include::{snippets}/doodle-response-has-ads-field/낙서_응답에_ads_필드가_반드시_존재한다/http-request.adoc[]
+include::{snippets}/door-response-test/필드_응답_테스트/http-request.adoc[]
 
 ==== 응답
-include::{snippets}/doodle-response-has-ads-field/낙서_응답에_ads_필드가_반드시_존재한다/http-response.adoc[]
+include::{snippets}/door-response-test/필드_응답_테스트/http-response.adoc[]
 
-include::{snippets}/doodle-response-has-ads-field/낙서_응답에_ads_필드가_반드시_존재한다/response-fields.adoc[]
+include::{snippets}/door-response-test/필드_응답_테스트/response-fields.adoc[]
