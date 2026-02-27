@@ -9,10 +9,10 @@ import lombok.experimental.SuperBuilder;
 import umonaz.omnibus.api.door.response.decoration.HandleResponse;
 import umonaz.omnibus.api.door.response.decoration.PaintResponse;
 import umonaz.omnibus.api.door.response.decoration.SignResponse;
-import umonaz.omnibus.door.rdb.entity.decoration.DoorDecoration;
-import umonaz.omnibus.door.rdb.entity.decoration.Handle;
-import umonaz.omnibus.door.rdb.entity.decoration.Paint;
-import umonaz.omnibus.door.rdb.entity.decoration.Sign;
+import umonaz.omnibus.decoration.domain.model.DoorDecoration;
+import umonaz.omnibus.decoration.domain.model.Handle;
+import umonaz.omnibus.decoration.domain.model.Paint;
+import umonaz.omnibus.decoration.domain.model.Sign;
 
 @Getter
 @SuperBuilder(toBuilder = true)

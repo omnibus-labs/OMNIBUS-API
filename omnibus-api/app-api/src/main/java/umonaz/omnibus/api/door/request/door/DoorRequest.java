@@ -10,7 +10,7 @@ import lombok.Builder;
 import umonaz.omnibus.api.door.request.door.nested.CurrentHandleRequest;
 import umonaz.omnibus.api.door.request.door.nested.CurrentPaintRequest;
 import umonaz.omnibus.api.door.request.door.nested.CurrentSignRequest;
-import umonaz.omnibus.door.rdb.command.DoorCommand;
+import umonaz.omnibus.door.domain.command.DoorCommand;
 
 @Builder
 public record DoorRequest(

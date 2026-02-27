@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.ConstructorExpression;
 import lombok.Getter;
-import umonaz.omnibus.door.rdb.entity.decoration.QHandle;
+import umonaz.omnibus.decoration.domain.model.QHandle;
 import umonaz.omnibus.relation.rdb.projection.common.PositionResponse;
 
 @Getter

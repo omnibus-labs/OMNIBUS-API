@@ -6,15 +6,15 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.usecase.GetAssetUseCase;
+import umonaz.omnibus.decoration.domain.command.DoorDecorationCommand;
+import umonaz.omnibus.decoration.domain.command.param.VariantParam;
+import umonaz.omnibus.decoration.domain.model.DoorDecoration;
+import umonaz.omnibus.decoration.domain.model.Handle;
+import umonaz.omnibus.decoration.domain.model.Sign;
+import umonaz.omnibus.decoration.port.in.RegisterDoorDecorationService;
+import umonaz.omnibus.decoration.port.out.HandleVariantRelationLoader;
+import umonaz.omnibus.decoration.repository.DoorDecorationRepository;
 import umonaz.omnibus.service.annotation.UseCase;
-import umonaz.omnibus.door.rdb.entity.decoration.DoorDecoration;
-import umonaz.omnibus.door.rdb.entity.decoration.Handle;
-import umonaz.omnibus.door.rdb.entity.decoration.Sign;
-import umonaz.omnibus.door.rdb.service.command.DoorDecorationCommand;
-import umonaz.omnibus.door.rdb.service.command.param.VariantParam;
-import umonaz.omnibus.door.rdb.service.decoration.RegisterDoorDecorationService;
-import umonaz.omnibus.door.rdb.service.loader.HandleVariantRelationLoader;
-import umonaz.omnibus.door.repository.DoorDecorationRepository;
 
 
 @UseCase

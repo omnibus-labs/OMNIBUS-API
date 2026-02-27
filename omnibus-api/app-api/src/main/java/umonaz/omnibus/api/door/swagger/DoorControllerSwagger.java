@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import umonaz.omnibus.api.door.response.door.DoorResponse;
 import umonaz.omnibus.api.door.response.door.PageDoorResponse;
-import umonaz.omnibus.door.rdb.core.constant.DoorSortBy;
+import umonaz.omnibus.door.domain.model.constant.DoorSortBy;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.validator.ValidUUID;
 

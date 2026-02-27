@@ -8,7 +8,7 @@ import org.hibernate.type.SqlTypes;
 
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.doodle.domain.model.vo.DoodleContent;
-import umonaz.omnibus.door.rdb.entity.Door;
+import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

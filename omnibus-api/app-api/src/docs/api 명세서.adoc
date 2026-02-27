@@ -1,32 +1,44 @@
 :snippets: {snippets}
 
-= POSTIT API 
+= OMNIBUS API 명세서
 :toc: left  
 :toc-title: Category
 :source-highlighter: highlightjs  
 :sectlinks:
 
-== **사용자 문에 붙은 포스트잇 조회 **
+== ** 포스트잇 API **
 
-=== 요청
+=== 사용자 문에 붙은 포스트잇 조회
+==== 요청
 include::{snippets}/postit-controller-test/사용자의_문_포스트잇_조회/http-request.adoc[]
 
 include::{snippets}/postit-controller-test/사용자의_문_포스트잇_조회/path-parameters.adoc[]
 
-=== 응답
+==== 응답
 include::{snippets}/postit-controller-test/사용자의_문_포스트잇_조회/http-response.adoc[]
 
 include::{snippets}/postit-controller-test/사용자의_문_포스트잇_조회/response-fields.adoc[]
 
-== ** 특정 포스트잇 조회 **
+=== ** 특정 포스트잇 조회 **
 
-=== 요청
+==== 요청
 include::{snippets}/postit-controller-test/특정_포스트잇_조회/http-request.adoc[]
 
 include::{snippets}/postit-controller-test/특정_포스트잇_조회/path-parameters.adoc[]
 
-=== 응답
+==== 응답
 include::{snippets}/postit-controller-test/특정_포스트잇_조회/http-response.adoc[]
 
 include::{snippets}/postit-controller-test/특정_포스트잇_조회/response-fields.adoc[]
 
+== ** 문 API **
+
+=== 사용자 문 조회
+
+==== 요청
+include::{snippets}/door-response-test/필드_응답_테스트/http-request.adoc[]
+
+==== 응답
+include::{snippets}/door-response-test/필드_응답_테스트/http-response.adoc[]
+
+include::{snippets}/door-response-test/필드_응답_테스트/response-fields.adoc[]

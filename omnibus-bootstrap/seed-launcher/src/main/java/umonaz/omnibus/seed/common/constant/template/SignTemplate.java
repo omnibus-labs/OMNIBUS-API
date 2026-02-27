@@ -6,8 +6,8 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 import lombok.Getter;
-import umonaz.omnibus.door.rdb.core.vo.decoration.Position;
-import umonaz.omnibus.door.rdb.entity.decoration.Sign;
+import umonaz.omnibus.decoration.domain.model.Sign;
+import umonaz.omnibus.decoration.domain.model.vo.Position;
 import umonaz.omnibus.seed.common.constant.image.ImageDescriptor;
 
 @Getter

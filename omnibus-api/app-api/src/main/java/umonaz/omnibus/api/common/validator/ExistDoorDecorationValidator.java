@@ -9,7 +9,7 @@ import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.api.common.annotation.ExistDoorDecoration;
-import umonaz.omnibus.door.rdb.service.decoration.FindDoorDecorationService;
+import umonaz.omnibus.decoration.port.in.FindDoorDecorationService;
 
 @Component
 @RequiredArgsConstructor

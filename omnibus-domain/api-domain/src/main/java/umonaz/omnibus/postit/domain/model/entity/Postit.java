@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.door.rdb.entity.Door;
+import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.postit.domain.model.vo.HiddenRange;
 import umonaz.omnibus.postit.domain.model.vo.Position;
 import umonaz.omnibus.users.domain.model.entity.Users;
