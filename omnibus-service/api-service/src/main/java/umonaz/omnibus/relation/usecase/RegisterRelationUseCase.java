@@ -1,51 +1,49 @@
 package umonaz.omnibus.relation.usecase;
 
-import java.util.List;
+
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.relation.domain.command.RelationCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.relation.port.in.RegisterRelationService;
-import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.relation.port.out.RelationWriterPort;
+import umonaz.omnibus.relation.validator.RegisterRelationValidator;
 import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.users.domain.model.entity.Users;
-import umonaz.omnibus.users.port.out.UserLoader;
 
 @UseCase
 @RequiredArgsConstructor
 public class RegisterRelationUseCase implements RegisterRelationService {
 
-    private final UserLoader userLoader;
-
-    private final RelationLoader relationLoader;
     private final RelationWriterPort.Saver relationSaver;
+
+    private final RegisterRelationValidator registerRelationValidator;
 
     @Override
     @Transactional
     public Relation register( UUID ownerId, RelationCommand relationCommand) {
         UUID authorId = UUID.fromString( relationCommand.targetId() ); 
 
-        relationLoader.loadByUserIdAndRelationUserId(ownerId, authorId).ifPresent( relation -> {
-            throw new UnsupportedOperationException("이미 등록된 인원입니다");
-        });
+        // 존재하지 않는 유저 에 대한 예외처리
+        Map<UUID, Users> validateUserMap = registerRelationValidator.validateUser(ownerId, authorId);
 
-        List<Users> users = userLoader.loadByIds(List.of(ownerId,authorId));
+        // 이미 관계가 등록된 유저에 대한 예외처리
+        registerRelationValidator.validateDuplicate(ownerId, authorId);
 
-        Map<UUID, Users> map = users.stream().collect(
-                Collectors.toMap(user -> user.getId(), user -> user)
-        );
+        Relation relation = relationCommand.toEntity();
 
-        Relation rel = relationCommand.toEntity();
+        // 친구 최대 등록 인원 초과에 대한 예외처리
+        Users ownerUser = registerRelationValidator.validateMaxLimitNotExceeded( validateUserMap.get(ownerId) );
+        Users targetUser = validateUserMap.get(authorId);
 
-        Users ownerUser = map.get(ownerId);
-        Users targetUser = map.get(authorId);
-        ownerUser.setRelationShip(targetUser, rel);
+        // 연관관계 설정
+        ownerUser.setRelationShip(targetUser, relation);
 
-        return relationSaver.execute(rel);
+        // 관계 등록
+        return relationSaver.execute(relation);
     }
+
 
 }
