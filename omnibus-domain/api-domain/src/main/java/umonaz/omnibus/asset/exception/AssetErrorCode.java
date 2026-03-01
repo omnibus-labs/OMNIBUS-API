@@ -3,7 +3,7 @@ package umonaz.omnibus.asset.exception;
 import org.springframework.http.HttpStatus;
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.constant.error.ErrorCode;
+import umonaz.omnibus.error.ErrorCode;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public enum AssetErrorCode implements ErrorCode{

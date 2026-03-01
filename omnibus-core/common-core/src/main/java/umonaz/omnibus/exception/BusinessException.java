@@ -1,7 +1,7 @@
 package umonaz.omnibus.exception;
 
 import lombok.Getter;
-import umonaz.omnibus.constant.error.ErrorCode;
+import umonaz.omnibus.error.ErrorCode;
 
 @Getter
 public class BusinessException extends RuntimeException{

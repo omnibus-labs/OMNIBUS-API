@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.relation.rdb.entity.Relation;
+import umonaz.omnibus.relation.domain.model.Relation;
 
 @Getter
 @RequiredArgsConstructor

@@ -1,79 +1,51 @@
 package umonaz.omnibus.relation.facade;
 
-import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.relation.RelationService;
-import umonaz.omnibus.relation.rdb.command.RelationCommand;
-import umonaz.omnibus.relation.rdb.entity.Relation;
-import umonaz.omnibus.relation.rdb.projection.relation.RelationDetailReponse;
-import umonaz.omnibus.relation.rdb.projection.relation.RelationRequestReponse;
-import umonaz.omnibus.users.domain.model.entity.Users;
-import umonaz.omnibus.users.facade.UserFacade;
+import umonaz.omnibus.relation.domain.command.RelationCommand;
+import umonaz.omnibus.relation.domain.model.Relation;
+import umonaz.omnibus.relation.domain.projection.relation.RelationDetailReponse;
+import umonaz.omnibus.relation.domain.projection.relation.RelationRequestReponse;
+import umonaz.omnibus.relation.port.in.DeleteRelationService;
+import umonaz.omnibus.relation.port.in.EditRelationService;
+import umonaz.omnibus.relation.port.in.GetRelationService;
+import umonaz.omnibus.relation.port.in.RegisterRelationService;
+import umonaz.omnibus.relation.service.RelationService;
 
-@Component
+@Service
 @RequiredArgsConstructor
-@Transactional
-public class RelationFacade {
+public class RelationFacade implements RelationService {
 
-    private final RelationService relationService;
-    private final UserFacade userService;
+    private final GetRelationService getRelationService;
+    private final RegisterRelationService registerRelationService;
+    private final EditRelationService editRelationService;
+    private final DeleteRelationService deleteRelationService;
 
-    public Relation createRelation(final String ownerId,final RelationCommand relationRequest){
-
-        UUID uuidOwnerId = UUID.fromString(ownerId);
-        UUID uuidauthorId = UUID.fromString(relationRequest.targetId());
-
-        relationService.existsRelation(uuidOwnerId, uuidauthorId, (relation) -> {
-            if(relation.isPresent()){
-                throw new UnsupportedOperationException("이미 등록된 인원입니다");
-            }
-        });
-
-        Relation relation = userService.findUsers(List.of(uuidOwnerId,uuidauthorId), (users) -> {
-
-            Map<UUID, Users> map = users.stream().collect(
-                Collectors.toMap(user -> user.getId(), user -> user)
-            );
-
-            Relation rel = relationRequest.toEntity();
-
-            Users ownerUser = map.get(uuidOwnerId);
-            Users targetUser = map.get(uuidauthorId);
-            
-            ownerUser.setRelationShip(targetUser, rel);
-            return rel;
-        });
-
-        return relationService.createRelation(relation);
+    @Override
+    public Relation createRelation( final String ownerId, RelationCommand relationCommand) {
+       return registerRelationService.register( UUID.fromString(ownerId), relationCommand );
     }
 
-    public Page<RelationRequestReponse> findRelations(final Pageable pageable,final String userId){
-        return relationService.findRelations(pageable,userId);
+    @Override
+    public void deleteRelation( final String relationId) {
+        deleteRelationService.delete( UUID.fromString(relationId) );
     }
 
-    public Page<RelationDetailReponse> findRelationsByConCluded(final Pageable pageable, final String userId){
-        return relationService.findRelationsByConCluded(pageable, userId);
+    @Override
+    public Page<RelationRequestReponse> findRelations(Pageable pageable, String userId) {
+        return getRelationService.execute(pageable, UUID.fromString(userId));
     }
 
-    public Relation patchRelation(final String relationId,final RelationCommand relationRequest){
-        return relationService.patchRelation(relationId, relationRequest);
+    @Override
+    public Page<RelationDetailReponse> findRelationsByConCluded(Pageable pageable, String userId) {
+        return getRelationService.executeByDetails(pageable, UUID.fromString(userId));
     }
 
-    public boolean deleteRelation(final String relationId){
-        try{
-            relationService.deleteRelation(UUID.fromString(relationId));
-            return true;
-        }
-        catch(Exception exception){
-            exception.printStackTrace();
-            return false;
-        }
+    @Override
+    public Relation patchRelation(String relationId, RelationCommand relationCommand) {
+        return editRelationService.patch( UUID.fromString(relationId), relationCommand );
     }
 }

@@ -2,7 +2,7 @@ package umonaz.omnibus.postit.exception;
 
 import org.springframework.http.HttpStatus;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.constant.error.ErrorCode;
+import umonaz.omnibus.error.ErrorCode;
 
 @RequiredArgsConstructor(access = lombok.AccessLevel.PACKAGE)
 public enum PostitErrorCode implements ErrorCode{
