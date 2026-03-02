@@ -5,10 +5,9 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.annotation.AliasFor;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
 /**
  * Component Layer 를 나타내는 어노테이션
@@ -17,10 +16,10 @@ import org.springframework.stereotype.Service;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @Documented
-@Service
+@Component
 @Primary
 public @interface Validator {
 
-    @AliasFor(annotation = Service.class)
+    @AliasFor(annotation = Component.class)
     String value() default "";
 }
