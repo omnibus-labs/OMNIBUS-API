@@ -37,8 +37,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 //documentationConfiguration(), document(), pathParameters(), parameterWithName()  etc ...
 import static org.springframework.restdocs.mockmvc.MockMvcRestDocumentation.*;
-//parameterWithName() etc ...
-import static org.springframework.restdocs.request.RequestDocumentation.*;
 // responseFields(), fieldWithPath() etc ...
 import static org.springframework.restdocs.payload.PayloadDocumentation.*;
 
@@ -47,7 +45,6 @@ import static org.springframework.restdocs.payload.PayloadDocumentation.*;
 @Import(RestDocsConfig.class)
 @ExtendWith(RestDocumentationExtension.class)
 public class Release_109_MyDoorControllerTest {
-
 
     @SpringBootConfiguration
     @EnableAutoConfiguration
