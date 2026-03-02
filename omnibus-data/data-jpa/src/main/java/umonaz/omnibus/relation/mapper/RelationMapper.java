@@ -6,8 +6,8 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Mappings;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
-import umonaz.omnibus.relation.rdb.command.RelationCommand;
-import umonaz.omnibus.relation.rdb.entity.Relation;
+import umonaz.omnibus.relation.domain.command.RelationCommand;
+import umonaz.omnibus.relation.domain.model.Relation;
 
 
 @Mapper(

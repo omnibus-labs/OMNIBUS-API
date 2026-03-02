@@ -32,15 +32,15 @@ public class GlobalExceptionAdvice {
 
     // Spring의 유효성 검사 프레임워크가 서비스 계층, 엔티티 등에서 직접 Bean Validation API를 호출할 때 발생하는 예외 처리
     @ExceptionHandler(HandlerMethodValidationException.class)
-    public ResponseEntity<String> handleHandlerMethodNotValidException(HandlerMethodValidationException ex){
+    public ResponseEntity<ApiEntity<?>> handleHandlerMethodNotValidException(HandlerMethodValidationException ex){
         return ResponseEntity.badRequest()
-                             .body(ExceptionMapper.toString(ex.getAllErrors()));
+                             .body(ApiEntity.fail( ErrorDto.of(ExceptionMapper.toString(ex.getAllErrors()), "VALIDATION_ERROR")));
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<String> handleConstraintViolationException(ConstraintViolationException ex){
+    public ResponseEntity<ApiEntity<?>> handleConstraintViolationException(ConstraintViolationException ex){
         return ResponseEntity.badRequest()
-                             .body(ex.getLocalizedMessage());
+                             .body(ApiEntity.fail( ErrorDto.of(ex.getMessage(), "VALIDATION_ERROR")));
     }
 
     // 존재하지 않는 URL로 접근 시 -> NoHandlerFoundException 예외 발생 핸들링
@@ -49,5 +49,4 @@ public class GlobalExceptionAdvice {
         return ResponseEntity.status(404)
                              .body("지원하지 않는 API입니다.");
     }
-
 }
