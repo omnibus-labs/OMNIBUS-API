@@ -10,7 +10,7 @@ import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
 import umonaz.omnibus.door.domain.model.Door;
-import umonaz.omnibus.relation.rdb.entity.Relation;
+import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.room.rdb.entity.Room;
 import umonaz.omnibus.users.domain.converter.GenderTypeConverter;
 import umonaz.omnibus.users.domain.converter.VerificationAgencyConverter;

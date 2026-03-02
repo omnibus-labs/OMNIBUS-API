@@ -1,0 +1,32 @@
+package umonaz.omnibus.relation.usecase;
+
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.transaction.annotation.Transactional;
+import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.relation.domain.projection.relation.RelationDetailReponse;
+import umonaz.omnibus.relation.domain.projection.relation.RelationRequestReponse;
+import umonaz.omnibus.relation.port.in.GetRelationService;
+import umonaz.omnibus.relation.port.out.RelationLoader;
+import umonaz.omnibus.service.annotation.UseCase;
+
+@UseCase
+@RequiredArgsConstructor
+public class GetRelationUseCase implements GetRelationService {
+
+    private final RelationLoader relationLoader;
+
+    @Override
+    @Transactional( readOnly = true )
+    public Page<RelationRequestReponse> execute(Pageable pageable, UUID userId) {
+        return relationLoader.loadByUserId(pageable, userId);
+    }
+
+    @Override
+    @Transactional( readOnly = true )
+    public Page<RelationDetailReponse> executeByDetails(Pageable pageable, UUID userId) {
+        return relationLoader.loadByUserIdWithDetails(pageable, userId);
+    }
+
+}

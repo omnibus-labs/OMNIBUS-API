@@ -2,9 +2,9 @@ package umonaz.omnibus.api.relation.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import umonaz.omnibus.relation.rdb.command.RelationCommand;
-import umonaz.omnibus.relation.rdb.core.constant.RelationName;
-import umonaz.omnibus.relation.rdb.core.constant.Status;
+import umonaz.omnibus.relation.domain.command.RelationCommand;
+import umonaz.omnibus.relation.domain.model.constant.RelationName;
+import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.validator.ValidUUID;
 
 import static umonaz.omnibus.common.CrudGroup.*;

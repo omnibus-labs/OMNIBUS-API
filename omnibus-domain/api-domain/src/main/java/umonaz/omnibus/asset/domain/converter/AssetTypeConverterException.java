@@ -1,6 +1,6 @@
 package umonaz.omnibus.asset.domain.converter;
 
-import umonaz.omnibus.constant.error.ErrorCode;
+import umonaz.omnibus.error.ErrorCode;
 import umonaz.omnibus.exception.BusinessException;
 
 public class AssetTypeConverterException extends BusinessException{
