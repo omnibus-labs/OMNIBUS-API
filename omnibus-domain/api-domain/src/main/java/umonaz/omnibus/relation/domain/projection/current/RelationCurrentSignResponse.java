@@ -6,7 +6,7 @@ import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.ConstructorExpression;
 import lombok.Getter;
 import umonaz.omnibus.door.domain.model.QCurrentSign;
-import umonaz.omnibus.relation.domain.projection.common.PositionResponse;
+import umonaz.omnibus.relation.domain.projection.PositionResponse;
 
 @Getter
 public final class RelationCurrentSignResponse extends RelationCurrentDecorationResponse{

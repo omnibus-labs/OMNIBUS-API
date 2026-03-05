@@ -7,7 +7,7 @@ import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.ConstructorExpression;
 import lombok.Getter;
 import umonaz.omnibus.decoration.domain.model.QHandle;
-import umonaz.omnibus.relation.domain.projection.common.PositionResponse;
+import umonaz.omnibus.relation.domain.projection.PositionResponse;
 
 @Getter
 public final class RelationCurrentHandleResponse extends RelationCurrentDecorationResponse{
