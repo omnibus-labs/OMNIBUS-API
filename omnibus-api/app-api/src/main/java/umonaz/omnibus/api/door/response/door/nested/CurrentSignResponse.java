@@ -29,7 +29,7 @@ public final class CurrentSignResponse extends CurrentDecorationResponse{
                            .map( currentSign -> 
                            (CurrentSignResponse) CurrentSignResponse.builder()
                                                                     .id(currentSign.getSign().getId().toString())
-                                                                    .imageUrl(currentSign.getSign().getAsset().getFullURI())
+                                                                    .imageUrl(currentSign.getSign().getImage().getFullURI())
                                                                     .settings(currentSign.getCurrentSignSetting().getSettings())
                                                                     .catalogId(
                                                                         Objects.isNull(currentSign.getSign())? null : currentSign.getSign().getName()

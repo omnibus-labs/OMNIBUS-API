@@ -15,15 +15,15 @@ import umonaz.omnibus.relation.domain.projection.relation.RelationDetailReponse;
 @Getter
 @RequiredArgsConstructor
 @Builder
-public final class ConCludedRelationResponse {
+public final class FriendshipsRelationResponse {
 
     @JsonProperty("requests")
     private final List<RelationDetailReponse> relationDetailReponses;
 
     private final Pagination pagination;
     
-    public static ConCludedRelationResponse of(final Page<RelationDetailReponse> pageRelationDetailReponses){
-        return ConCludedRelationResponse.builder()
+    public static FriendshipsRelationResponse of(final Page<RelationDetailReponse> pageRelationDetailReponses){
+        return FriendshipsRelationResponse.builder()
                                .relationDetailReponses(pageRelationDetailReponses.getContent())
                                .pagination(Pagination.of(pageRelationDetailReponses))
                                .build();

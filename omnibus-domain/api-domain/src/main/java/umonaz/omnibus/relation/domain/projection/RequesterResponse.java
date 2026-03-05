@@ -1,4 +1,4 @@
-package umonaz.omnibus.relation.domain.projection.common;
+package umonaz.omnibus.relation.domain.projection;
 
 import java.util.UUID;
 import com.querydsl.core.annotations.QueryProjection;

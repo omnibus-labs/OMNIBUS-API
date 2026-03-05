@@ -6,8 +6,8 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.ConstructorExpression;
 import lombok.Getter;
-import umonaz.omnibus.relation.domain.projection.common.RequesterResponse;
 import umonaz.omnibus.relation.domain.model.QRelation;
+import umonaz.omnibus.relation.domain.projection.RequesterResponse;
 
 @Getter
 public final class RelationRequestReponse {

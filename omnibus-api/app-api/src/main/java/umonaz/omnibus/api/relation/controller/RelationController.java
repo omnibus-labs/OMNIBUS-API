@@ -13,7 +13,7 @@ import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.api.door.controller.MyDoorController;
 import umonaz.omnibus.api.relation.request.RelationRequest;
-import umonaz.omnibus.api.relation.response.response.ConCludedRelationResponse;
+import umonaz.omnibus.api.relation.response.response.FriendshipsRelationResponse;
 import umonaz.omnibus.api.relation.response.response.RelationRequestsResponse;
 import umonaz.omnibus.api.relation.response.response.RelationResponse;
 import umonaz.omnibus.api.relation.swagger.RelationControllerSwagger;
@@ -40,13 +40,13 @@ public class RelationController implements RelationControllerSwagger{
     }
 
     @Override
-    @RequestMapping(value = "/concluded", method = RequestMethod.GET)
-    public ApiEntity<ConCludedRelationResponse> requestFindRelationsByConCluded(
+    @RequestMapping(value = "/friendships", method = RequestMethod.GET)
+    public ApiEntity<FriendshipsRelationResponse> requestFindRelationsByConCluded(
         @RequestParam(value = "userId", required = true) @ValidUUID String userId,
         @RequestParam(value = "page", required = false, defaultValue = "1") @Min(value = 1, message = "최솟값이 1입니다.")Integer page,
         @RequestParam(value = "pageSize", required = false, defaultValue = "4") @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize
     ){
-        return ApiEntity.ok(ConCludedRelationResponse.of(relationService.findRelationsByConCluded(PageRequest.of(page -1, pageSize), userId)));
+        return ApiEntity.ok(FriendshipsRelationResponse.of(relationService.findRelationsByConCluded(PageRequest.of(page -1, pageSize), userId)));
     }
 
     @Override
