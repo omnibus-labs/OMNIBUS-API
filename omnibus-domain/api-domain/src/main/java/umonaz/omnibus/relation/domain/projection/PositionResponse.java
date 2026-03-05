@@ -1,4 +1,4 @@
-package umonaz.omnibus.relation.domain.projection.common;
+package umonaz.omnibus.relation.domain.projection;
 
 import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonProperty;
