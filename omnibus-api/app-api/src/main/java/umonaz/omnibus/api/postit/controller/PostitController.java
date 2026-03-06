@@ -1,13 +1,11 @@
 package umonaz.omnibus.api.postit.controller;
 
-import static umonaz.omnibus.common.CrudGroup.*;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.api.door.controller.MyDoorController;
 import umonaz.omnibus.api.postit.request.PostitsRequest;
 import umonaz.omnibus.api.postit.response.PostitResponse;
 import umonaz.omnibus.api.postit.response.PostitResponses;
