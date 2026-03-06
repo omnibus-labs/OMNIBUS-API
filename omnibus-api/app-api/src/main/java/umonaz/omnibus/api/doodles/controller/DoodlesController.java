@@ -9,6 +9,7 @@ import umonaz.omnibus.api.doodles.request.DoodlesRequest;
 import umonaz.omnibus.api.doodles.response.DoodlesResponse;
 import umonaz.omnibus.api.doodles.swagger.DoodlesControllerSwagger;
 import umonaz.omnibus.api.door.controller.MyDoorController;
+import umonaz.omnibus.common.OmnibusTestUser;
 import umonaz.omnibus.doodle.service.DoodleService;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.validator.ValidUUID;
@@ -24,7 +25,7 @@ public class DoodlesController implements DoodlesControllerSwagger{
     @Override
     @RequestMapping(value = "/{userId}", method=RequestMethod.POST)
     public ApiEntity<DoodlesResponse> requestCreateDoodles(@PathVariable(value = "userId") @ValidUUID String id ,@RequestBody DoodlesRequest doodlesRequest) {
-        return ApiEntity.ok(DoodlesResponse.of(doodleService.createDoodle(MyDoorController.TEST_USER_ID, id, doodlesRequest.toCommand())));
+        return ApiEntity.ok(DoodlesResponse.of(doodleService.createDoodle(OmnibusTestUser.USER_ID, id, doodlesRequest.toCommand())));
     }
     
 }

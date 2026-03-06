@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.api.door.request.door.DoorRequest;
 import umonaz.omnibus.api.door.response.door.DoorResponse;
 import umonaz.omnibus.api.door.swagger.MyDoorControllerSwagger;
+import umonaz.omnibus.common.OmnibusTestUser;
 import umonaz.omnibus.common.CrudGroup.Patch;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.facade.DoorFacade;
@@ -23,27 +24,24 @@ public class MyDoorController implements MyDoorControllerSwagger {
 
     private final DoorFacade doorFacade;
 
-    //현재 사용자(프로토타입 개발에서만 사용)
-    public static String TEST_USER_ID= new String("8f4b9d6a-2b7c-4f2a-9d6d-3a2e7c1c1a11");
-
     @Override
     @RequestMapping(method = RequestMethod.GET)
     public ApiEntity<DoorResponse> requestFindMyDoor(){
-        Door door = doorFacade.findMyDoorOrDefault(TEST_USER_ID.trim());
+        Door door = doorFacade.findMyDoorOrDefault(OmnibusTestUser.USER_ID);
         return ApiEntity.ok(DoorResponse.ofMy(door));
     }
 
     @Override
     @RequestMapping(value = "/change-user",method = RequestMethod.GET)
     public ApiEntity<String> requestChangeUser(@RequestParam(value = "userId") @ValidUUID String userId){
-        this.TEST_USER_ID = userId.trim();
+        OmnibusTestUser.USER_ID = userId.trim();
         return ApiEntity.ok("변경이 완료되었습니다.");
     }
 
     @Override
     @RequestMapping(method = RequestMethod.PATCH)
     public ApiEntity<DoorResponse> requestPatchMyDoor(@Validated(Patch.class) @RequestBody DoorRequest doorRequest){
-        Door door = doorFacade.patchMyDoor(doorRequest.toCommand(), TEST_USER_ID);
+        Door door = doorFacade.patchMyDoor(doorRequest.toCommand(), OmnibusTestUser.USER_ID);
         return ApiEntity.ok(DoorResponse.ofMy(door));
     }
 

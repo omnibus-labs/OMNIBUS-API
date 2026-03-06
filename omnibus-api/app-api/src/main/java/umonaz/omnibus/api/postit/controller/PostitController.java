@@ -12,6 +12,9 @@ import umonaz.omnibus.api.postit.request.PostitsRequest;
 import umonaz.omnibus.api.postit.response.PostitResponse;
 import umonaz.omnibus.api.postit.response.PostitResponses;
 import umonaz.omnibus.api.postit.swagger.PostitControllerSwagger;
+import umonaz.omnibus.common.CrudGroup.Create;
+import umonaz.omnibus.common.CrudGroup.Patch;
+import umonaz.omnibus.common.OmnibusTestUser;
 import umonaz.omnibus.postit.service.PostitService;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.validator.ValidUUID;
@@ -28,7 +31,7 @@ public class PostitController implements PostitControllerSwagger{
     @Override
     @RequestMapping(value = "/by-user/{id}", method=RequestMethod.POST)
     public ApiEntity<PostitResponse> requestCreatePostit(@Validated(Create.class) @RequestBody PostitsRequest postitsRequest ,@ValidUUID @PathVariable(value = "id") String ownerId) {
-        return ApiEntity.ok(PostitResponse.of(postitService.createPostit(MyDoorController.TEST_USER_ID,ownerId, postitsRequest.toCommand())));
+        return ApiEntity.ok(PostitResponse.of(postitService.createPostit(OmnibusTestUser.USER_ID,ownerId, postitsRequest.toCommand())));
     }
     
     @Override
