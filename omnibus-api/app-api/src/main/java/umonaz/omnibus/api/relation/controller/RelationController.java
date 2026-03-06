@@ -1,6 +1,5 @@
 package umonaz.omnibus.api.relation.controller;
 
-import static umonaz.omnibus.common.CrudGroup.*;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -11,12 +10,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.api.door.controller.MyDoorController;
 import umonaz.omnibus.api.relation.request.RelationRequest;
 import umonaz.omnibus.api.relation.response.response.FriendshipsRelationResponse;
 import umonaz.omnibus.api.relation.response.response.RelationRequestsResponse;
 import umonaz.omnibus.api.relation.response.response.RelationResponse;
 import umonaz.omnibus.api.relation.swagger.RelationControllerSwagger;
+import umonaz.omnibus.common.CrudGroup.Create;
+import umonaz.omnibus.common.CrudGroup.Patch;
+import umonaz.omnibus.common.OmnibusTestUser;
 import umonaz.omnibus.relation.service.RelationService;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.validator.ValidUUID;
@@ -32,27 +33,25 @@ public class RelationController implements RelationControllerSwagger{
     @Override
     @RequestMapping(method = RequestMethod.GET)
     public ApiEntity<RelationRequestsResponse> requestFindRelations(
-        @RequestParam(value = "userId", required = true) @ValidUUID String userId,
         @RequestParam(value = "page", required = false, defaultValue = "1") @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
         @RequestParam(value = "pageSize", required = false, defaultValue = "4") @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize
     ){
-        return ApiEntity.ok(RelationRequestsResponse.of(relationService.findRelations(PageRequest.of(page -1 , pageSize), userId)));
+        return ApiEntity.ok(RelationRequestsResponse.of(relationService.findRelations(PageRequest.of(page -1 , pageSize), OmnibusTestUser.USER_ID)));
     }
 
     @Override
     @RequestMapping(value = "/friendships", method = RequestMethod.GET)
     public ApiEntity<FriendshipsRelationResponse> requestFindRelationsByConCluded(
-        @RequestParam(value = "userId", required = true) @ValidUUID String userId,
         @RequestParam(value = "page", required = false, defaultValue = "1") @Min(value = 1, message = "최솟값이 1입니다.")Integer page,
         @RequestParam(value = "pageSize", required = false, defaultValue = "4") @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize
     ){
-        return ApiEntity.ok(FriendshipsRelationResponse.of(relationService.findRelationsByConCluded(PageRequest.of(page -1, pageSize), userId)));
+        return ApiEntity.ok(FriendshipsRelationResponse.of(relationService.findRelationsByConCluded(PageRequest.of(page -1, pageSize), OmnibusTestUser.USER_ID)));
     }
 
     @Override
     @RequestMapping( method = RequestMethod.POST)
     public ApiEntity<RelationResponse> requestCreateRelation(@RequestBody @Validated(Create.class) RelationRequest relationRequest){
-        return ApiEntity.ok(RelationResponse.of(relationService.createRelation(MyDoorController.TEST_USER_ID,relationRequest.toCommand())));
+        return ApiEntity.ok(RelationResponse.of(relationService.createRelation(OmnibusTestUser.USER_ID,relationRequest.toCommand())));
     }
 
     @Override
@@ -62,6 +61,9 @@ public class RelationController implements RelationControllerSwagger{
         return ApiEntity.ok("삭제를 완료하였습니다.");
     }
 
+    /**
+     * 사용자 검증 로직 추가 필요 (현재는 테스트 유저로 고정) - 추후 인증/인가 로직이 추가되면 해당 로직과 연동하여 사용자 검증을 수행해야 함
+     */
     @Override
     @RequestMapping(value = "/{id}",method = RequestMethod.PATCH)
     public ApiEntity<RelationResponse> requestPatchRelation(@ValidUUID @PathVariable(value = "id") final String relationId,@RequestBody @Validated(Patch.class) RelationRequest relationRequest){
