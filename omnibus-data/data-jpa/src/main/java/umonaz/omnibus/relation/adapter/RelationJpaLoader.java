@@ -48,7 +48,7 @@ public class RelationJpaLoader implements RelationLoader{
     }
 
     @Override
-    public Page<RelationRequestReponse> loadByUserId(Pageable pageable, UUID userId) {
+    public Page<RelationRequestReponse> loadByUserIdAndPedding(Pageable pageable, UUID userId) {
         return new PageImpl<>(
             jpaQueryFactory.selectFrom(relation)
                            .leftJoin(relation.relationUser, qRelationUser)
@@ -59,7 +59,7 @@ public class RelationJpaLoader implements RelationLoader{
             pageable,
             jpaQueryFactory.select(relation.count())
                            .from(relation)
-                           .where(relation.relationUser.id.eq(userId))
+                           .where(relation.relationUser.id.eq(userId).and( relation.status.eq(Status.PENDING)))
                            .fetchOne()
         );
     }
@@ -101,7 +101,7 @@ public class RelationJpaLoader implements RelationLoader{
     private List<UUID> getRelationIds(final Pageable pageable,final UUID userId){
         return jpaQueryFactory.select(relation.id)
                               .from(relation)
-                              .where(relation.relationUser.id.eq(userId))
+                              .where(relation.relationUser.id.eq(userId).and( relation.status.eq(Status.PENDING)))
                               .offset(pageable.getOffset())
                               .limit(pageable.getPageSize())
                               .fetch();

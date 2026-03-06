@@ -20,7 +20,7 @@ public class GetRelationUseCase implements GetRelationService {
     @Override
     @Transactional( readOnly = true )
     public Page<RelationRequestReponse> execute(Pageable pageable, UUID userId) {
-        return relationLoader.loadByUserId(pageable, userId);
+        return relationLoader.loadByUserIdAndPedding(pageable, userId);
     }
 
     @Override
