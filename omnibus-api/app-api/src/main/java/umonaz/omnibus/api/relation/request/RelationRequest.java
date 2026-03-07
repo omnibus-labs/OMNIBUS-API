@@ -9,9 +9,6 @@ import umonaz.omnibus.validator.ValidUUID;
 
 import static umonaz.omnibus.common.CrudGroup.*;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-
-
 public record RelationRequest(
     @NotNull(message = "값이 포함되어야 합니다.",
         groups = {
@@ -35,14 +32,7 @@ public record RelationRequest(
             Create.class,
             Update.class
     })
-    String targetId,
-
-    @NotNull(message = "값이 포함되어야 합니다.",
-        groups = {
-        Patch.class
-    })
-    @JsonProperty(value = "relation")
-    Status status
+    String targetId
 
 ) {
     
@@ -50,7 +40,7 @@ public record RelationRequest(
         return RelationCommand.builder()
                               .relationName(relationName)
                               .targetId(targetId)
-                              .status(status)
+                              .status( Status.PENDING )
                               .build();
     }
     
