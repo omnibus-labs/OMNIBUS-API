@@ -9,7 +9,9 @@ import umonaz.omnibus.relation.domain.projection.relation.RelationRequestReponse
 
 public interface RelationService {
 
-    public Page<RelationRequestReponse> findRelations(final Pageable pageable,final String userId);
+    public Page<RelationRequestReponse> findSentRelationRequests(final Pageable pageable,final String userId);
+
+    public Page<RelationRequestReponse> findReceivedRelationRequests(final Pageable pageable,final String userId);
 
     public Page<RelationDetailReponse> findRelationsByConCluded( final Pageable pageable, final String userId );
 

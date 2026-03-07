@@ -5,7 +5,9 @@ import java.util.UUID;
 import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.relation.port.in.DeleteRelationService;
+import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.relation.repository.RelationRepository;
 import umonaz.omnibus.service.annotation.UseCase;
 
@@ -14,12 +16,14 @@ import umonaz.omnibus.service.annotation.UseCase;
 public class DeleteRelationUseCase implements DeleteRelationService{
     
     private final RelationRepository relationRepository;
+    private final RelationLoader relationLoader;
 
     @Override
     @Transactional
     public boolean delete(UUID relationId) {
         try{
-            relationRepository.deleteById(relationId);
+            Relation relation = relationLoader.loadById(relationId);
+            relationRepository.delete(relation);
             return true;
         }
         catch(Exception e){

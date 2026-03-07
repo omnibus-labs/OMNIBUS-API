@@ -12,7 +12,9 @@ import umonaz.omnibus.relation.domain.projection.relation.RelationRequestReponse
 
 public interface RelationLoader {
     
-    public Page<RelationRequestReponse> loadByUserIdAndPedding(Pageable pageable,UUID userId);
+    public Page<RelationRequestReponse> loadByUserIdAndPeddingWithSent(Pageable pageable,UUID userId);
+
+    public Page<RelationRequestReponse> loadByUserIdAndPeddingWithReceived(Pageable pageable,UUID userId);
 
     public Page<RelationDetailReponse> loadByUserIdWithDetails(Pageable pageable,UUID userId);
 
