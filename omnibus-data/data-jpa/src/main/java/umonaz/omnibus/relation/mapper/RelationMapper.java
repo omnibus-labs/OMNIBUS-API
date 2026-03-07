@@ -6,7 +6,7 @@ import org.mapstruct.MappingTarget;
 import org.mapstruct.Mappings;
 import org.mapstruct.NullValuePropertyMappingStrategy;
 import org.mapstruct.ReportingPolicy;
-import umonaz.omnibus.relation.domain.command.RelationCommand;
+import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
 
 
@@ -18,8 +18,7 @@ import umonaz.omnibus.relation.domain.model.Relation;
 public interface RelationMapper {
 
     @Mappings({
-        @Mapping(target = "status", source = "status"),
-        @Mapping(target = "relationName", source = "relationName")
+        @Mapping(target = "status", source = "status")
     })
-    void patchMap(@MappingTarget Relation relation, RelationCommand relationCommand);
+    void patchMap(@MappingTarget Relation relation, RelationPatchCommand relationPatchCommand);
 } 

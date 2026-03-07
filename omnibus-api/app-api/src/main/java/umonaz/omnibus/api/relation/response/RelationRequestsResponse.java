@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.relation.response.response;
+package umonaz.omnibus.api.relation.response;
 
 import java.util.List;
 import org.springframework.data.domain.Page;
@@ -8,7 +8,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.common.response.Pagination;
-import umonaz.omnibus.relation.domain.projection.relation.RelationRequestReponse;
+import umonaz.omnibus.relation.domain.projection.relation.RelationRequesterReponse;
 
 @Getter
 @RequiredArgsConstructor
@@ -16,11 +16,11 @@ import umonaz.omnibus.relation.domain.projection.relation.RelationRequestReponse
 public final class RelationRequestsResponse {
 
     @JsonProperty("requests")
-    private final List<RelationRequestReponse> relationReponses;
+    private final List<RelationRequesterReponse> relationReponses;
 
     private final Pagination pagination;
 
-    public static RelationRequestsResponse of(Page<RelationRequestReponse> pageRelationResponses){
+    public static RelationRequestsResponse of(Page<RelationRequesterReponse> pageRelationResponses){
         return RelationRequestsResponse.builder()
                                        .relationReponses(pageRelationResponses.getContent())
                                        .pagination(Pagination.of(pageRelationResponses))

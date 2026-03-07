@@ -2,9 +2,6 @@ package umonaz.omnibus.relation.domain.model.constant;
 
 import java.util.stream.Stream;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-// import com.omnibus.infrastructure.exception.BadRequestException;
-
 import lombok.Getter;
 
 @Getter
@@ -27,10 +24,5 @@ public enum Status {
                      .filter(status -> status.getStatus().equalsIgnoreCase(reqStatus))
                      .findAny()
                      .orElseThrow(() -> new UnsupportedOperationException("해당 값은 지원하지 않습니다!"));    
-    }
-
-    @JsonCreator
-    public static Status execute(final String reqStatus){
-        return Status.of(reqStatus);
     }
 }

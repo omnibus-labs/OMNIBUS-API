@@ -1,7 +1,6 @@
 package umonaz.omnibus.relation.adapter;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -13,7 +12,8 @@ import umonaz.omnibus.data.annotation.Loader;
 import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.relation.domain.projection.relation.RelationDetailReponse;
-import umonaz.omnibus.relation.domain.projection.relation.RelationRequestReponse;
+import umonaz.omnibus.relation.domain.projection.relation.RelationRequesterReponse;
+import umonaz.omnibus.relation.domain.projection.relation.RelationTargetUserResponse;
 import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.relation.repository.RelationRepository;
 
@@ -37,29 +37,51 @@ public class RelationJpaLoader implements RelationLoader{
     private final JPAQueryFactory jpaQueryFactory;
 
     @Override
-    public Optional<Relation> loadByUserIdAndRelationUserId(UUID userId, UUID relationUserId) {
-        return relationRepository.findByUserIdAndRelationUserId(userId,relationUserId);
-    }
-
-    @Override
     public Relation loadById(UUID relationId) {
         return relationRepository.findById(relationId)
                                  .orElseThrow(() -> new UnsupportedOperationException("등록된 요청이 아닙니다."));
     }
 
     @Override
-    public Page<RelationRequestReponse> loadByUserId(Pageable pageable, UUID userId) {
+    public List<Relation> loadByUserIdAndRelationUserId(UUID userId, UUID relationUserId) {
+        return relationRepository.findByUserIdAndRelationUserId(userId,relationUserId);
+    }
+
+    @Override
+    public Relation loadByIdAndRelationUserId( UUID relationId, UUID relationUserId ) {
+        return relationRepository.findByIdAndRelationUserId( relationId, relationUserId )
+                                 .orElseThrow(() -> new UnsupportedOperationException("등록된 요청이 아닙니다."));
+    }
+
+    @Override
+    public Page<RelationTargetUserResponse> loadByUserIdAndPeddingWithSent(Pageable pageable, UUID userId) {
         return new PageImpl<>(
-            jpaQueryFactory.selectFrom(relation)
+            jpaQueryFactory.select( RelationTargetUserResponse.of(relation) )
+                           .from(relation)
                            .leftJoin(relation.relationUser, qRelationUser)
-                           .leftJoin(relation.user, qUser)
-                           .leftJoin(qUser.image, asset)
-                           .where(relation.id.in(getRelationIds(pageable, userId)))
-                           .transform(GroupBy.groupBy(relation.id).list(RelationRequestReponse.of(relation))) ,
+                           .leftJoin(qRelationUser.image, asset)
+                           .where(relation.id.in(getSentRelationIds(pageable, userId)))
+                           .fetch(),
             pageable,
             jpaQueryFactory.select(relation.count())
                            .from(relation)
-                           .where(relation.relationUser.id.eq(userId))
+                           .where(relation.user.id.eq(userId).and( relation.status.eq(Status.PENDING)))
+                           .fetchOne()
+        );
+    }
+
+    @Override
+    public Page<RelationRequesterReponse> loadByUserIdAndPeddingWithReceived(Pageable pageable, UUID userId) {
+        return new PageImpl<>(
+            jpaQueryFactory.selectFrom(relation)
+                           .leftJoin(relation.user, qUser)
+                           .leftJoin(qUser.image, asset)
+                           .where(relation.id.in(getReceivedRelationIds(pageable, userId)))
+                           .transform(GroupBy.groupBy(relation.id).list(RelationRequesterReponse.of(relation))) ,
+            pageable,
+            jpaQueryFactory.select(relation.count())
+                           .from(relation)
+                           .where(relation.relationUser.id.eq(userId).and( relation.status.eq(Status.PENDING)))
                            .fetchOne()
         );
     }
@@ -98,10 +120,19 @@ public class RelationJpaLoader implements RelationLoader{
                               .fetch();
     }
 
-    private List<UUID> getRelationIds(final Pageable pageable,final UUID userId){
+    private List<UUID> getSentRelationIds(final Pageable pageable,final UUID userId){
         return jpaQueryFactory.select(relation.id)
                               .from(relation)
-                              .where(relation.relationUser.id.eq(userId))
+                              .where(relation.user.id.eq(userId).and( relation.status.eq(Status.PENDING)))
+                              .offset(pageable.getOffset())
+                              .limit(pageable.getPageSize())
+                              .fetch();
+    }
+
+    private List<UUID> getReceivedRelationIds(final Pageable pageable,final UUID userId){
+        return jpaQueryFactory.select(relation.id)
+                              .from(relation)
+                              .where(relation.relationUser.id.eq(userId).and( relation.status.eq(Status.PENDING)))
                               .offset(pageable.getOffset())
                               .limit(pageable.getPageSize())
                               .fetch();
