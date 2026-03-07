@@ -23,7 +23,7 @@ public class DeleteRelationUseCase implements DeleteRelationService{
     public boolean delete(UUID relationId) {
         try{
             Relation relation = relationLoader.loadById(relationId);
-            relationRepository.delete(relation);
+            relationRepository.deleteByUserIdAndRelationUserId( relation.getUser().getId(), relation.getRelationUser().getId() );
             return true;
         }
         catch(Exception e){

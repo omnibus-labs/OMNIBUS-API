@@ -10,10 +10,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import jakarta.validation.constraints.Min;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.api.relation.request.RelationPatchRequest;
 import umonaz.omnibus.api.relation.request.RelationRequest;
-import umonaz.omnibus.api.relation.response.response.FriendshipsRelationResponse;
-import umonaz.omnibus.api.relation.response.response.RelationRequestsResponse;
-import umonaz.omnibus.api.relation.response.response.RelationResponse;
+import umonaz.omnibus.api.relation.response.FriendshipsRelationResponse;
+import umonaz.omnibus.api.relation.response.RelationRequestsResponse;
+import umonaz.omnibus.api.relation.response.RelationResponse;
+import umonaz.omnibus.api.relation.response.RelationTargetUsersResponse;
 import umonaz.omnibus.api.relation.swagger.RelationControllerSwagger;
 import umonaz.omnibus.common.CrudGroup.Create;
 import umonaz.omnibus.common.CrudGroup.Patch;
@@ -33,10 +35,10 @@ public class RelationController implements RelationControllerSwagger{
 
     @Override
     @RequestMapping(value = "/sent" ,method = RequestMethod.GET)
-    public ApiEntity<RelationRequestsResponse> requestFindRelationsBySent(
+    public ApiEntity<RelationTargetUsersResponse> requestFindRelationsBySent(
         @RequestParam(value = "page", required = false, defaultValue = "1")   @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
         @RequestParam(value = "pageSize", required = false, defaultValue = "4")   @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize) {
-        return ApiEntity.ok(RelationRequestsResponse.of(relationService.findSentRelationRequests(PageRequest.of(page -1 , pageSize), OmnibusTestUser.USER_ID)));
+        return ApiEntity.ok(RelationTargetUsersResponse.of(relationService.findSentRelationRequests(PageRequest.of(page -1 , pageSize), OmnibusTestUser.USER_ID)));
     }
 
     @Override
@@ -74,9 +76,9 @@ public class RelationController implements RelationControllerSwagger{
      * 사용자 검증 로직 추가 필요 (현재는 테스트 유저로 고정) - 추후 인증/인가 로직이 추가되면 해당 로직과 연동하여 사용자 검증을 수행해야 함
      */
     @Override
-    @RequestMapping(value = "/{id}",method = RequestMethod.PATCH)
-    public ApiEntity<RelationResponse> requestPatchRelation(@ValidUUID @PathVariable(value = "id") final String relationId,@RequestBody @Validated(Patch.class) RelationRequest relationRequest){
-        return ApiEntity.ok(RelationResponse.of(relationService.patchRelation(relationId,relationRequest.toCommand())));
+    @RequestMapping(value = "/{relationId}",method = RequestMethod.PATCH)
+    public ApiEntity<RelationResponse> requestPatchRelation(@ValidUUID @PathVariable(value = "relationId") final String relationId,@RequestBody @Validated(Patch.class) RelationPatchRequest relationPatchRequest){
+        return ApiEntity.ok(RelationResponse.of(relationService.patchRelation( relationId, OmnibusTestUser.USER_ID, relationPatchRequest.toCommand())));
     }
 
 }

@@ -10,7 +10,7 @@ import umonaz.omnibus.relation.domain.model.QRelation;
 import umonaz.omnibus.relation.domain.projection.RequesterResponse;
 
 @Getter
-public final class RelationRequestReponse {
+public final class RelationRequesterReponse {
 
     private final String requestId;
 
@@ -20,13 +20,13 @@ public final class RelationRequestReponse {
     private final String createdAt;
 
     @QueryProjection
-    public RelationRequestReponse(final UUID requestId, final RequesterResponse requesterResponse, final Timestamp createAt){
+    public RelationRequesterReponse(final UUID requestId, final RequesterResponse requesterResponse, final Timestamp createAt){
         this.requestId = requestId.toString();
         this.requesterResponse = requesterResponse;
         this.createdAt = createAt.toString();
     }
 
-    public static ConstructorExpression<RelationRequestReponse> of(final QRelation qRelation){
-         return new QRelationRequestReponse(qRelation.id, RequesterResponse.of(qRelation.user), qRelation.createdAt);
+    public static ConstructorExpression<RelationRequesterReponse> of(final QRelation qRelation){
+         return new QRelationRequesterReponse(qRelation.id, RequesterResponse.of(qRelation.user), qRelation.createdAt);
     }
 }

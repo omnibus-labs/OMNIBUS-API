@@ -1,5 +1,7 @@
 package umonaz.omnibus.api.door.controller;
 
+import java.util.UUID;
+
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,21 +29,21 @@ public class MyDoorController implements MyDoorControllerSwagger {
     @Override
     @RequestMapping(method = RequestMethod.GET)
     public ApiEntity<DoorResponse> requestFindMyDoor(){
-        Door door = doorFacade.findMyDoorOrDefault(OmnibusTestUser.USER_ID);
+        Door door = doorFacade.findMyDoorOrDefault(OmnibusTestUser.USER_ID.toString());
         return ApiEntity.ok(DoorResponse.ofMy(door));
     }
 
     @Override
     @RequestMapping(value = "/change-user",method = RequestMethod.GET)
     public ApiEntity<String> requestChangeUser(@RequestParam(value = "userId") @ValidUUID String userId){
-        OmnibusTestUser.USER_ID = userId.trim();
+        OmnibusTestUser.USER_ID = UUID.fromString(userId);
         return ApiEntity.ok("변경이 완료되었습니다.");
     }
 
     @Override
     @RequestMapping(method = RequestMethod.PATCH)
     public ApiEntity<DoorResponse> requestPatchMyDoor(@Validated(Patch.class) @RequestBody DoorRequest doorRequest){
-        Door door = doorFacade.patchMyDoor(doorRequest.toCommand(), OmnibusTestUser.USER_ID);
+        Door door = doorFacade.patchMyDoor(doorRequest.toCommand(), OmnibusTestUser.USER_ID.toString());
         return ApiEntity.ok(DoorResponse.ofMy(door));
     }
 

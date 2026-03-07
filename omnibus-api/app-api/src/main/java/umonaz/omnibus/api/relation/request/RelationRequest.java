@@ -4,7 +4,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import umonaz.omnibus.relation.domain.command.RelationCommand;
 import umonaz.omnibus.relation.domain.model.constant.RelationName;
-import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.validator.ValidUUID;
 
 import static umonaz.omnibus.common.CrudGroup.*;
@@ -40,7 +39,6 @@ public record RelationRequest(
         return RelationCommand.builder()
                               .relationName(relationName)
                               .targetId(targetId)
-                              .status( Status.PENDING )
                               .build();
     }
     

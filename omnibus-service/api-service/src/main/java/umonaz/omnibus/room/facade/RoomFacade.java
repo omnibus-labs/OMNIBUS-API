@@ -39,9 +39,9 @@ public class RoomFacade {
 
     //유저 정보를 찾아서 개인 방을 조회
     //방이 존재하지 않으면 새로 생성 
-    public Room findMyRoomOrDefault(final String userId){
+    public Room findMyRoomOrDefault(final UUID userId){
         //유저 검증
-        Users user = getUserUseCase.execute(UUID.fromString(userId));
+        Users user = getUserUseCase.execute(userId);
         
         return getOrHandle(user.getRoom(), () -> createRoom(user));
     }
@@ -53,7 +53,7 @@ public class RoomFacade {
     }
 
     @Transactional
-    public Room patchRoom(RoomCommand roomCommand, String userId){
+    public Room patchRoom(RoomCommand roomCommand, UUID userId){
         //유저 정보를 찾아서 개인 방을 조회
         //방이 존재하지 않으면 새로 생성 
         Room room = findMyRoomOrDefault(userId);

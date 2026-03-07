@@ -27,7 +27,7 @@ public record DoorCommand(
     Set<CurrentSignParam> currentSignParam
 ) {
 
-    public static DoorCommand toDefault(String userId){
+    public static DoorCommand toDefault(){
         return DoorCommand.builder()
                           .currentHandleParam(CurrentHandleParam.toDefault())
                           .currentSignParam(Arrays.asList(CurrentSignParam.toDefault()).stream().collect(Collectors.toSet()))
