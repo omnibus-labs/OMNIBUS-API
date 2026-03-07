@@ -25,7 +25,7 @@ public class DoodlesController implements DoodlesControllerSwagger{
     @Override
     @RequestMapping(value = "/{userId}", method=RequestMethod.POST)
     public ApiEntity<DoodlesResponse> requestCreateDoodles(@PathVariable(value = "userId") @ValidUUID String id ,@RequestBody DoodlesRequest doodlesRequest) {
-        return ApiEntity.ok(DoodlesResponse.of(doodleService.createDoodle(OmnibusTestUser.USER_ID, id, doodlesRequest.toCommand())));
+        return ApiEntity.ok(DoodlesResponse.of(doodleService.createDoodle(OmnibusTestUser.USER_ID.toString(), id, doodlesRequest.toCommand())));
     }
     
 }
