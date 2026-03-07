@@ -10,7 +10,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import umonaz.omnibus.relation.domain.command.RelationCommand;
 import umonaz.omnibus.relation.domain.model.constant.RelationName;
-import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.relation.error.exception.LimitExceededRelationException;
 import umonaz.omnibus.relation.port.out.RelationWriterPort;
 import umonaz.omnibus.relation.usecase.RegisterRelationUseCase;
@@ -42,7 +41,6 @@ public class RegisterRelationServiceTest {
         
         final RelationCommand relationCommand = RelationCommand.builder()
                                                                .relationName( RelationName.FRIEND )
-                                                               .status( Status.PENDING )
                                                                .targetId( UUID.randomUUID().toString() )
                                                                .build();
         // when

@@ -43,7 +43,7 @@ public class DoorFacade {
         Users user = userService.findUser(userId);
         
         if(Objects.isNull(user.getDoor())){
-            return createDoor(DoorCommand.toDefault(userId), user);
+            return createDoor(DoorCommand.toDefault(), user);
         }
         else{
             return user.getDoor();

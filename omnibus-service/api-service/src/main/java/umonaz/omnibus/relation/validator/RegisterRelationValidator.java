@@ -25,9 +25,9 @@ public class RegisterRelationValidator {
     // 이미 등록된 유저에 대한 예외처리
     @Transactional(readOnly = true)
     public void validateDuplicate( final UUID ownerId, final UUID authorId ) {
-        relationLoader.loadByUserIdAndRelationUserId(ownerId, authorId).ifPresent( relation -> {
+        if( !relationLoader.loadByUserIdAndRelationUserId(ownerId, authorId).isEmpty() ){
             throw new AlreadyRegisteredRelationException();
-        });
+        }
     }
 
     

@@ -47,7 +47,9 @@ public class DataSourceConfig {
         em.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
 
         em.setJpaPropertyMap(Map.of(
-            "hibernate.hbm2ddl.auto", "update"
+            "hibernate.hbm2ddl.auto", "update",
+            "hibernate.show_sql", "true",
+            "hibernate.format_sql", "true"
         ));
 
         if(log.isInfoEnabled()){
