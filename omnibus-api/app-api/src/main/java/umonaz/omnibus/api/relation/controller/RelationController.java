@@ -30,13 +30,22 @@ public class RelationController implements RelationControllerSwagger{
 
     private final RelationService relationService;
 
+
     @Override
-    @RequestMapping(method = RequestMethod.GET)
-    public ApiEntity<RelationRequestsResponse> requestFindRelations(
-        @RequestParam(value = "page", required = false, defaultValue = "1") @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
-        @RequestParam(value = "pageSize", required = false, defaultValue = "4") @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize
-    ){
-        return ApiEntity.ok(RelationRequestsResponse.of(relationService.findRelations(PageRequest.of(page -1 , pageSize), OmnibusTestUser.USER_ID)));
+    @RequestMapping(value = "/sent" ,method = RequestMethod.GET)
+    public ApiEntity<RelationRequestsResponse> requestFindRelationsBySent(
+        @RequestParam(value = "page", required = false, defaultValue = "1")   @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
+        @RequestParam(value = "pageSize", required = false, defaultValue = "4")   @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize) {
+        return ApiEntity.ok(RelationRequestsResponse.of(relationService.findSentRelationRequests(PageRequest.of(page -1 , pageSize), OmnibusTestUser.USER_ID)));
+    }
+
+    @Override
+    @RequestMapping(value = "/received" ,method = RequestMethod.GET)
+    public ApiEntity<RelationRequestsResponse> requestFindRelationsByReceived(
+        @RequestParam(value = "page", required = false, defaultValue = "1")   @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
+        @RequestParam(value = "pageSize", required = false, defaultValue = "4")   @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize) {
+            
+        return ApiEntity.ok(RelationRequestsResponse.of(relationService.findReceivedRelationRequests(PageRequest.of(page -1 , pageSize), OmnibusTestUser.USER_ID)));
     }
 
     @Override

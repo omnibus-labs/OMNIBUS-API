@@ -48,13 +48,30 @@ public class RelationJpaLoader implements RelationLoader{
     }
 
     @Override
-    public Page<RelationRequestReponse> loadByUserIdAndPedding(Pageable pageable, UUID userId) {
+    public Page<RelationRequestReponse> loadByUserIdAndPeddingWithSent(Pageable pageable, UUID userId) {
+        return new PageImpl<>(
+            jpaQueryFactory.selectFrom(relation)
+                            .leftJoin(relation.user, qRelationUser)
+                           .leftJoin(relation.user, qUser)
+                           .leftJoin(qUser.image, asset)
+                           .where(relation.id.in(getSentRelationIds(pageable, userId)))
+                           .transform(GroupBy.groupBy(relation.id).list(RelationRequestReponse.of(relation))) ,
+            pageable,
+            jpaQueryFactory.select(relation.count())
+                           .from(relation)
+                           .where(relation.relationUser.id.eq(userId).and( relation.status.eq(Status.PENDING)))
+                           .fetchOne()
+        );
+    }
+
+    @Override
+    public Page<RelationRequestReponse> loadByUserIdAndPeddingWithReceived(Pageable pageable, UUID userId) {
         return new PageImpl<>(
             jpaQueryFactory.selectFrom(relation)
                            .leftJoin(relation.relationUser, qRelationUser)
                            .leftJoin(relation.user, qUser)
                            .leftJoin(qUser.image, asset)
-                           .where(relation.id.in(getRelationIds(pageable, userId)))
+                           .where(relation.id.in(getReceivedRelationIds(pageable, userId)))
                            .transform(GroupBy.groupBy(relation.id).list(RelationRequestReponse.of(relation))) ,
             pageable,
             jpaQueryFactory.select(relation.count())
@@ -98,7 +115,16 @@ public class RelationJpaLoader implements RelationLoader{
                               .fetch();
     }
 
-    private List<UUID> getRelationIds(final Pageable pageable,final UUID userId){
+    private List<UUID> getSentRelationIds(final Pageable pageable,final UUID userId){
+        return jpaQueryFactory.select(relation.id)
+                              .from(relation)
+                              .where(relation.user.id.eq(userId).and( relation.status.eq(Status.PENDING)))
+                              .offset(pageable.getOffset())
+                              .limit(pageable.getPageSize())
+                              .fetch();
+    }
+
+    private List<UUID> getReceivedRelationIds(final Pageable pageable,final UUID userId){
         return jpaQueryFactory.select(relation.id)
                               .from(relation)
                               .where(relation.relationUser.id.eq(userId).and( relation.status.eq(Status.PENDING)))

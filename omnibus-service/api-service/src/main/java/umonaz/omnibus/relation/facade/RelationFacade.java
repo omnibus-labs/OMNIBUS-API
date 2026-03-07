@@ -35,8 +35,13 @@ public class RelationFacade implements RelationService {
     }
 
     @Override
-    public Page<RelationRequestReponse> findRelations(Pageable pageable, String userId) {
-        return getRelationService.execute(pageable, UUID.fromString(userId));
+    public Page<RelationRequestReponse> findSentRelationRequests(Pageable pageable, String userId) {
+       return getRelationService.executeBySent(pageable, UUID.fromString(userId));
+    }
+
+    @Override
+    public Page<RelationRequestReponse> findReceivedRelationRequests(Pageable pageable, String userId) {
+        return getRelationService.executeByReceived(pageable, UUID.fromString(userId));
     }
 
     @Override
@@ -48,4 +53,5 @@ public class RelationFacade implements RelationService {
     public Relation patchRelation(String relationId, RelationCommand relationCommand) {
         return editRelationService.patch( UUID.fromString(relationId), relationCommand );
     }
+
 }
