@@ -50,8 +50,8 @@ jobs:
       env:
         APPLICATION_YML_FILE: ${{ secrets.APPLICATION_YML }}
       run: |
-          mkdir -p omnibus-bootstrap/api-launcher/src/main/resources
-          echo "$APPLICATION_YML_FILE" | base64 --decode > omnibus-bootstrap/api-launcher/src/main/resources/application.yml
+          mkdir -p omnibus-bootstrap/monolith-launcher/src/main/resources
+          echo "$APPLICATION_YML_FILE" | base64 --decode > omnibus-bootstrap/monolith-launcher/src/main/resources/application.yml
 
     # application.yml 복사(Seed Launcher)
     - name: Copy Seed Launcher application.yml
@@ -71,7 +71,7 @@ jobs:
 
     # build(API Launcher)
     - name: Build API Launcher
-      run: ./gradlew --no-daemon :omnibus-bootstrap:api-launcher:clean :omnibus-bootstrap:api-launcher:bootJar
+      run: ./gradlew --no-daemon :omnibus-bootstrap:monolith-launcher:clean :omnibus-bootstrap:monolith-launcher:bootJar
    
     # build(Seed Launcher)
     - name: Build Seed Launcher
