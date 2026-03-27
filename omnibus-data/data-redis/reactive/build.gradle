@@ -1,0 +1,15 @@
+jar {
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+    //spring data redis
+    implementation "org.springframework.boot:spring-boot-starter-data-redis-reactive"
+
+    implementation project(":omnibus-domain:account-domain:account-domain-core")
+    implementation project(":omnibus-data:common-data")
+}
