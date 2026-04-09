@@ -1,0 +1,13 @@
+jar {
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+    implementation project(":omnibus-domain:account-domain:account-domain-core")
+    implementation project(":omnibus-api-client:nice-client")
+}
+

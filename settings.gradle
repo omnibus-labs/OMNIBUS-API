@@ -4,7 +4,9 @@ include (
     "omnibus-domain","omnibus-data","omnibus-core",
     "omnibus-service", "omnibus-api","omnibus-api-client",
     "omnibus-event","omnibus-bootstrap","omnibus-worker",
-    "omnibus-test-support"
+    "omnibus-test-support",
+
+    "omnibus-security"
 )
 
 //domain modules
@@ -20,6 +22,18 @@ include "omnibus-domain:auth-domain"
 
 findProject(':omnibus-domain:auth-domain')?.name = 'auth-domain'
 
+include "omnibus-domain:account-domain:core"
+
+findProject(':omnibus-domain:account-domain:core')?.name = 'account-domain-core'
+
+include "omnibus-domain:account-domain:blocking"
+
+findProject(':omnibus-domain:account-domain:blocking')?.name = 'account-domain-blocking'
+
+include "omnibus-domain:account-domain:reactive"
+
+findProject(':omnibus-domain:account-domain:reactive')?.name = 'account-domain-reactive'
+
 //data modules
 
 include "omnibus-data:data-jpa"
@@ -29,6 +43,14 @@ findProject(':omnibus-data:data-jpa')?.name = 'data-jpa'
 include "omnibus-data:data-redis"
 
 findProject(':omnibus-data:data-redis')?.name = 'data-redis'
+
+include "omnibus-data:data-redis:reactive"
+
+findProject(':omnibus-data:data-redis:reactive')?.name = 'data-redis-reactive'
+
+include "omnibus-data:data-redis:blocking"
+
+findProject(':omnibus-data:data-redis:blocking')?.name = 'data-redis-blocking'
 
 include "omnibus-data:common-data"
 
@@ -47,6 +69,14 @@ include "omnibus-service:account-service"
 
 findProject(':omnibus-service:account-service')?.name = 'account-service'
 
+include "omnibus-service:account-service:blocking"
+
+findProject(':omnibus-service:account-service:blocking')?.name = 'account-service-blocking'
+
+include "omnibus-service:account-service:reactive"
+
+findProject(':omnibus-service:account-service:reactive')?.name = 'account-service-reactive'
+
 include "omnibus-service:common-service"
 
 findProject(':omnibus-service:common-service')?.name = 'common-service'
@@ -64,10 +94,18 @@ include "omnibus-api:account-api"
 
 findProject(':omnibus-api:account-api')?.name = 'account-api'
 
-//bootstrap modules
-include "omnibus-bootstrap:api-launcher"
+include "omnibus-api:account-api:blocking"
 
-findProject(':omnibus-bootstrap:api-launcher')?.name = 'api-launcher'
+findProject(':omnibus-api:account-api:blocking')?.name = 'account-api-blocking'
+
+include "omnibus-api:account-api:reactive"
+
+findProject(':omnibus-api:account-api:reactive')?.name = 'account-api-reactive'
+
+//bootstrap modules
+include "omnibus-bootstrap:monolith-launcher"
+
+findProject(':omnibus-bootstrap:monolith-launcher')?.name = 'monolith-launcher'
 
 include "omnibus-bootstrap:seed-launcher"
 
@@ -120,6 +158,11 @@ findProject(':omnibus-worker:asset-worker')?.name = 'asset-worker'
 include "omnibus-worker:common-worker"
 
 findProject(':omnibus-worker:common-worker')?.name = 'common-worker'
+
+//security modules
+include "omnibus-security:monolith-security"
+
+findProject(':omnibus-security:monolith-security')?.name = 'monolith-security'
 
 buildCache {
     local {

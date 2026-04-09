@@ -1,0 +1,14 @@
+jar {
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+    // Project Reactor 핵심 라이브러리
+    implementation 'io.projectreactor:reactor-core'
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation project(":omnibus-api-client:nice-client")
+}
