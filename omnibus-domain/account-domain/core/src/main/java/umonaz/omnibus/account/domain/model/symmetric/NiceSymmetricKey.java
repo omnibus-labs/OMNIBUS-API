@@ -6,11 +6,14 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.redis.core.RedisHash;
 import umonaz.omnibus.account.domain.credential.NiceCredentialMaterial;
 import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
 import umonaz.omnibus.client.properties.NiceProperties;
 import umonaz.omnibus.client.response.NiceAuthResponseBody;
 
+@RedisHash(value = "nice:symmetrickey", timeToLive = 600L)
 @Builder
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -21,6 +24,7 @@ public class NiceSymmetricKey{
 
     private final static String redisHashKey = "nice:symmetrickey:";
 
+    @Id
     private String tokenVersionId;
 
     private NiceSymmetricContext niceSymmetricContext;

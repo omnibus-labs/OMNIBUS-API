@@ -5,3 +5,14 @@ jar {
 bootJar {
     enabled = false 
 }
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+
+    implementation project(":omnibus-service:account-service:account-service-blocking")
+    implementation project(":omnibus-domain:account-domain:account-domain-blocking")
+    implementation project(":omnibus-domain:account-domain:account-domain-core")
+    implementation project(":omnibus-api-client:nice-client")
+    implementation project(":omnibus-api-client:http-client")
+}
