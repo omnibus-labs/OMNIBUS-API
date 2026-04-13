@@ -8,7 +8,7 @@ bootJar {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
-
+    implementation project(":omnibus-domain:account-domain:account-domain-blocking")
     implementation project(":omnibus-domain:account-domain:account-domain-core")
     implementation project(":omnibus-data:common-data")
 }
