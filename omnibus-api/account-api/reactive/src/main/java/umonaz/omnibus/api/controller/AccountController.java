@@ -10,8 +10,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
 import umonaz.omnibus.account.domain.model.command.NiceCallbackCommand;
-import umonaz.omnibus.service.NiceAccountService;
-import umonaz.omnibus.service.NiceCredentialIssuer;
+import umonaz.omnibus.account.domain.service.NiceAccountService;
+import umonaz.omnibus.account.domain.service.NiceCredentialIssuer;
 
 @Controller
 @RequiredArgsConstructor

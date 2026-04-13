@@ -15,13 +15,13 @@ import umonaz.omnibus.account.domain.credential.NiceKeyMaterial;
 import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
 import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricKey;
 import umonaz.omnibus.account.domain.port.in.HasingService;
-import umonaz.omnibus.account.domain.port.in.reactive.ReativeNiceSymmetricKeyService;
+import umonaz.omnibus.account.domain.port.in.key.NiceSymmetricKeyService;
+import umonaz.omnibus.account.domain.service.NiceCredentialIssuer;
 import umonaz.omnibus.client.error.APIM;
 import umonaz.omnibus.client.properties.NiceProperties;
 import umonaz.omnibus.client.request.NiceAuthRequest;
 import umonaz.omnibus.client.response.NiceAuthResponseBody;
 import umonaz.omnibus.client.response.NiceAuthResponsePayload;
-import umonaz.omnibus.service.NiceCredentialIssuer;
 import umonaz.omnibus.service.crypto.NiceAesCbcCryptoService;
 import umonaz.omnibus.service.crypto.NiceHmacIntegrityService;
 
@@ -31,7 +31,7 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
     //service
     private final NiceAesCbcCryptoService niceAesCbcCryptoService;
     private final NiceHmacIntegrityService niceHmacIntegrityService;
-    private final ReativeNiceSymmetricKeyService reativeNiceSymmetricKeyService;
+    private final NiceSymmetricKeyService reativeNiceSymmetricKeyService;
 
     @Qualifier("nice")
     private final HasingService hasingService;
@@ -45,7 +45,7 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
     public NiceHttpCredentialFacade( 
         WebClient webClient, NiceProperties niceProperties, NiceAesCbcCryptoService niceAesCbcCryptoService,
         NiceHmacIntegrityService niceHmacIntegrityService, @Qualifier("nice") HasingService hasingService,
-        ReativeNiceSymmetricKeyService reativeNiceSymmetricKeyService) {
+        NiceSymmetricKeyService reativeNiceSymmetricKeyService) {
         
         this.webClient = webClient;
         this.niceProperties = niceProperties;
