@@ -52,7 +52,7 @@ public final class ActivePostitResponse {
                                    .senderUserName(postit.getAuthorUser().getName().toString())
                                    .senderUserProfileImageUrl(Objects.isNull(postit.getOwnerDoor().getUser().getImage())? null : postit.getOwnerDoor().getUser().getImage().getFullURI())
                                    .content(postit.getMessage())
-                                   .color(postit.getColor())
+                                   .color(postit.getColor().getValue())
                                    .positionResponse(PositionResponse.of(postit.getPosition()))
                                    .hiddenRanges( postit.getHiddenRanges()
                                                             .stream()
