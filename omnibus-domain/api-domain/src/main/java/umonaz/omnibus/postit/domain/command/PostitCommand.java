@@ -3,6 +3,7 @@ package umonaz.omnibus.postit.domain.command;
 import lombok.Builder;
 import umonaz.omnibus.postit.domain.command.param.HiddenRangeParam;
 import umonaz.omnibus.postit.domain.command.param.PositionParam;
+import umonaz.omnibus.postit.domain.model.constant.Color;
 import umonaz.omnibus.postit.domain.model.entity.Postit;
 
 import java.util.Collections;
@@ -14,7 +15,7 @@ public record PostitCommand(
 
     String message,
 
-    String color,
+    Color color,
 
     PositionParam positionParam,
 

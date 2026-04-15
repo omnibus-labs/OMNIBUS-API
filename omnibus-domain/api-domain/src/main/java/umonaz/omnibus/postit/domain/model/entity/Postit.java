@@ -3,23 +3,15 @@ package umonaz.omnibus.postit.domain.model.entity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+
+import jakarta.persistence.*;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.postit.domain.converter.ColorConverter;
+import umonaz.omnibus.postit.domain.model.constant.Color;
 import umonaz.omnibus.postit.domain.model.vo.HiddenRange;
 import umonaz.omnibus.postit.domain.model.vo.Position;
 import umonaz.omnibus.users.domain.model.entity.Users;
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.Column;
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Embedded;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -60,7 +52,9 @@ public class Postit extends BasicTime{
      * 포스트잇 색상 이름 
      */
     @Setter
-    private String color;
+    @Enumerated( EnumType.STRING )
+    @Convert( converter = ColorConverter.class )
+    private Color color;
 
     /**
      * 상대 좌표

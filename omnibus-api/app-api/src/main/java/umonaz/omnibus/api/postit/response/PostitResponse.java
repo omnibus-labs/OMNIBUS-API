@@ -38,7 +38,7 @@ public final class PostitResponse {
                              .senderUserName(postits.getAuthorUser().getName().toString())
                              .senderUserProfileImageUrl(Objects.isNull(postits.getOwnerDoor().getUser().getImage())? null : postits.getOwnerDoor().getUser().getImage().getFullURI())
                              .content(postits.getMessage())
-                             .color(postits.getColor())
+                             .color(postits.getColor().getValue())
                              .build();
     }
 }
