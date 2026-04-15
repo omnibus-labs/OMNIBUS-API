@@ -20,7 +20,7 @@ import umonaz.omnibus.secrets.facade.SecretsFacade;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(value = "/secrets")
+@RequestMapping(value = "/api/secrets")
 public class SecretsController implements SecretsControllerSwagger{
     
     private final SecretsFacade SecretFacade;

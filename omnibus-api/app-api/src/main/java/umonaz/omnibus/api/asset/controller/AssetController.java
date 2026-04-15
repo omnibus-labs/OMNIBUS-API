@@ -21,7 +21,7 @@ import umonaz.omnibus.asset.service.AssetService;
 import umonaz.omnibus.file.MultipartImageFile;
 
 @RestController
-@RequestMapping(value = "/asset")
+@RequestMapping(value = "/api/asset")
 public class AssetController implements AssetControllerSwagger{
 
     private final AssetService assetService;

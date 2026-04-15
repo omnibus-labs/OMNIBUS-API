@@ -27,7 +27,7 @@ import umonaz.omnibus.validator.ValidUUID;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(value = "/relations")
+@RequestMapping(value = "/api/relations")
 public class RelationController implements RelationControllerSwagger{
 
     private final RelationService relationService;

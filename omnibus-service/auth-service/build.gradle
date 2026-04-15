@@ -7,13 +7,19 @@ bootJar {
 }
 
 dependencies {
-    // Spring boot data jpa
+    implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
-    implementation project(":omnibus-core:common-core")
+    // JWT 생성 및 검증을 위한 라이브러리
+    implementation 'io.jsonwebtoken:jjwt-api:0.12.6' // 핵심 JWT 인터페이스 & 빌더 API
+    implementation 'io.jsonwebtoken:jjwt-impl:0.12.6' // 실제 JWT 구현체
+    implementation 'io.jsonwebtoken:jjwt-jackson:0.12.6' // JWT를 JSON으로 직렬화/역직렬화 하는데 사용
+
+    implementation project(":omnibus-data:data-jpa")
+    implementation project(":omnibus-data:data-redis:data-redis-blocking")
     implementation project(":omnibus-domain:api-domain")
     implementation project(":omnibus-domain:auth-domain")
-    implementation project(":omnibus-data:data-jpa")
     implementation project(":omnibus-api-client:nice-client")
-    
+    implementation project(":omnibus-core:auth-core")
+    implementation project(":omnibus-core:common-core")
 }

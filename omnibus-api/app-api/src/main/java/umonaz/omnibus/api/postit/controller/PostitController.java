@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/postit")
+@RequestMapping("/api/postit")
 public class PostitController implements PostitControllerSwagger{
 
     private final PostitService postitService;

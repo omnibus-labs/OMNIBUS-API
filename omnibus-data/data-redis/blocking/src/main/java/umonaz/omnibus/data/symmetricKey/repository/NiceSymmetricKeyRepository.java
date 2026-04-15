@@ -1,4 +1,4 @@
-package umonaz.omnibus.data.symmetricKey.reactive.repository;
+package umonaz.omnibus.data.symmetricKey.repository;
 
 import org.springframework.data.repository.CrudRepository;
 

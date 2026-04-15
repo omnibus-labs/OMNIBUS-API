@@ -40,6 +40,7 @@ public enum AssetType {
         return Stream.of( values() )
                      .filter( assetType -> requiredBucketName.equals( assetType.getRequiredBucketName() ))
                      .findAny()
+
                      .orElseThrow(() -> new AssetTypeConverterException( AssetErrorCode.ASSET_CONVERT_ERROR , "이미지 저장 중에 오류가 발생했습니다.") );
     }
     

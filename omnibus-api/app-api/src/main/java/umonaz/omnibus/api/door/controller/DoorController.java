@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(value = "/doors")
+@RequestMapping(value = "/api/doors")
 public class DoorController implements DoorControllerSwagger{
 
     private final DoorFacade doorFacade;

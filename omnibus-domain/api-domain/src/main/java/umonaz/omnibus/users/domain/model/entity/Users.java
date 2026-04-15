@@ -1,5 +1,6 @@
 package umonaz.omnibus.users.domain.model.entity;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -61,7 +62,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @BatchSize(size = 10)
 @Builder(toBuilder = true)
-public class Users extends BasicTime {
+public class Users extends BasicTime implements Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

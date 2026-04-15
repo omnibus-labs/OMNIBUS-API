@@ -18,7 +18,7 @@ import umonaz.omnibus.client.response.NiceAuthResponseBody;
 @ConfigurationProperties(prefix = "omnibus.nice")
 public record NiceProperties(
     String clientId,
-    String permanetToken,
+    String permanentToken,
     String requestUrl,
     String productId,
     String redirectUrl,
@@ -40,8 +40,8 @@ public record NiceProperties(
     public NiceAuthRequest generateNiceAuthRequest(){
         Date now = Date.from( Instant.now() );
 
-        Long currentMillisecond = now.getTime() / 1000;
-        final String message = permanetToken.concat(":").concat(currentMillisecond.toString()).concat(":").concat(clientId);
+        long currentMillisecond = now.getTime() / 1000;
+        final String message = permanentToken.concat(":").concat(Long.toString(currentMillisecond)).concat(":").concat(clientId);
         final String token = Base64.getEncoder().encodeToString(message.getBytes(StandardCharsets.UTF_8));
 
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");

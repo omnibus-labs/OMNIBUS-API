@@ -124,6 +124,10 @@ include "omnibus-core:api-core"
 
 findProject(':omnibus-core:api-core')?.name = 'api-core'
 
+include "omnibus-core:auth-core"
+
+findProject(':omnibus-core:auth-core')?.name = 'auth-core'
+
 include "omnibus-core:common-core"
 
 findProject(':omnibus-core:common-core')?.name = 'common-core'

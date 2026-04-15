@@ -16,7 +16,7 @@ import umonaz.omnibus.validator.ValidUUID;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 @RestController
-@RequestMapping(value = "/doodles")
+@RequestMapping(value = "/api/doodles")
 @RequiredArgsConstructor
 public class DoodlesController implements DoodlesControllerSwagger{
 

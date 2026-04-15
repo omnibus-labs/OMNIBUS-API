@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
  */
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/doors/decoration")
+@RequestMapping("/api/doors/decoration")
 public class DoorDecorationController implements DoorDecorationControllerSwagger{
 
     private final DoorDecorationService decorationService;

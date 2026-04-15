@@ -2,10 +2,7 @@ package umonaz.omnibus.service.nice;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -22,6 +19,7 @@ import umonaz.omnibus.account.domain.service.NiceCredentialIssuer;
 import umonaz.omnibus.client.error.APIM;
 import umonaz.omnibus.client.properties.NiceProperties;
 import umonaz.omnibus.client.request.NiceAuthRequest;
+import umonaz.omnibus.client.request.payload.NiceAuthRequestPayload;
 import umonaz.omnibus.client.response.NiceAuthResponseBody;
 import umonaz.omnibus.client.response.NiceAuthResponsePayload;
 import umonaz.omnibus.service.crypto.NiceAesCbcCryptoService;
@@ -43,18 +41,18 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
     private final NiceProperties niceProperties;
 
     private final ObjectMapper objectMapper;
-    
-    public NiceHttpCredentialFacade( 
+
+    public NiceHttpCredentialFacade(
         RestTemplate restTemplate, NiceProperties niceProperties, NiceAesCbcCryptoService niceAesCbcCryptoService,
         NiceHmacIntegrityService niceHmacIntegrityService, @Qualifier("nice") HasingService hasingService,
-        NiceSymmetricKeyService reativeNiceSymmetricKeyService) {
+        NiceSymmetricKeyService niceSymmetricKeyService) {
         
         this.restTemplate = restTemplate;
         this.niceProperties = niceProperties;
         this.niceAesCbcCryptoService = niceAesCbcCryptoService;
         this.niceHmacIntegrityService = niceHmacIntegrityService;
         this.hasingService = hasingService;
-        this.niceSymmetricKeyService = reativeNiceSymmetricKeyService;
+        this.niceSymmetricKeyService = niceSymmetricKeyService;
         this.objectMapper = new ObjectMapper();
     }
 
@@ -62,12 +60,13 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
     public NiceCredential issue() {
         
         NiceAuthRequest niceAuthRequest = niceProperties.generateNiceAuthRequest();
-        
+
         HttpHeaders headers = new HttpHeaders();
         headers.setAll( niceAuthRequest.header() );
-            
-        HttpEntity<Void> requestEntity = new HttpEntity<>(headers);
-        
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<NiceAuthRequestPayload> requestEntity = new HttpEntity<>( niceAuthRequest.body(), headers );
+
         ResponseEntity<String> responseEntity = restTemplate.exchange( niceProperties.requestUrl(),
                                                                        HttpMethod.POST,
                                                                        requestEntity, 
@@ -81,7 +80,7 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
 
         //해당 요청이 유효한지 검증
         if( !validateIssueRequest(response) ){
-            throw new IllegalArgumentException("우효성 검증 오류");    
+            throw new IllegalArgumentException("유효성 검증 오류");
         }
         
         //요청 결과를 받아서 payload(NiceAuthResponsePayload)로 변환

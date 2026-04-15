@@ -8,7 +8,6 @@ bootJar {
 }
 
 dependencies {
-
     // actuator
     implementation 'org.springframework.boot:spring-boot-starter-actuator'
 
@@ -18,8 +17,8 @@ dependencies {
     //etc
 	//실시간 핫 리로딩
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
-
-    //implementation project(":omnibus-security:monolith-security")
+    implementation project(":omnibus-security:monolith-security")
     implementation project(":omnibus-api:app-api")
+    implementation project(":omnibus-api:account-api:account-api-blocking")
     implementation project(":omnibus-api:auth-api")
 }
