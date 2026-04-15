@@ -21,7 +21,7 @@ import umonaz.omnibus.validator.ValidUUID;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(value = "/mydoor")
+@RequestMapping(value = "/api/mydoor")
 public class MyDoorController implements MyDoorControllerSwagger {
 
     private final DoorFacade doorFacade;

@@ -9,6 +9,6 @@ public class SeedApplication {
 
     public static void main(String[] args){
         new SpringApplicationBuilder(SeedApplication.class).web(WebApplicationType.NONE)
-                                                                      .run(args);
+                                                           .run(args);
     }
 }

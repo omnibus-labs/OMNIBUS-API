@@ -6,4 +6,4 @@ import umonaz.omnibus.data.properties.RedisProperties;
 
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(RedisProperties.class)
-public record RedisPropertiesConfig() {} 
+public class RedisPropertiesConfig {}

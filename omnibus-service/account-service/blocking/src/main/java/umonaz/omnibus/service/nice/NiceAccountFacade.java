@@ -9,7 +9,7 @@ import lombok.extern.slf4j.Slf4j;
 import umonaz.omnibus.account.domain.model.command.NiceCallbackCommand;
 import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricContext;
 import umonaz.omnibus.account.domain.port.in.nice.GetNiceSymmetricContextService;
-import umonaz.omnibus.account.domain.port.in.nice.NiceVertificationService;
+import umonaz.omnibus.account.domain.port.in.nice.NiceVerificationService;
 import umonaz.omnibus.account.domain.service.NiceAccountService;
 import umonaz.omnibus.auth.domain.NiceVerifiedUser;
 import umonaz.omnibus.client.properties.NicePepperProperties;
@@ -22,15 +22,13 @@ import org.springframework.web.client.RestTemplate;
 public class NiceAccountFacade implements NiceAccountService{
 
     private final GetNiceSymmetricContextService getNiceSymmetricContextService;
-    private final NiceVertificationService niceVertificationService;
+    private final NiceVerificationService niceVertificationService;
     private final NiceAesCbcCryptoService niceAesCbcCryptoService;
     private final ObjectMapper objectMapper;
 
-    private final RestTemplate restTemplate;
-    private final NicePepperProperties nicePepperProperties;
 
     @Override
-    public void authenticate(NiceCallbackCommand niceCallbackCommand) {
+    public NiceVerifiedUser authenticate(NiceCallbackCommand niceCallbackCommand) {
         NiceSymmetricContext niceSymmetricContext = getNiceSymmetricContextService.execute(  niceCallbackCommand.tokenVersionId() );
        
         niceVertificationService.verify(niceSymmetricContext, niceCallbackCommand);
@@ -43,15 +41,10 @@ public class NiceAccountFacade implements NiceAccountService{
           //세션 검증
           niceVertificationService.verify(niceSymmetricContext, createNiceVerifiedUser.requestno() );
 
-          processEnrollUser( createNiceVerifiedUser );
+          return createNiceVerifiedUser;
         } catch (JsonProcessingException e) {
           throw new RuntimeException(e);
         }
     }
 
-    //추후 리팩토링
-    private void processEnrollUser( final NiceVerifiedUser niceVerifiedUser ){
-
-      restTemplate.postForObject( nicePepperProperties.requestUrl(), niceVerifiedUser, Void.class );
-    }
 }

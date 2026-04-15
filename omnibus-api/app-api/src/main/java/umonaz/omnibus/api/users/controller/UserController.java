@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(value = "/users")
+@RequestMapping(value = "/api/users")
 public class UserController implements UserControllerSwagger{
 
     private final UserFacade userService; 

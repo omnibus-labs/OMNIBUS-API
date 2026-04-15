@@ -1,27 +1,33 @@
 package umonaz.omnibus.api;
 
-import org.springframework.web.bind.annotation.RequestBody;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.auth.domain.NiceVerifiedUser;
-import umonaz.omnibus.auth.service.AuthService.NiceAuthService;
 import umonaz.omnibus.response.ApiEntity;
-import umonaz.omnibus.users.domain.model.entity.Users;
-
+import umonaz.omnibus.response.TokenResponse;
+import umonaz.omnibus.service.UserCredentialService;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping( value = "/auth" )
+@RequestMapping( value = "/api/auth" )
 public class AuthController {
 
-    private final NiceAuthService<Users> niceAuthService;
+    private final UserCredentialService userCredentialService;
 
-    @RequestMapping( value = "/register/nice", method = RequestMethod.POST )
-    public ApiEntity<Users> handleNiceSignUpCallback(
-        @RequestBody NiceVerifiedUser niceVerifiedUser
-    ){  
-        return ApiEntity.ok( niceAuthService.enroll(niceVerifiedUser) );
+    @RequestMapping( value = "/token", method = RequestMethod.GET )
+    public ApiEntity<TokenResponse> token(final Authentication authentication , final HttpServletRequest request, final HttpServletResponse response ) {
+        return ApiEntity.ok(TokenResponse.of(userCredentialService.issueToken( (String) authentication.getPrincipal(), (String) authentication.getDetails() ,request, response)));
+    }
+
+    @RequestMapping( value = "/reissue/token", method = RequestMethod.GET )
+    public ApiEntity<TokenResponse> reissueToken( @RequestParam(value = "refreshToken") final String refreshToken , final HttpServletRequest request, final HttpServletResponse response ) {
+        return ApiEntity.ok(
+          TokenResponse.of( userCredentialService.reissueToken(refreshToken,request,response) )
+        );
     }
 }

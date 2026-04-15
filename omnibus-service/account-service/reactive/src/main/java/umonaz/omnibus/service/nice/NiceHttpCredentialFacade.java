@@ -45,14 +45,14 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
     public NiceHttpCredentialFacade( 
         WebClient webClient, NiceProperties niceProperties, NiceAesCbcCryptoService niceAesCbcCryptoService,
         NiceHmacIntegrityService niceHmacIntegrityService, @Qualifier("nice") HasingService hasingService,
-        NiceSymmetricKeyService reativeNiceSymmetricKeyService) {
+        NiceSymmetricKeyService niceSymmetricKeyService) {
         
         this.webClient = webClient;
         this.niceProperties = niceProperties;
         this.niceAesCbcCryptoService = niceAesCbcCryptoService;
         this.niceHmacIntegrityService = niceHmacIntegrityService;
         this.hasingService = hasingService;
-        this.reativeNiceSymmetricKeyService = reativeNiceSymmetricKeyService;
+        this.reativeNiceSymmetricKeyService = niceSymmetricKeyService;
         this.objectMapper = new ObjectMapper();
     }
 

@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/interior")
+@RequestMapping("/api/interior")
 public class InteriorController implements InteriorControllerSwagger {
 
     private final InteriorFacade interiorFacade;

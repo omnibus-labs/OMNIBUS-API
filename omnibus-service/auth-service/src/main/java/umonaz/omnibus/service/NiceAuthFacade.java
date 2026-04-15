@@ -24,33 +24,19 @@ public class NiceAuthFacade implements NiceAuthService<Users>{
     private final UserMapper userMapper;
 
     @Override
+    @Transactional
     public Users enroll(NiceVerifiedUser command) {
         Optional<Users> registeredUser = isRegistered( command );
 
-        if( registeredUser.isPresent() ){
-            return registeredUser.get();
-        }
-
-        return register( command );
+        return registeredUser.orElseGet(() -> register(command));
     }
 
     @Override
-    @Transactional( readOnly = true )
     public Optional<Users> isRegistered(NiceVerifiedUser command) {
-        
-        PepperCommand pepperCommand = createPepperCommand( command );
-        
-        Optional<Users> findUser = userRepository.findByCiHash( pepperCommand.ciHash() );
-
-        if( findUser.isPresent() ){
-            return findUser;
-        }
-
-        return Optional.empty();
+        return userRepository.findByCiHash( createPepperCommand( command ).ciHash() );
     }
 
     @Override
-    @Transactional
     public Users register(NiceVerifiedUser command) {
         Users user = userMapper.niceMap(command, createPepperCommand(command));
 
@@ -63,8 +49,8 @@ public class NiceAuthFacade implements NiceAuthService<Users>{
                             .diHash( Sha256Generator.execute( command.di().concat(nicePepperProperties.diPepper())) )
                             .build();
     }
-    
 
-    
+
+
 
 }

@@ -23,7 +23,7 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(value = "/timeline")
+@RequestMapping(value = "/api/timeline")
 public class TimeLineController implements TimeLineControllerSwagger{
 
     private final TimeLineFacade timeLineFacade;

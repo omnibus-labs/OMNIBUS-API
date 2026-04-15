@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(value = "/myRoom")
+@RequestMapping(value = "/api/myRoom")
 public class MyRoomController implements MyRoomControllerSwagger {
 
     private final RoomFacade roomFacade;

@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 import umonaz.omnibus.account.domain.model.command.NiceCallbackCommand;
 import umonaz.omnibus.account.domain.port.in.nice.GetNiceSymmetricContextService;
-import umonaz.omnibus.account.domain.port.in.nice.NiceVertificationService;
+import umonaz.omnibus.account.domain.port.in.nice.NiceVerificationService;
 import umonaz.omnibus.account.domain.service.NiceAccountService;
 import umonaz.omnibus.auth.domain.NiceVerifiedUser;
 import umonaz.omnibus.client.properties.NicePepperProperties;
@@ -20,7 +20,7 @@ import umonaz.omnibus.service.crypto.NiceAesCbcCryptoService;
 public class NiceAccountFacade implements NiceAccountService{
 
     private final GetNiceSymmetricContextService getNiceSymmetricContextService;
-    private final NiceVertificationService niceVertificationService;
+    private final NiceVerificationService niceVertificationService;
     private final NiceAesCbcCryptoService niceAesCbcCryptoService;
     private final ObjectMapper objectMapper;
 
