@@ -36,7 +36,7 @@ public enum WallTemplate implements ResourceTemplate{
                                             .dx(0.0)
                                             .dy(1.0)
                                             .build())
-                                    .stops(List.of(0.0, 1.0))
+                                    .stops(List.of("0.0", "1.0"))
                                     .colors(List.of("#XXXXXX", "#XXXXXX"))
                                     .build()
                     )
