@@ -40,6 +40,9 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
     )
     Optional<Users> findById(UUID id);
 
+    @EntityGraph( attributePaths = {"door","image"})
+    Optional<Users> findByUserCode( final String userCode );
+
     @Query(
         value = 
             """
