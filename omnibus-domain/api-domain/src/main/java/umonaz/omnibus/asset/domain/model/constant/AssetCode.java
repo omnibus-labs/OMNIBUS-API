@@ -7,7 +7,7 @@ import umonaz.omnibus.asset.exception.AssetErrorCode;
 
 public enum AssetCode {
 
-    STATIC_PAINT, STATIC_HANDLE , STATIC_SIGN, STATIC_ROOM_BACKGROUND, STATIC_ROOM_ITEMS , SERVICE;
+    STATIC_PAINT, STATIC_HANDLE , STATIC_SIGN, STATIC_WALL, STATIC_FLOOR, STATIC_ROOM_BACKGROUND, STATIC_ROOM_ITEMS , SERVICE;
 
     public static AssetCode of( String code ){
 

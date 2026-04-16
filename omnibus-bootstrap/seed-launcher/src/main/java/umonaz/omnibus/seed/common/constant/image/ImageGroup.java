@@ -6,6 +6,8 @@ public enum ImageGroup {
     HANDLE_VARIANT,
     SIGN, 
     ROOM_BACKGROUND,
+    WALL,
+    FLOOR,
     PROP,
     PROP_VARIANT;
 }
