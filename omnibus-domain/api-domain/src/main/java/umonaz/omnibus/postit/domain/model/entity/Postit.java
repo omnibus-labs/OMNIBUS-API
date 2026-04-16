@@ -3,12 +3,14 @@ package umonaz.omnibus.postit.domain.model.entity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-
 import jakarta.persistence.*;
+import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.postit.domain.converter.ColorConverter;
+import umonaz.omnibus.postit.domain.converter.StatusConverter;
 import umonaz.omnibus.postit.domain.model.constant.Color;
+import umonaz.omnibus.postit.domain.model.constant.Status;
 import umonaz.omnibus.postit.domain.model.vo.HiddenRange;
 import umonaz.omnibus.postit.domain.model.vo.Position;
 import umonaz.omnibus.users.domain.model.entity.Users;
@@ -23,6 +25,7 @@ import lombok.Setter;
 @Table(name = "postit", schema = "omnibus")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
+@BatchSize( size = 20 )
 @Builder
 @Getter
 public class Postit extends BasicTime{
@@ -57,6 +60,15 @@ public class Postit extends BasicTime{
     private Color color;
 
     /**
+     * 포스트잇 활성화 상태
+     */
+    @Enumerated( EnumType.STRING )
+    @Convert( converter = StatusConverter.class )
+    @Column( name = "status", nullable = false, columnDefinition = "VARCHAR(255) DEFAULT 'ACTIVE'")
+    @Builder.Default
+    private Status status = Status.ACTIVE;
+
+    /**
      * 상대 좌표
      */
     @Embedded
@@ -75,6 +87,11 @@ public class Postit extends BasicTime{
     )
     private List<HiddenRange> hiddenRanges = new ArrayList<>();
 
+    public Postit archive(){
+        this.status = Status.ARCHIVED;
+        return this;
+    }
+
     public Postit assignHiddenRanges(final List<HiddenRange> hiddenRanges){
         this.hiddenRanges = hiddenRanges;
         return this;
@@ -85,7 +102,7 @@ public class Postit extends BasicTime{
         return this;
     }
 
-    public Postit assignOwnerDoor(final Users ownerUser){
+    public Postit assignOwnerUser(final Users ownerUser){
         ownerUser.getDoor().setRelationShip(this);
         return this;
     }

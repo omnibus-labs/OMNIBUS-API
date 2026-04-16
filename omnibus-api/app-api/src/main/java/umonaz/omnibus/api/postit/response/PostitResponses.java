@@ -14,16 +14,30 @@ import umonaz.omnibus.postit.domain.model.entity.Postit;
 public final class PostitResponses {
 
     @JsonProperty( value = "active" )
-    @Builder.Default
-    private final List<ActivePostitResponse> activePostits = new ArrayList<ActivePostitResponse>();
+    private final List<ActivePostitResponse> activePostits;
 
     @JsonProperty( value = "archived" )
-    @Builder.Default
-    private final List<ArchivedPostitResponse> archivedPostits = new ArrayList<ArchivedPostitResponse>();
+    private final List<ArchivedPostitResponse> archivedPostits;
 
     public static PostitResponses of( final List<Postit> postits ){
+        final List<ActivePostitResponse> activePostits = new ArrayList<ActivePostitResponse>();
+        final List<ArchivedPostitResponse> archivedPostits = new ArrayList<ArchivedPostitResponse>();
+
+        postits.forEach( postit -> {
+            switch ( postit.getStatus() ){
+                case ACTIVE -> {
+                    activePostits.add( ActivePostitResponse.of(postit) );
+                }
+                case ARCHIVED -> {
+                    archivedPostits.add( ArchivedPostitResponse.of(postit) );
+                }
+                default -> {}
+            }
+        });
+
         return PostitResponses.builder()
-                              .activePostits( postits.stream().map(postit -> ActivePostitResponse.of(postit)).toList() )
+                              .activePostits( activePostits )
+                              .archivedPostits( archivedPostits )
                               .build();
     }
     

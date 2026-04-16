@@ -36,7 +36,7 @@ public class UserJpaLoader implements UserLoader{
 
     @Override
     public List<Users> loadByIds(List<UUID> userIds) {
-        return userRepository.findAllById(userIds);
+        return userRepository.findByIdIn(userIds);
     }
 
     @Override

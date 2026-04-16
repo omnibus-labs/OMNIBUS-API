@@ -11,19 +11,19 @@ import java.util.stream.Stream;
 @Getter
 public enum Color {
 
-    PINK("pink", "분홍"),
-    ORANGE("orange", "주황"),
-    YELLOW("yellow", "노랑"),
-    GREEN("green", "초록"),
-    BLUE("blue", "파랑"),
-    PURPLE("purple", "보라");
+    PINK( "분홍", "pink"),
+    ORANGE( "주황", "orange"),
+    YELLOW( "노랑", "yellow"),
+    GREEN("초록", "green"),
+    BLUE( "파랑", "blue"),
+    PURPLE("보라", "purple"), ;
 
     private final String denote;
     private final String value;
 
     public static Color of( String value ) {
         return  Stream.of(values())
-                      .filter(relationName -> relationName.getValue().equalsIgnoreCase(value))
+                      .filter(color -> color.getValue().equalsIgnoreCase(value))
                       .findAny()
                       .orElseThrow(() -> new UnsupportedOperationException("해당 값은 지원하지 않습니다!"));
     }

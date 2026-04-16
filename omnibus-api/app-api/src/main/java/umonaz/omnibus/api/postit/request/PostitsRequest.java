@@ -26,11 +26,6 @@ public record PostitsRequest(
     })
     String message,
 
-    @NotBlank(message = "값이 빈 값입니다.",
-    groups = {
-        Create.class,
-        Update.class
-    })
     @NotNull(message = "값이 포함되어야 합니다.",
         groups = {
             Create.class,
