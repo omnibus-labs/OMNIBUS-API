@@ -39,7 +39,7 @@ public class Gradient {
     @Builder.Default
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "stops", columnDefinition = "json")
-    private List<Double> stops = new ArrayList<Double>();
+    private List<String> stops = new ArrayList<String>();
 
     @Builder.Default
     @JdbcTypeCode(SqlTypes.JSON)

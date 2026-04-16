@@ -13,7 +13,7 @@ public record GradientField(
 
     PositionField end,
 
-    List<Double> stops,
+    List<String> stops,
 
     List<String> colors
 ) {
