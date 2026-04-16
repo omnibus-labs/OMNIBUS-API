@@ -1,6 +1,8 @@
 package umonaz.omnibus.api.door.request.door;
 
+import java.util.Collections;
 import java.util.LinkedHashSet;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -28,12 +30,14 @@ public record DoorRequest(
 
     public DoorCommand toCommand() {
         return DoorCommand.builder()
-                          .currentPaintParam(currentPaintRequest.toParam())
-                          .currentHandleParam(currentHandleRequest.toParam())
+                          .currentPaintParam(Objects.isNull(currentPaintRequest)? null: currentPaintRequest.toParam())
+                          .currentHandleParam(Objects.isNull(currentHandleRequest)? null: currentHandleRequest.toParam())
                           .currentSignParam(
-                            currentSignRequest.stream()
-                                              .map(currentSign -> currentSign.toParam())
-                                              .collect(Collectors.toSet())
+                                    Objects.isNull(currentSignRequest) || currentSignRequest.isEmpty()?
+                                    Collections.emptySet():
+                                    currentSignRequest.stream()
+                                            .map(CurrentSignRequest::toParam)
+                                            .collect(Collectors.toSet())
                             )
                           .build();
     }

@@ -47,9 +47,9 @@ public final class ActivePostitResponse {
     public static ActivePostitResponse of(final Postit postit){
         return ActivePostitResponse.builder()
                                    .postitId(postit.getId().toString())
-                                   .doorOwnerId(postit.getOwnerDoor().getUser().getId().toString())
+                                   .doorOwnerId(postit.getOwnerDoor().getId().toString())
                                    .senderUserId(postit.getAuthorUser().getId().toString())
-                                   .senderUserName(postit.getAuthorUser().getName().toString())
+                                   .senderUserName(postit.getAuthorUser().getName())
                                    .senderUserProfileImageUrl(Objects.isNull(postit.getOwnerDoor().getUser().getImage())? null : postit.getOwnerDoor().getUser().getImage().getFullURI())
                                    .content(postit.getMessage())
                                    .color(postit.getColor().getValue())

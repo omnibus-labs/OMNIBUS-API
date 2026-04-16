@@ -9,6 +9,8 @@ import umonaz.omnibus.users.domain.model.entity.Users;
 
 public interface GetUserService {
 
+    public Users execute( final String userCode );
+
     public Users execute( final UUID userId );
 
     public List<Users> execute();

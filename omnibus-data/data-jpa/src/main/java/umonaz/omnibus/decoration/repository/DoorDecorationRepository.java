@@ -22,7 +22,7 @@ public interface DoorDecorationRepository extends JpaRepository<DoorDecoration, 
             left join fetch treat( decoration as Sign ).asset signImage
             left join fetch treat( decoration as Handle ).variants handleVariants
             left join fetch handleVariants.image handleVariantImage
-            where decoration.id in (:id)       
+            where decoration.id in (:ids)       
             """
     )
     List<DoorDecoration> findByIdIn(Collection<UUID> ids);
