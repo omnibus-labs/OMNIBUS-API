@@ -17,7 +17,7 @@ public final class GradientResponse {
     
     private final PositionResponse end;
 
-    private final List<Double> stops;
+    private final List<String> stops;
 
     private final List<String> colors;
 
