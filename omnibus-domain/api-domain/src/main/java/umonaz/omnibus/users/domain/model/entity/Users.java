@@ -50,10 +50,16 @@ import lombok.NoArgsConstructor;
     name = "users",
     schema = "omnibus",
     //index 자동 생성
-    uniqueConstraints = @UniqueConstraint(
-        name = "uk_users_ci_hash",
-        columnNames = {"ci_hash"}
-    )
+    uniqueConstraints = {
+            @UniqueConstraint(
+                name = "uk_users_ci_hash",
+                columnNames = {"ci_hash"}
+            ),
+            @UniqueConstraint(
+                name = "uk_users_userCode",
+                columnNames = {"user_code"}
+            )
+    }
 )
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -118,7 +124,7 @@ public class Users extends BasicTime {
     private String diHash;
 
     /** 사용자 고유 코드  */
-    @Column(name = "user_code")
+    @Column(name = "user_code", unique = true)
     private String userCode;
 
     /** 현재 사용한 총 저장 용량 (byte) */

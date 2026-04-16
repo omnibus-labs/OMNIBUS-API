@@ -1,9 +1,7 @@
 package umonaz.omnibus.decoration.domain.model;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+
 import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -48,7 +46,7 @@ public class Handle extends DoorDecoration{
     @OneToMany(mappedBy = "handle", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 10)
     @Builder.Default
-    private List<HandleVariant> variants = new ArrayList<HandleVariant>();
+    private Set<HandleVariant> variants = new HashSet<>();
 
     @Builder.Default
     @Column(name = "size", columnDefinition = "json")

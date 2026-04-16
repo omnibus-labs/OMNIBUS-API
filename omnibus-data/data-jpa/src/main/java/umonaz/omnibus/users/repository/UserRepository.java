@@ -31,6 +31,7 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             left join fetch cdd.signs s
             left join fetch cdd.paint p
             left join fetch cdd.handle h
+            left join fetch h.variants hvs
             left join fetch s.sign ss
             left join fetch ss.image ssi
             left join fetch p.image pi
@@ -39,6 +40,9 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             """
     )
     Optional<Users> findById(UUID id);
+
+    @EntityGraph( attributePaths = {"door","image"})
+    Optional<Users> findByUserCode( final String userCode );
 
     @Query(
         value = 

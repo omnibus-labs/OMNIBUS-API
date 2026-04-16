@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.postit.domain.model.entity.Postit;
+
+import java.util.Objects;
 
 @RequiredArgsConstructor
 @Builder
@@ -29,8 +32,16 @@ public final class ArchivedPostitResponse {
     /** 포스트잇 색상 이름  */
     private final String color;
 
-    /** 보관 일시 */
-    private final String archivedAt;
+    public static ArchivedPostitResponse of(final Postit postit){
+        return ArchivedPostitResponse.builder()
+                                     .postitId(postit.getId().toString())
+                                     .senderUserId(postit.getAuthorUser().getId().toString())
+                                     .senderUserName(postit.getAuthorUser().getName().toString())
+                                     .senderUserProfileImageUrl(Objects.isNull(postit.getOwnerDoor().getUser().getImage())? null : postit.getOwnerDoor().getUser().getImage().getFullURI())
+                                     .content(postit.getMessage())
+                                     .color(postit.getColor().getValue())
+                                     .build();
+    }
 
 
 }

@@ -51,7 +51,7 @@ public enum PaintTemplate implements ResourceTemplate {
              .updatedAt( Timestamp.from(Instant.now()) )
              .build() ),
 
-    우드_도어( ImageDescriptor.PAINT_GREEN, 
+    우드_도어( ImageDescriptor.PAINT_WOOD,
         Paint.builder()
              .name( "우드 도어" )
              .handleColorName( "wood" )
