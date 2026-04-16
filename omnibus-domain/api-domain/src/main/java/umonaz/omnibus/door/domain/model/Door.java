@@ -1,8 +1,7 @@
 package umonaz.omnibus.door.domain.model;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+
 import org.hibernate.annotations.BatchSize;
 
 import umonaz.omnibus.basic.rdb.BasicTime;
@@ -54,13 +53,13 @@ public class Door extends BasicTime{
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "ownerDoor", cascade = CascadeType.ALL)
     @Builder.Default
     @BatchSize(size = 20)
-    private List<Postit> postits = new ArrayList<Postit>();
+    private Set<Postit> postits = new HashSet<>();
 
     //양방향
     @OneToMany(fetch = FetchType.LAZY, mappedBy = "ownerDoor", cascade = CascadeType.ALL)
     @Builder.Default
     @BatchSize(size = 20)
-    private List<Doodles> doodles = new ArrayList<Doodles>();
+    private Set<Doodles> doodles = new HashSet<>();
 
     //decoration
     @OneToOne(mappedBy = "door", cascade = CascadeType.ALL, fetch = FetchType.LAZY)

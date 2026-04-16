@@ -23,6 +23,8 @@ public final class DoorResponse {
 
     private final UUID doorId;
 
+    private final String userId;
+
     private final String userName;
 
     private final String userCode;
@@ -53,6 +55,7 @@ public final class DoorResponse {
     public static DoorResponse ofMy(final Door door){
             return DoorResponse.builder()
                                  .doorId(door.getId())
+                                 .userId( door.getUser().getId().toString() )
                                  .userName(door.getUser().getName())
                                  .userCode(door.getUser().getUserCode())
                                  .isInyeon(door.getIsInyeon())
@@ -86,6 +89,7 @@ public final class DoorResponse {
     public static DoorResponse of(final Door door){
             return DoorResponse.builder()
                                  .doorId(door.getId())
+                                 .userId( door.getUser().getId().toString() )
                                  .userName(door.getUser().getName())
                                  .userCode(door.getUser().getUserCode())
                                  .isInyeon(door.getIsInyeon())
