@@ -3,6 +3,7 @@ package door.fixture;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import lombok.Getter;
 import umonaz.omnibus.doodle.domain.model.entity.Doodles;
@@ -35,7 +36,7 @@ public class DoorFixture {
                                    .user( ownerUser )
                                    .build();
         
-        final List<Postit> postits = List.of( Postit.builder()
+        final Set<Postit> postits = Set.of( Postit.builder()
                                      .id( UUID.randomUUID() )
                                      .message( "첫 번째 포스트잇" )
                                      .ownerDoor( ownerDoor )
@@ -47,7 +48,7 @@ public class DoorFixture {
                                      .build()
                                    );
 
-        final List<Doodles> doodles = List.of( Doodles.builder()
+        final Set<Doodles> doodles = Set.of( Doodles.builder()
                                              .id( UUID.randomUUID() )
                                              .ownerDoor(ownerDoor)
                                              .authorUser(authorUser)
