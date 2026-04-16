@@ -1,11 +1,7 @@
 package umonaz.omnibus.seed.util;
 
 import umonaz.omnibus.seed.common.constant.image.ImageDescriptor;
-import umonaz.omnibus.seed.common.constant.template.HandleTemplate;
-import umonaz.omnibus.seed.common.constant.template.PaintTemplate;
-import umonaz.omnibus.seed.common.constant.template.PropTemplate;
-import umonaz.omnibus.seed.common.constant.template.ResourceTemplate;
-import umonaz.omnibus.seed.common.constant.template.SignTemplate;
+import umonaz.omnibus.seed.common.constant.template.*;
 
 public final class ResourceTemplateProvider {
 
@@ -15,6 +11,8 @@ public final class ResourceTemplateProvider {
             case PAINT: yield PaintTemplate.of( fileName );
             case HANDLE: yield HandleTemplate.of( fileName );
             case SIGN: yield SignTemplate.of( fileName );
+            case WALL: yield WallTemplate.of( fileName );
+            case FLOOR: yield FloorTemplate.of( fileName );
             case PROP: yield PropTemplate.of( fileName );
             default: yield null;
         };

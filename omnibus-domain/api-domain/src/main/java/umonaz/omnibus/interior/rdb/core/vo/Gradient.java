@@ -39,5 +39,5 @@ public class Gradient {
     private List<Double> stops = new ArrayList<Double>();
 
     @Builder.Default
-    private List<String> colors = new ArrayList<String>();;
+    private List<String> colors = new ArrayList<String>();
 }
