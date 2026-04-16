@@ -14,19 +14,16 @@ import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.decoration.domain.model.Paint;
 import umonaz.omnibus.decoration.domain.model.Sign;
 import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
+import umonaz.omnibus.interior.rdb.entity.Floor;
 import umonaz.omnibus.interior.rdb.entity.Interior;
 import umonaz.omnibus.interior.rdb.entity.Prop;
+import umonaz.omnibus.interior.rdb.entity.Wall;
 import umonaz.omnibus.interior.rdb.entity.variant.InteriorVariant;
 import umonaz.omnibus.interior.rdb.entity.variant.Option;
 import umonaz.omnibus.seed.application.folder.command.FileCommand;
 import umonaz.omnibus.seed.common.annotation.Provisioner;
 import umonaz.omnibus.seed.common.constant.image.ImageDescriptor;
-import umonaz.omnibus.seed.common.constant.template.HandleTemplate;
-import umonaz.omnibus.seed.common.constant.template.InteriorVariantTemplate;
-import umonaz.omnibus.seed.common.constant.template.PaintTemplate;
-import umonaz.omnibus.seed.common.constant.template.PropTemplate;
-import umonaz.omnibus.seed.common.constant.template.ResourceTemplate;
-import umonaz.omnibus.seed.common.constant.template.SignTemplate;
+import umonaz.omnibus.seed.common.constant.template.*;
 import umonaz.omnibus.seed.repository.impl.DoorDecorationSeedRepository;
 import umonaz.omnibus.seed.repository.impl.InteriorSeedRepository;
 
@@ -94,6 +91,18 @@ public class DataBaseProvisioner {
                     sign.assignImage( command.getAsset() );
 
                     decorations.add( sign );
+                }
+
+                case WallTemplate wallTemplate -> {
+                    Wall wall = wallTemplate.getWall();
+                    wall.assignImage( command.getAsset() );
+                    interiors.add( wall );
+                }
+
+                case FloorTemplate floorTemplate -> {
+                    Floor floor = floorTemplate.getFloor();
+                    floor.assignImage( command.getAsset() );
+                    interiors.add( floor );
                 }
 
                 case PropTemplate propTemplate -> {

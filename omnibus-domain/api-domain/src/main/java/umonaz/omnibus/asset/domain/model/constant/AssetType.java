@@ -16,6 +16,8 @@ public enum AssetType {
     STATIC_PAINT( RequiredBucketName.PAINT, AssetCode.STATIC_PAINT ),
     STATIC_HANDLE( RequiredBucketName.HANDLE, AssetCode.STATIC_HANDLE ),
     STATIC_SIGN( RequiredBucketName.SIGN, AssetCode.STATIC_SIGN ),
+    STATIC_WALL( RequiredBucketName.ROOM_WALL, AssetCode.STATIC_WALL ),
+    STATIC_FLOOR( RequiredBucketName.ROOM_FLOOR, AssetCode.STATIC_FLOOR ),
     STATIC_ROOM_BACKGROUND( RequiredBucketName.ROOM_BACKGROUND, AssetCode.STATIC_ROOM_BACKGROUND ),
     STATIC_ROOM_ITEMS( RequiredBucketName.ROOM_ITEMS, AssetCode.STATIC_ROOM_ITEMS ),
 
