@@ -4,6 +4,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 import umonaz.omnibus.postit.domain.command.PostitCommand;
+import umonaz.omnibus.postit.domain.model.constant.Color;
+
 import static umonaz.omnibus.common.CrudGroup.*;
 import java.util.Collections;
 import java.util.List;
@@ -34,7 +36,7 @@ public record PostitsRequest(
             Create.class,
             Update.class
     })
-    String color,
+    Color color,
 
     @NotNull(message = "값이 포함되어야 합니다.",
         groups = {
