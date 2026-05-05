@@ -3,6 +3,8 @@ package umonaz.omnibus.api.door.request.door.nested;
 import static umonaz.omnibus.common.CrudGroup.*;
 
 import java.util.Map;
+import java.util.Objects;
+
 import lombok.Builder;
 import umonaz.omnibus.api.common.annotation.ExistDoorDecoration;
 import umonaz.omnibus.door.domain.command.param.CurrentSignParam;
@@ -29,5 +31,13 @@ public record CurrentSignRequest(
                                    .signId(signId)
                                    .settings(settings)
                                    .build();
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) return true;
+        if (!(obj instanceof CurrentSignRequest currentSignRequest)) return false;
+        // Only compare the ID, ignore the timestamp
+        return Objects.equals( currentSignRequest.signId, this.signId );
     }
 }
