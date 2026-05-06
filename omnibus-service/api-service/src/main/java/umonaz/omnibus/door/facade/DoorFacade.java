@@ -22,6 +22,7 @@ import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
 import umonaz.omnibus.door.domain.model.CurrentSign;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.domain.model.vo.CurrentSignSetting;
+import umonaz.omnibus.door.exception.DoorNotCreatedException;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.facade.UserFacade;
 
@@ -60,7 +61,7 @@ public class DoorFacade {
         //문 조회
         Users user = userService.findUser(userId);
         if(Objects.isNull(user.getDoor())){
-            throw new UnsupportedOperationException("문이 존재하지 않습니다.");
+            throw new DoorNotCreatedException();
         }
         return patchDoor(user.getDoor(),doorRequest);
     }
@@ -130,9 +131,9 @@ public class DoorFacade {
         Map<UUID, CurrentSignSetting> currentSigns = currentSignRequests.stream()
                                                                          .collect(Collectors.toMap(
                                                                             currentSignRequest -> UUID.fromString(currentSignRequest.signId()),
-                                                                            currentSignRequest -> currentSignRequest.toEntity()));
+                                                                                 CurrentSignParam::toEntity));
 
-        List<Sign> findSigns = doorDecorationService.findDoorDecorations(currentSignRequests.stream().map(currentSignRequest -> currentSignRequest.signId()).collect(Collectors.toList()), Sign.class);
+        List<Sign> findSigns = doorDecorationService.findDoorDecorations(currentSignRequests.stream().map(CurrentSignParam::signId).collect(Collectors.toList()), Sign.class);
 
         return findSigns.stream()
                         .map(findSign -> CurrentSign.of(findSign, currentDoorDecoration, currentSigns.get(findSign.getId())))

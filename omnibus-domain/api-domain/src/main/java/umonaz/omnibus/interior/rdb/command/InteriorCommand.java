@@ -1,6 +1,8 @@
 package umonaz.omnibus.interior.rdb.command;
 
 import lombok.Builder;
+import umonaz.omnibus.interior.exception.InteriorInvalidTypeException;
+import umonaz.omnibus.interior.exception.InteriorNotFoundException;
 import umonaz.omnibus.interior.rdb.command.param.FloorParam;
 import umonaz.omnibus.interior.rdb.command.param.PropParam;
 import umonaz.omnibus.interior.rdb.command.param.WallParam;
@@ -48,43 +50,37 @@ public record InteriorCommand(
     }
     
     public Interior toEntity(){
-        switch(type){
+        return switch (type) {
             //paint
-            case WALL:
-                return Wall.builder()
-                            .name(name)
-                            .isPaid(Objects.isNull(isPaid)? false : isPaid)
-                            .price(price)
-                            .aspectRatio(wallParam.aspectRatio())
-                            .gradient(wallParam.gradientParam().toEntity())
-                            .uiProperties(wallParam.uiProperties())
-                            .build();
-            
-            case FLOOR:
-                return Floor.builder()
-                            .name(name)
-                            .isPaid(Objects.isNull(isPaid)? false : isPaid)
-                            .price(price)
-                            .floorType(floorParam.floorType())
-                            .aspectRatio(floorParam.aspectRatio())
-                            .pattern(floorParam.pattern())
-                            .build();
-                             
-            case PROP:
-                return Prop.builder()
-                           .name(name)
-                           .isPaid(Objects.isNull(isPaid)? false : isPaid)
-                           .price(price)
-                           .width(propParam.width())
-                           .aspectRatio(propParam.aspectRatio())
-                           .position(propParam.positionParam().toEntity())
-                           .uiProperties(propParam.uiProperties())
-                           .layerOrder(propParam.layerOrder())
-                           .variant(Objects.isNull(propParam.variantParam())? null : propParam.variantParam().toEntity())
-                           .build();
+            case WALL -> Wall.builder()
+                    .name(name)
+                    .isPaid(!Objects.isNull(isPaid) && isPaid)
+                    .price(price)
+                    .aspectRatio(wallParam.aspectRatio())
+                    .gradient(wallParam.gradientParam().toEntity())
+                    .uiProperties(wallParam.uiProperties())
+                    .build();
+            case FLOOR -> Floor.builder()
+                    .name(name)
+                    .isPaid(!Objects.isNull(isPaid) && isPaid)
+                    .price(price)
+                    .floorType(floorParam.floorType())
+                    .aspectRatio(floorParam.aspectRatio())
+                    .pattern(floorParam.pattern())
+                    .build();
+            case PROP -> Prop.builder()
+                    .name(name)
+                    .isPaid(!Objects.isNull(isPaid) && isPaid)
+                    .price(price)
+                    .width(propParam.width())
+                    .aspectRatio(propParam.aspectRatio())
+                    .position(propParam.positionParam().toEntity())
+                    .uiProperties(propParam.uiProperties())
+                    .layerOrder(propParam.layerOrder())
+                    .variant(Objects.isNull(propParam.variantParam()) ? null : propParam.variantParam().toEntity())
+                    .build();
 
-            default:
-                throw new UnsupportedOperationException("예기치 못한 오류가 발생했어요. [RD]");
-        }
+            default -> throw new InteriorInvalidTypeException();
+        };
     }
 } 

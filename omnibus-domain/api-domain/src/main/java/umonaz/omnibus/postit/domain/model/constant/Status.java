@@ -3,6 +3,7 @@ package umonaz.omnibus.postit.domain.model.constant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.postit.exception.PostItInvalidRequestException;
 
 import java.util.stream.Stream;
 
@@ -20,7 +21,7 @@ public enum Status {
         return Stream.of(values())
                      .filter(status -> status.getType().equalsIgnoreCase(type))
                      .findAny()
-                     .orElseThrow(() -> new UnsupportedOperationException("해당 값은 지원하지 않습니다!"));
+                     .orElseThrow(PostItInvalidRequestException::new);
     }
 
 }

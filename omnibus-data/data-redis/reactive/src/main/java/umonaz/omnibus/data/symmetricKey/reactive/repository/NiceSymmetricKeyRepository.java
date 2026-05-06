@@ -5,6 +5,8 @@ import org.springframework.stereotype.Repository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
+import umonaz.omnibus.account.domain.exception.AccountFailedSaveException;
+import umonaz.omnibus.account.domain.exception.AccountNotFoundException;
 import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricContext;
 import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricKey;
 
@@ -27,7 +29,7 @@ public interface NiceSymmetricKeyRepository {
                                         .set( niceSymmetricKey.getId(), niceSymmetricKey.getNiceSymmetricContext() , NiceSymmetricKey.getTtl() )
                                         .doOnNext( status -> {
                                             if( !status ){
-                                                throw new RuntimeException( "Failed to save NiceSymmetricKey to Redis" );
+                                                throw new AccountFailedSaveException();
                                             }
                                         } )
                                         .then();
@@ -38,7 +40,7 @@ public interface NiceSymmetricKeyRepository {
         public Mono<NiceSymmetricContext> findById(String tokenVersionId) {
             return reactiveRedisTemplate.opsForValue()
                                         .get( NiceSymmetricKey.getId(tokenVersionId) )
-                                        .switchIfEmpty( Mono.error(() -> new UnsupportedOperationException("아직 구현중입니다!")) )
+                                        .switchIfEmpty( Mono.error(AccountNotFoundException::new) )
                                         .cast( NiceSymmetricContext.class );
         }
     }

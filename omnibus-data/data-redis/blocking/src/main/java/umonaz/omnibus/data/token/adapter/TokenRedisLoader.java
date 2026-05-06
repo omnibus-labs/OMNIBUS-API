@@ -2,6 +2,7 @@ package umonaz.omnibus.data.token.adapter;
 
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.auth.domain.Token;
+import umonaz.omnibus.auth.exception.AuthTokenNotFoundException;
 import umonaz.omnibus.auth.port.TokenLoader;
 import umonaz.omnibus.data.annotation.Loader;
 import umonaz.omnibus.data.token.repository.TokenRepository;
@@ -18,7 +19,7 @@ public class TokenRedisLoader implements TokenLoader {
     @Override
     public Token loadById( UUID id) {
         return tokenRepository.findById( id )
-                              .orElseThrow( () -> new UnsupportedOperationException( "Token not found" ) );
+                              .orElseThrow(AuthTokenNotFoundException::new);
     }
 
     @Override

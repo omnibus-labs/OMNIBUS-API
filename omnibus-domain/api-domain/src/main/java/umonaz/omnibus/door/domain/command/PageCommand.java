@@ -6,6 +6,7 @@ import org.springframework.data.domain.Sort;
 
 import lombok.Builder;
 import umonaz.omnibus.door.domain.model.constant.DoorSortBy;
+import umonaz.omnibus.door.exception.DoorInvalidSortTypeException;
 
 @Builder
 public record PageCommand(int page, int size, DoorSortBy sort) {
@@ -19,15 +20,10 @@ public record PageCommand(int page, int size, DoorSortBy sort) {
     }
 
     public Pageable getPage(){
-        switch(sort){
-            case LASTED:
-                return PageRequest.of(page, size, Sort.by("createdAt").ascending());
-
-            case RANDOM:
-                return PageRequest.of(page, size);
-                
-            default:
-                throw new UnsupportedOperationException("올바른 정렬 방식이 아닙니다.");
-        }
+        return switch (sort) {
+            case LASTED -> PageRequest.of(page, size, Sort.by("createdAt").ascending());
+            case RANDOM -> PageRequest.of(page, size);
+            default -> throw new DoorInvalidSortTypeException();
+        };
     }
 } 

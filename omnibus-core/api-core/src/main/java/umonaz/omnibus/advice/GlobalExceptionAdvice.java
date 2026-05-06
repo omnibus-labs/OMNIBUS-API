@@ -1,6 +1,8 @@
 package umonaz.omnibus.advice;
 
 import java.util.Map;
+
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -8,6 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import jakarta.validation.ConstraintViolationException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import umonaz.omnibus.exception.BusinessException;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.response.ErrorDto;
@@ -45,8 +48,18 @@ public class GlobalExceptionAdvice {
 
     // 존재하지 않는 URL로 접근 시 -> NoHandlerFoundException 예외 발생 핸들링
     @ExceptionHandler(NoHandlerFoundException.class)
-    public ResponseEntity<String> handleNoHandlerFoundException(NoHandlerFoundException ex){
+    public ResponseEntity<ApiEntity<?>> handleNoHandlerFoundException(NoHandlerFoundException ex){
         return ResponseEntity.status(404)
-                             .body("지원하지 않는 API입니다.");
+                             .body(ApiEntity.fail( ErrorDto.of("지원하지 않는 API 입니다.", "NOT_SUPPORTED_REQUEST")));
+    }
+
+    // 존재하지 않는 리소스 접근 시
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiEntity<?>> handleNoResourceFoundException(
+            NoResourceFoundException exception
+    ) {
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ApiEntity.fail( ErrorDto.of("지원하지 않는 요청 입니다.", "NOT_SUPPORTED_REQUEST")));
     }
 }

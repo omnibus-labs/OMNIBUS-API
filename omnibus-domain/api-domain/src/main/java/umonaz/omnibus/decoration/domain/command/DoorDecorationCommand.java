@@ -8,6 +8,7 @@ import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.decoration.domain.model.Paint;
 import umonaz.omnibus.decoration.domain.model.Sign;
 import lombok.Builder;
+import umonaz.omnibus.decoration.exception.DoorDecorationInvalidTypeException;
 
 @Builder
 public record DoorDecorationCommand(
@@ -57,41 +58,34 @@ public record DoorDecorationCommand(
     }
     
     public DoorDecoration toEntity(){
-        switch(type){
+        return switch (type) {
             //paint
-            case PAINT:
-                return Paint.builder()
-                            .name(name)
-                            .isPaid(Objects.isNull(isPaid)? false : isPaid)
-                            .price(price)
-                            .handleColorName(paintCommand.handleColorName())
-                            .paintAspectRatio(paintCommand.aspectRatio())
-                            .gradient(paintCommand.gradient().toEntity())
-                            .build();
-            
-            case HANDLE:
-                return Handle.builder()
-                             .name(name)
-                             .isPaid(Objects.isNull(isPaid)? false : isPaid)
-                             .price(price)
-                             .position(handleCommand.position().toEntity())
-                             .size(handleCommand.size())
-                             .uiProperties(handleCommand.uiProperties())
-                             .build();
-                             
-            case SIGN:
-                return Sign.builder()
-                           .name(name)
-                           .isPaid(Objects.isNull(isPaid)? false : isPaid)
-                           .price(price)
-                           .width(signRequet.width())
-                           .position(signRequet.position().toEntity())
-                           .aspectRatio(signRequet.aspectRatio())
-                           .build();
-
-            default:
-                throw new UnsupportedOperationException("예기치 못한 오류가 발생했어요. [record dto2]");
-        }
+            case PAINT -> Paint.builder()
+                    .name(name)
+                    .isPaid(!Objects.isNull(isPaid) && isPaid)
+                    .price(price)
+                    .handleColorName(paintCommand.handleColorName())
+                    .paintAspectRatio(paintCommand.aspectRatio())
+                    .gradient(paintCommand.gradient().toEntity())
+                    .build();
+            case HANDLE -> Handle.builder()
+                    .name(name)
+                    .isPaid(!Objects.isNull(isPaid) && isPaid)
+                    .price(price)
+                    .position(handleCommand.position().toEntity())
+                    .size(handleCommand.size())
+                    .uiProperties(handleCommand.uiProperties())
+                    .build();
+            case SIGN -> Sign.builder()
+                    .name(name)
+                    .isPaid(!Objects.isNull(isPaid) && isPaid)
+                    .price(price)
+                    .width(signRequet.width())
+                    .position(signRequet.position().toEntity())
+                    .aspectRatio(signRequet.aspectRatio())
+                    .build();
+            default -> throw new DoorDecorationInvalidTypeException();
+        };
     }
 
 }

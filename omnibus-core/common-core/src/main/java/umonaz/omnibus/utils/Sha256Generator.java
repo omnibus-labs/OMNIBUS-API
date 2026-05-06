@@ -1,5 +1,7 @@
 package umonaz.omnibus.utils;
 
+import umonaz.omnibus.exception.EncryptionFailedException;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 
@@ -19,7 +21,7 @@ public class Sha256Generator {
 
             return sb.toString();
         } catch (Exception exception) {
-            throw new UnsupportedOperationException("암호화 중 오류가 발생했습니다");
+            throw new EncryptionFailedException();
         }
     }
 }

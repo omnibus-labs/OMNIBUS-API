@@ -3,6 +3,7 @@ package umonaz.omnibus.relation.adapter;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.data.annotation.Deleter;
+import umonaz.omnibus.relation.exception.RelationNotFoundException;
 import umonaz.omnibus.relation.port.out.RelationWriterPort;
 import umonaz.omnibus.relation.repository.RelationRepository;
 
@@ -19,7 +20,7 @@ public class RelationJpaDeleter implements RelationWriterPort.Deleter {
             return true;
         }
         catch(Exception e){
-            throw new UnsupportedOperationException("등록된 요청이 아닙니다.");
+            throw new RelationNotFoundException();
         }
     }
 

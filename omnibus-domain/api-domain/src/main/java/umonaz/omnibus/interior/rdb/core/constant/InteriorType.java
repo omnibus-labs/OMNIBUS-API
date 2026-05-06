@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 import com.fasterxml.jackson.annotation.JsonCreator;
 
 import lombok.Getter;
+import umonaz.omnibus.interior.exception.InteriorInvalidTypeException;
 
 @Getter
 public enum InteriorType {
@@ -15,18 +16,18 @@ public enum InteriorType {
 
     private final String type;
 
-    private final String decription;
+    private final String description;
 
     InteriorType(final String type, final String description){
         this.type = type;
-        this.decription = description;
+        this.description = description;
     }
     
     public static InteriorType of(final String type){
         return Stream.of(values())
                      .filter(interiorType -> interiorType.getType().equalsIgnoreCase(type))
                      .findAny()
-                     .orElseThrow(() -> new UnsupportedOperationException("해당 값은 지원하지 않습니다!"));
+                     .orElseThrow(InteriorInvalidTypeException::new);
     }
 
     @JsonCreator

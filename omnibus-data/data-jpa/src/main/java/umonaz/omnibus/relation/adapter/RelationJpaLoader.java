@@ -14,6 +14,7 @@ import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.relation.domain.projection.relation.RelationDetailReponse;
 import umonaz.omnibus.relation.domain.projection.relation.RelationRequesterReponse;
 import umonaz.omnibus.relation.domain.projection.relation.RelationTargetUserResponse;
+import umonaz.omnibus.relation.exception.RelationNotFoundException;
 import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.relation.repository.RelationRepository;
 
@@ -39,7 +40,7 @@ public class RelationJpaLoader implements RelationLoader{
     @Override
     public Relation loadById(UUID relationId) {
         return relationRepository.findById(relationId)
-                                 .orElseThrow(() -> new UnsupportedOperationException("등록된 요청이 아닙니다."));
+                                 .orElseThrow(RelationNotFoundException::new);
     }
 
     @Override
@@ -50,7 +51,7 @@ public class RelationJpaLoader implements RelationLoader{
     @Override
     public Relation loadByIdAndRelationUserId( UUID relationId, UUID relationUserId ) {
         return relationRepository.findByIdAndRelationUserId( relationId, relationUserId )
-                                 .orElseThrow(() -> new UnsupportedOperationException("등록된 요청이 아닙니다."));
+                                 .orElseThrow(RelationNotFoundException::new);
     }
 
     @Override

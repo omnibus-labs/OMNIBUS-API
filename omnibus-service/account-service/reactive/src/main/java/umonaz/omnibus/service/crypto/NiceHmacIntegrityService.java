@@ -9,6 +9,8 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Service;
 
 import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
+import umonaz.omnibus.account.domain.exception.AccountAuthenticationValidationFailedException;
+import umonaz.omnibus.account.domain.exception.AccountEncryptionFailedException;
 import umonaz.omnibus.account.domain.port.in.HmacIntegrityService;
 
 @Service
@@ -20,7 +22,7 @@ public class NiceHmacIntegrityService implements HmacIntegrityService<NiceSymmet
             try {
                 return Mac.getInstance( ENCRYPT_ALGORITHM );
             } catch( Exception e ){
-                throw new RuntimeException("Failed to initialize NiceHmacIntegrityService", e);
+                throw new AccountEncryptionFailedException();
             }
         }
     );
@@ -33,7 +35,7 @@ public class NiceHmacIntegrityService implements HmacIntegrityService<NiceSymmet
             mac.init(secretKey);
             return Base64.getEncoder().encodeToString( mac.doFinal(plainText.getBytes(StandardCharsets.US_ASCII)) );
         } catch (InvalidKeyException e) {
-            throw new RuntimeException("Failed to initialize NiceHmacIntegrityService", e);
+            throw new AccountEncryptionFailedException();
         }
     }
 
@@ -54,7 +56,7 @@ public class NiceHmacIntegrityService implements HmacIntegrityService<NiceSymmet
             mac.init(secretKey);
             return vertifyHmac.target() == Base64.getEncoder().encodeToString( mac.doFinal(vertifyHmac.plainText().getBytes(StandardCharsets.US_ASCII)) );
         } catch (InvalidKeyException e) {
-            throw new RuntimeException("Failed to initialize NiceHmacIntegrityService", e);
+            throw new AccountAuthenticationValidationFailedException();
         }
     }
 

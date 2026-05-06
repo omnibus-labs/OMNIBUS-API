@@ -12,6 +12,9 @@ import umonaz.omnibus.account.domain.credential.NiceCredentialFoundation;
 import umonaz.omnibus.account.domain.credential.NiceCredentialMaterial;
 import umonaz.omnibus.account.domain.credential.NiceKeyMaterial;
 import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
+import umonaz.omnibus.account.domain.exception.AccountAuthenticationValidationFailedException;
+import umonaz.omnibus.account.domain.exception.AccountNiceApiInternalServerException;
+import umonaz.omnibus.account.domain.exception.AccountPayloadResponseFailedException;
 import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricKey;
 import umonaz.omnibus.account.domain.port.in.HasingService;
 import umonaz.omnibus.account.domain.port.in.key.NiceSymmetricKeyService;
@@ -73,14 +76,14 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
                                                                        new ParameterizedTypeReference<String>(){} );
 
         if( !responseEntity.getStatusCode().is2xxSuccessful() ){
-            throw new IllegalArgumentException("NICE API 요청 오류");            
+            throw new AccountNiceApiInternalServerException();
         }
 
         String response = responseEntity.getBody();
 
         //해당 요청이 유효한지 검증
         if( !validateIssueRequest(response) ){
-            throw new IllegalArgumentException("유효성 검증 오류");
+            throw new AccountAuthenticationValidationFailedException();
         }
         
         //요청 결과를 받아서 payload(NiceAuthResponsePayload)로 변환
@@ -134,8 +137,7 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
         try {
             return objectMapper.readValue(response, NiceAuthResponsePayload.class);
         } catch (JsonProcessingException e) {
-            e.printStackTrace();
-            throw new UnsupportedOperationException("provider 아직 구현중입니다! 1");
+            throw new AccountPayloadResponseFailedException();
         }
     }
 
@@ -155,8 +157,7 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
                                            .build();
         }
         catch(Exception exception){
-            exception.printStackTrace();
-            throw new UnsupportedOperationException("NiceRequestDto 아직 구현중입니다!");
+            throw new AccountPayloadResponseFailedException();
         }
     }
 
@@ -175,7 +176,7 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
             Integer status = objectMapper.readTree(json).path("dataHeader").get("GW_RSLT_CD").asInt();
             return status.equals(APIM.NO_ERROR.getGwRSLTCD());
         } catch (JsonProcessingException e) {
-            throw new UnsupportedOperationException("provider 아직 구현중입니다! 0 ");
+            throw new AccountAuthenticationValidationFailedException();
         }
     }
 

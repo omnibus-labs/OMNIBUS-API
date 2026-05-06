@@ -79,6 +79,7 @@ subprojects {
 		testImplementation 'org.junit.jupiter:junit-jupiter-api'
 		testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 		testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
+
 	}
 
 	tasks.named('test') {
@@ -89,6 +90,13 @@ subprojects {
 	if( name.endsWith("-api") ){
 		//최상단 docs.gradle 파일 적용
 		apply from: rootProject.file("docs.gradle")
+	}
+
+	// 모든 모듈에 common-core 적용
+	if (path != ":omnibus-core:common-core") {
+		dependencies {
+			implementation project(":omnibus-core:common-core")
+		}
 	}
 	
 }

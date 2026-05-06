@@ -3,6 +3,8 @@ package umonaz.omnibus.users.domain.model.constant;
 import java.util.stream.Stream;
 
 import lombok.Getter;
+import umonaz.omnibus.users.exception.UserNotInvalidException;
+import umonaz.omnibus.users.exception.UserNotSupportedTypeException;
 
 @Getter
 public enum VerificationAgency {
@@ -25,7 +27,7 @@ public enum VerificationAgency {
         return Stream.of(values())
                      .filter(verificationAgency -> verificationAgency.getAgency().toString().equalsIgnoreCase(agency) )
                      .findAny()
-                     .orElseThrow(() -> new UnsupportedOperationException("해당 값은 지원하지 않습니다!"));
+                     .orElseThrow(UserNotSupportedTypeException::new);
     }
 
 }

@@ -1,6 +1,7 @@
 package umonaz.omnibus.service.nice.usecase;
 
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.account.domain.exception.AccountAuthenticationValidationFailedException;
 import umonaz.omnibus.account.domain.model.command.NiceCallbackCommand;
 import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricContext;
 import umonaz.omnibus.account.domain.port.in.HmacIntegrityService.VerifyHmac;
@@ -19,7 +20,7 @@ public class NiceVerificationUseCase implements NiceVerificationService {
         if ( niceHmacIntegrityService.verifyHmac( VerifyHmac.of( niceSymmetricContext, niceCallbackCommand) ) ) {
             return;
         }
-        throw new IllegalArgumentException("HMAC verification failed");
+        throw new AccountAuthenticationValidationFailedException();
     }
 
     @Override
@@ -27,7 +28,7 @@ public class NiceVerificationUseCase implements NiceVerificationService {
         if ( niceSymmetricContext.requestNo().equals( requestNo ) ) {
             return;
         }
-        throw new IllegalArgumentException("HMAC verification failed");
+        throw new AccountAuthenticationValidationFailedException();
     }
 
 }
