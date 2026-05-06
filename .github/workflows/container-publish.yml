@@ -4,6 +4,8 @@ on:
   workflow_run:
     workflows:
       - SERVER-PROVISION
+    types:
+      - completed
 
 jobs:
   publish:
