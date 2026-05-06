@@ -24,7 +24,7 @@ dependencies {
     implementation project(":omnibus-service:common-service")
     implementation project(":omnibus-data:data-jpa")
     implementation project(":omnibus-domain:api-domain")
-    implementation project(":omnibus-core:common-core")
+      
     implementation project(":omnibus-api-client:s3-client")
     implementation project(":omnibus-event:event-publisher")
     implementation project(":omnibus-event:asset-event")

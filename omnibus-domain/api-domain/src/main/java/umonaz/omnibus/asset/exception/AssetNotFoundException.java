@@ -9,4 +9,7 @@ public final class AssetNotFoundException extends BusinessException{
         super( errorCode, message );
     }
 
+    public AssetNotFoundException( ){
+        super( AssetErrorCode.IMAGE_NOT_FOUND );
+    }
 }

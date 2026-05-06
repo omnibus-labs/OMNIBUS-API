@@ -13,6 +13,7 @@ import org.springframework.data.domain.Sort.Order;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.timeline.exception.TimeLineNotFoundException;
 import umonaz.omnibus.timeline.mapper.TimeLineMapper;
 import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
 import umonaz.omnibus.timeline.rdb.command.TimeLineOrderCommand;
@@ -37,7 +38,7 @@ public class TimeLineService {
 
     public TimeLine findTimeLine(final String id){
         return timeLineRepository.findById(UUID.fromString(id))
-                                 .orElseThrow(() -> new UnsupportedOperationException("등록된 인생 연혁이 아닙니다"));
+                                 .orElseThrow(TimeLineNotFoundException::new);
     }
 
     public List<TimeLine> findFavoriteTimeLine(){

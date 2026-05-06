@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
+import umonaz.omnibus.account.domain.exception.AccountAuthenticationValidationFailedException;
 import umonaz.omnibus.account.domain.model.command.NiceCallbackCommand;
 import umonaz.omnibus.account.domain.port.in.nice.GetNiceSymmetricContextService;
 import umonaz.omnibus.account.domain.port.in.nice.NiceVerificationService;
@@ -44,10 +45,9 @@ public class NiceAccountFacade implements NiceAccountService{
 
                                                   return Mono.just( createNiceVerifiedUser );
                                                 } catch (Exception e) {
-                                                  throw new RuntimeException(e);
+                                                    return Mono.error(new AccountAuthenticationValidationFailedException());
                                                 }
-                                              }).flatMap( niceVerifiedUser -> 
-                                                processEnrollUser( niceVerifiedUser )
+                                              }).flatMap(this::processEnrollUser
                                               );     
     }
 

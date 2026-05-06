@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.JwtProvider;
 import umonaz.omnibus.auth.domain.Token;
 import umonaz.omnibus.auth.domain.User;
+import umonaz.omnibus.auth.exception.AuthSessionExpiredException;
+import umonaz.omnibus.auth.exception.AuthTokenNotFoundException;
 import umonaz.omnibus.auth.port.TokenDeleter;
 import umonaz.omnibus.auth.port.TokenLoader;
 import umonaz.omnibus.auth.port.TokenSaver;
@@ -51,7 +53,7 @@ public class UserCredentialService implements UserDetailsService {
         final SecurityContext securityContext = SecurityContextHolder.getContext();
 
         if( Objects.isNull(securityContext) || Objects.isNull( securityContext.getAuthentication() ) ) {
-            throw new UnsupportedOperationException("session is null");
+            throw new AuthSessionExpiredException();
         }
 
         final UUID uuidUserId = UUID.fromString(userId);
@@ -85,7 +87,7 @@ public class UserCredentialService implements UserDetailsService {
         final Optional<Token> token = tokenLoader.loadByRefreshToken( refreshToken );
 
         if( token.isEmpty() ){
-            throw new UnsupportedOperationException("token is null");
+            throw new AuthTokenNotFoundException();
         }
 
         Users userDetail = userLoader.loadById( token.get().getUserId() );

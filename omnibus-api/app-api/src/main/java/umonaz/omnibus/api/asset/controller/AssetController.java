@@ -17,6 +17,7 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 import umonaz.omnibus.api.asset.response.AssetsResponse;
 import umonaz.omnibus.api.asset.swagger.AssetControllerSwagger;
 import umonaz.omnibus.asset.domain.command.AssetCommand;
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.service.AssetService;
 import umonaz.omnibus.file.MultipartImageFile;
 
@@ -45,9 +46,13 @@ public class AssetController implements AssetControllerSwagger{
     @Override
     @RequestMapping(value = "/{path}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_GIF_VALUE})
     public ResponseEntity<StreamingResponseBody> requestLoadImage(@PathVariable(value = "path") final String path){
+
+        Asset image = assetService.findAsset( path );
+
         return ResponseEntity.ok()
                              .cacheControl( CacheControl.maxAge(15, TimeUnit.DAYS ).cachePublic() )
-                             .body( assetService.findImage( path ) );
+                             .contentType( MediaType.parseMediaType(image.getContentType()) )
+                             .body( assetService.findImage( image ) );
     }
 
     @Override

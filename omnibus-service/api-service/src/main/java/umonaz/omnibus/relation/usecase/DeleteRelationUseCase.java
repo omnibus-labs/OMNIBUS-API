@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.relation.domain.model.Relation;
+import umonaz.omnibus.relation.exception.RelationDeleteFailedException;
 import umonaz.omnibus.relation.port.in.DeleteRelationService;
 import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.relation.repository.RelationRepository;
@@ -27,7 +28,7 @@ public class DeleteRelationUseCase implements DeleteRelationService{
             return true;
         }
         catch(Exception e){
-            throw new RuntimeException("친구 삭제에 실패하였습니다");
+            throw new RelationDeleteFailedException();
         }
     }
 

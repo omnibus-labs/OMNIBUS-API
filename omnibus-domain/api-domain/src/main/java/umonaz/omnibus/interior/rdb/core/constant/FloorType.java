@@ -5,6 +5,7 @@ import java.util.stream.Stream;
 // import com.omnibus.infrastructure.exception.BadRequestException;
 
 import lombok.Getter;
+import umonaz.omnibus.interior.exception.InteriorInvalidTypeException;
 
 @Getter
 public enum FloorType {
@@ -25,7 +26,7 @@ public enum FloorType {
         return Stream.of(values())
                      .filter(floorType -> floorType.getType().equalsIgnoreCase(type))
                      .findAny()
-                     .orElseThrow(() -> new UnsupportedOperationException("해당 값은 지원하지 않습니다!"));
+                     .orElseThrow(InteriorInvalidTypeException::new);
     }
 
 }

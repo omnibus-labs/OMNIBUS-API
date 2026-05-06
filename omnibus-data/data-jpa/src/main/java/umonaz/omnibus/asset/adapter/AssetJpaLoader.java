@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.asset.exception.AssetNotFoundException;
 import umonaz.omnibus.asset.port.out.AssetLoader;
 import umonaz.omnibus.asset.repository.AssetRepository;
 import umonaz.omnibus.data.annotation.Loader;
@@ -24,14 +25,14 @@ public class AssetJpaLoader implements AssetLoader {
     @Override
     public Asset loadByEncryptFileName(String encryptFileName) {
         return assetRepository.findByEncryptFileName( encryptFileName )
-                              .orElseThrow( () -> new UnsupportedOperationException("해당하는 암호화된 파일 이름의 자산이 존재하지 않습니다.") );
+                              .orElseThrow(AssetNotFoundException::new);
     }
 
 
     @Override
     public Asset loadById(UUID id) {
         return assetRepository.findById(id)
-                              .orElseThrow( () -> new UnsupportedOperationException("등록된 파일이 아닙니다"));
+                              .orElseThrow(AssetNotFoundException::new);
     }
 
     @Override

@@ -28,11 +28,14 @@ public class GetImageUseCase implements GetImageService {
     private final S3Client s3Client;
 
     @Override
-    @Transactional( readOnly = true ) 
-    public StreamingResponseBody execute( String encryptFileName ) {
-        
-        Asset imageDetail = assetLoader.loadByEncryptFileName( encryptFileName );
+    @Transactional( readOnly = true )
+    public Asset execute( String encryptFileName ) {
+        return  assetLoader.loadByEncryptFileName( encryptFileName );
+    }
 
+    @Override
+    @Transactional( readOnly = true ) 
+    public StreamingResponseBody execute( Asset imageDetail ) {
         GetObjectRequest getObjectRequest = GetObjectRequest.builder()
                                                             .bucket( imageDetail.getAssetType().getRequiredBucketName().getBucketName() )
                                                             .key( imageDetail.getFileName() )

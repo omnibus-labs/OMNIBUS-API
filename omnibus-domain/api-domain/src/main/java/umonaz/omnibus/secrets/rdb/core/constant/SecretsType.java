@@ -4,6 +4,7 @@ import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.Getter;
+import umonaz.omnibus.secrets.exception.SecretNotSupportedTypeException;
 
 @Getter
 public enum SecretsType {
@@ -26,7 +27,7 @@ public enum SecretsType {
         return Stream.of(values())
               .filter(secretsType -> secretsType.getType().equalsIgnoreCase(type))
               .findAny()
-              .orElseThrow(() -> new UnsupportedOperationException("해당 값은 지원하지 않습니다"));
+              .orElseThrow(SecretNotSupportedTypeException::new);
     }
 
     @JsonCreator
