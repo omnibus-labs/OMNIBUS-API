@@ -115,10 +115,6 @@ include "omnibus-bootstrap:account-launcher"
 
 findProject(':omnibus-bootstrap:account-launcher')?.name = 'account-launcher'
 
-include "omnibus-bootstrap:auth-launcher"
-
-findProject(':omnibus-bootstrap:auth-launcher')?.name = 'auth-launcher'
-
 //core modules
 include "omnibus-core:api-core"
 

@@ -61,9 +61,6 @@ public class Asset extends BasicTime{
     @JoinColumn(name = "secrets_id", referencedColumnName = "secrets_id", nullable = true)
     private Secrets secrets;
 
-    @Version
-    private Long version;
-
     public void setRelationShip(final Secrets secrets){
         this.secrets = secrets;
         this.secrets.getAssets().add(this);
