@@ -13,6 +13,7 @@ import umonaz.omnibus.decoration.domain.model.DoorDecoration;
 import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.decoration.domain.model.Paint;
 import umonaz.omnibus.decoration.domain.model.Sign;
+import umonaz.omnibus.decoration.exception.DoorResponseMappingFailedException;
 
 @Getter
 @SuperBuilder(toBuilder = true)
@@ -34,7 +35,7 @@ public abstract class DoorDecorationResponse {
             case Paint paint -> PaintResponse.of(paint);
             case Handle handle -> HandleResponse.of(handle);
             case Sign sign -> SignResponse.of(sign);
-            default -> throw new UnsupportedOperationException("예기치 못한 오류가 발생했어요. [record response dto]");
+            default -> throw new DoorResponseMappingFailedException();
         };
     }
 }

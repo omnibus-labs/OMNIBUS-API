@@ -12,4 +12,5 @@ dependencies {
 
     implementation project(":omnibus-domain:account-domain:account-domain-core")
     implementation project(":omnibus-api-client:nice-client")
+      
 }

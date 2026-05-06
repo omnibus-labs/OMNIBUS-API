@@ -1,7 +1,6 @@
-package umonaz.omnibus.relation.error.exception;
+package umonaz.omnibus.relation.exception;
 
 import umonaz.omnibus.exception.BusinessException;
-import umonaz.omnibus.relation.error.RelationErrorCode;
 
 public class AlreadyRegisteredRelationException extends BusinessException {
 

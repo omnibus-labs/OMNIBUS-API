@@ -20,7 +20,7 @@ dependencies {
     implementation project(":omnibus-domain:account-domain:account-domain-blocking")
     implementation project(":omnibus-domain:account-domain:account-domain-core")
     implementation project(":omnibus-core:api-core")
-    implementation project(":omnibus-core:common-core")
+      
     implementation project(":omnibus-api-client:nice-client")
     implementation project(":omnibus-api-client:http-client")
 }

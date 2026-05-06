@@ -6,6 +6,7 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.secrets.exception.SecretNotFoundException;
 import umonaz.omnibus.secrets.repository.SecretsRepository;
 import umonaz.omnibus.secrets.mapper.SecretsMapper;
 import umonaz.omnibus.secrets.rdb.command.SecretsCommand;
@@ -25,7 +26,7 @@ public class SecretService {
 
     public Secrets findSecrets(final String id){
         return secretsRepository.findById(UUID.fromString(id))
-                                 .orElseThrow(() -> new UnsupportedOperationException("등록된 비밀이 아닙니다"));
+                                 .orElseThrow(SecretNotFoundException::new);
     }
 
     public boolean existSecrets(final Collection<UUID> secretsIds){

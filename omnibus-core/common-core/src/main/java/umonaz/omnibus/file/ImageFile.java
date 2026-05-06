@@ -41,7 +41,6 @@ public final class ImageFile implements UploadFile{
         try {
             return resource.contentLength();
         } catch (IOException e) {
-            e.printStackTrace();
             throw new IllegalStateException("Cannot determine file size");
         }
     }

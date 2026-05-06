@@ -3,6 +3,7 @@ package umonaz.omnibus.relation.domain.model.constant;
 import java.util.stream.Stream;
 
 import lombok.Getter;
+import umonaz.omnibus.relation.exception.RelationNotSupportedTypeException;
 
 @Getter
 public enum Status {
@@ -23,6 +24,6 @@ public enum Status {
         return Stream.of(values())
                      .filter(status -> status.getStatus().equalsIgnoreCase(reqStatus))
                      .findAny()
-                     .orElseThrow(() -> new UnsupportedOperationException("해당 값은 지원하지 않습니다!"));    
+                     .orElseThrow(RelationNotSupportedTypeException::new);
     }
 }

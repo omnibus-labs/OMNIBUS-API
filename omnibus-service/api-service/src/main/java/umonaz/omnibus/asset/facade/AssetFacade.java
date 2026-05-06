@@ -42,7 +42,12 @@ public class AssetFacade implements AssetService{
     }
 
     @Override
-    public StreamingResponseBody findImage(String encryptFileName) {
+    public StreamingResponseBody findImage( Asset imageDetail ) {
+        return getImageService.execute( imageDetail );
+    }
+
+    @Override
+    public Asset findAsset(String encryptFileName) {
         return getImageService.execute( encryptFileName );
     }
 

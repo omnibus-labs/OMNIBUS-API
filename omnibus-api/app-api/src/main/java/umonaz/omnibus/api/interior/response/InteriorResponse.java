@@ -3,6 +3,7 @@ package umonaz.omnibus.api.interior.response;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
+import umonaz.omnibus.interior.exception.InteriorInvalidTypeException;
 import umonaz.omnibus.interior.rdb.entity.Floor;
 import umonaz.omnibus.interior.rdb.entity.Interior;
 import umonaz.omnibus.interior.rdb.entity.Prop;
@@ -28,7 +29,7 @@ public abstract class InteriorResponse {
             case Wall wall -> WallResponse.of(wall);
             case Floor floor -> FloorResponse.of(floor);
             case Prop prop -> PropResponse.of(prop);
-            default -> throw new UnsupportedOperationException("예기치 못한 오류가 발생했어요. [record response dto]");
+            default -> throw new InteriorInvalidTypeException();
         };
     }
 

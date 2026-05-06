@@ -6,8 +6,9 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.relation.error.exception.AlreadyRegisteredRelationException;
-import umonaz.omnibus.relation.error.exception.LimitExceededRelationException;
+import umonaz.omnibus.relation.exception.AlreadyRegisteredRelationException;
+import umonaz.omnibus.relation.exception.LimitExceededRelationException;
+import umonaz.omnibus.relation.exception.RelationInvalidRequestException;
 import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.service.annotation.Validator;
 import umonaz.omnibus.users.domain.model.entity.Users;
@@ -47,11 +48,11 @@ public class RegisterRelationValidator {
         final List<Users> users = userLoader.loadByIds(List.of(ownerId,authorId));
 
         if( users.size() != 2 ) {
-            throw new UnsupportedOperationException("잘못된 요청입니다");
+            throw new RelationInvalidRequestException();
         }
 
         return users.stream().collect(
-                Collectors.toMap(user -> user.getId(), user -> user)
+                Collectors.toMap(Users::getId, user -> user)
         );
     }
 

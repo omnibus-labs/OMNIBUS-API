@@ -12,7 +12,8 @@ public interface AssetService {
     public Asset createAsset( final AssetCommand assetCommmand );
 
     public List<Asset> findAssets();
-    
-    public StreamingResponseBody findImage( final String encryptFileName );
 
+    public StreamingResponseBody findImage( Asset imageDetail );
+
+    public Asset findAsset(String encryptFileName);
 } 

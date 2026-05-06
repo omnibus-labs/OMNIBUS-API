@@ -8,6 +8,8 @@ import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
 import org.springframework.stereotype.Service;
 import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
+import umonaz.omnibus.account.domain.exception.AccountDecryptionFailedException;
+import umonaz.omnibus.account.domain.exception.AccountEncryptionFailedException;
 import umonaz.omnibus.account.domain.port.in.CryptoService;
 
 @Service
@@ -20,7 +22,7 @@ public class NiceAesCbcCryptoService implements CryptoService<NiceSymmetricSalt>
         try {
             return Cipher.getInstance(ENCRYPT_ALGORITHM);
         } catch (Exception e) {
-            throw new RuntimeException("Failed to initialize Cipher instance", e);
+            throw new AccountEncryptionFailedException();
         }
     });
 
@@ -32,7 +34,7 @@ public class NiceAesCbcCryptoService implements CryptoService<NiceSymmetricSalt>
             cipher.init(Cipher.ENCRYPT_MODE, secretKey, new IvParameterSpec(salt.iv().getBytes(StandardCharsets.US_ASCII)));
             return Base64.getEncoder().encodeToString(cipher.doFinal(plainText.trim().getBytes(StandardCharsets.UTF_8)));
         } catch (Exception exception) {
-            throw new UnsupportedOperationException("Failed to encrypt", exception);
+            throw new AccountEncryptionFailedException();
         }
     }
 
@@ -44,7 +46,7 @@ public class NiceAesCbcCryptoService implements CryptoService<NiceSymmetricSalt>
             cipher.init(Cipher.DECRYPT_MODE, secretKey, new IvParameterSpec(salt.iv().getBytes(StandardCharsets.US_ASCII)));
             return new String(cipher.doFinal(Base64.getDecoder().decode(cipherText)), "euc-kr");
         } catch (Exception exception) {
-            throw new UnsupportedOperationException("Failed to decrypt", exception);
+            throw new AccountDecryptionFailedException();
         }
     }
 }

@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.door.domain.command.PageCommand;
 import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.door.exception.DoorNotFoundException;
 import umonaz.omnibus.door.port.out.DoorLoader;
 import umonaz.omnibus.door.repository.DoorRepository;
 
@@ -31,12 +32,12 @@ public class DoorService {
 
     public Door findDoor(final String doorId){
         return doorRepository.findById(UUID.fromString(doorId))
-                             .orElseThrow(() -> new UnsupportedOperationException("등록된 문이 아닙니다."));
+                             .orElseThrow(DoorNotFoundException::new);
     }
 
     public Door findDoorForUser(final String userId){
         return doorRepository.findByUserId(UUID.fromString(userId))
-                             .orElseThrow(() -> new UnsupportedOperationException("등록된 문이 아닙니다."));
+                             .orElseThrow(DoorNotFoundException::new);
     }
 
     public Page<Door> findDoors(final PageCommand doorPage){

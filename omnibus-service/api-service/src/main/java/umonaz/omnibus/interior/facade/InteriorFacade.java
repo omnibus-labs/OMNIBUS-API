@@ -10,6 +10,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.usecase.GetAssetUseCase;
+import umonaz.omnibus.interior.exception.InteriorInvalidTypeException;
 import umonaz.omnibus.interior.mapper.InteriorMapper;
 import umonaz.omnibus.interior.rdb.command.InteriorCommand;
 import umonaz.omnibus.interior.rdb.command.InteriorPatchCommand;
@@ -58,7 +59,7 @@ public class InteriorFacade {
             case Wall wall -> interiorMapper.wallPatchMap( wall, interiorPatchCommand );
             case Floor floor -> interiorMapper.floorPatchMap( floor, interiorPatchCommand) ;
             case Prop prop -> interiorMapper.propPatchMap( prop, interiorPatchCommand );
-            default -> throw new UnsupportedOperationException("알 수 없는 문 꾸미기 아이템 타입입니다.");
+            default -> throw new InteriorInvalidTypeException();
         }
         return instance;
     }

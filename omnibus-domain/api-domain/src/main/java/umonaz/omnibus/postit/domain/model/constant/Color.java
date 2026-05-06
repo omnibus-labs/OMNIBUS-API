@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.postit.exception.PostItInvalidRequestException;
 
 import java.util.stream.Stream;
 
@@ -25,7 +26,7 @@ public enum Color {
         return  Stream.of(values())
                       .filter(color -> color.getValue().equalsIgnoreCase(value))
                       .findAny()
-                      .orElseThrow(() -> new UnsupportedOperationException("해당 값은 지원하지 않습니다!"));
+                      .orElseThrow(PostItInvalidRequestException::new);
     }
 
     @JsonCreator
