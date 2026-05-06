@@ -76,7 +76,7 @@ jobs:
       # 깃허브 컨테이너 패키지 푸시
       - name: Docker tag & push to GitHub Container Registry(API SERVICE)
         run: |
-          docker login -u ${{ secrets.USERNAME }} -p ${{ secrets.PASSWORD }}
+          docker login ghcr.io -u ${{ secrets.USERNAME }} -p ${{ secrets.PASSWORD }}
           docker tag ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }} ${{ secrets.REPO }}
           docker push ${{ secrets.REPO }}
 
