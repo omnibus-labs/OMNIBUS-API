@@ -107,6 +107,10 @@ include "omnibus-bootstrap:monolith-launcher"
 
 findProject(':omnibus-bootstrap:monolith-launcher')?.name = 'monolith-launcher'
 
+include "omnibus-bootstrap:api-launcher"
+
+findProject(':omnibus-bootstrap:api-launcher')?.name = 'api-launcher'
+
 include "omnibus-bootstrap:seed-launcher"
 
 findProject(':omnibus-bootstrap:seed-launcher')?.name = 'seed-launcher'
