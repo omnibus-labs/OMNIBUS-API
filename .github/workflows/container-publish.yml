@@ -56,7 +56,7 @@ jobs:
 
       # build(API Launcher)
       - name: Build API Launcher
-        run: ./gradlew --no-daemon :omnibus-bootstrap:api-launcher:clean :omnibus-bootstrap:api-launcher:bootJar
+        run: ./gradlew --no-daemon :omnibus-bootstrap:monolith-launcher:clean :omnibus-bootstrap:monolith-launcher:bootJar
 
       # build(Seed Launcher)
       - name: Build Seed Launcher
