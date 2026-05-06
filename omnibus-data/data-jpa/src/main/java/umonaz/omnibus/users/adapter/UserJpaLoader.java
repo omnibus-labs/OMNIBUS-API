@@ -24,13 +24,19 @@ public class UserJpaLoader implements UserLoader{
     }
 
     @Override
+    public Users loadByUserCode(String userCode) {
+        return userRepository.findByUserCode(userCode)
+                             .orElseThrow(() -> new UserNotInvalidException("등록된 사용자가 아닙니다."));
+    }
+
+    @Override
     public List<Users> load() {
         return userRepository.findAll();
     }
 
     @Override
     public List<Users> loadByIds(List<UUID> userIds) {
-        return userRepository.findAllById(userIds);
+        return userRepository.findByIdIn(userIds);
     }
 
     @Override

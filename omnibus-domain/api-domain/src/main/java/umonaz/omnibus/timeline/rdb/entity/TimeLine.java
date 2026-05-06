@@ -50,7 +50,7 @@ public class TimeLine extends BasicTime{
     @Column(name = "sort_order")
     private Long order;
 
-    @ManyToMany(fetch = FetchType.LAZY)
+    @ManyToMany(fetch = FetchType.EAGER)
     @BatchSize(size = 10)
     @Builder.Default
     @JoinTable(

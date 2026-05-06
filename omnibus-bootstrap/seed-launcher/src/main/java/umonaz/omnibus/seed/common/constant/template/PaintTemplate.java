@@ -23,7 +23,7 @@ public enum PaintTemplate implements ResourceTemplate {
                 Gradient.builder()
                         .begin( Position.builder().dx(-1.0).dy(-1.0).build() )
                         .end( Position.builder().dx(1.0).dy(1.0).build() )
-                        .stops( List.of(0.0, 0.524038, 0.956731) )
+                        .stops( List.of("0.0", "0.524038", "0.956731") )
                         .colors( List.of("#FFFFFFFF", "#FFE7EAFE", "#FFD9F3F2") )
                         .build()
              )
@@ -41,7 +41,7 @@ public enum PaintTemplate implements ResourceTemplate {
                 Gradient.builder()
                         .begin( Position.builder().dx(-1.0).dy(-1.0).build() )
                         .end( Position.builder().dx(1.0).dy(1.0).build() )
-                        .stops( List.of(0.0, 0.490385, 1.0) )
+                        .stops( List.of("0.0", "0.490385", "1.0") )
                         .colors( List.of("#FFF9FFFE", "#FFC9F7EB", "#FF7ADCC4") )
                         .build()
              )
@@ -51,7 +51,7 @@ public enum PaintTemplate implements ResourceTemplate {
              .updatedAt( Timestamp.from(Instant.now()) )
              .build() ),
 
-    우드_도어( ImageDescriptor.PAINT_GREEN, 
+    우드_도어( ImageDescriptor.PAINT_WOOD,
         Paint.builder()
              .name( "우드 도어" )
              .handleColorName( "wood" )
@@ -59,7 +59,7 @@ public enum PaintTemplate implements ResourceTemplate {
                 Gradient.builder()
                         .begin( Position.builder().dx(-1.0).dy(-1.0).build() )
                         .end( Position.builder().dx(1.0).dy(1.0).build() )
-                        .stops( List.of(0.0, 1.0) )
+                        .stops( List.of("0.0", "1.0") )
                         .colors( List.of("#FFFFC789", "#FFE9AA64") )
                         .build()
              )

@@ -22,11 +22,11 @@ public final class PostitSummaryResponse {
     /** 포스트잇 색상 이름  */
     private final String color;
 
-    public static PostitSummaryResponse of(final Postit postits){
+    public static PostitSummaryResponse of(final Postit postit){
         return PostitSummaryResponse.builder()
-                                    .postitId(postits.getId().toString())
-                                    .color(postits.getColor())
-                                    .positionResponse( PositionResponse.of(postits.getPosition()) )
+                                    .postitId(postit.getId().toString())
+                                    .color(postit.getColor().getValue())
+                                    .positionResponse( PositionResponse.of(postit.getPosition()) )
                                     .build();
     }
 }

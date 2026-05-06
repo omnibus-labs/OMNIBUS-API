@@ -25,15 +25,24 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             from Users u
             left join fetch u.door d
             left join fetch u.image a
+            left join fetch d.doodles dd
+            left join fetch d.postits dp
             left join fetch d.currentDoorDecoration cdd
+            left join fetch cdd.signs s
             left join fetch cdd.paint p
             left join fetch cdd.handle h
+            left join fetch h.variants hvs
+            left join fetch s.sign ss
+            left join fetch ss.image ssi
             left join fetch p.image pi
             left join fetch h.image hi
             where u.id = :id
             """
     )
     Optional<Users> findById(UUID id);
+
+    @EntityGraph( attributePaths = {"door","image"})
+    Optional<Users> findByUserCode( final String userCode );
 
     @Query(
         value = 
@@ -43,8 +52,10 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             left join fetch u.room r
             left join fetch u.image a
             left join fetch r.currentInterior ri
+            left join fetch ri.currentProps cp
             left join fetch ri.wall w
             left join fetch ri.floor f
+            left join fetch cp.prop p      
             left join fetch w.image wi
             left join fetch f.image fi
             where u.id = :id

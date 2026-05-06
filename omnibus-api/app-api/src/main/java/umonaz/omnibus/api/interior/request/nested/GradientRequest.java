@@ -11,7 +11,7 @@ public record GradientRequest(
 
     PositionRequest end,
 
-    List<Double> stops,
+    List<String> stops,
 
     List<String> colors
 ) {

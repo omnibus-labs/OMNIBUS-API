@@ -18,7 +18,7 @@ public class GetPostitByUserIdUseCase implements GetPostitByUserIdService{
     @Override
     @Transactional( readOnly = true )
     public List<Postit> execute(UUID userId) {
-        return postitLoader.loadByUserId( userId );
+        return postitLoader.loadByDoorId( userId );
     }
 
 }

@@ -12,6 +12,8 @@ public enum RequiredBucketName {
     HANDLE("handle", RequiredFolderName.HANDLE, "문 손잡이 장식 리소스를 저장하는 버킷"),
     SIGN("sign", RequiredFolderName.SIGN, "간판 장식 리소스를 저장하는 버킷"),
 
+    ROOM_WALL("room-wall", RequiredFolderName.ROOM_WALL, "방벽 리소스를 저장하는 버킷"),
+    ROOM_FLOOR("room-floor", RequiredFolderName.ROOM_FLOOR, "방바닥 리소스를 저장하는 버킷"),
     ROOM_BACKGROUND("room-background", RequiredFolderName.ROOM_BACKGROUND , "방 배경화면 리소스를 저장하는 버킷"),
     ROOM_ITEMS("room-items", RequiredFolderName.ROOM_ITEMS, "방 아이템 리소스를 저장하는 버킷"),
 

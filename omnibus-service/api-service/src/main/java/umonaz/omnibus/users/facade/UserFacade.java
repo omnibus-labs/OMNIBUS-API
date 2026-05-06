@@ -19,6 +19,11 @@ public class UserFacade implements UserService{
     private final EditUserService editUserService;
 
     @Override
+    public Users findUserByUserCode(String userCode) {
+        return getUserService.execute(userCode);
+    }
+
+    @Override
     public Users findUser(String userId) {
         return getUserService.execute( UUID.fromString( userId ) );
     }

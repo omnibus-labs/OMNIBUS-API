@@ -7,6 +7,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.postit.domain.model.constant.Color;
 import umonaz.omnibus.postit.domain.model.entity.Postit;
 import umonaz.omnibus.postit.domain.model.vo.HiddenRange;
 import umonaz.omnibus.postit.domain.model.vo.Position;
@@ -37,7 +38,7 @@ public enum PostitFixture {
                      .build()
               )
               .message("안녕하세요!")
-              .color("pink")
+              .color(Color.PINK)
               .hiddenRanges( 
                 List.of(
                     HiddenRange.builder()

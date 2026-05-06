@@ -8,10 +8,11 @@ public interface PostitService {
 
     public Postit findPostit( final String postitId );
 
-    public List<Postit> findPostitsByUserId( final String userId );
+    public List<Postit> findPostitsByDoorId(final String userId );
 
     public Postit createPostit( final String authorUserId,final String ownerUserId ,final PostitCommand postitsCommand );
 
     public Postit patchPostit( final String postitId,PostitCommand postitsRequest );
 
+    public Postit archivePostit( final String postitId, final String doorId );
 }
