@@ -4,6 +4,8 @@ on:
   workflow_run:
     workflows:
       - PR-VERIFY
+    types:
+      - completed
 
 jobs:
   publish:
