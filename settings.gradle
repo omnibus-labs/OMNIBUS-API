@@ -3,10 +3,8 @@ rootProject.name = "omnibus"
 include (
     "omnibus-domain","omnibus-data","omnibus-core",
     "omnibus-service", "omnibus-api","omnibus-api-client",
-    "omnibus-event","omnibus-bootstrap","omnibus-worker",
-    "omnibus-test-support",
-
-    "omnibus-security"
+    "omnibus-event","omnibus-bootstrap","omnibus-worker", "omnibus-security",
+    "omnibus-test-support"
 )
 
 //domain modules
