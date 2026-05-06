@@ -45,3 +45,4 @@ docker-compose.yml
 application.yml
 application-s3.yml
 settings.local.json
+.docker/dev/*
