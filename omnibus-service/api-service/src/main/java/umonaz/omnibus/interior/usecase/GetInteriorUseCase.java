@@ -1,6 +1,8 @@
 package umonaz.omnibus.interior.usecase;
 
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.interior.exception.InteriorInvalidTypeException;
+import umonaz.omnibus.interior.exception.InteriorNotFoundException;
 import umonaz.omnibus.interior.rdb.entity.Interior;
 import umonaz.omnibus.interior.repository.InteriorRepository;
 import java.util.List;
@@ -19,7 +21,7 @@ public class GetInteriorUseCase {
     @Transactional(readOnly = true)
     public Interior execute(final UUID id){
         return interiorRepository.findById(id)
-                                 .orElseThrow(() -> new UnsupportedOperationException("등록된 문 꾸미기 아이템이 아닙니다."));
+                                 .orElseThrow(InteriorNotFoundException::new);
     }
 
     @Transactional(readOnly = true)
@@ -30,7 +32,7 @@ public class GetInteriorUseCase {
             return classInstance.cast(interior);
         }
 
-        throw new UnsupportedOperationException("해당 아이템은 올바른 타입이 아닙니다.");
+        throw new InteriorNotFoundException();
     }
 
     @Transactional(readOnly = true)
@@ -38,15 +40,13 @@ public class GetInteriorUseCase {
         
         List<Interior> interiors = interiorRepository.findByIdIn(ids);
 
-        List<T> castInteriors = interiors.stream()
-                                         .map(interior -> {
-                                                if(!classInstance.isInstance(interior)){
-                                                    throw new UnsupportedOperationException("해당 아이템은 올바른 타입이 아닙니다.");
-                                                }
-                                                return classInstance.cast(interior);})
-                                         .collect(Collectors.toList());
-        
-        return castInteriors;
+        return interiors.stream()
+                        .map(interior -> {
+                            if(!classInstance.isInstance(interior)){
+                                throw new InteriorInvalidTypeException();
+                            }
+                            return classInstance.cast(interior);})
+                        .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)

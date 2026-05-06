@@ -6,6 +6,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import umonaz.omnibus.account.domain.exception.AccountAuthenticationValidationFailedException;
 import umonaz.omnibus.account.domain.model.command.NiceCallbackCommand;
 import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricContext;
 import umonaz.omnibus.account.domain.port.in.nice.GetNiceSymmetricContextService;
@@ -43,7 +44,7 @@ public class NiceAccountFacade implements NiceAccountService{
 
           return createNiceVerifiedUser;
         } catch (JsonProcessingException e) {
-          throw new RuntimeException(e);
+          throw new AccountAuthenticationValidationFailedException();
         }
     }
 

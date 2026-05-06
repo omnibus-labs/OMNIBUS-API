@@ -5,6 +5,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.asset.usecase.GetAssetUseCase;
+import umonaz.omnibus.interior.exception.InteriorNotFoundException;
+import umonaz.omnibus.interior.exception.InteriorUnSupportedOptionException;
 import umonaz.omnibus.interior.rdb.command.param.OptionCommand;
 import umonaz.omnibus.interior.rdb.entity.Interior;
 import umonaz.omnibus.interior.rdb.entity.Prop;
@@ -31,7 +33,7 @@ public class RegisterOptionForInteriorUseCase {
     public Interior execute(UUID interiorId, OptionCommand optionRequest){
 
         Interior interior = interiorRepository.findById(interiorId)
-                                              .orElseThrow(() -> new IllegalArgumentException("등록된 문 꾸미기 아이템이 아닙니다."));
+                                              .orElseThrow(InteriorNotFoundException::new);
         
         if(interior instanceof Prop prop){
             Option option = Option.builder()
@@ -43,7 +45,6 @@ public class RegisterOptionForInteriorUseCase {
             return prop.setRelationShip(getAssetsUseCase.execute(UUID.fromString(optionRequest.previewAssetsId())),option);
         }
 
-        throw new UnsupportedOperationException("해당 문 꾸미기 아이템은 옵션이 없습니다.");
-        
+        throw new InteriorUnSupportedOptionException();
     }
 }

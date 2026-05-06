@@ -7,6 +7,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityCustomizer;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.annotation.web.configurers.RequestCacheConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
@@ -35,7 +36,9 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain( HttpSecurity http ) throws Exception {
-        return http.formLogin( formLoginConfigurer -> {
+        return http
+                   .csrf(AbstractHttpConfigurer::disable)
+                   .formLogin( formLoginConfigurer -> {
                         formLoginConfigurer.loginPage("/swagger").permitAll()
                         //nice 본인인증 서비스를 무조건 사용한다.
                         .loginProcessingUrl("/account/sign-up/nice").permitAll()

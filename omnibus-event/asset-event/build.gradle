@@ -8,6 +8,6 @@ bootJar {
 
 dependencies {
 
-    implementation project(":omnibus-core:common-core")
+      
     implementation project(":omnibus-event:event-publisher")
 }

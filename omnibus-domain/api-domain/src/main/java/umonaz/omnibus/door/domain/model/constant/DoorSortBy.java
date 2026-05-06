@@ -3,6 +3,7 @@ package umonaz.omnibus.door.domain.model.constant;
 import java.util.stream.Stream;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.Getter;
+import umonaz.omnibus.door.exception.DoorInvalidSortTypeException;
 
 @Getter
 public enum DoorSortBy {
@@ -23,7 +24,7 @@ public enum DoorSortBy {
         return Stream.of(values())
                      .filter(doorSortBy -> doorSortBy.getValue().equalsIgnoreCase(value))
                      .findAny()
-                     .orElseThrow(() -> new UnsupportedOperationException("올바른 정렬 방식이 아닙니다."));   
+                     .orElseThrow(DoorInvalidSortTypeException::new);
     }
 
 }

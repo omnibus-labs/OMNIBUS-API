@@ -12,4 +12,5 @@ dependencies {
     implementation project(":omnibus-domain:account-domain:account-domain-reactive")
     implementation project(":omnibus-domain:account-domain:account-domain-core")
     implementation project(":omnibus-data:common-data")
+      
 }

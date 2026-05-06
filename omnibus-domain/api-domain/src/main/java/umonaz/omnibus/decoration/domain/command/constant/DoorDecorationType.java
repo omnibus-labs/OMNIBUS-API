@@ -6,6 +6,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 //import com.omnibus.infrastructure.exception.BadRequestException;
 
 import lombok.Getter;
+import umonaz.omnibus.decoration.exception.DoorDecorationInvalidTypeException;
 
 @Getter
 public enum DoorDecorationType {
@@ -14,8 +15,8 @@ public enum DoorDecorationType {
     HANDLE("handle", "손잡이"),
     SIGN("sign","표지판");
     
-    private String type;
-    private String description;
+    private final String type;
+    private final String description;
 
     DoorDecorationType(final String type, final String descritpion){
         this.type = type;
@@ -26,7 +27,7 @@ public enum DoorDecorationType {
         return Stream.of(values())
                      .filter(doorDecorationType -> doorDecorationType.getType().equalsIgnoreCase(type))
                      .findAny()
-                     .orElseThrow(() -> new UnsupportedOperationException("해당 값은 지원하지 않습니다!"));
+                     .orElseThrow(DoorDecorationInvalidTypeException::new);
     }
 
     @JsonCreator

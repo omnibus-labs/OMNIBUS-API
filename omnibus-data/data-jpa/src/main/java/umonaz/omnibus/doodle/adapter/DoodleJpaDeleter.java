@@ -5,6 +5,7 @@ import java.util.UUID;
 
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.data.annotation.Updater;
+import umonaz.omnibus.doodle.exception.DoodleDeleteFailedException;
 import umonaz.omnibus.doodle.port.out.DoodleWriterPort;
 import umonaz.omnibus.doodle.repository.DoodleRepository;
 
@@ -21,7 +22,7 @@ public class DoodleJpaDeleter implements DoodleWriterPort.Deleter {
            return true;
         }
         catch(Exception e){
-           throw new UnsupportedOperationException("낙서를 지우는 도중 오류가 발생했어요.");
+           throw new DoodleDeleteFailedException();
         }
     }
 
@@ -32,7 +33,7 @@ public class DoodleJpaDeleter implements DoodleWriterPort.Deleter {
            return true;
         }
         catch(Exception e){
-           throw new UnsupportedOperationException("낙서를 지우는 도중 오류가 발생했어요.");
+           throw new DoodleDeleteFailedException();
         }
     }
 
