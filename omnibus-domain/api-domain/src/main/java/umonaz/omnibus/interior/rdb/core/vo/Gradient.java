@@ -13,6 +13,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Embeddable
 @Getter
@@ -36,8 +38,12 @@ public class Gradient {
     private Position end;
 
     @Builder.Default
-    private List<Double> stops = new ArrayList<Double>();
+    @Column(name = "stops", columnDefinition = "json")
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<String> stops = new ArrayList<String>();
 
     @Builder.Default
-    private List<String> colors = new ArrayList<String>();;
+    @Column(name = "colors", columnDefinition = "json")
+    @JdbcTypeCode(SqlTypes.JSON)
+    private List<String> colors = new ArrayList<String>();
 }

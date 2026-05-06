@@ -1,9 +1,6 @@
 package umonaz.omnibus.door.usecase;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.transaction.annotation.Transactional;
@@ -75,7 +72,7 @@ public class EditDoorDecorationUseCase implements EditDoorDecorationSerivce{
     }
 
     private void patch(Handle handle, DoorDecorationPatchCommand dr){
-        List<HandleVariant> existingVariants = handle.getVariants();
+        Set<HandleVariant> existingVariants = handle.getVariants();
 
         Map<String, HandleVariant> existingById = existingVariants.stream()
                                                                   .collect( Collectors.toMap(handleVariant -> handleVariant.getImage().getId().toString(), Function.identity()) );

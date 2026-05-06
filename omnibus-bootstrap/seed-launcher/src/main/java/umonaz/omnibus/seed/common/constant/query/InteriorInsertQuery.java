@@ -7,6 +7,24 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor(access = lombok.AccessLevel.PACKAGE)
 public enum InteriorInsertQuery {
 
+    WALL_QUERY(
+            """
+             INSERT INTO interior (interior_id, interior_type, name, image_id, is_paid, price, wall_aspect_ratio, begin_x, begin_y, end_x, end_y, stops, colors, wall_ui_properties, created_at, updated_at)
+             VALUES (:id, 'wall', :name, :imageId, :isPaid, :price, :aspectRatio, :beginX, :beginY, :endX, :endY, :stops, :colors, :uiProperties, :createdAt, :updatedAt)
+             """,
+            "wall",
+            "interior 엔티티의 자식(wall)의 벌크용 쿼리"
+    ),
+
+    FLOOR_QUERY(
+            """
+      INSERT INTO interior (interior_id, interior_type, name, image_id, is_paid, price, floor_type, floor_pattern, floor_aspect_ratio, created_at, updated_at)
+      VALUES (:id, 'floor', :name, :imageId, :isPaid, :price, :floorType, :pattern, :aspectRatio, :createdAt, :updatedAt)
+      """,
+            "floor",
+            "interior 엔티티의 자식(floor)의 벌크용 쿼리"
+    ),
+
     PROP_QUERY(
         """
         INSERT INTO

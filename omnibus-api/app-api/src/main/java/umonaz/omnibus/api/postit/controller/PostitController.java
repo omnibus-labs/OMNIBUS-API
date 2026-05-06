@@ -27,26 +27,33 @@ public class PostitController implements PostitControllerSwagger{
     private final PostitService postitService;
 
     @Override
-    @RequestMapping(value = "/by-user/{id}", method=RequestMethod.POST)
-    public ApiEntity<PostitResponse> requestCreatePostit(@Validated(Create.class) @RequestBody PostitsRequest postitsRequest ,@ValidUUID @PathVariable(value = "id") String ownerId) {
+    @RequestMapping(value = "/by-user/{targetUserId}", method=RequestMethod.POST)
+    public ApiEntity<PostitResponse> requestCreatePostit(@Validated(Create.class) @RequestBody PostitsRequest postitsRequest ,@ValidUUID @PathVariable(value = "targetUserId") String ownerId) {
         return ApiEntity.ok(PostitResponse.of(postitService.createPostit(OmnibusTestUser.USER_ID.toString(),ownerId, postitsRequest.toCommand())));
     }
     
     @Override
-    @RequestMapping(value = "/by-user/{id}", method=RequestMethod.GET)
-    public ApiEntity<PostitResponses> requestFindPostitForUser(@ValidUUID @PathVariable(value = "id") String id) {
-        return ApiEntity.ok( PostitResponses.of(postitService.findPostitsByUserId(id)) );
+    @RequestMapping(value = "/by-user/{doorId}", method=RequestMethod.GET)
+    public ApiEntity<PostitResponses> requestFindPostitForUser(@ValidUUID @PathVariable(value = "doorId") String id) {
+        return ApiEntity.ok( PostitResponses.of(postitService.findPostitsByDoorId(id)) );
     }
 
     @Override
-    @RequestMapping(value = "/{id}", method=RequestMethod.GET)
-    public ApiEntity<PostitResponse> requestFindPostit(@ValidUUID @PathVariable(value = "id") String id) {
+    @RequestMapping(value = "/{postitId}", method=RequestMethod.GET)
+    public ApiEntity<PostitResponse> requestFindPostit(@ValidUUID @PathVariable(value = "postitId") String id) {
         return ApiEntity.ok(PostitResponse.of(postitService.findPostit(id)));
     }
 
     @Override
-    @RequestMapping(value = "/{id}", method=RequestMethod.PATCH)
-    public ApiEntity<PostitResponse> requestPatchPostit(@Validated(Patch.class) @RequestBody PostitsRequest postitsRequest, @ValidUUID @PathVariable(value = "id") String id) {
+    @RequestMapping(value = "/{postitId}/{doorId}", method=RequestMethod.PATCH)
+    public ApiEntity<String> requestArchivePostit( @ValidUUID @PathVariable(value = "postitId") String postitId, @ValidUUID @PathVariable(value = "doorId") String doorId ) {
+        postitService.archivePostit( postitId, doorId );
+        return ApiEntity.ok(  "해당 포스트잇을 보관했어요." );
+    }
+
+    @Override
+    @RequestMapping(value = "/{userId}", method=RequestMethod.PATCH)
+    public ApiEntity<PostitResponse> requestPatchPostit(@Validated(Patch.class) @RequestBody PostitsRequest postitsRequest, @ValidUUID @PathVariable(value = "userId") String id) {
         return ApiEntity.ok(PostitResponse.of(postitService.patchPostit(id, postitsRequest.toCommand())));
     }
 

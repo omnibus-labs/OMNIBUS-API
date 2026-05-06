@@ -21,9 +21,16 @@ public class PostitJpaLoader implements PostitLoader{
                                .orElseThrow(() -> new PostitNotFoundException("해당 포스트잇은 없습니다."));
     }
 
+
     @Override
-    public List<Postit> loadByUserId(UUID userId) {
-        return postitRepository.findByAuthorUser_Id(userId);
+    public Postit loadByIdAndDoorId(final UUID postitId, final UUID doorId ){
+        return postitRepository.findByIdAndOwnerDoor_Id( postitId, doorId )
+                               .orElseThrow(() -> new PostitNotFoundException("해당 포스트잇은 없습니다."));
+    }
+
+    @Override
+    public List<Postit> loadByDoorId(UUID doorId) {
+        return postitRepository.findByOwnerDoor_Id(doorId);
     }
 
 }

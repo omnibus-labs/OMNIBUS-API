@@ -76,8 +76,8 @@ public enum HandleTemplate implements ResourceTemplate {
               .name( "작은 손잡이" )
               .position( 
                 Position.builder()
-                        .dx( 0.51 )
-                        .dy( 0.095 )
+                        .dx( 0.095 )
+                        .dy( 0.51 )
                         .build() 
               )
               .size(
@@ -102,8 +102,8 @@ public enum HandleTemplate implements ResourceTemplate {
               .name( "장식 손잡이" )
               .position( 
                 Position.builder()
-                        .dx( 0.428 )
-                        .dy( 0.1 )
+                        .dx( 0.1 )
+                        .dy( 0.428 )
                         .build() 
               )
               .size(

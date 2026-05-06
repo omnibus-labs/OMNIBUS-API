@@ -8,5 +8,8 @@ public interface PostitLoader {
 
     public Postit loadById( final UUID postitId );
 
-    public List<Postit> loadByUserId( final UUID userId );
+    public Postit loadByIdAndDoorId(final UUID postitId, final UUID doorId );
+
+    public List<Postit> loadByDoorId(final UUID userId );
+
 }

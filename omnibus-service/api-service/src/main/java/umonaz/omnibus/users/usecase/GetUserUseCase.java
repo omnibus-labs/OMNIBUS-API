@@ -18,6 +18,11 @@ public class GetUserUseCase implements GetUserService {
     private final UserLoader userLoader;
 
     @Override
+    public Users execute(String userCode) {
+        return userLoader.loadByUserCode(userCode);
+    }
+
+    @Override
     public Users execute(UUID userId) {
         return userLoader.loadById(userId);
     }

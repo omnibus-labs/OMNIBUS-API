@@ -29,4 +29,11 @@ public class EditPostitUseCase implements EditPostitService {
         return loadPostit;
     }
 
+    @Override
+    @Transactional
+    public Postit archive(UUID postitId, UUID doorId) {
+        return postitLoader.loadByIdAndDoorId( postitId, doorId ).archive();
+    }
+
+
 }

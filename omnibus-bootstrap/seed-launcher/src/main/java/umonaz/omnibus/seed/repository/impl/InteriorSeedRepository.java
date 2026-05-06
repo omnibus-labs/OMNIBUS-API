@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.stream.Stream;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.jdbc.core.namedparam.SqlParameterSource;
 import org.springframework.jdbc.core.namedparam.SqlParameterSourceUtils;
@@ -14,17 +15,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.interior.rdb.entity.Floor;
 import umonaz.omnibus.interior.rdb.entity.Interior;
 import umonaz.omnibus.interior.rdb.entity.Prop;
+import umonaz.omnibus.interior.rdb.entity.Wall;
 import umonaz.omnibus.interior.rdb.entity.variant.InteriorVariant;
 import umonaz.omnibus.interior.rdb.entity.variant.Option;
 import umonaz.omnibus.seed.common.constant.progress.ProgressBarColorCode;
 import umonaz.omnibus.seed.common.constant.query.InteriorInsertQuery;
 import umonaz.omnibus.seed.repository.ResourceSeedRepository;
 import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
-import umonaz.omnibus.seed.repository.impl.mapper.interior.InteriorVariantInsertRowMapper;
-import umonaz.omnibus.seed.repository.impl.mapper.interior.InteriorVariantOptionInsertRowMapper;
-import umonaz.omnibus.seed.repository.impl.mapper.interior.PropInsertRowMapper;
+import umonaz.omnibus.seed.repository.impl.mapper.decoration.PaintInsertRowMapper;
+import umonaz.omnibus.seed.repository.impl.mapper.interior.*;
 import umonaz.omnibus.seed.util.ProgressBarProvider;
 import umonaz.omnibus.seed.util.ProgressBarStyleProvider;
 
@@ -39,14 +41,22 @@ public class InteriorSeedRepository implements ResourceSeedRepository<Interior>{
     @Getter
     @RequiredArgsConstructor( access = AccessLevel.PACKAGE )
     private enum InteriorType{
-        
+
         PROP( Prop.class.getSimpleName(),Prop.class ),
         INTERIOR_VARIANT( InteriorVariant.class.getSimpleName(),InteriorVariant.class ),
-        OPTION( Option.class.getSimpleName(),Option.class );
-        
+        OPTION( Option.class.getSimpleName(),Option.class ),
+        WALL(Wall.class.getSimpleName(), Wall.class),
+        FLOOR(Floor.class.getSimpleName(), Floor.class);
+
         private final String typeName;
         private final Class<?> typeClass;
 
+        static InteriorType of(Class<?> clazz ){
+            return Stream.of( values() )
+                         .filter( interiorType -> interiorType.getTypeClass().equals( clazz ) )
+                         .findAny()
+                         .orElse( null );
+        }
     }
 
     @Override
@@ -59,11 +69,32 @@ public class InteriorSeedRepository implements ResourceSeedRepository<Interior>{
                 put( InteriorType.INTERIOR_VARIANT,  new ArrayList<AbstractInsertRowMapper>() );
                 put( InteriorType.PROP,  new ArrayList<AbstractInsertRowMapper>() );
                 put( InteriorType.OPTION,  new ArrayList<AbstractInsertRowMapper>() );
+
+                put( InteriorType.WALL, new ArrayList<AbstractInsertRowMapper>());
+                put( InteriorType.FLOOR, new ArrayList<AbstractInsertRowMapper>());
             }
         };
 
         for( Interior interior : entities){
             switch( interior ){
+                case Wall wall ->
+                {
+                    try {
+                        insertRowMappers.get( InteriorType.of( Wall.class ) ).add( WallInsertRowMapper.convert( wall, objectMapper ) );
+                    }
+                    catch (JsonProcessingException e){
+                        e.printStackTrace();
+                    }
+                }
+
+                case Floor floor -> {
+                    try {
+                        insertRowMappers.get( InteriorType.of( Floor.class ) ).add( FloorInsertRowMapper.convert( floor, objectMapper ) );
+                    }
+                    catch (JsonProcessingException e){
+                        e.printStackTrace();
+                    }
+                }
                 case Prop prop -> generateProp(prop, insertRowMappers);
                 default -> {}
             }
@@ -114,7 +145,13 @@ public class InteriorSeedRepository implements ResourceSeedRepository<Interior>{
                     
                     case OPTION:
                         yield InteriorInsertQuery.INTERIOR_VARIANT_OPTION_QUERY.getQuery();
-    
+
+                    case WALL:
+                        yield InteriorInsertQuery.WALL_QUERY.getQuery();
+
+                    case FLOOR:
+                        yield InteriorInsertQuery.FLOOR_QUERY.getQuery();
+
                     default: 
                         yield null;
                 };

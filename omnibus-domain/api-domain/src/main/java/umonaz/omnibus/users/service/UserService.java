@@ -10,8 +10,10 @@ import umonaz.omnibus.users.domain.model.entity.Users;
 
 public interface UserService {
 
+    public Users findUserByUserCode( final String userCode );
+
     public Users findUser(final String userId);
-    
+
     public List<Users> findUsers();
 
     public List<Users> findUsers(final List<UUID> userIds);

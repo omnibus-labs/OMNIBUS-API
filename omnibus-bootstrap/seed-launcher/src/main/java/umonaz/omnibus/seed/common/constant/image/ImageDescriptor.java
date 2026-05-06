@@ -44,6 +44,12 @@ public enum ImageDescriptor {
     ROOM_BACKGROUND_ORANGE( ImageGroup.ROOM_BACKGROUND ,"room_background_orange.png" ),
     ROOM_BACKGROUND( ImageGroup.ROOM_BACKGROUND ,"room_background.png" ),
 
+    //walls
+    WALL_0( ImageGroup.WALL,  "wall_0.png" ),
+
+    //floors
+    FLOOR_0( ImageGroup.FLOOR, "floor_0.png" ),
+
     //room items
     BOOK_0( ImageGroup.PROP ,"book_0.png" ),
 
@@ -65,7 +71,6 @@ public enum ImageDescriptor {
     FLOOR_LAMP_WHITE( ImageGroup.PROP_VARIANT ,"floor_lamp_white.png" ),
 
     LAMP_0( ImageGroup.PROP ,"lamp_0.png" ),
-
     RUG_0( ImageGroup.PROP ,"rug_0.png" ),
     RUG_BROWN( ImageGroup.PROP_VARIANT ,"rug_brown.png" );
 
