@@ -39,5 +39,5 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Run build and tests
-        run: ./gradlew clean build --no-daemon
+      - name: Build Test with Gradle
+        run: ./gradlew test --info
