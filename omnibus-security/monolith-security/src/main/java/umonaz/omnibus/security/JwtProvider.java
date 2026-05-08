@@ -2,7 +2,6 @@ package umonaz.omnibus.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-
 import java.security.KeyPair;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
