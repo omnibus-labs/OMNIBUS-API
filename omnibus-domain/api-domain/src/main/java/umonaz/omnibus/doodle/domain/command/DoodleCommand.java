@@ -4,14 +4,10 @@ import lombok.Builder;
 
 @Builder
 public record DoodleCommand(
+        DoodleContentCommand doodleContentCommand,
 
-    DoodleContentCommand doodleContentCommand,
+        // 포스트잇 작성자
+        String senderUserId,
 
-    //포스트잇 작성자
-    String senderUserId,
-
-    //포스트잇 소유자
-    String ownerUserId
-) {
-
-}
+        // 포스트잇 소유자
+        String ownerUserId) {}

@@ -5,8 +5,7 @@ import umonaz.omnibus.asset.domain.model.Asset;
 
 public interface GetImageService {
 
-    public Asset execute(String encryptFileName );
+    public Asset execute(String encryptFileName);
 
-    public StreamingResponseBody execute( final Asset imageDetail );
-    
-} 
+    public StreamingResponseBody execute(final Asset imageDetail);
+}

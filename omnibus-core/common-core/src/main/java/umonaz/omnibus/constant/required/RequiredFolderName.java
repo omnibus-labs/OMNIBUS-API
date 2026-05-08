@@ -4,7 +4,6 @@ import lombok.Getter;
 
 @Getter
 public enum RequiredFolderName {
-
     PAINT("paint", "문 장식 리소스를 저장하는 폴더"),
     HANDLE("handle", "문 손잡이 장식 리소스를 저장하는 폴더"),
     SIGN("sign", "방 장식 리소스를 저장하는 폴더"),
@@ -23,6 +22,4 @@ public enum RequiredFolderName {
         this.folderName = folderName;
         this.description = description;
     }
-
-
 }

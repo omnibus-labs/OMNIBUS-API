@@ -4,16 +4,12 @@ import lombok.Builder;
 import umonaz.omnibus.secrets.rdb.core.vo.Position;
 
 @Builder
-public record PositionResponse(
-    Double dx,
+public record PositionResponse(Double dx, Double dy) {
 
-    Double dy
-) {
-
-    public static PositionResponse of(Position position){
+    public static PositionResponse of(Position position) {
         return PositionResponse.builder()
-                               .dx(position.getDx())
-                               .dy(position.getDy())
-                               .build();
+                .dx(position.getDx())
+                .dy(position.getDy())
+                .build();
     }
-} 
+}

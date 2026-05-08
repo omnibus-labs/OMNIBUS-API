@@ -4,6 +4,5 @@ import umonaz.omnibus.auth.domain.Token;
 
 public interface TokenSaver {
 
-    Token execute( final Token token );
-
+    Token execute(final Token token);
 }

@@ -16,10 +16,10 @@ public final class VariantResponse {
 
     private final String imageUrl;
 
-    public static VariantResponse of(final HandleVariant variant){
+    public static VariantResponse of(final HandleVariant variant) {
         return VariantResponse.builder()
-                              .slot(variant.getSlot())
-                              .imageUrl(variant.getImage().getFullURI())
-                              .build();
+                .slot(variant.getSlot())
+                .imageUrl(variant.getImage().getFullURI())
+                .build();
     }
 }

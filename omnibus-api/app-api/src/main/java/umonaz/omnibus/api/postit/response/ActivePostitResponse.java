@@ -1,8 +1,8 @@
 package umonaz.omnibus.api.postit.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Objects;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -44,22 +44,26 @@ public final class ActivePostitResponse {
     /** 생성 일시 */
     private final String createAt;
 
-    public static ActivePostitResponse of(final Postit postit){
+    public static ActivePostitResponse of(final Postit postit) {
         return ActivePostitResponse.builder()
-                                   .postitId(postit.getId().toString())
-                                   .doorOwnerId(postit.getOwnerDoor().getId().toString())
-                                   .senderUserId(postit.getAuthorUser().getId().toString())
-                                   .senderUserName(postit.getAuthorUser().getName())
-                                   .senderUserProfileImageUrl(Objects.isNull(postit.getOwnerDoor().getUser().getImage())? null : postit.getOwnerDoor().getUser().getImage().getFullURI())
-                                   .content(postit.getMessage())
-                                   .color(postit.getColor().getValue())
-                                   .positionResponse(PositionResponse.of(postit.getPosition()))
-                                   .hiddenRanges( postit.getHiddenRanges()
-                                                            .stream()
-                                                            .map( HiddenRangeForPostitResponse::of )
-                                                            .toList()
-                                                 )
-                                   .createAt( Objects.isNull(postit.getCreatedAt()) ? null : postit.getCreatedAt().toString() )
-                                   .build();
+                .postitId(postit.getId().toString())
+                .doorOwnerId(postit.getOwnerDoor().getId().toString())
+                .senderUserId(postit.getAuthorUser().getId().toString())
+                .senderUserName(postit.getAuthorUser().getName())
+                .senderUserProfileImageUrl(
+                        Objects.isNull(postit.getOwnerDoor().getUser().getImage())
+                                ? null
+                                : postit.getOwnerDoor().getUser().getImage().getFullURI())
+                .content(postit.getMessage())
+                .color(postit.getColor().getValue())
+                .positionResponse(PositionResponse.of(postit.getPosition()))
+                .hiddenRanges(postit.getHiddenRanges().stream()
+                        .map(HiddenRangeForPostitResponse::of)
+                        .toList())
+                .createAt(
+                        Objects.isNull(postit.getCreatedAt())
+                                ? null
+                                : postit.getCreatedAt().toString())
+                .build();
     }
 }

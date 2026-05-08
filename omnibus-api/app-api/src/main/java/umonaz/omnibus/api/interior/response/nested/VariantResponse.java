@@ -17,16 +17,11 @@ public final class VariantResponse {
 
     private final List<OptionResponse> options;
 
-    public static VariantResponse of(final InteriorVariant variant){
+    public static VariantResponse of(final InteriorVariant variant) {
         return VariantResponse.builder()
-                              .type(variant.getType())
-                              .defaultOptionName(variant.getDefaultOptionName())
-                              .options(
-                                variant.getOptions()
-                                       .stream()
-                                       .map(OptionResponse::of)
-                                       .toList()
-                              )
-                              .build();
+                .type(variant.getType())
+                .defaultOptionName(variant.getDefaultOptionName())
+                .options(variant.getOptions().stream().map(OptionResponse::of).toList())
+                .build();
     }
 }

@@ -2,9 +2,9 @@ package umonaz.omnibus.users.usecase;
 
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
-import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.in.GetUserService;
@@ -38,8 +38,7 @@ public class GetUserUseCase implements GetUserService {
     }
 
     @Override
-    public List<Users> execute( final UUID userId, Pageable pageable) {
-        return userLoader.loadPageById( userId , pageable).getContent();
+    public List<Users> execute(final UUID userId, Pageable pageable) {
+        return userLoader.loadPageById(userId, pageable).getContent();
     }
-
 }

@@ -5,7 +5,6 @@ import umonaz.omnibus.auth.domain.NiceVerifiedUser;
 
 public interface NiceAccountService {
 
-    //회원가입 및 인증 처리
-    NiceVerifiedUser authenticate(final NiceCallbackCommand niceCallbackCommand );
-
+    // 회원가입 및 인증 처리
+    NiceVerifiedUser authenticate(final NiceCallbackCommand niceCallbackCommand);
 }

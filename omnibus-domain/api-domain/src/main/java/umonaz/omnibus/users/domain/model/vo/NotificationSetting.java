@@ -19,12 +19,12 @@ public class NotificationSetting {
 
     @Column(name = "inyeon_request", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
-    private Boolean inyeonRequest  = false;
+    private Boolean inyeonRequest = false;
 
     @Column(name = "inyeon_acceptance", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
     private Boolean inyeonAcceptance = false;
-    
+
     @Column(name = "new_memo", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
     private Boolean newMemo = false;
@@ -32,11 +32,11 @@ public class NotificationSetting {
     @Column(name = "new_doodle", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
     private Boolean newDoodle = false;
-    
+
     @Column(name = "flyer_deleted", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
     private Boolean flyerDeleted = false;
-    
+
     @Column(name = "obi_app_noti", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
     private Boolean obiAppNoti = false;
@@ -49,4 +49,3 @@ public class NotificationSetting {
     @Builder.Default
     private Boolean event_noti = false;
 }
-

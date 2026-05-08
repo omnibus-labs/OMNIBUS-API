@@ -1,9 +1,15 @@
 package umonaz.omnibus.postit.domain.model.entity;
 
+import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.domain.model.Door;
@@ -14,21 +20,15 @@ import umonaz.omnibus.postit.domain.model.constant.Status;
 import umonaz.omnibus.postit.domain.model.vo.HiddenRange;
 import umonaz.omnibus.postit.domain.model.vo.Position;
 import umonaz.omnibus.users.domain.model.entity.Users;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Table(name = "postit", schema = "omnibus")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
-@BatchSize( size = 20 )
+@BatchSize(size = 20)
 @Builder
 @Getter
-public class Postit extends BasicTime{
+public class Postit extends BasicTime {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -52,19 +52,19 @@ public class Postit extends BasicTime{
     private String message;
 
     /**
-     * 포스트잇 색상 이름 
+     * 포스트잇 색상 이름
      */
     @Setter
-    @Enumerated( EnumType.STRING )
-    @Convert( converter = ColorConverter.class )
+    @Enumerated(EnumType.STRING)
+    @Convert(converter = ColorConverter.class)
     private Color color;
 
     /**
      * 포스트잇 활성화 상태
      */
-    @Enumerated( EnumType.STRING )
-    @Convert( converter = StatusConverter.class )
-    @Column( name = "status", nullable = false, columnDefinition = "VARCHAR(255) DEFAULT 'ACTIVE'")
+    @Enumerated(EnumType.STRING)
+    @Convert(converter = StatusConverter.class)
+    @Column(name = "status", nullable = false, columnDefinition = "VARCHAR(255) DEFAULT 'ACTIVE'")
     @Builder.Default
     private Status status = Status.ACTIVE;
 
@@ -73,36 +73,33 @@ public class Postit extends BasicTime{
      */
     @Embedded
     @Setter
-    private Position position; 
+    private Position position;
 
     @Setter
     @Builder.Default
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(
-        name = "postit_hidden_range",
-        schema = "omnibus",
-        joinColumns = @JoinColumn( 
-            name = "postit_id", referencedColumnName = "postit_id", nullable = false
-        )
-    )
+            name = "postit_hidden_range",
+            schema = "omnibus",
+            joinColumns = @JoinColumn(name = "postit_id", referencedColumnName = "postit_id", nullable = false))
     private List<HiddenRange> hiddenRanges = new ArrayList<>();
 
-    public Postit archive(){
+    public Postit archive() {
         this.status = Status.ARCHIVED;
         return this;
     }
 
-    public Postit assignHiddenRanges(final List<HiddenRange> hiddenRanges){
+    public Postit assignHiddenRanges(final List<HiddenRange> hiddenRanges) {
         this.hiddenRanges = hiddenRanges;
         return this;
     }
-    
-    public Postit assignAuthorUser(final Users authorUser){
+
+    public Postit assignAuthorUser(final Users authorUser) {
         this.authorUser = authorUser;
         return this;
     }
 
-    public Postit assignOwnerUser(final Users ownerUser){
+    public Postit assignOwnerUser(final Users ownerUser) {
         ownerUser.getDoor().setRelationShip(this);
         return this;
     }

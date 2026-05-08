@@ -2,10 +2,10 @@ package umonaz.omnibus.seed.application.upload;
 
 import java.util.List;
 import java.util.Map;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import me.tongfei.progressbar.ProgressBarStyle;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.constant.required.RequiredBucketName;
 import umonaz.omnibus.seed.application.folder.command.FileCommand;
 import umonaz.omnibus.seed.application.folder.command.FileIntegrationCommand;
@@ -18,33 +18,32 @@ import umonaz.omnibus.seed.util.ProgressBarProvider;
 @RequiredArgsConstructor
 public class AssetProvisioner {
 
-    //progress bar style
-    final static ProgressBarStyle ASSET_PROVISIONER_PROGRESS_BAR_STYLE = ProgressBarStyle.builder()
-                                                                                         .refreshPrompt("\r")
-                                                                                         .leftBracket("│\u001b[35m")
-                                                                                         .delimitingSequence("")
-                                                                                         .rightBracket("\u001b[0m│")
-                                                                                         .block('█')
-                                                                                         .space(' ')
-                                                                                         .fractionSymbols(" ▏▎▍▌▋▊▉")
-                                                                                         .rightSideFractionSymbol(' ')
-                                                                                         .build();
-
+    // progress bar style
+    static final ProgressBarStyle ASSET_PROVISIONER_PROGRESS_BAR_STYLE = ProgressBarStyle.builder()
+            .refreshPrompt("\r")
+            .leftBracket("│\u001b[35m")
+            .delimitingSequence("")
+            .rightBracket("\u001b[0m│")
+            .block('█')
+            .space(' ')
+            .fractionSymbols(" ▏▎▍▌▋▊▉")
+            .rightSideFractionSymbol(' ')
+            .build();
 
     private final AssetProvisioningRepository assetProvisioningRepository;
 
-    @Transactional( propagation = Propagation.REQUIRED )
-    public void execute( final Map<RequiredBucketName, Map<ImageDescriptor,FileCommand>> fileDescriptorMap ){
+    @Transactional(propagation = Propagation.REQUIRED)
+    public void execute(final Map<RequiredBucketName, Map<ImageDescriptor, FileCommand>> fileDescriptorMap) {
 
         List<FileIntegrationCommand> flatFileDescriptors = fileDescriptorMap.entrySet().stream()
-                                                                            .flatMap( fileDescriptorEntrySet -> FileIntegrationCommand.of( fileDescriptorEntrySet ) )
-                                                                            .toList();
+                .flatMap(fileDescriptorEntrySet -> FileIntegrationCommand.of(fileDescriptorEntrySet))
+                .toList();
 
-        ProgressBarProvider progressBarProvider = ProgressBarProvider.of( "데이터베이스 반영 (ASSET Domain)", ASSET_PROVISIONER_PROGRESS_BAR_STYLE );
+        ProgressBarProvider progressBarProvider =
+                ProgressBarProvider.of("데이터베이스 반영 (ASSET Domain)", ASSET_PROVISIONER_PROGRESS_BAR_STYLE);
 
-        progressBarProvider.execute( null , () -> {
-            assetProvisioningRepository.saveAll( flatFileDescriptors );
+        progressBarProvider.execute(null, () -> {
+            assetProvisioningRepository.saveAll(flatFileDescriptors);
         });
-
     }
 }

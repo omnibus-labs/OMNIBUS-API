@@ -1,5 +1,7 @@
 package umonaz.omnibus.api.relation.controller;
 
+import jakarta.validation.constraints.Min;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -8,8 +10,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import jakarta.validation.constraints.Min;
-import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.api.relation.request.RelationPatchRequest;
 import umonaz.omnibus.api.relation.request.RelationRequest;
 import umonaz.omnibus.api.relation.response.FriendshipsRelationResponse;
@@ -28,46 +28,58 @@ import umonaz.omnibus.validator.ValidUUID;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(value = "/api/relations")
-public class RelationController implements RelationControllerSwagger{
+public class RelationController implements RelationControllerSwagger {
 
     private final RelationService relationService;
 
-
     @Override
-    @RequestMapping(value = "/sent" ,method = RequestMethod.GET)
+    @RequestMapping(value = "/sent", method = RequestMethod.GET)
     public ApiEntity<RelationTargetUsersResponse> requestFindRelationsBySent(
-        @RequestParam(value = "page", required = false, defaultValue = "1")   @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
-        @RequestParam(value = "pageSize", required = false, defaultValue = "4")   @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize) {
-        return ApiEntity.ok(RelationTargetUsersResponse.of(relationService.findSentRelationRequests(PageRequest.of(page -1 , pageSize), OmnibusTestUser.USER_ID)));
+            @RequestParam(value = "page", required = false, defaultValue = "1") @Min(value = 1, message = "최솟값이 1입니다.")
+                    Integer page,
+            @RequestParam(value = "pageSize", required = false, defaultValue = "4")
+                    @Min(value = 1, message = "최솟값이 1입니다.")
+                    Integer pageSize) {
+        return ApiEntity.ok(RelationTargetUsersResponse.of(
+                relationService.findSentRelationRequests(PageRequest.of(page - 1, pageSize), OmnibusTestUser.USER_ID)));
     }
 
     @Override
-    @RequestMapping(value = "/received" ,method = RequestMethod.GET)
+    @RequestMapping(value = "/received", method = RequestMethod.GET)
     public ApiEntity<RelationRequestsResponse> requestFindRelationsByReceived(
-        @RequestParam(value = "page", required = false, defaultValue = "1")   @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
-        @RequestParam(value = "pageSize", required = false, defaultValue = "4")   @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize) {
-            
-        return ApiEntity.ok(RelationRequestsResponse.of(relationService.findReceivedRelationRequests(PageRequest.of(page -1 , pageSize), OmnibusTestUser.USER_ID)));
+            @RequestParam(value = "page", required = false, defaultValue = "1") @Min(value = 1, message = "최솟값이 1입니다.")
+                    Integer page,
+            @RequestParam(value = "pageSize", required = false, defaultValue = "4")
+                    @Min(value = 1, message = "최솟값이 1입니다.")
+                    Integer pageSize) {
+
+        return ApiEntity.ok(RelationRequestsResponse.of(relationService.findReceivedRelationRequests(
+                PageRequest.of(page - 1, pageSize), OmnibusTestUser.USER_ID)));
     }
 
     @Override
     @RequestMapping(value = "/friendships", method = RequestMethod.GET)
     public ApiEntity<FriendshipsRelationResponse> requestFindRelationsByConCluded(
-        @RequestParam(value = "page", required = false, defaultValue = "1") @Min(value = 1, message = "최솟값이 1입니다.")Integer page,
-        @RequestParam(value = "pageSize", required = false, defaultValue = "4") @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize
-    ){
-        return ApiEntity.ok(FriendshipsRelationResponse.of(relationService.findRelationsByConCluded(PageRequest.of(page -1, pageSize), OmnibusTestUser.USER_ID)));
+            @RequestParam(value = "page", required = false, defaultValue = "1") @Min(value = 1, message = "최솟값이 1입니다.")
+                    Integer page,
+            @RequestParam(value = "pageSize", required = false, defaultValue = "4")
+                    @Min(value = 1, message = "최솟값이 1입니다.")
+                    Integer pageSize) {
+        return ApiEntity.ok(FriendshipsRelationResponse.of(
+                relationService.findRelationsByConCluded(PageRequest.of(page - 1, pageSize), OmnibusTestUser.USER_ID)));
     }
 
     @Override
-    @RequestMapping( method = RequestMethod.POST)
-    public ApiEntity<RelationResponse> requestCreateRelation(@RequestBody @Validated(Create.class) RelationRequest relationRequest){
-        return ApiEntity.ok(RelationResponse.of(relationService.createRelation(OmnibusTestUser.USER_ID,relationRequest.toCommand())));
+    @RequestMapping(method = RequestMethod.POST)
+    public ApiEntity<RelationResponse> requestCreateRelation(
+            @RequestBody @Validated(Create.class) RelationRequest relationRequest) {
+        return ApiEntity.ok(RelationResponse.of(
+                relationService.createRelation(OmnibusTestUser.USER_ID, relationRequest.toCommand())));
     }
 
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
-    public ApiEntity<String> requestDeleteRelation(@ValidUUID @PathVariable(value = "id") final String relationId){
+    public ApiEntity<String> requestDeleteRelation(@ValidUUID @PathVariable(value = "id") final String relationId) {
         relationService.deleteRelation(relationId);
         return ApiEntity.ok("삭제를 완료하였습니다.");
     }
@@ -76,9 +88,11 @@ public class RelationController implements RelationControllerSwagger{
      * 사용자 검증 로직 추가 필요 (현재는 테스트 유저로 고정) - 추후 인증/인가 로직이 추가되면 해당 로직과 연동하여 사용자 검증을 수행해야 함
      */
     @Override
-    @RequestMapping(value = "/{relationId}",method = RequestMethod.PATCH)
-    public ApiEntity<RelationResponse> requestPatchRelation(@ValidUUID @PathVariable(value = "relationId") final String relationId,@RequestBody @Validated(Patch.class) RelationPatchRequest relationPatchRequest){
-        return ApiEntity.ok(RelationResponse.of(relationService.patchRelation( relationId, OmnibusTestUser.USER_ID, relationPatchRequest.toCommand())));
+    @RequestMapping(value = "/{relationId}", method = RequestMethod.PATCH)
+    public ApiEntity<RelationResponse> requestPatchRelation(
+            @ValidUUID @PathVariable(value = "relationId") final String relationId,
+            @RequestBody @Validated(Patch.class) RelationPatchRequest relationPatchRequest) {
+        return ApiEntity.ok(RelationResponse.of(
+                relationService.patchRelation(relationId, OmnibusTestUser.USER_ID, relationPatchRequest.toCommand())));
     }
-
 }

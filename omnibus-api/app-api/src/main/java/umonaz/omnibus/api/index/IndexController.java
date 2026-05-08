@@ -15,9 +15,9 @@ public class IndexController implements IndexControllerSwagger {
 
     private final UserService userService;
 
-    @RequestMapping( value = "/{userCode}", method = RequestMethod.GET )
+    @RequestMapping(value = "/{userCode}", method = RequestMethod.GET)
     @ResponseBody
-    public ApiEntity<IndexResponse> search( @PathVariable String userCode ) {
-        return ApiEntity.ok( IndexResponse.of( userService.findUserByUserCode(userCode)) );
+    public ApiEntity<IndexResponse> search(@PathVariable String userCode) {
+        return ApiEntity.ok(IndexResponse.of(userService.findUserByUserCode(userCode)));
     }
 }

@@ -8,27 +8,16 @@ import umonaz.omnibus.api.common.annotation.ExistInterior;
 import umonaz.omnibus.room.rdb.command.param.CurrentWallParam;
 import umonaz.omnibus.validator.ValidUUID;
 
-
 @Builder
 public record CurrentWallRequest(
-    
-    @ExistInterior(
-        message = "해당 ID가 존재하지 않습니다",
-        groups = {
-            Create.class,
-            Update.class
-        }
-    )
-    @ValidUUID
-    String wallId,
+        @ExistInterior(
+                        message = "해당 ID가 존재하지 않습니다",
+                        groups = {Create.class, Update.class})
+                @ValidUUID
+                String wallId,
+        Map<String, Object> settings) {
 
-    Map<String, Object> settings
-) {
-
-    public CurrentWallParam toParam(){
-        return CurrentWallParam.builder()
-                                .wallId(wallId)
-                                .settings(settings)
-                                .build();
+    public CurrentWallParam toParam() {
+        return CurrentWallParam.builder().wallId(wallId).settings(settings).build();
     }
-} 
+}

@@ -5,11 +5,11 @@ import umonaz.omnibus.exception.BusinessException;
 
 public class AccountNiceApiInternalServerException extends BusinessException {
 
-    public AccountNiceApiInternalServerException(final ErrorCode errorCode, final String message ) {
-        super( errorCode, message );
+    public AccountNiceApiInternalServerException(final ErrorCode errorCode, final String message) {
+        super(errorCode, message);
     }
 
-    public AccountNiceApiInternalServerException( ){
-        super( AccountErrorCode.ACCOUNT_FAILED_SAVE );
+    public AccountNiceApiInternalServerException() {
+        super(AccountErrorCode.ACCOUNT_FAILED_SAVE);
     }
 }

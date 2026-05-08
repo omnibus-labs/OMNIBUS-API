@@ -14,9 +14,7 @@ import umonaz.omnibus.file.UploadFile;
 public class AssetsRequest {
     private final UploadFile file;
 
-    public AssetCommand toCommmand(){
-        return AssetCommand.builder()
-                             .file(file)
-                             .build();
+    public AssetCommand toCommmand() {
+        return AssetCommand.builder().file(file).build();
     }
 }

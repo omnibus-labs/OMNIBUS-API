@@ -6,10 +6,9 @@ import umonaz.omnibus.postit.domain.model.entity.Postit;
 
 public interface PostitLoader {
 
-    public Postit loadById( final UUID postitId );
+    public Postit loadById(final UUID postitId);
 
-    public Postit loadByIdAndDoorId(final UUID postitId, final UUID doorId );
+    public Postit loadByIdAndDoorId(final UUID postitId, final UUID doorId);
 
-    public List<Postit> loadByDoorId(final UUID userId );
-
+    public List<Postit> loadByDoorId(final UUID userId);
 }

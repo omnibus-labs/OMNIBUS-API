@@ -1,6 +1,3 @@
 package umonaz.omnibus.seed.common.constant.template;
 
-public interface ResourceTemplate {
-
-
-}
+public interface ResourceTemplate {}

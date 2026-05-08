@@ -18,37 +18,39 @@ import umonaz.omnibus.client.response.NiceAuthResponseBody;
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
-public class NiceSymmetricKey{
+public class NiceSymmetricKey {
 
-    private final static @Getter Duration ttl = Duration.ofSeconds( 600L );
+    private static final @Getter Duration ttl = Duration.ofSeconds(600L);
 
-    private final static String redisHashKey = "nice:symmetrickey:";
+    private static final String redisHashKey = "nice:symmetrickey:";
 
     @Id
     private String tokenVersionId;
 
     private NiceSymmetricContext niceSymmetricContext;
 
-    public static String getId( final String tokenVersionId ) {
+    public static String getId(final String tokenVersionId) {
         return redisHashKey.concat(tokenVersionId);
-
     }
 
     public String getId() {
         return redisHashKey.concat(tokenVersionId);
     }
-    
-    public static NiceSymmetricKey of( NiceAuthResponseBody responseBody, NiceSymmetricSalt niceSymmetricSalt, NiceProperties niceProperties ) {
+
+    public static NiceSymmetricKey of(
+            NiceAuthResponseBody responseBody, NiceSymmetricSalt niceSymmetricSalt, NiceProperties niceProperties) {
         return NiceSymmetricKey.builder()
-                               .tokenVersionId( responseBody.tokenVersionId() )
-                               .niceSymmetricContext( NiceSymmetricContext.of(niceSymmetricSalt, niceProperties.requestNo()) )
-                               .build();
+                .tokenVersionId(responseBody.tokenVersionId())
+                .niceSymmetricContext(NiceSymmetricContext.of(niceSymmetricSalt, niceProperties.requestNo()))
+                .build();
     }
 
-    public static NiceSymmetricKey of( final NiceCredentialMaterial niceCredentialMaterial ) {
+    public static NiceSymmetricKey of(final NiceCredentialMaterial niceCredentialMaterial) {
         return NiceSymmetricKey.builder()
-                               .tokenVersionId( niceCredentialMaterial.niceAuthResponseBody().tokenVersionId() )
-                               .niceSymmetricContext( NiceSymmetricContext.of( niceCredentialMaterial.niceSymMetricSalt(), niceCredentialMaterial.niceProperties().requestNo() ) )
-                               .build();
+                .tokenVersionId(niceCredentialMaterial.niceAuthResponseBody().tokenVersionId())
+                .niceSymmetricContext(NiceSymmetricContext.of(
+                        niceCredentialMaterial.niceSymMetricSalt(),
+                        niceCredentialMaterial.niceProperties().requestNo()))
+                .build();
     }
-} 
+}

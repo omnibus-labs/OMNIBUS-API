@@ -10,8 +10,13 @@ import org.springframework.ui.Model;
 public interface AccountControllerSwagger {
 
     @Operation(description = "나이스 본인인증 진행 URL", summary = "나이스 본인인증")
-    String processNiceSignUp( Model model );
+    String processNiceSignUp(Model model);
 
     @Operation(description = "나이스 본인인증 검증 성공 처리", summary = "본인인증 성공 처리")
-    String processNiceSignIn( String tokenVersionId, String encData, String integrityValue, final HttpServletRequest request, final HttpServletResponse response );
-} 
+    String processNiceSignIn(
+            String tokenVersionId,
+            String encData,
+            String integrityValue,
+            final HttpServletRequest request,
+            final HttpServletResponse response);
+}

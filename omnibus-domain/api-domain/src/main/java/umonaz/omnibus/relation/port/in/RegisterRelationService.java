@@ -6,6 +6,5 @@ import umonaz.omnibus.relation.domain.model.Relation;
 
 public interface RegisterRelationService {
 
-    public Relation register( final UUID ownerId, final RelationCommand relationCommand );
-
-} 
+    public Relation register(final UUID ownerId, final RelationCommand relationCommand);
+}

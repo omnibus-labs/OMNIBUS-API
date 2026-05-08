@@ -9,14 +9,12 @@ import umonaz.omnibus.service.annotation.UseCase;
 
 @UseCase
 @RequiredArgsConstructor
-public class GetNiceSymmetricContextUseCase implements GetNiceSymmetricContextService{
+public class GetNiceSymmetricContextUseCase implements GetNiceSymmetricContextService {
 
     private final NiceSymmetricContextLoader reactiveNiceSymmetricContextLoader;
 
     @Override
     public Mono<NiceSymmetricContext> execute(String tokenVersionId) {
-        return reactiveNiceSymmetricContextLoader.loadById( tokenVersionId );
+        return reactiveNiceSymmetricContextLoader.loadById(tokenVersionId);
     }
-
-    
 }

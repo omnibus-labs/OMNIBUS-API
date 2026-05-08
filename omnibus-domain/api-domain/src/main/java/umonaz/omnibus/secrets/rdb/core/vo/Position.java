@@ -23,5 +23,4 @@ public class Position {
      * y좌표
      */
     private Double dy;
-
 }

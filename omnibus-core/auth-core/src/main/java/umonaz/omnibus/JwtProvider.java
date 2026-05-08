@@ -10,23 +10,20 @@ import java.util.UUID;
 
 public class JwtProvider {
 
-    private final static Integer expiration = 30;
+    private static final Integer expiration = 30;
 
     // refresh token 발급
-    public static String generateRefreshToken( final UUID userId ){
+    public static String generateRefreshToken(final UUID userId) {
         // Claim = Jwt Token에 들어갈 정보
-        Claims claim = Jwts.claims()
-                           .add( "userId", userId )
-                           .build();
+        Claims claim = Jwts.claims().add("userId", userId).build();
 
         KeyPair keyPair = Jwts.SIG.ES256.keyPair().build();
 
         return Jwts.builder()
-                   .claims( claim )
-                   .issuedAt( Date.from(Instant.now()) )
-                   .expiration( Date.from(Instant.now().plus( expiration, ChronoUnit.DAYS ) ) )
-                   .signWith(keyPair.getPrivate(), Jwts.SIG.ES256)
-                   .compact();
+                .claims(claim)
+                .issuedAt(Date.from(Instant.now()))
+                .expiration(Date.from(Instant.now().plus(expiration, ChronoUnit.DAYS)))
+                .signWith(keyPair.getPrivate(), Jwts.SIG.ES256)
+                .compact();
     }
-
 }

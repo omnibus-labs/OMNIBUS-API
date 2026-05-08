@@ -1,13 +1,12 @@
 package umonaz.omnibus.auth.domain;
 
+import java.io.Serializable;
+import java.util.Collection;
+import java.util.List;
 import lombok.*;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import umonaz.omnibus.users.domain.model.entity.Users;
-
-import java.io.Serializable;
-import java.util.Collection;
-import java.util.List;
 
 @Getter
 @Builder
@@ -16,22 +15,18 @@ public class User implements UserDetails, Serializable {
 
     private final Users userDetail;
 
-    public static User of( Users userDetail ) {
-        return User.builder()
-                   .userDetail( userDetail )
-                   .build();
+    public static User of(Users userDetail) {
+        return User.builder().userDetail(userDetail).build();
     }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(
-                new GrantedAuthority() {
-                    @Override
-                    public String getAuthority() {
-                        return "USER";
-                    }
-                }
-        );
+        return List.of(new GrantedAuthority() {
+            @Override
+            public String getAuthority() {
+                return "USER";
+            }
+        });
     }
 
     @Override

@@ -1,8 +1,5 @@
 package umonaz.omnibus.api.door.swagger;
 
-
-
-
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import umonaz.omnibus.api.door.request.decoration.DoorDecorationPatchRequest;
@@ -24,7 +21,8 @@ public interface DoorDecorationControllerSwagger {
     public ApiEntity<DoorDecorationResponse> requestCreateDoorDecoration(DoorDecorationRequest decorationRequest);
 
     @Operation(description = "문 꾸미기 도구를 패치합니다.", summary = "문 꾸미기 도구 패치")
-    public ApiEntity<DoorDecorationResponse> requestPatchDoorDecoration(String id, DoorDecorationPatchRequest decorationReques);
+    public ApiEntity<DoorDecorationResponse> requestPatchDoorDecoration(
+            String id, DoorDecorationPatchRequest decorationReques);
 
     @Operation(description = "특정 문 꾸미기 도구를 삭제합니다.", summary = "ID로 문 꾸미기 도구 삭제")
     public ApiEntity<String> requestDeleteDoorDecoration(String id);

@@ -1,9 +1,9 @@
 package umonaz.omnibus.interior.usecase;
 
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.asset.usecase.GetAssetUseCase;
 import umonaz.omnibus.interior.exception.InteriorNotFoundException;
 import umonaz.omnibus.interior.exception.InteriorUnSupportedOptionException;
@@ -17,7 +17,7 @@ import umonaz.omnibus.interior.repository.InteriorRepository;
 @RequiredArgsConstructor
 public class RegisterOptionForInteriorUseCase {
 
-    //service - useCase
+    // service - useCase
     private final GetAssetUseCase getAssetsUseCase;
 
     // repository
@@ -30,19 +30,19 @@ public class RegisterOptionForInteriorUseCase {
      * @return Option
      */
     @Transactional
-    public Interior execute(UUID interiorId, OptionCommand optionRequest){
+    public Interior execute(UUID interiorId, OptionCommand optionRequest) {
 
-        Interior interior = interiorRepository.findById(interiorId)
-                                              .orElseThrow(InteriorNotFoundException::new);
-        
-        if(interior instanceof Prop prop){
+        Interior interior = interiorRepository.findById(interiorId).orElseThrow(InteriorNotFoundException::new);
+
+        if (interior instanceof Prop prop) {
             Option option = Option.builder()
-                                  .name(optionRequest.name())
-                                  .isPaid(optionRequest.isPaid())
-                                  .price(optionRequest.price())
-                                  .build();
+                    .name(optionRequest.name())
+                    .isPaid(optionRequest.isPaid())
+                    .price(optionRequest.price())
+                    .build();
 
-            return prop.setRelationShip(getAssetsUseCase.execute(UUID.fromString(optionRequest.previewAssetsId())),option);
+            return prop.setRelationShip(
+                    getAssetsUseCase.execute(UUID.fromString(optionRequest.previewAssetsId())), option);
         }
 
         throw new InteriorUnSupportedOptionException();

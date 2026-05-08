@@ -1,18 +1,18 @@
 package umonaz.omnibus.room.rdb.core.vo;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import lombok.Getter;
 import java.util.HashMap;
 import java.util.Map;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
-import jakarta.persistence.Column;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.ToString;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Embeddable
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
@@ -27,5 +27,4 @@ public class CurrentPropSetting {
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "current_wall_settings", columnDefinition = "json")
     private Map<String, Object> settings = new HashMap<String, Object>();
-
 }

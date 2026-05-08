@@ -14,20 +14,23 @@ import umonaz.omnibus.service.UserCredentialService;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping( value = "/api/auth" )
+@RequestMapping(value = "/api/auth")
 public class AuthController {
 
     private final UserCredentialService userCredentialService;
 
-    @RequestMapping( value = "/token", method = RequestMethod.GET )
-    public ApiEntity<TokenResponse> token(final Authentication authentication , final HttpServletRequest request, final HttpServletResponse response ) {
-        return ApiEntity.ok(TokenResponse.of(userCredentialService.issueToken( (String) authentication.getPrincipal(), (String) authentication.getDetails() ,request, response)));
+    @RequestMapping(value = "/token", method = RequestMethod.GET)
+    public ApiEntity<TokenResponse> token(
+            final Authentication authentication, final HttpServletRequest request, final HttpServletResponse response) {
+        return ApiEntity.ok(TokenResponse.of(userCredentialService.issueToken(
+                (String) authentication.getPrincipal(), (String) authentication.getDetails(), request, response)));
     }
 
-    @RequestMapping( value = "/reissue/token", method = RequestMethod.GET )
-    public ApiEntity<TokenResponse> reissueToken( @RequestParam(value = "refreshToken") final String refreshToken , final HttpServletRequest request, final HttpServletResponse response ) {
-        return ApiEntity.ok(
-          TokenResponse.of( userCredentialService.reissueToken(refreshToken,request,response) )
-        );
+    @RequestMapping(value = "/reissue/token", method = RequestMethod.GET)
+    public ApiEntity<TokenResponse> reissueToken(
+            @RequestParam(value = "refreshToken") final String refreshToken,
+            final HttpServletRequest request,
+            final HttpServletResponse response) {
+        return ApiEntity.ok(TokenResponse.of(userCredentialService.reissueToken(refreshToken, request, response)));
     }
 }

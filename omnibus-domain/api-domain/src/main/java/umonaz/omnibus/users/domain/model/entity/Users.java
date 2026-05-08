@@ -1,24 +1,5 @@
 package umonaz.omnibus.users.domain.model.entity;
 
-import java.io.Serializable;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-import org.hibernate.annotations.BatchSize;
-import umonaz.omnibus.asset.domain.model.Asset;
-import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
-import umonaz.omnibus.door.domain.model.Door;
-import umonaz.omnibus.relation.domain.model.Relation;
-import umonaz.omnibus.room.rdb.entity.Room;
-import umonaz.omnibus.users.domain.converter.GenderTypeConverter;
-import umonaz.omnibus.users.domain.converter.VerificationAgencyConverter;
-import umonaz.omnibus.users.domain.model.constant.Gender;
-import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
-import umonaz.omnibus.users.domain.model.vo.PrimarySetting;
-import umonaz.omnibus.users.domain.model.vo.Setting;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
@@ -35,12 +16,31 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.io.Serializable;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.BatchSize;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.basic.rdb.BasicTime;
+import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
+import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.relation.domain.model.Relation;
+import umonaz.omnibus.room.rdb.entity.Room;
+import umonaz.omnibus.users.domain.converter.GenderTypeConverter;
+import umonaz.omnibus.users.domain.converter.VerificationAgencyConverter;
+import umonaz.omnibus.users.domain.model.constant.Gender;
+import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
+import umonaz.omnibus.users.domain.model.vo.PrimarySetting;
+import umonaz.omnibus.users.domain.model.vo.Setting;
 
 /**
  * 사용자 엔티티
@@ -48,20 +48,17 @@ import lombok.NoArgsConstructor;
  */
 @Entity
 @Table(
-    name = "users",
-    schema = "omnibus",
-    //index 자동 생성
-    uniqueConstraints = {
+        name = "users",
+        schema = "omnibus",
+        // index 자동 생성
+        uniqueConstraints = {
             @UniqueConstraint(
-                name = "uk_users_ci_hash",
-                columnNames = {"ci_hash"}
-            ),
+                    name = "uk_users_ci_hash",
+                    columnNames = {"ci_hash"}),
             @UniqueConstraint(
-                name = "uk_users_userCode",
-                columnNames = {"user_code"}
-            )
-    }
-)
+                    name = "uk_users_userCode",
+                    columnNames = {"user_code"})
+        })
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(of = "id", callSuper = false)
@@ -87,11 +84,11 @@ public class Users extends BasicTime implements Serializable {
     @JoinColumn(name = "image_id", referencedColumnName = "asset_id")
     private Asset image;
 
-    @OneToMany(mappedBy = "user",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 10)
     @Builder.Default
     private List<Relation> relation = new ArrayList<>();
-    
+
     /** 사용자 이름 */
     @Column(name = "name")
     private String name;
@@ -107,7 +104,7 @@ public class Users extends BasicTime implements Serializable {
     /** 성별 */
     @Column(name = "gender", nullable = false)
     @Enumerated(EnumType.STRING)
-    @Convert(converter = GenderTypeConverter.class) 
+    @Convert(converter = GenderTypeConverter.class)
     private Gender gender;
 
     /** 본인 인증 기관 */
@@ -148,7 +145,7 @@ public class Users extends BasicTime implements Serializable {
     @Column(name = "last_login_at")
     private LocalDateTime lastLoginAt;
 
-    /** 사용자 중요 설정 */ 
+    /** 사용자 중요 설정 */
     @Embedded
     private PrimarySetting primarySetting;
 
@@ -156,26 +153,26 @@ public class Users extends BasicTime implements Serializable {
     @Embedded
     private Setting setting;
 
-    public Users setRelationShip(final Door door){
+    public Users setRelationShip(final Door door) {
         this.door = door;
         door.setUser(this);
         return this;
     }
 
-    public Users setRelationShip(final Room room){
+    public Users setRelationShip(final Room room) {
         this.room = room;
         room.setUser(this);
         return this;
     }
 
-    public Users setRelationShip(final Door door,final CurrentDoorDecoration currentDoorDecoration){
+    public Users setRelationShip(final Door door, final CurrentDoorDecoration currentDoorDecoration) {
         this.door = door;
         door.setRelationShip(currentDoorDecoration);
         door.setUser(this);
         return this;
     }
 
-    public Users setRelationShip(final Users relationUser,final Relation relation){
+    public Users setRelationShip(final Users relationUser, final Relation relation) {
         relation.setRelationUser(relationUser);
         relation.setUser(this);
         this.relation.add(relation);

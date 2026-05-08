@@ -1,8 +1,7 @@
 package umonaz.omnibus.event.publisher;
 
-import org.springframework.context.ApplicationEventPublisher;
-
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import umonaz.omnibus.event.annotation.Publisher;
 import umonaz.omnibus.event.common.Event;
 
@@ -16,8 +15,7 @@ public class EventPublisher {
      * 스프링부트 단에서 이벤트를 발행한다.
      * @param event
      */
-    public void publish(Event event){
+    public void publish(Event event) {
         applicationEventPublisher.publishEvent(event);
     }
-
 }

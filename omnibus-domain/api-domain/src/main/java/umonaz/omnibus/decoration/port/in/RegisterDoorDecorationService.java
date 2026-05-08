@@ -6,5 +6,4 @@ import umonaz.omnibus.decoration.domain.model.DoorDecoration;
 public interface RegisterDoorDecorationService {
 
     public DoorDecoration execute(DoorDecorationCommand doorDecorationRequest);
-
 }

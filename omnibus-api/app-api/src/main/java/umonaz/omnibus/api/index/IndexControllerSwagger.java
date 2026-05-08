@@ -8,6 +8,5 @@ import umonaz.omnibus.response.ApiEntity;
 public interface IndexControllerSwagger {
 
     @Operation(description = "사용자가 다른 사용자를 검색합니다", summary = "사용자 검색")
-    public ApiEntity<IndexResponse> search( final String userCode );
-
-} 
+    public ApiEntity<IndexResponse> search(final String userCode);
+}

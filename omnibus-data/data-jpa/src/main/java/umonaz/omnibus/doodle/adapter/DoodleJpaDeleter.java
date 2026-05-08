@@ -2,7 +2,6 @@ package umonaz.omnibus.doodle.adapter;
 
 import java.util.Collection;
 import java.util.UUID;
-
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.data.annotation.Updater;
 import umonaz.omnibus.doodle.exception.DoodleDeleteFailedException;
@@ -17,24 +16,21 @@ public class DoodleJpaDeleter implements DoodleWriterPort.Deleter {
 
     @Override
     public boolean execute(UUID doodleId) {
-        try{
-           doodleRepository.deleteById(doodleId);
-           return true;
-        }
-        catch(Exception e){
-           throw new DoodleDeleteFailedException();
+        try {
+            doodleRepository.deleteById(doodleId);
+            return true;
+        } catch (Exception e) {
+            throw new DoodleDeleteFailedException();
         }
     }
 
     @Override
     public boolean execute(Collection<UUID> doodleIds) {
-        try{
-           doodleRepository.deleteAllById(doodleIds);
-           return true;
-        }
-        catch(Exception e){
-           throw new DoodleDeleteFailedException();
+        try {
+            doodleRepository.deleteAllById(doodleIds);
+            return true;
+        } catch (Exception e) {
+            throw new DoodleDeleteFailedException();
         }
     }
-
 }

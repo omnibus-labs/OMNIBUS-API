@@ -1,9 +1,9 @@
 package umonaz.omnibus.api.users.swagger;
 
-import java.util.List;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Min;
+import java.util.List;
 import umonaz.omnibus.api.users.response.UserResponse;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.validator.ValidUUID;
@@ -15,12 +15,11 @@ public interface UserControllerSwagger {
     public ApiEntity<List<UserResponse>> requestFindUsers();
 
     @Operation(description = "특정 사용자를 조회합니다.", summary = "특정 사용자 조회")
-    public ApiEntity<UserResponse> requestFindUser(@ValidUUID  String userId);
+    public ApiEntity<UserResponse> requestFindUser(@ValidUUID String userId);
 
     @Operation(description = "사용자가 문을 선택했을 때, 앞으로 스와이프할 전체 피드의 순서를 받습니다", summary = "피드 순서 조회")
     public ApiEntity<List<UserResponse>> requestFeedUsers(
-        @ValidUUID String userId,
-        @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
-        @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize
-    );
-} 
+            @ValidUUID String userId,
+            @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
+            @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize);
+}

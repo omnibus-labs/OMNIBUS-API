@@ -1,8 +1,5 @@
 package umonaz.omnibus.door.domain.model;
 
-import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.decoration.domain.model.Sign;
-import umonaz.omnibus.door.domain.model.vo.CurrentSignSetting;
 import jakarta.persistence.Access;
 import jakarta.persistence.AccessType;
 import jakarta.persistence.Embedded;
@@ -19,19 +16,20 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import umonaz.omnibus.basic.rdb.BasicTime;
+import umonaz.omnibus.decoration.domain.model.Sign;
+import umonaz.omnibus.door.domain.model.vo.CurrentSignSetting;
 
 @Entity
 @Table(
-    name = "current_sign",
-    schema = "omnibus",
-    uniqueConstraints = 
-    @UniqueConstraint(name = "current_sign_composite_key", 
-    columnNames = {
-        "current_door_decoration", "sign_element_id"
-    })
-)
-@NoArgsConstructor(access =  AccessLevel.PROTECTED)
-@AllArgsConstructor(access =  AccessLevel.PUBLIC)
+        name = "current_sign",
+        schema = "omnibus",
+        uniqueConstraints =
+                @UniqueConstraint(
+                        name = "current_sign_composite_key",
+                        columnNames = {"current_door_decoration", "sign_element_id"}))
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PUBLIC)
 @Builder(toBuilder = true)
 @Getter
 @Access(AccessType.FIELD)
@@ -42,7 +40,7 @@ public class CurrentSign extends BasicTime {
 
     @MapsId(value = "doorId")
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name ="current_door_decoration", referencedColumnName = "current_door_decoration", nullable = false)
+    @JoinColumn(name = "current_door_decoration", referencedColumnName = "current_door_decoration", nullable = false)
     private CurrentDoorDecoration currentDoorDecoration;
 
     @MapsId(value = "doorElementId")
@@ -53,13 +51,15 @@ public class CurrentSign extends BasicTime {
     @Embedded
     private CurrentSignSetting currentSignSetting;
 
-    public static CurrentSign of(final Sign sign, final CurrentDoorDecoration currentDoorDecoration,final CurrentSignSetting currentSignSetting){
+    public static CurrentSign of(
+            final Sign sign,
+            final CurrentDoorDecoration currentDoorDecoration,
+            final CurrentSignSetting currentSignSetting) {
         return CurrentSign.builder()
-                          .currentSignId(CurrentSignId.of(currentDoorDecoration, sign))
-                          .sign(sign)
-                          .currentDoorDecoration(currentDoorDecoration)
-                          .currentSignSetting(currentSignSetting.of(sign))
-                          .build();
+                .currentSignId(CurrentSignId.of(currentDoorDecoration, sign))
+                .sign(sign)
+                .currentDoorDecoration(currentDoorDecoration)
+                .currentSignSetting(currentSignSetting.of(sign))
+                .build();
     }
-
 }

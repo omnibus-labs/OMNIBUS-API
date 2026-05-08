@@ -10,25 +10,14 @@ import umonaz.omnibus.validator.ValidUUID;
 
 @Builder
 public record CurrentPaintRequest(
-
-    @ExistDoorDecoration(
-        message = "해당 ID가 존재하지 않습니다",
-        groups = {
-            Create.class,
-            Update.class
-        }
-    )
-    @ValidUUID
-    String paintId,
-
-    Map<String, Object> settings
-) {
+        @ExistDoorDecoration(
+                        message = "해당 ID가 존재하지 않습니다",
+                        groups = {Create.class, Update.class})
+                @ValidUUID
+                String paintId,
+        Map<String, Object> settings) {
 
     public CurrentPaintParam toParam() {
-        return CurrentPaintParam.builder()
-                                   .paintId(paintId)
-                                   .settings(settings)
-                                   .build();
+        return CurrentPaintParam.builder().paintId(paintId).settings(settings).build();
     }
-
 }

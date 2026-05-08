@@ -5,24 +5,14 @@ import lombok.Builder;
 import umonaz.omnibus.interior.rdb.command.param.Field.GradientField;
 
 @Builder
-public record GradientRequest(
-
-    PositionRequest begin,
-
-    PositionRequest end,
-
-    List<String> stops,
-
-    List<String> colors
-) {
+public record GradientRequest(PositionRequest begin, PositionRequest end, List<String> stops, List<String> colors) {
 
     public GradientField toParam() {
         return GradientField.builder()
-                            .begin(begin.toField())
-                            .end(end.toField())
-                            .stops(stops)
-                            .colors(colors)
-                            .build();
+                .begin(begin.toField())
+                .end(end.toField())
+                .stops(stops)
+                .colors(colors)
+                .build();
     }
-
-} 
+}

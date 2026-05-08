@@ -9,9 +9,9 @@ public interface GetAssetService {
 
     public List<Asset> execute();
 
-    public Asset execute( final UUID id );
+    public Asset execute(final UUID id);
 
-    public Asset execute( final String encryptFileName );
-    
-    public List<Asset> execute( final Collection<UUID> ids );
-} 
+    public Asset execute(final String encryptFileName);
+
+    public List<Asset> execute(final Collection<UUID> ids);
+}

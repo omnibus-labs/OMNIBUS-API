@@ -5,6 +5,5 @@ import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricContext;
 
 public interface GetNiceSymmetricContextService {
 
-    public Mono<NiceSymmetricContext> execute( String tokenVersionId );
-
-} 
+    public Mono<NiceSymmetricContext> execute(String tokenVersionId);
+}

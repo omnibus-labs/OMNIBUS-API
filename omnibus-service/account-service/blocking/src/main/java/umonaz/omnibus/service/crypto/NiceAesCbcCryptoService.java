@@ -31,8 +31,12 @@ public class NiceAesCbcCryptoService implements CryptoService<NiceSymmetricSalt>
         try {
             Cipher cipher = CIPHER_TL.get();
             SecretKey secretKey = new SecretKeySpec(salt.key().getBytes(StandardCharsets.US_ASCII), KEY_ALGORITHM);
-            cipher.init(Cipher.ENCRYPT_MODE, secretKey, new IvParameterSpec(salt.iv().getBytes(StandardCharsets.US_ASCII)));
-            return Base64.getEncoder().encodeToString(cipher.doFinal(plainText.trim().getBytes(StandardCharsets.UTF_8)));
+            cipher.init(
+                    Cipher.ENCRYPT_MODE,
+                    secretKey,
+                    new IvParameterSpec(salt.iv().getBytes(StandardCharsets.US_ASCII)));
+            return Base64.getEncoder()
+                    .encodeToString(cipher.doFinal(plainText.trim().getBytes(StandardCharsets.UTF_8)));
         } catch (Exception exception) {
             throw new AccountEncryptionFailedException();
         }
@@ -43,7 +47,10 @@ public class NiceAesCbcCryptoService implements CryptoService<NiceSymmetricSalt>
         try {
             Cipher cipher = CIPHER_TL.get();
             SecretKey secretKey = new SecretKeySpec(salt.key().getBytes(StandardCharsets.US_ASCII), KEY_ALGORITHM);
-            cipher.init(Cipher.DECRYPT_MODE, secretKey, new IvParameterSpec(salt.iv().getBytes(StandardCharsets.US_ASCII)));
+            cipher.init(
+                    Cipher.DECRYPT_MODE,
+                    secretKey,
+                    new IvParameterSpec(salt.iv().getBytes(StandardCharsets.US_ASCII)));
             return new String(cipher.doFinal(Base64.getDecoder().decode(cipherText)), "euc-kr");
         } catch (Exception exception) {
             throw new AccountDecryptionFailedException();

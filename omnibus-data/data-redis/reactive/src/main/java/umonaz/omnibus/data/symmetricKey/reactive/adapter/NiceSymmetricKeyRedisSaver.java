@@ -14,7 +14,7 @@ public class NiceSymmetricKeyRedisSaver implements NiceSymmetricKeySaver {
     private final NiceSymmetricKeyRepository reativeNiceSymmetricKeyRepository;
 
     @Override
-    public Mono<Void> execute( NiceSymmetricKey niceSymmetricKey ) {
-        return reativeNiceSymmetricKeyRepository.save( niceSymmetricKey );
+    public Mono<Void> execute(NiceSymmetricKey niceSymmetricKey) {
+        return reativeNiceSymmetricKeyRepository.save(niceSymmetricKey);
     }
 }

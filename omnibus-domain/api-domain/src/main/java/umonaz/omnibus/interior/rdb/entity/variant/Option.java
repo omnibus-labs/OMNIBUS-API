@@ -1,5 +1,12 @@
 package umonaz.omnibus.interior.rdb.entity.variant;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -8,16 +15,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import umonaz.omnibus.asset.domain.model.Asset;
-import jakarta.persistence.Column;
-import jakarta.persistence.EmbeddedId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.MapsId;
 
 @Entity
-@Table(schema = "omnibus",name = "interior_variant_option")
+@Table(schema = "omnibus", name = "interior_variant_option")
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Builder
@@ -47,18 +47,18 @@ public class Option {
     @Column(name = "option_price")
     private Integer price;
 
-    public Option assignImage( Asset image ){
+    public Option assignImage(Asset image) {
         this.image = image;
         return this;
     }
 
-    public void setOptionId(InteriorVariant variant, Asset image){
+    public void setOptionId(InteriorVariant variant, Asset image) {
         this.variant = variant;
         this.image = image;
         this.optionId = OptionId.of(image.getId(), variant.getId());
     }
 
-    public Option attachVariant( InteriorVariant variant ){
+    public Option attachVariant(InteriorVariant variant) {
         this.variant = variant;
         variant.getOptions().add(this);
         return this;

@@ -4,7 +4,7 @@ public enum ImageGroup {
     PAINT,
     HANDLE,
     HANDLE_VARIANT,
-    SIGN, 
+    SIGN,
     ROOM_BACKGROUND,
     WALL,
     FLOOR,

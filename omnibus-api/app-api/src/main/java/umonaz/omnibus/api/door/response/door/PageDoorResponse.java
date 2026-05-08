@@ -1,12 +1,10 @@
 package umonaz.omnibus.api.door.response.door;
 
 import java.util.List;
-
-import org.springframework.data.domain.Page;
-
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import umonaz.omnibus.common.response.Pagination;
 import umonaz.omnibus.door.domain.model.Door;
 
@@ -18,10 +16,10 @@ public final class PageDoorResponse {
 
     private final Pagination pagination;
 
-    public static PageDoorResponse of(final Page<Door> resultPage){
+    public static PageDoorResponse of(final Page<Door> resultPage) {
         return PageDoorResponse.builder()
-                               .nodes(resultPage.stream().map(DoorResponse::of).toList())
-                               .pagination(Pagination.of(resultPage))
-                               .build();
+                .nodes(resultPage.stream().map(DoorResponse::of).toList())
+                .pagination(Pagination.of(resultPage))
+                .build();
     }
 }

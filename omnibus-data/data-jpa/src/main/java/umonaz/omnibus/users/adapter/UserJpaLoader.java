@@ -2,9 +2,9 @@ package umonaz.omnibus.users.adapter;
 
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.data.annotation.Loader;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.exception.UserNotInvalidException;
@@ -13,20 +13,18 @@ import umonaz.omnibus.users.repository.UserRepository;
 
 @Loader
 @RequiredArgsConstructor
-public class UserJpaLoader implements UserLoader{
+public class UserJpaLoader implements UserLoader {
 
     private final UserRepository userRepository;
 
     @Override
     public Users loadById(UUID userId) {
-        return userRepository.findById(userId)
-                             .orElseThrow(() -> new UserNotInvalidException("등록된 사용자가 아닙니다."));
+        return userRepository.findById(userId).orElseThrow(() -> new UserNotInvalidException("등록된 사용자가 아닙니다."));
     }
 
     @Override
     public Users loadByUserCode(String userCode) {
-        return userRepository.findByUserCode(userCode)
-                             .orElseThrow(() -> new UserNotInvalidException("등록된 사용자가 아닙니다."));
+        return userRepository.findByUserCode(userCode).orElseThrow(() -> new UserNotInvalidException("등록된 사용자가 아닙니다."));
     }
 
     @Override
@@ -40,8 +38,7 @@ public class UserJpaLoader implements UserLoader{
     }
 
     @Override
-    public Page<Users> loadPageById( final UUID userId, final Pageable pageable) {
+    public Page<Users> loadPageById(final UUID userId, final Pageable pageable) {
         return userRepository.findAllByIdNot(userId, pageable);
     }
-
 }

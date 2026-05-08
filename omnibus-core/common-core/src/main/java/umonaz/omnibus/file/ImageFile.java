@@ -8,19 +8,19 @@ import org.springframework.http.MediaType;
 import org.springframework.http.MediaTypeFactory;
 import umonaz.omnibus.utils.Sha256Generator;
 
-public final class ImageFile implements UploadFile{
+public final class ImageFile implements UploadFile {
 
     private final Resource resource;
     private final String uuidFileName;
     private final String encryptFileName;
 
-    public ImageFile(final Resource resource){
+    public ImageFile(final Resource resource) {
         this.resource = resource;
         this.uuidFileName = UUID.randomUUID().toString().concat(resource.getFilename());
         this.encryptFileName = Sha256Generator.execute(uuidFileName);
     }
 
-    public static ImageFile of(final Resource resource){
+    public static ImageFile of(final Resource resource) {
         return new ImageFile(resource);
     }
 
@@ -32,8 +32,8 @@ public final class ImageFile implements UploadFile{
     @Override
     public String contentType() {
         return MediaTypeFactory.getMediaType(resource)
-                        .map(mediaType -> mediaType.toString())
-                        .orElse( MediaType.APPLICATION_OCTET_STREAM_VALUE );
+                .map(mediaType -> mediaType.toString())
+                .orElse(MediaType.APPLICATION_OCTET_STREAM_VALUE);
     }
 
     @Override
@@ -64,5 +64,4 @@ public final class ImageFile implements UploadFile{
     public byte[] getBytes() throws IOException {
         return resource.getInputStream().readAllBytes();
     }
-
 }

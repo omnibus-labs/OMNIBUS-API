@@ -1,11 +1,5 @@
 package umonaz.omnibus.decoration.domain.model;
 
-import java.util.UUID;
-
-import org.hibernate.annotations.BatchSize;
-
-import umonaz.omnibus.asset.domain.model.Asset;
-import umonaz.omnibus.basic.rdb.BasicTime;
 import jakarta.persistence.Column;
 import jakarta.persistence.DiscriminatorColumn;
 import jakarta.persistence.DiscriminatorType;
@@ -19,12 +13,16 @@ import jakarta.persistence.InheritanceType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.BatchSize;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.basic.rdb.BasicTime;
 
 /**
  * 문 꾸미기 아이템
@@ -38,7 +36,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder(toBuilder = true)
 @BatchSize(size = 10)
 @Getter
-public abstract class DoorDecoration extends BasicTime{
+public abstract class DoorDecoration extends BasicTime {
 
     @Id
     @Column(name = "door_element_id")
@@ -62,7 +60,7 @@ public abstract class DoorDecoration extends BasicTime{
     @Setter(AccessLevel.PUBLIC)
     private Integer price;
 
-    public DoorDecoration assignImage(Asset image){
+    public DoorDecoration assignImage(Asset image) {
         this.image = image;
         return this;
     }

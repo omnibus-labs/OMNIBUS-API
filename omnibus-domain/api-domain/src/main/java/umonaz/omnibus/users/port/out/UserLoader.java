@@ -8,13 +8,13 @@ import umonaz.omnibus.users.domain.model.entity.Users;
 
 public interface UserLoader {
 
-    public Users loadById( final UUID userId );
+    public Users loadById(final UUID userId);
 
-    public Users loadByUserCode( final String userCode );
+    public Users loadByUserCode(final String userCode);
 
     public List<Users> load();
-    
-    public List<Users> loadByIds( final List<UUID> userIds );
 
-    public Page<Users> loadPageById( final UUID userId, Pageable pageable );
-} 
+    public List<Users> loadByIds(final List<UUID> userIds);
+
+    public Page<Users> loadPageById(final UUID userId, Pageable pageable);
+}

@@ -5,9 +5,8 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
 @Getter
-@RequiredArgsConstructor( access =  AccessLevel.PACKAGE )
+@RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public enum ProgressBarColorCode {
-
     BLACK(30, "검정"),
     RED(31, "빨강"),
     GREEN(32, "초록"),

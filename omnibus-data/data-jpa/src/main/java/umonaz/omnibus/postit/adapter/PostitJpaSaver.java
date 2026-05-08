@@ -16,5 +16,4 @@ public class PostitJpaSaver implements PostitSaver {
     public Postit execute(Postit postit) {
         return postitRepository.save(postit);
     }
-
 }

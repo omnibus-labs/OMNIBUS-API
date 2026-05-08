@@ -4,8 +4,7 @@ import java.util.List;
 import java.util.UUID;
 import umonaz.omnibus.postit.domain.model.entity.Postit;
 
-public interface GetPostitByUserIdService{
+public interface GetPostitByUserIdService {
 
-    public List<Postit> execute( final UUID userId );
-    
+    public List<Postit> execute(final UUID userId);
 }

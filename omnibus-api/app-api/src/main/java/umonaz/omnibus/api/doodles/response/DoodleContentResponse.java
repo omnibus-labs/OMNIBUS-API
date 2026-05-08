@@ -20,22 +20,15 @@ public final class DoodleContentResponse {
     /** 선의 굵기 */
     private final Double width;
 
-    public static DoodleContentResponse of(final DoodleContent doodleContent){
+    public static DoodleContentResponse of(final DoodleContent doodleContent) {
         return DoodleContentResponse.builder()
-                             .path(
-                                doodleContent.getPath()
-                                             .stream()
-                                             .map( PathResponse::of )
-                                             .toList()
-                                )
-                             .color(doodleContent.getColor())
-                             .width(doodleContent.getWidth())
-                             .build();
+                .path(doodleContent.getPath().stream().map(PathResponse::of).toList())
+                .color(doodleContent.getColor())
+                .width(doodleContent.getWidth())
+                .build();
     }
 
-    public static List<DoodleContentResponse> of(final List<DoodleContent> doodleContents){
-        return doodleContents.stream()
-                             .map(DoodleContentResponse::of)
-                             .toList();
+    public static List<DoodleContentResponse> of(final List<DoodleContent> doodleContents) {
+        return doodleContents.stream().map(DoodleContentResponse::of).toList();
     }
 }

@@ -12,12 +12,11 @@ import umonaz.omnibus.data.symmetricKey.repository.NiceSymmetricKeyRepository;
 public class NiceSymmetricContextRedisLoader implements NiceSymmetricContextLoader {
 
     private final NiceSymmetricKeyRepository NiceSymmetricKeyRepository;
-    
+
     @Override
     public NiceSymmetricContext loadById(String tokenVersionId) {
-        return NiceSymmetricKeyRepository.findById( tokenVersionId )
-                                         .orElseThrow(AuthTokenNotFoundException::new)
-                                         .getNiceSymmetricContext();
+        return NiceSymmetricKeyRepository.findById(tokenVersionId)
+                .orElseThrow(AuthTokenNotFoundException::new)
+                .getNiceSymmetricContext();
     }
-
 }

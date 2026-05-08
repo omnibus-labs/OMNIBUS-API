@@ -1,8 +1,8 @@
 package umonaz.omnibus.door.usecase;
 
+import jakarta.transaction.Transactional;
 import java.util.List;
 import java.util.UUID;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.usecase.GetAssetUseCase;
@@ -16,18 +16,17 @@ import umonaz.omnibus.decoration.port.out.HandleVariantRelationLoader;
 import umonaz.omnibus.decoration.repository.DoorDecorationRepository;
 import umonaz.omnibus.service.annotation.UseCase;
 
-
 @UseCase
 @RequiredArgsConstructor
-public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationService{
-    
-    //service - usecase
+public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationService {
+
+    // service - usecase
     private final GetAssetUseCase getAssetsUseCase;
 
-    //loader - general component
+    // loader - general component
     private final HandleVariantRelationLoader handleVariantRelationLoader;
-    
-    //repository
+
+    // repository
     private final DoorDecorationRepository doorDecorationRepository;
 
     @Override
@@ -39,23 +38,25 @@ public class RegisterDoorDecorationUseCase implements RegisterDoorDecorationServ
 
         DoorDecoration instance = doorDecorationCommand.toEntity().assignImage(previewImage);
 
-        switch( instance ){
-            case Handle handle when doorDecorationCommand.isHandleCommandWithVariantPresent() -> patch(handle, doorDecorationCommand);
-            case Sign sign when doorDecorationCommand.isSignCommandWithAssetPresent() -> patch(sign, doorDecorationCommand);
-            default -> { }
-        };
+        switch (instance) {
+            case Handle handle
+            when doorDecorationCommand.isHandleCommandWithVariantPresent() -> patch(handle, doorDecorationCommand);
+            case Sign sign
+            when doorDecorationCommand.isSignCommandWithAssetPresent() -> patch(sign, doorDecorationCommand);
+            default -> {}
+        }
+        ;
 
         return doorDecorationRepository.save(instance);
     }
 
-    private void patch(Handle handle, DoorDecorationCommand dr){
+    private void patch(Handle handle, DoorDecorationCommand dr) {
         List<VariantParam> variantCommands = dr.handleCommand().handleVariants();
 
-        handleVariantRelationLoader.apply( variantCommands, handle );
+        handleVariantRelationLoader.apply(variantCommands, handle);
     }
 
-    private void patch(Sign sign, DoorDecorationCommand dr){
-        sign.assignAsset( getAssetsUseCase.execute(UUID.fromString(dr.previewAssetsId())) );
+    private void patch(Sign sign, DoorDecorationCommand dr) {
+        sign.assignAsset(getAssetsUseCase.execute(UUID.fromString(dr.previewAssetsId())));
     }
-
 }
