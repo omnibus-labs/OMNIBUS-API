@@ -1,0 +1,114 @@
+# api-design
+
+## 언제 사용하나
+새 API 엔드포인트 설계, REST 규칙 검토, 응답 형식 확인 시 적용한다.
+"API 어떻게 만들어", "엔드포인트 설계", "응답 형식" 키워드에 반응한다.
+
+## 응답 형식 — ApiEntity<T>
+
+모든 응답은 `ApiEntity` 로 감싼다.
+
+```java
+// 성공
+return ApiEntity.ok(response);           // 200 + data
+return ApiEntity.ok();                   // 200 + empty
+
+// 실패 — GlobalExceptionHandler 에서 처리
+return ApiEntity.fail(ErrorDto.of(errorCode));
+```
+
+응답 JSON 구조:
+```json
+{
+  "data": { ... },
+  "success": true,
+  "error": null
+}
+```
+
+에러 JSON 구조:
+```json
+{
+  "data": null,
+  "success": false,
+  "error": {
+    "code": "DOOR_001",
+    "message": "문을 찾을 수 없습니다."
+  }
+}
+```
+
+## URL 설계 규칙
+
+```
+GET    /api/{feature}           — 목록 조회 (page, size, sortBy)
+GET    /api/{feature}/{id}      — 단건 조회
+POST   /api/{feature}           — 생성
+PATCH  /api/{feature}/{id}      — 부분 수정
+DELETE /api/{feature}/{id}      — 삭제
+```
+
+- `{id}` 는 UUID 형식, 반드시 `@ValidUUID` 적용
+- 리소스명은 복수형이 아닌 단수형 사용 (프로젝트 관례)
+- 중첩 리소스: `/api/door/{doorId}/postit`
+
+## Springdoc Swagger 분리 패턴
+
+```java
+// 인터페이스 — Swagger 어노테이션 전담
+public interface DoorControllerSwagger {
+
+    @Operation(summary = "문 단건 조회")
+    @ApiResponse(responseCode = "200", description = "성공")
+    @ApiResponse(responseCode = "404", description = "문을 찾을 수 없음")
+    ApiEntity<DoorResponse> find(@PathVariable String id);
+}
+
+// 구현 — 순수 로직만
+@RestController
+@RequestMapping("/api/door")
+public class DoorController implements DoorControllerSwagger {
+    @GetMapping("/{id}")
+    public ApiEntity<DoorResponse> find(@PathVariable @ValidUUID String id) {
+        return ApiEntity.ok(doorFacade.find(id));
+    }
+}
+```
+
+## 페이지네이션
+
+```java
+// 쿼리 파라미터
+@GetMapping
+public ApiEntity<Page<DoorResponse>> findAll(
+    @RequestParam(defaultValue = "0") int page,
+    @RequestParam(defaultValue = "20") int size,
+    @RequestParam(defaultValue = "createdAt") String sortBy
+) { ... }
+```
+
+## 검증 그룹 (CrudGroup)
+
+생성/수정에서 검증 규칙이 다를 때 사용:
+
+```java
+public class DoorRequest {
+    @NotNull(groups = CrudGroup.Create.class)
+    @Null(groups = CrudGroup.Update.class)
+    private String name;
+}
+
+// Controller
+@PostMapping
+public ApiEntity<DoorResponse> create(
+    @RequestBody @Validated(CrudGroup.Create.class) DoorRequest request) { ... }
+```
+
+## 체크리스트
+
+- [ ] 반환 타입이 `ApiEntity<T>` 인가
+- [ ] UUID path variable 에 `@ValidUUID` 적용
+- [ ] 컨트롤러 클래스에 `@Validated` 존재
+- [ ] Swagger 어노테이션은 `{Feature}ControllerSwagger` 인터페이스에만
+- [ ] HTTP 메서드와 행위 일치 (PATCH=부분수정, PUT 사용 지양)
+- [ ] 에러 응답 코드가 `{Feature}ErrorCode` 에 정의되어 있는가
