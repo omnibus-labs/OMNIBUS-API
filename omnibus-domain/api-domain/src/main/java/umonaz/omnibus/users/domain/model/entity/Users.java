@@ -20,6 +20,7 @@ import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import lombok.AccessLevel;
@@ -29,6 +30,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
@@ -65,7 +68,7 @@ import umonaz.omnibus.users.domain.model.vo.Setting;
 @Getter
 @BatchSize(size = 10)
 @Builder(toBuilder = true)
-public class Users extends BasicTime implements Serializable {
+public class Users extends BasicTime implements UserDetails,Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -177,5 +180,45 @@ public class Users extends BasicTime implements Serializable {
         relation.setUser(this);
         this.relation.add(relation);
         return this;
+    }
+
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        return List.of(new GrantedAuthority() {
+            @Override
+            public String getAuthority() {
+                return "USER";
+            }
+        });
+    }
+
+    @Override
+    public String getUsername() {
+        return this.id.toString();
+    }
+
+    @Override
+    public String getPassword() {
+        return this.getCiHash();
+    }
+
+    @Override
+    public boolean isAccountNonExpired() {
+        return UserDetails.super.isAccountNonExpired();
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return UserDetails.super.isAccountNonLocked();
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return UserDetails.super.isCredentialsNonExpired();
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return UserDetails.super.isEnabled();
     }
 }
