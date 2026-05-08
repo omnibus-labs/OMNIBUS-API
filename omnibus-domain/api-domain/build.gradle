@@ -10,6 +10,9 @@ dependencies {
 	// spring boot web
     implementation 'org.springframework.boot:spring-boot-starter-web'
 
+    // Users 엔티티가 UserDetails를 구현 — 소비자 모듈에 타입 전파
+    api 'org.springframework.security:spring-security-core'
+
     // JPA
     compileOnly 'jakarta.persistence:jakarta.persistence-api'
     annotationProcessor 'jakarta.persistence:jakarta.persistence-api'

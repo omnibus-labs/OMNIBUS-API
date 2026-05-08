@@ -8,10 +8,9 @@ bootJar {
 
 dependencies {
 
-    // JWT 생성 및 검증을 위한 라이브러리
-    implementation 'io.jsonwebtoken:jjwt:0.12.6'
-    implementation 'io.jsonwebtoken:jjwt-api:0.12.6' // 핵심 JWT 인터페이스 & 빌더 API
-    implementation 'io.jsonwebtoken:jjwt-impl:0.12.6' // 실제 JWT 구현체
-    implementation 'io.jsonwebtoken:jjwt-jackson:0.12.6' // JWT를 JSON으로 직렬화/역직렬화 하는데 사용
-    
+    // JWT — 공개 API 타입(Claims, Jwts)을 소비자 모듈에 전파
+    api 'io.jsonwebtoken:jjwt-api:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
 }
