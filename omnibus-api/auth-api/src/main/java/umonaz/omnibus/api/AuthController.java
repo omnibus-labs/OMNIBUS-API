@@ -11,11 +11,12 @@ import org.springframework.web.bind.annotation.RestController;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.response.TokenResponse;
 import umonaz.omnibus.service.UserCredentialService;
+import umonaz.omnibus.swagger.AuthControllerSwagger;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(value = "/api/auth")
-public class AuthController {
+public class AuthController implements AuthControllerSwagger {
 
     private final UserCredentialService userCredentialService;
 
