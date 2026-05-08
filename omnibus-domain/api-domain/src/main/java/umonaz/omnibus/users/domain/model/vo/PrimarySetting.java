@@ -29,5 +29,4 @@ public class PrimarySetting {
     @Column(name = "is_admin", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
     private Boolean isAdmin = false;
-
 }

@@ -2,7 +2,6 @@ package umonaz.omnibus.doodle.port.out;
 
 import java.util.Collection;
 import java.util.UUID;
-
 import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 
 public sealed interface DoodleWriterPort permits DoodleWriterPort.Saver, DoodleWriterPort.Deleter {
@@ -11,9 +10,9 @@ public sealed interface DoodleWriterPort permits DoodleWriterPort.Saver, DoodleW
         public Doodles execute(Doodles doodles);
     }
 
-    non-sealed interface Deleter extends DoodleWriterPort{
-        public boolean execute( final UUID doodleId );
-        public boolean execute( final Collection<UUID> doodleIds );
-    }
+    non-sealed interface Deleter extends DoodleWriterPort {
+        public boolean execute(final UUID doodleId);
 
-} 
+        public boolean execute(final Collection<UUID> doodleIds);
+    }
+}

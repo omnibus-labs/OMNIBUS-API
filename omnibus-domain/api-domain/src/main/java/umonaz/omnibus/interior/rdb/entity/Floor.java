@@ -1,18 +1,13 @@
 package umonaz.omnibus.interior.rdb.entity;
 
-import java.util.HashMap;
-import java.util.Map;
-
-import org.hibernate.annotations.BatchSize;
-import org.hibernate.annotations.JdbcTypeCode;
-import org.hibernate.type.SqlTypes;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import java.util.HashMap;
+import java.util.Map;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -20,6 +15,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 import umonaz.omnibus.interior.rdb.core.constant.FloorType;
 import umonaz.omnibus.interior.rdb.core.converter.FloorTypeConverter;
 
@@ -31,8 +29,8 @@ import umonaz.omnibus.interior.rdb.core.converter.FloorTypeConverter;
 @SuperBuilder(toBuilder = true)
 @Setter(AccessLevel.PUBLIC)
 @Getter
-public class Floor extends Interior{
-    
+public class Floor extends Interior {
+
     @Enumerated(EnumType.STRING)
     @Convert(converter = FloorTypeConverter.class)
     @Column(name = "floor_type")
@@ -45,5 +43,4 @@ public class Floor extends Interior{
 
     @Column(name = "floor_aspect_ratio")
     private Double aspectRatio;
-    
 }

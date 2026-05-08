@@ -1,9 +1,7 @@
 package umonaz.omnibus.api.room.response.nested;
 
-import java.util.Map;
-
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
-
+import java.util.Map;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,7 +15,7 @@ import lombok.experimental.SuperBuilder;
 public abstract class CurrentInteriorResponse {
 
     private String id;
-    
+
     private String imageUrl;
 
     @JsonAnyGetter

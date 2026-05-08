@@ -13,19 +13,19 @@ import umonaz.omnibus.interior.rdb.core.vo.Gradient;
 public final class GradientResponse {
 
     private final PositionResponse begin;
-    
+
     private final PositionResponse end;
 
     private final List<String> stops;
 
     private final List<String> colors;
 
-    public static GradientResponse of(final Gradient gradient){
+    public static GradientResponse of(final Gradient gradient) {
         return GradientResponse.builder()
-                               .begin(Objects.isNull(gradient.getBegin())? null : PositionResponse.of(gradient.getBegin()))
-                               .end(Objects.isNull(gradient.getEnd())? null: PositionResponse.of(gradient.getEnd()))
-                               .stops(gradient.getStops())
-                               .colors(gradient.getColors())
-                               .build();
+                .begin(Objects.isNull(gradient.getBegin()) ? null : PositionResponse.of(gradient.getBegin()))
+                .end(Objects.isNull(gradient.getEnd()) ? null : PositionResponse.of(gradient.getEnd()))
+                .stops(gradient.getStops())
+                .colors(gradient.getColors())
+                .build();
     }
 }

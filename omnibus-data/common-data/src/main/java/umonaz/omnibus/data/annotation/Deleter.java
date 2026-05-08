@@ -22,5 +22,4 @@ public @interface Deleter {
 
     @AliasFor(annotation = Repository.class)
     String value() default "";
-    
 }

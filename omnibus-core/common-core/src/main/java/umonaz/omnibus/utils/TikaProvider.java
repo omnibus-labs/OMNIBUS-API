@@ -2,13 +2,12 @@ package umonaz.omnibus.utils;
 
 import java.io.IOException;
 import org.apache.tika.Tika;
-
 import umonaz.omnibus.file.UploadFile;
 
 public class TikaProvider {
-    private final static Tika tika = new Tika();
+    private static final Tika tika = new Tika();
 
-    public static boolean isImage(UploadFile file){
+    public static boolean isImage(UploadFile file) {
         try {
             String mine = tika.detect(file.getInputStream());
             return mine != null && mine.startsWith("image/");
@@ -16,6 +15,5 @@ public class TikaProvider {
             e.printStackTrace();
             return false;
         }
-
     }
 }

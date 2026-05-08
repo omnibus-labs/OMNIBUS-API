@@ -1,8 +1,8 @@
 package umonaz.omnibus.api.timeline.swagger;
 
-import java.util.List;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import umonaz.omnibus.api.timeline.request.TimeLineFavoriteRequest;
 import umonaz.omnibus.api.timeline.request.TimeLineOrderRequest;
 import umonaz.omnibus.api.timeline.request.TimeLineRequest;
@@ -26,19 +26,22 @@ public interface TimeLineControllerSwagger {
     public ApiEntity<TimeLineResponse> requestCreateTimeLine(TimeLineRequest timeLineRequest);
 
     @Operation(description = "인생연혁을 수정합니다.", summary = "인생연혁 수정")
-    public ApiEntity<TimeLineResponse> requestUpdateTimeLine( @ValidUUID final String id, TimeLineRequest timeLineRequest);
+    public ApiEntity<TimeLineResponse> requestUpdateTimeLine(
+            @ValidUUID final String id, TimeLineRequest timeLineRequest);
 
     @Operation(description = "인생연혁 순서를 변경합니다.", summary = "인생연혁 순서 변경")
     public ApiEntity<List<TimeLineResponse>> requestUpdateTimeLines(TimeLineOrderRequest timeLineOrderRequest);
 
     @Operation(description = "즐겨찾기로 등록된 인생연혁 순서를 변경합니다.", summary = "인생연혁 순서 변경(즐겨찾기)")
-    public ApiEntity<List<TimeLineResponse>> requestUpdateFavoriteTimeLines(TimeLineFavoriteRequest timeLineFavoriteRequest);
+    public ApiEntity<List<TimeLineResponse>> requestUpdateFavoriteTimeLines(
+            TimeLineFavoriteRequest timeLineFavoriteRequest);
 
     @Operation(description = "인생연혁을 패치합니다.", summary = "인생연혁 패치")
-    public ApiEntity<TimeLineResponse> requestPatchTimeLine( @ValidUUID final String id,TimeLineRequest timeLineRequest);
+    public ApiEntity<TimeLineResponse> requestPatchTimeLine(
+            @ValidUUID final String id, TimeLineRequest timeLineRequest);
 
     @Operation(description = "인생연혁을 삭제합니다.", summary = "인생연혁 삭제")
-    public ApiEntity<String> requestDeleteTimeLine( @ValidUUID final String id );
+    public ApiEntity<String> requestDeleteTimeLine(@ValidUUID final String id);
 
     @Operation(description = "인생연혁을 전부 삭제합니다.", summary = "인생연혁 전부 삭제")
     public ApiEntity<String> requestDeleteTimeLines();

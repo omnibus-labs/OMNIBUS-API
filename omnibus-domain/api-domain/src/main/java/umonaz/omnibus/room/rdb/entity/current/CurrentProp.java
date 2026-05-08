@@ -1,9 +1,5 @@
 package umonaz.omnibus.room.rdb.entity.current;
 
-import org.hibernate.annotations.BatchSize;
-import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.interior.rdb.entity.Prop;
-import umonaz.omnibus.room.rdb.core.vo.CurrentPropSetting;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.EmbeddedId;
 import jakarta.persistence.Entity;
@@ -20,11 +16,19 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
+import umonaz.omnibus.basic.rdb.BasicTime;
+import umonaz.omnibus.interior.rdb.entity.Prop;
+import umonaz.omnibus.room.rdb.core.vo.CurrentPropSetting;
 
 @Entity
-@Table(name ="current_prop", schema = "omnibus",
-    uniqueConstraints = @UniqueConstraint(name = "current_prop_composite_key", columnNames = {"current_interior_id", "prop_id"})
-)
+@Table(
+        name = "current_prop",
+        schema = "omnibus",
+        uniqueConstraints =
+                @UniqueConstraint(
+                        name = "current_prop_composite_key",
+                        columnNames = {"current_interior_id", "prop_id"}))
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(of = "id", callSuper = false)
@@ -34,7 +38,7 @@ import lombok.Setter;
 /**
  * 현재 방 소품 엔티티
  */
-public class CurrentProp extends BasicTime{
+public class CurrentProp extends BasicTime {
 
     @EmbeddedId
     private CurrentPropId id;
@@ -54,13 +58,13 @@ public class CurrentProp extends BasicTime{
     @Setter(AccessLevel.PUBLIC)
     private CurrentPropSetting settings;
 
-    public static CurrentProp of(final Prop prop, final CurrentInterior currentInterior, final CurrentPropSetting settings) {
+    public static CurrentProp of(
+            final Prop prop, final CurrentInterior currentInterior, final CurrentPropSetting settings) {
         return CurrentProp.builder()
-                          .id(CurrentPropId.of(currentInterior, prop))
-                          .prop(prop)
-                          .currentInterior(currentInterior)
-                          .settings(settings)
-                          .build();
+                .id(CurrentPropId.of(currentInterior, prop))
+                .prop(prop)
+                .currentInterior(currentInterior)
+                .settings(settings)
+                .build();
     }
-    
 }

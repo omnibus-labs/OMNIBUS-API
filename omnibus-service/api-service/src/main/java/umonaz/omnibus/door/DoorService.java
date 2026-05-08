@@ -2,10 +2,10 @@ package umonaz.omnibus.door;
 
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.door.domain.command.PageCommand;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.exception.DoorNotFoundException;
@@ -21,35 +21,32 @@ public class DoorService {
     private final DoorRepository doorRepository;
 
     @Transactional
-    public Door createDoor(final Door door){
+    public Door createDoor(final Door door) {
         return doorRepository.save(door);
     }
 
     @Transactional
-    public Door updateDoor(final Door door){
+    public Door updateDoor(final Door door) {
         return doorRepository.save(door);
     }
 
-    public Door findDoor(final String doorId){
-        return doorRepository.findById(UUID.fromString(doorId))
-                             .orElseThrow(DoorNotFoundException::new);
+    public Door findDoor(final String doorId) {
+        return doorRepository.findById(UUID.fromString(doorId)).orElseThrow(DoorNotFoundException::new);
     }
 
-    public Door findDoorForUser(final String userId){
-        return doorRepository.findByUserId(UUID.fromString(userId))
-                             .orElseThrow(DoorNotFoundException::new);
+    public Door findDoorForUser(final String userId) {
+        return doorRepository.findByUserId(UUID.fromString(userId)).orElseThrow(DoorNotFoundException::new);
     }
 
-    public Page<Door> findDoors(final PageCommand doorPage){
+    public Page<Door> findDoors(final PageCommand doorPage) {
         return doorLoader.loadWithPageAndSort(doorPage.getPage(), doorPage.sort());
     }
 
-    public Boolean existsDoorForUser(final String userId){
+    public Boolean existsDoorForUser(final String userId) {
         return doorRepository.existsByUserId(UUID.fromString(userId));
     }
 
-    public List<Door> findDoors(){
+    public List<Door> findDoors() {
         return doorRepository.findAll();
     }
-
 }

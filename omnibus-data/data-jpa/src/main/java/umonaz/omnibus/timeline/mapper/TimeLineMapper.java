@@ -17,11 +17,10 @@ import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
 import umonaz.omnibus.timeline.rdb.entity.TimeLine;
 import umonaz.omnibus.timeline.repository.TimeLineRepository;
 
-
 @Mapper(
-    componentModel = "spring",
-    unmappedTargetPolicy = ReportingPolicy.IGNORE,
-    nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public abstract class TimeLineMapper {
 
     @Autowired
@@ -33,17 +32,14 @@ public abstract class TimeLineMapper {
     @Mapping(target = "date", expression = "java(timeLineCommand.getDate())")
     @Mapping(target = "order", ignore = true)
     @Mapping(target = "images", ignore = true)
-    public abstract void putMap(@MappingTarget TimeLine timeLine ,TimeLineCommand timeLineCommand);
+    public abstract void putMap(@MappingTarget TimeLine timeLine, TimeLineCommand timeLineCommand);
 
     @Mapping(target = "images", ignore = true)
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "order", ignore = true)
-    public abstract void patchMap(@MappingTarget TimeLine timeLine,TimeLineCommand timeLineCommand);
-    
-    @Mappings({
-        @Mapping(target = "date", source = "date"),
-        @Mapping(target = "order", source = "order")
-    })
+    public abstract void patchMap(@MappingTarget TimeLine timeLine, TimeLineCommand timeLineCommand);
+
+    @Mappings({@Mapping(target = "date", source = "date"), @Mapping(target = "order", source = "order")})
     public abstract void orderPutMap(@MappingTarget TimeLine timeLine, Long order, String date);
 
     @Mapping(target = "date", expression = "java(timeLineCommand.getDate())")
@@ -52,32 +48,30 @@ public abstract class TimeLineMapper {
     public abstract TimeLine map(TimeLineCommand timeLineCommand);
 
     @AfterMapping
-    protected void attachAssets( @MappingTarget TimeLine timeLine, TimeLineCommand timeLineCommand ){
-        putImages( timeLine, timeLineCommand.assets() );
+    protected void attachAssets(@MappingTarget TimeLine timeLine, TimeLineCommand timeLineCommand) {
+        putImages(timeLine, timeLineCommand.assets());
     }
 
     @AfterMapping
-    protected void attachCount( @MappingTarget TimeLine timeLine ){
-        putCount( timeLine );
+    protected void attachCount(@MappingTarget TimeLine timeLine) {
+        putCount(timeLine);
     }
 
-    private void putCount( final TimeLine timeLine){
-        if( Objects.isNull(timeLine.getOrder()) ){
-            timeLine.setOrder( timeLineRepository.count() );
+    private void putCount(final TimeLine timeLine) {
+        if (Objects.isNull(timeLine.getOrder())) {
+            timeLine.setOrder(timeLineRepository.count());
         }
     }
 
-    private void putImages( final TimeLine timeLine, final Set<String> assetIds ){
-        if( Objects.nonNull(assetIds) && !assetIds.isEmpty() ){
-            List<Asset> assets = loadAssets( assetIds );
+    private void putImages(final TimeLine timeLine, final Set<String> assetIds) {
+        if (Objects.nonNull(assetIds) && !assetIds.isEmpty()) {
+            List<Asset> assets = loadAssets(assetIds);
             timeLine.attachAssets(assets);
         }
     }
 
-    private List<Asset> loadAssets( final Set<String> assetIds ){
-        return assetLoader.loadByIds( assetIds.stream()
-                                              .map( id -> java.util.UUID.fromString(id) )
-                                              .toList()
-                                    );
+    private List<Asset> loadAssets(final Set<String> assetIds) {
+        return assetLoader.loadByIds(
+                assetIds.stream().map(id -> java.util.UUID.fromString(id)).toList());
     }
-} 
+}

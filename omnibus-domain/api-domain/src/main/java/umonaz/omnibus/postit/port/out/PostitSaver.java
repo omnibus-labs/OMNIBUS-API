@@ -4,6 +4,5 @@ import umonaz.omnibus.postit.domain.model.entity.Postit;
 
 public interface PostitSaver {
 
-    public Postit execute( final Postit postit );
-    
-} 
+    public Postit execute(final Postit postit);
+}

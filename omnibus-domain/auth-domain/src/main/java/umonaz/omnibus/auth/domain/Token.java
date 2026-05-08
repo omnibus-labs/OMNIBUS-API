@@ -1,10 +1,10 @@
 package umonaz.omnibus.auth.domain;
 
+import java.util.UUID;
 import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.redis.core.RedisHash;
 import org.springframework.data.redis.core.index.Indexed;
-import java.util.UUID;
 
 @RedisHash(value = "user:refreshToken", timeToLive = 2592000L)
 @Builder
@@ -23,5 +23,4 @@ public class Token {
 
     @Indexed
     private UUID userId;
-
 }

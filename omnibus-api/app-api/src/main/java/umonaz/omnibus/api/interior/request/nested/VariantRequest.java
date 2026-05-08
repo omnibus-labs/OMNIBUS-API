@@ -4,18 +4,12 @@ import lombok.Builder;
 import umonaz.omnibus.interior.rdb.command.param.VariantParam;
 
 @Builder
-public record VariantRequest(
+public record VariantRequest(String type, String defaultOptionName) {
 
-    String type,
-
-    String defaultOptionName
-) {
-    
     public VariantParam toParam() {
         return VariantParam.builder()
-                           .type(type)
-                           .defaultOptionName(defaultOptionName)
-                           .build();
+                .type(type)
+                .defaultOptionName(defaultOptionName)
+                .build();
     }
-    
-} 
+}

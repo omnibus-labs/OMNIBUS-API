@@ -14,12 +14,10 @@ public final class HiddenRangeForPostitResponse {
 
     private final Integer end;
 
-    public static HiddenRangeForPostitResponse of(
-        HiddenRange hiddenRange
-    ){
+    public static HiddenRangeForPostitResponse of(HiddenRange hiddenRange) {
         return HiddenRangeForPostitResponse.builder()
-                                           .start( hiddenRange.getStart() )
-                                           .end( hiddenRange.getEnd() )
-                                           .build();
+                .start(hiddenRange.getStart())
+                .end(hiddenRange.getEnd())
+                .build();
     }
 }

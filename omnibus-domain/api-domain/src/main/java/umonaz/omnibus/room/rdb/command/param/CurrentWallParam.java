@@ -9,27 +9,20 @@ import umonaz.omnibus.interior.rdb.entity.Wall;
 import umonaz.omnibus.room.rdb.core.vo.CurrentWallSetting;
 
 @Builder
-public record CurrentWallParam(
+public record CurrentWallParam(String wallId, Map<String, Object> settings) {
 
-    String wallId,
-
-    Map<String, Object> settings
-) {
-
-    public CurrentWallParam{
-        if(Objects.isNull(settings)){
+    public CurrentWallParam {
+        if (Objects.isNull(settings)) {
             settings = Collections.emptyMap();
         }
     }
 
-    public CurrentWallSetting toEntity(Wall wall){
-        return CurrentWallSetting.builder()
-                                  .settings(createSettings(wall))
-                                  .build();
+    public CurrentWallSetting toEntity(Wall wall) {
+        return CurrentWallSetting.builder().settings(createSettings(wall)).build();
     }
 
-    private Map<String, Object> createSettings(Wall wall){
-        return new HashMap<>(){
+    private Map<String, Object> createSettings(Wall wall) {
+        return new HashMap<>() {
             {
                 put("aspectRatio", getOrNull(wall.getAspectRatio()));
 
@@ -38,7 +31,7 @@ public record CurrentWallParam(
         };
     }
 
-    private <T> T getOrNull(T obj){
-        return Objects.isNull(obj)? null: obj;
+    private <T> T getOrNull(T obj) {
+        return Objects.isNull(obj) ? null : obj;
     }
-} 
+}

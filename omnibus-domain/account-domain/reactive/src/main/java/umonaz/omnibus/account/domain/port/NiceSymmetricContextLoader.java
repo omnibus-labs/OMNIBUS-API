@@ -5,6 +5,5 @@ import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricContext;
 
 public interface NiceSymmetricContextLoader {
 
-    public Mono<NiceSymmetricContext> loadById( final String tokenVersionId );
-
-} 
+    public Mono<NiceSymmetricContext> loadById(final String tokenVersionId);
+}

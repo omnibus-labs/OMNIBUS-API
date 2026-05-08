@@ -1,10 +1,5 @@
 package umonaz.omnibus.decoration.domain.model.vo;
 
-import java.util.UUID;
-
-import umonaz.omnibus.asset.domain.model.Asset;
-import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.decoration.domain.model.Handle;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -14,21 +9,25 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.MapsId;
 import jakarta.persistence.Table;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.basic.rdb.BasicTime;
+import umonaz.omnibus.decoration.domain.model.Handle;
 
 @Entity
-@Table(schema = "omnibus",name = "handle_variant")
+@Table(schema = "omnibus", name = "handle_variant")
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Builder
 @Getter
 @IdClass(VariantId.class)
-public class HandleVariant extends BasicTime{
+public class HandleVariant extends BasicTime {
 
     @Id
     private UUID handleId;
@@ -43,19 +42,19 @@ public class HandleVariant extends BasicTime{
 
     @MapsId(value = "imageId")
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "image_id", referencedColumnName = "asset_id", nullable= false)
+    @JoinColumn(name = "image_id", referencedColumnName = "asset_id", nullable = false)
     private Asset image;
 
     @Column(name = "slot", nullable = false)
     @Setter(AccessLevel.PUBLIC)
     private String slot;
-    
-    public HandleVariant assignImage(final Asset image){
+
+    public HandleVariant assignImage(final Asset image) {
         this.image = image;
         return this;
     }
-    
-    public HandleVariant attachHandle(final Handle handle){
+
+    public HandleVariant attachHandle(final Handle handle) {
         this.handle = handle;
         handle.getVariants().add(this);
         return this;

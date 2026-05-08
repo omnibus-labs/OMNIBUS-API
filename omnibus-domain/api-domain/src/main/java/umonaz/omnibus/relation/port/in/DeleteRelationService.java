@@ -4,5 +4,5 @@ import java.util.UUID;
 
 public interface DeleteRelationService {
 
-    public boolean delete( final UUID relationId );
-} 
+    public boolean delete(final UUID relationId);
+}

@@ -4,17 +4,9 @@ import lombok.Builder;
 import umonaz.omnibus.secrets.rdb.command.param.PositionParam;
 
 @Builder
-public record PositionRequest(
+public record PositionRequest(Double dx, Double dy) {
 
-    Double dx,
-
-    Double dy
-) {
-
-    public PositionParam toParam(){
-        return PositionParam.builder()
-                            .dx(dx)
-                            .dy(dy)
-                            .build();
+    public PositionParam toParam() {
+        return PositionParam.builder().dx(dx).dy(dy).build();
     }
-} 
+}

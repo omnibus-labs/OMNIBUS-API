@@ -17,18 +17,17 @@ public class NiceVerificationUseCase implements NiceVerificationService {
 
     @Override
     public void verify(NiceSymmetricContext niceSymmetricContext, NiceCallbackCommand niceCallbackCommand) {
-        if ( niceHmacIntegrityService.verifyHmac( VerifyHmac.of( niceSymmetricContext, niceCallbackCommand) ) ) {
+        if (niceHmacIntegrityService.verifyHmac(VerifyHmac.of(niceSymmetricContext, niceCallbackCommand))) {
             return;
         }
         throw new AccountAuthenticationValidationFailedException();
     }
 
     @Override
-    public void verify(NiceSymmetricContext niceSymmetricContext, final String requestNo ) {
-        if ( niceSymmetricContext.requestNo().equals( requestNo ) ) {
+    public void verify(NiceSymmetricContext niceSymmetricContext, final String requestNo) {
+        if (niceSymmetricContext.requestNo().equals(requestNo)) {
             return;
         }
         throw new AccountAuthenticationValidationFailedException();
     }
-
 }

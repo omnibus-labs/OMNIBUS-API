@@ -11,26 +11,24 @@ import umonaz.omnibus.postit.repository.PostitRepository;
 
 @Loader
 @RequiredArgsConstructor
-public class PostitJpaLoader implements PostitLoader{
+public class PostitJpaLoader implements PostitLoader {
 
     private final PostitRepository postitRepository;
 
     @Override
     public Postit loadById(UUID postitId) {
-        return postitRepository.findById(postitId)
-                               .orElseThrow(() -> new PostitNotFoundException("해당 포스트잇은 없습니다."));
+        return postitRepository.findById(postitId).orElseThrow(() -> new PostitNotFoundException("해당 포스트잇은 없습니다."));
     }
 
-
     @Override
-    public Postit loadByIdAndDoorId(final UUID postitId, final UUID doorId ){
-        return postitRepository.findByIdAndOwnerDoor_Id( postitId, doorId )
-                               .orElseThrow(() -> new PostitNotFoundException("해당 포스트잇은 없습니다."));
+    public Postit loadByIdAndDoorId(final UUID postitId, final UUID doorId) {
+        return postitRepository
+                .findByIdAndOwnerDoor_Id(postitId, doorId)
+                .orElseThrow(() -> new PostitNotFoundException("해당 포스트잇은 없습니다."));
     }
 
     @Override
     public List<Postit> loadByDoorId(UUID doorId) {
         return postitRepository.findByOwnerDoor_Id(doorId);
     }
-
 }

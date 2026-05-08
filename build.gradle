@@ -5,10 +5,21 @@ plugins {
 	id "org.asciidoctor.jvm.convert" version "4.0.5" apply false
 	id 'org.springframework.boot' version '3.5.13' apply false
 	id 'io.spring.dependency-management' version '1.1.7' apply false
+	id 'com.diffplug.spotless' version '6.25.0' apply true
+}
+
+spotless {
+	groovyGradle {
+		target '*.gradle', 'buildSrc/**/*.gradle'
+		greclipse()
+	}
+	format 'rootMisc', {
+		target '*.md', '.gitignore', '.editorconfig'
+	}
 }
 
 allprojects {
-	
+
 	group = 'com.omnibus'
 	version = '0.0.1-SNAPSHOT'
 
@@ -20,13 +31,12 @@ allprojects {
 project(":omnibus-test-support") {
 	apply plugin: 'java-library'
 	apply plugin: 'java-test-fixtures'
-
 	java {
 		toolchain {
 			languageVersion = JavaLanguageVersion.of(21)
 		}
 	}
-	
+
 	tasks.test {
 		enabled = false
 	}
@@ -37,29 +47,30 @@ subprojects {
 	apply plugin: 'java'
 	apply plugin: 'org.springframework.boot'
 	apply plugin: 'io.spring.dependency-management'
+	apply plugin: 'com.diffplug.spotless'
 
 	java {
 		toolchain {
 			languageVersion = JavaLanguageVersion.of(21)
 		}
 	}
-	
+
 	configurations {
 		compileOnly {
 			extendsFrom annotationProcessor
 		}
 	}
 
-    dependencyManagement {
-        imports {
-            mavenBom "org.springframework.boot:spring-boot-dependencies:3.5.13"
-        }
-    }
+	dependencyManagement {
+		imports {
+			mavenBom "org.springframework.boot:spring-boot-dependencies:3.5.13"
+		}
+	}
 
 	dependencies {
 
-    	// Spring Boot 기본 의존성(context, core ...)
-    	implementation 'org.springframework.boot:spring-boot-starter'
+		// Spring Boot 기본 의존성(context, core ...)
+		implementation 'org.springframework.boot:spring-boot-starter'
 
 		implementation 'org.springframework.boot:spring-boot-starter-security'
 
@@ -68,10 +79,10 @@ subprojects {
 		annotationProcessor 'org.projectlombok:lombok'
 
 		testCompileOnly 'org.projectlombok:lombok'
-    	testAnnotationProcessor 'org.projectlombok:lombok'
+		testAnnotationProcessor 'org.projectlombok:lombok'
 
 		//jackson
-    	implementation 'com.fasterxml.jackson.core:jackson-databind'
+		implementation 'com.fasterxml.jackson.core:jackson-databind'
 
 		//junit
 		testImplementation 'org.springframework.boot:spring-boot-starter-test'
@@ -79,7 +90,6 @@ subprojects {
 		testImplementation 'org.junit.jupiter:junit-jupiter-api'
 		testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 		testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine'
-
 	}
 
 	tasks.named('test') {
@@ -87,7 +97,7 @@ subprojects {
 	}
 
 	// api로 끝나는 모듈에만 docs.gradle 파일 적용
-	if( name.endsWith("-api") ){
+	if (name.endsWith("-api")) {
 		//최상단 docs.gradle 파일 적용
 		apply from: rootProject.file("docs.gradle")
 	}
@@ -98,15 +108,29 @@ subprojects {
 			implementation project(":omnibus-core:common-core")
 		}
 	}
-	
+
+	spotless {
+		java {
+			target 'src/**/*.java'
+			targetExclude(
+					'**/build/**',
+					'**/generated/**',
+					'**/Q*.java'
+					)
+			importOrder('', 'javax', 'java', '\\#')
+			removeUnusedImports()
+			palantirJavaFormat('2.66.0')
+			formatAnnotations()
+		}
+	}
 }
 
 // data-jpa, service 3개 모듈에 공통 설정 적용
 configure([
 	project(":omnibus-api:app-api"),
-	project(":omnibus-data:data-jpa"), 
+	project(":omnibus-data:data-jpa"),
 	project(":omnibus-service:api-service")
-	]) {
+]) {
 	dependencies {
 		testImplementation(testFixtures(project(":omnibus-test-support")))
 	}

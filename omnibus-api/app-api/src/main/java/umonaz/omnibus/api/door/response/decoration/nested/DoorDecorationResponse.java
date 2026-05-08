@@ -2,7 +2,6 @@ package umonaz.omnibus.api.door.response.decoration.nested;
 
 import java.util.Optional;
 import java.util.UUID;
-
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -30,8 +29,8 @@ public abstract class DoorDecorationResponse {
 
     private final Integer price;
 
-    public static DoorDecorationResponse of(DoorDecoration doorDecoration){
-        return switch( doorDecoration ) {
+    public static DoorDecorationResponse of(DoorDecoration doorDecoration) {
+        return switch (doorDecoration) {
             case Paint paint -> PaintResponse.of(paint);
             case Handle handle -> HandleResponse.of(handle);
             case Sign sign -> SignResponse.of(sign);

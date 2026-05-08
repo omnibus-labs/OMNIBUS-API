@@ -1,12 +1,9 @@
 package umonaz.omnibus.postits.facade;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 import java.util.UUID;
-import java.util.stream.Collectors;
-import org.springframework.stereotype.Component;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 import umonaz.omnibus.postit.domain.command.PostitCommand;
 import umonaz.omnibus.postit.domain.model.entity.Postit;
 import umonaz.omnibus.postit.port.in.EditPostitService;
@@ -18,9 +15,9 @@ import umonaz.omnibus.users.port.in.GetUserService;
 
 @Component
 @RequiredArgsConstructor
-public class PostitFacade implements PostitService{
+public class PostitFacade implements PostitService {
 
-    //usecase
+    // usecase
     private final GetPostitService getPostitService;
     private final GetPostitByUserIdService getPostitByUserIdService;
 
@@ -31,40 +28,40 @@ public class PostitFacade implements PostitService{
 
     /**
      * 피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임
-     * 
+     *
      * @param authorUserId(String)
      * @param ownerUserId(String)
      * @param postitsCommand(PostitsCommand)
-     * @return Postits 
+     * @return Postits
      */
     @Override
-    public Postit createPostit(final String authorUserId,final String ownerUserId ,final PostitCommand postitsCommand){
+    public Postit createPostit(
+            final String authorUserId, final String ownerUserId, final PostitCommand postitsCommand) {
 
-        return registerPostitService.register( UUID.fromString(authorUserId), UUID.fromString(ownerUserId), postitsCommand );
+        return registerPostitService.register(
+                UUID.fromString(authorUserId), UUID.fromString(ownerUserId), postitsCommand);
     }
-
 
     /**
      * 특정 사용자의 문(My Door 또는 다른 사용자의 Door)에 붙어있는 포스트잇 목록을 조회
      * 이 정보는 기존의 '문 정보 조회' API 응답에 포함해서 한번에 같이 전달하는 것이 효율적임
      * @param doorId(String)
-     * @return List<Postits> 
+     * @return List<Postits>
      */
     @Override
     public List<Postit> findPostitsByDoorId(String doorId) {
-        return getPostitByUserIdService.execute( UUID.fromString(doorId) );
+        return getPostitByUserIdService.execute(UUID.fromString(doorId));
     }
-
 
     /**
      * 포스트잇 조회
-     * 
+     *
      * @param postitId(String)
-     * @return Postits 
+     * @return Postits
      */
     @Override
-    public Postit findPostit(final String postitId){
-        return getPostitService.execute( UUID.fromString(postitId) );
+    public Postit findPostit(final String postitId) {
+        return getPostitService.execute(UUID.fromString(postitId));
     }
 
     /**
@@ -74,8 +71,8 @@ public class PostitFacade implements PostitService{
      * @return Postits
      */
     @Override
-    public Postit patchPostit(final String postitId, final PostitCommand postitsCommand){
-        return editPostitService.patch( UUID.fromString(postitId), postitsCommand );
+    public Postit patchPostit(final String postitId, final PostitCommand postitsCommand) {
+        return editPostitService.patch(UUID.fromString(postitId), postitsCommand);
     }
 
     /**
@@ -86,7 +83,6 @@ public class PostitFacade implements PostitService{
      */
     @Override
     public Postit archivePostit(String postitId, String doorId) {
-        return editPostitService.archive( UUID.fromString( postitId ), UUID.fromString( doorId ) );
+        return editPostitService.archive(UUID.fromString(postitId), UUID.fromString(doorId));
     }
-
 }

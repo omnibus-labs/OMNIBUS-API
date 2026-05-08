@@ -3,7 +3,6 @@ package umonaz.omnibus.seed.repository.impl.mapper.interior;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.UUID;
-
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -26,14 +25,13 @@ public final class InteriorVariantInsertRowMapper implements AbstractInsertRowMa
 
     private final Timestamp updatedAt;
 
-    public static InteriorVariantInsertRowMapper convert( final InteriorVariant interiorVariant ) {
+    public static InteriorVariantInsertRowMapper convert(final InteriorVariant interiorVariant) {
         return InteriorVariantInsertRowMapper.builder()
-                                            .id( UuidToBytesConverter.generate( UUID.randomUUID() ) )
-                                            .type( interiorVariant.getType() )
-                                            .defaultOptionName( interiorVariant.getDefaultOptionName() )
-                                            .createdAt( Timestamp.from( Instant.now() ) )
-                                            .updatedAt( Timestamp.from( Instant.now() ) )
-                                            .build();
+                .id(UuidToBytesConverter.generate(UUID.randomUUID()))
+                .type(interiorVariant.getType())
+                .defaultOptionName(interiorVariant.getDefaultOptionName())
+                .createdAt(Timestamp.from(Instant.now()))
+                .updatedAt(Timestamp.from(Instant.now()))
+                .build();
     }
-
 }

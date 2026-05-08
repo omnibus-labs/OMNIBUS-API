@@ -1,12 +1,11 @@
 package umonaz.omnibus.api.relation.response;
 
-import java.util.List;
-import org.springframework.data.domain.Page;
 import com.fasterxml.jackson.annotation.JsonProperty;
-
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import umonaz.omnibus.common.response.Pagination;
 import umonaz.omnibus.relation.domain.projection.relation.RelationRequesterReponse;
 
@@ -20,10 +19,10 @@ public final class RelationRequestsResponse {
 
     private final Pagination pagination;
 
-    public static RelationRequestsResponse of(Page<RelationRequesterReponse> pageRelationResponses){
+    public static RelationRequestsResponse of(Page<RelationRequesterReponse> pageRelationResponses) {
         return RelationRequestsResponse.builder()
-                                       .relationReponses(pageRelationResponses.getContent())
-                                       .pagination(Pagination.of(pageRelationResponses))
-                                       .build();
+                .relationReponses(pageRelationResponses.getContent())
+                .pagination(Pagination.of(pageRelationResponses))
+                .build();
     }
 }

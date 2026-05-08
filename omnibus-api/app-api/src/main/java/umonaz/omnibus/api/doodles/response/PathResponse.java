@@ -14,10 +14,7 @@ public final class PathResponse {
 
     private final Double dy;
 
-    public static PathResponse of( final Path path){
-        return PathResponse.builder()
-                           .dx(path.getDx())
-                           .dy(path.getDy())
-                           .build();
+    public static PathResponse of(final Path path) {
+        return PathResponse.builder().dx(path.getDx()).dy(path.getDy()).build();
     }
 }

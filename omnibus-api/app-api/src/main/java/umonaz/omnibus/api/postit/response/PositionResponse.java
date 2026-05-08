@@ -14,10 +14,10 @@ public final class PositionResponse {
 
     private final Double dy;
 
-    public static PositionResponse of(Position position){
+    public static PositionResponse of(Position position) {
         return PositionResponse.builder()
-                               .dx(position.getDx())
-                               .dy(position.getDy())
-                               .build();
+                .dx(position.getDx())
+                .dy(position.getDy())
+                .build();
     }
 }

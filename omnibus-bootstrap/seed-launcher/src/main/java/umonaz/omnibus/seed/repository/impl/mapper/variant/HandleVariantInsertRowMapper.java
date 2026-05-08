@@ -12,32 +12,26 @@ import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
 
 @Builder
 public record HandleVariantInsertRowMapper(
-    byte[] handleId,
+        byte[] handleId, byte[] imageId, String slot, Timestamp createdAt, Timestamp updatedAt)
+        implements AbstractInsertRowMapper {
 
-    byte[] imageId,
-
-    String slot,
-
-    Timestamp createdAt,
-
-    Timestamp updatedAt
-) implements AbstractInsertRowMapper {
-
-    public static List<HandleVariantInsertRowMapper> convert( final byte[] handleId ,final Collection<HandleVariant> source ) {
-        return source.stream().
-                     <HandleVariantInsertRowMapper> map( handleVariant -> HandleVariantInsertRowMapper.builder()
-                                                                                               .handleId( handleId )
-                                                                                               .imageId( convertBytes(handleVariant.getImage().getId()) )
-                                                                                               .slot( handleVariant.getSlot() )
-                                                                                                .createdAt( Timestamp.from( Instant.now() ) )
-                                                                                                .updatedAt( Timestamp.from( Instant.now() ) )
-                                                                                               .build() ).toList();
+    public static List<HandleVariantInsertRowMapper> convert(
+            final byte[] handleId, final Collection<HandleVariant> source) {
+        return source.stream()
+                .<HandleVariantInsertRowMapper>map(handleVariant -> HandleVariantInsertRowMapper.builder()
+                        .handleId(handleId)
+                        .imageId(convertBytes(handleVariant.getImage().getId()))
+                        .slot(handleVariant.getSlot())
+                        .createdAt(Timestamp.from(Instant.now()))
+                        .updatedAt(Timestamp.from(Instant.now()))
+                        .build())
+                .toList();
     }
 
-    private static byte[] convertBytes( UUID uuid ){
-        return  ByteBuffer.wrap(new byte[16])
-                          .putLong(uuid.getMostSignificantBits())
-                          .putLong(uuid.getLeastSignificantBits())
-                          .array();
+    private static byte[] convertBytes(UUID uuid) {
+        return ByteBuffer.wrap(new byte[16])
+                .putLong(uuid.getMostSignificantBits())
+                .putLong(uuid.getLeastSignificantBits())
+                .array();
     }
 }

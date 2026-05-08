@@ -1,11 +1,10 @@
 package umonaz.omnibus.relation.domain.projection;
 
-import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.Expression;
 import com.querydsl.core.types.dsl.Expressions;
-
+import java.util.Objects;
 import lombok.Getter;
 import umonaz.omnibus.decoration.domain.model.vo.QPosition;
 
@@ -19,13 +18,13 @@ public final class PositionResponse {
     private final Double dy;
 
     @QueryProjection
-    public PositionResponse(final Double dx, final Double dy){
+    public PositionResponse(final Double dx, final Double dy) {
         this.dx = dx;
         this.dy = dy;
     }
 
-    public static Expression<PositionResponse> of(QPosition qPosition){
-        if(Objects.isNull(qPosition)){
+    public static Expression<PositionResponse> of(QPosition qPosition) {
+        if (Objects.isNull(qPosition)) {
             return Expressions.nullExpression(PositionResponse.class);
         }
         return new QPositionResponse(qPosition.dx, qPosition.dy);

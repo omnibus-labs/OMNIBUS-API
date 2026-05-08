@@ -14,9 +14,8 @@ public interface MyDoorControllerSwagger {
     public ApiEntity<DoorResponse> requestFindMyDoor();
 
     @Operation(description = "현재 로그인한 사용자 계정 변경(테스트 용)", summary = "현재 로그인한 사용자 계정 변경(삭제 예정)")
-    public ApiEntity<String> requestChangeUser( @ValidUUID String userId);
+    public ApiEntity<String> requestChangeUser(@ValidUUID String userId);
 
     @Operation(description = "현재 로그인한 사용자 문에 대한 모든 정보를 패치", summary = "현재 로그인한 사용자 문 패치")
-    public ApiEntity<DoorResponse> requestPatchMyDoor( DoorRequest doorRequest);
+    public ApiEntity<DoorResponse> requestPatchMyDoor(DoorRequest doorRequest);
 }
-

@@ -5,11 +5,11 @@ import umonaz.omnibus.exception.BusinessException;
 
 public class PostItInvalidRequestException extends BusinessException {
 
-    public PostItInvalidRequestException(final ErrorCode errorCode, final String message ) {
-        super( errorCode, message );
+    public PostItInvalidRequestException(final ErrorCode errorCode, final String message) {
+        super(errorCode, message);
     }
 
-    public PostItInvalidRequestException( ){
-        super( PostitErrorCode.POSTIT_INVALID_REQUEST );
+    public PostItInvalidRequestException() {
+        super(PostitErrorCode.POSTIT_INVALID_REQUEST);
     }
 }

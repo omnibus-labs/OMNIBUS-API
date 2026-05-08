@@ -13,7 +13,7 @@ public class NiceSymmetricKeyRedisSaver implements NiceSymmetricKeySaver {
     private final NiceSymmetricKeyRepository reativeNiceSymmetricKeyRepository;
 
     @Override
-    public void execute( NiceSymmetricKey niceSymmetricKey ) {
-        reativeNiceSymmetricKeyRepository.save( niceSymmetricKey );
+    public void execute(NiceSymmetricKey niceSymmetricKey) {
+        reativeNiceSymmetricKeyRepository.save(niceSymmetricKey);
     }
 }

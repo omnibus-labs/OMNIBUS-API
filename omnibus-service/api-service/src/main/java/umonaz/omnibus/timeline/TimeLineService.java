@@ -8,11 +8,11 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Order;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.timeline.exception.TimeLineNotFoundException;
 import umonaz.omnibus.timeline.mapper.TimeLineMapper;
 import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
@@ -28,94 +28,90 @@ public class TimeLineService {
     private final TimeLineRepository timeLineRepository;
     private final TimeLineMapper timeLineMapper;
 
-    public List<TimeLine> findTimeLines(){
-        return timeLineRepository.findAll();      
+    public List<TimeLine> findTimeLines() {
+        return timeLineRepository.findAll();
     }
-    
-    public List<TimeLine> findTimeLinesOrderSorted(){
+
+    public List<TimeLine> findTimeLinesOrderSorted() {
         return timeLineRepository.findAll(Sort.by(Order.asc("order")));
     }
 
-    public TimeLine findTimeLine(final String id){
-        return timeLineRepository.findById(UUID.fromString(id))
-                                 .orElseThrow(TimeLineNotFoundException::new);
+    public TimeLine findTimeLine(final String id) {
+        return timeLineRepository.findById(UUID.fromString(id)).orElseThrow(TimeLineNotFoundException::new);
     }
 
-    public List<TimeLine> findFavoriteTimeLine(){
+    public List<TimeLine> findFavoriteTimeLine() {
         return timeLineRepository.findByIsFavoriteTrue();
     }
 
-    public boolean existTimeLines(final Collection<UUID> timeLineIds ){
+    public boolean existTimeLines(final Collection<UUID> timeLineIds) {
         return timeLineRepository.countByIdIn(timeLineIds).equals(timeLineIds.size());
     }
 
-    public boolean existFavoriteTimeLines(final Collection<UUID> favoriteTimeLineIds){
-        return timeLineRepository.countByIsFavoriteTrueAndIdIn(favoriteTimeLineIds).equals(favoriteTimeLineIds.size());
+    public boolean existFavoriteTimeLines(final Collection<UUID> favoriteTimeLineIds) {
+        return timeLineRepository
+                .countByIsFavoriteTrueAndIdIn(favoriteTimeLineIds)
+                .equals(favoriteTimeLineIds.size());
     }
 
     @Transactional
-    public TimeLine createTimeLine(final TimeLineCommand timeLineRequest){
-        return timeLineRepository.save( timeLineMapper.map(timeLineRequest) );
+    public TimeLine createTimeLine(final TimeLineCommand timeLineRequest) {
+        return timeLineRepository.save(timeLineMapper.map(timeLineRequest));
     }
 
     @Transactional
-    public TimeLine createTimeLine(final TimeLine timeLine){
+    public TimeLine createTimeLine(final TimeLine timeLine) {
         return timeLineRepository.save(timeLine);
     }
 
-
     @Transactional
-    public TimeLine updateTimeLine(final TimeLine timeLine){
+    public TimeLine updateTimeLine(final TimeLine timeLine) {
         return timeLineRepository.save(timeLine);
     }
 
-    @Transactional 
-    public List<TimeLine> updateTimeLines(final TimeLineOrderCommand timeLineOrderRequest){
-        Map<UUID, TimeLine> timeLines = timeLineRepository.findAllById(timeLineOrderRequest.getUUIDTimeLineIds())
-                                                          .stream()
-                                                          .collect(
-                                                            Collectors.toMap(timeLine -> timeLine.getId(), Function.identity()));
+    @Transactional
+    public List<TimeLine> updateTimeLines(final TimeLineOrderCommand timeLineOrderRequest) {
+        Map<UUID, TimeLine> timeLines =
+                timeLineRepository.findAllById(timeLineOrderRequest.getUUIDTimeLineIds()).stream()
+                        .collect(Collectors.toMap(timeLine -> timeLine.getId(), Function.identity()));
 
-        List<TimeLine> sortedTimeLines = timeLineOrderRequest.orderedTimeLineIds()
-                                                             .stream()
-                                                             .map(id -> timeLines.get(UUID.fromString(id)))
-                                                             .toList();
+        List<TimeLine> sortedTimeLines = timeLineOrderRequest.orderedTimeLineIds().stream()
+                .map(id -> timeLines.get(UUID.fromString(id)))
+                .toList();
 
-        
-        List<Long> orders = sortedTimeLines.stream().map(timeLine -> timeLine.getOrder()).collect(Collectors.toList());
+        List<Long> orders =
+                sortedTimeLines.stream().map(timeLine -> timeLine.getOrder()).collect(Collectors.toList());
         Collections.sort(orders);
 
-        IntStream.range(0, orders.size())
-                 .forEach((index) -> {
-                    TimeLine timeLine = sortedTimeLines.get(index);
-                    timeLineMapper.orderPutMap(timeLine, orders.get(index), timeLineOrderRequest.getDate());
+        IntStream.range(0, orders.size()).forEach((index) -> {
+            TimeLine timeLine = sortedTimeLines.get(index);
+            timeLineMapper.orderPutMap(timeLine, orders.get(index), timeLineOrderRequest.getDate());
         });
-                
+
         return sortedTimeLines;
     }
 
-
     @Transactional
-    public TimeLine updateTimeLine(final String id,final TimeLineCommand timeLineRequest){
+    public TimeLine updateTimeLine(final String id, final TimeLineCommand timeLineRequest) {
         TimeLine timeLine = findTimeLine(id);
         timeLineMapper.putMap(timeLine, timeLineRequest);
         return timeLine;
     }
 
     @Transactional
-    public TimeLine patchTimeLine(final String id, final TimeLineCommand timeLineRequest){
+    public TimeLine patchTimeLine(final String id, final TimeLineCommand timeLineRequest) {
         TimeLine timeLine = findTimeLine(id);
         timeLineMapper.patchMap(timeLine, timeLineRequest);
         return timeLine;
     }
-    
+
     @Transactional
-    public void deleteTimeLine(final String id){
+    public void deleteTimeLine(final String id) {
         timeLineRepository.deleteById(UUID.fromString(id));
     }
 
     @Transactional
-    public void deleteTimeLines(){
+    public void deleteTimeLines() {
         timeLineRepository.deleteAll();
     }
 }

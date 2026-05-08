@@ -1,8 +1,13 @@
 package umonaz.omnibus.postits.usecase;
 
-import org.springframework.transaction.annotation.Transactional;
-
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.postit.domain.command.PostitCommand;
 import umonaz.omnibus.postit.domain.model.entity.Postit;
 import umonaz.omnibus.postit.exception.AttachOwnDoorForBiddenException;
@@ -12,13 +17,6 @@ import umonaz.omnibus.postit.port.out.PostitSaver;
 import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.out.UserLoader;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.UUID;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @UseCase
 @RequiredArgsConstructor
@@ -31,31 +29,28 @@ public class RegisterPostitUseCase implements RegisterPostitService {
     @Transactional
     public Postit register(UUID authorUserId, UUID ownerUserId, PostitCommand postitCommand) {
 
-        List<UUID> ids = List.of(authorUserId,ownerUserId);
+        List<UUID> ids = List.of(authorUserId, ownerUserId);
         List<Users> users = userLoader.loadByIds(ids);
 
-        Map<UUID, Users> map = users.stream().collect(
-                Collectors.toMap(Users::getId, Function.identity() )
-        );
+        Map<UUID, Users> map = users.stream().collect(Collectors.toMap(Users::getId, Function.identity()));
 
-        if(map.size() != 2){
+        if (map.size() != 2) {
             throw new AttachOwnDoorForBiddenException();
         }
 
         Users authorUser = map.get(authorUserId);
         Users ownerUser = map.get(ownerUserId);
 
-        if(Objects.isNull(ownerUser.getDoor())){
+        if (Objects.isNull(ownerUser.getDoor())) {
             throw new AttachTargetDoorNotFoundException();
-        };
-
+        }
+        ;
 
         Postit postit = postitCommand.toEntity();
 
-        postit.assignOwnerUser( ownerUser );
-        postit.assignAuthorUser( authorUser );
+        postit.assignOwnerUser(ownerUser);
+        postit.assignAuthorUser(authorUser);
 
         return postitSaver.execute(postit);
     }
-
 }

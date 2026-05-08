@@ -8,7 +8,7 @@ import umonaz.omnibus.doodle.repository.DoodleRepository;
 
 @Saver
 @RequiredArgsConstructor
-public class DoodleJpaSaver implements DoodleWriterPort.Saver{
+public class DoodleJpaSaver implements DoodleWriterPort.Saver {
 
     private final DoodleRepository doodleRepository;
 
@@ -16,5 +16,4 @@ public class DoodleJpaSaver implements DoodleWriterPort.Saver{
     public Doodles execute(Doodles doodles) {
         return doodleRepository.save(doodles);
     }
-
 }

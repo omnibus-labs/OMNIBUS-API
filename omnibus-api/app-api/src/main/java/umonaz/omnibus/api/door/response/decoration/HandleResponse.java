@@ -14,7 +14,7 @@ import umonaz.omnibus.decoration.domain.model.Handle;
 
 @Getter
 @SuperBuilder(toBuilder = true)
-public final class HandleResponse extends DoorDecorationResponse{
+public final class HandleResponse extends DoorDecorationResponse {
 
     private final PositionResponse position;
 
@@ -24,24 +24,27 @@ public final class HandleResponse extends DoorDecorationResponse{
 
     private final Map<String, Double> uiProperties;
 
-    public static HandleResponse of(final Handle handle){
-                return HandleResponse.builder()
-                            //common
-                            .id(handle.getId())
-                            .name(handle.getName())
-                            .imageUrl(Objects.isNull(handle.getImage())? Optional.empty(): Optional.of(handle.getImage().getFullURI()))
-                            .isPaid(handle.getIsPaid())
-                            .price(handle.getPrice())
-                            //common
-                            .position(Objects.isNull(handle.getPosition())? null : PositionResponse.of(handle.getPosition()))
-                            .variants(
-                                Objects.isNull(handle.getVariants())?
-                                Collections.emptyList():
-                                handle.getVariants().stream().map(VariantResponse::of).toList()
-                            )
-                            .size(handle.getSize())
-                            .uiProperties(handle.getUiProperties())
-                            .build();
-
+    public static HandleResponse of(final Handle handle) {
+        return HandleResponse.builder()
+                // common
+                .id(handle.getId())
+                .name(handle.getName())
+                .imageUrl(
+                        Objects.isNull(handle.getImage())
+                                ? Optional.empty()
+                                : Optional.of(handle.getImage().getFullURI()))
+                .isPaid(handle.getIsPaid())
+                .price(handle.getPrice())
+                // common
+                .position(Objects.isNull(handle.getPosition()) ? null : PositionResponse.of(handle.getPosition()))
+                .variants(
+                        Objects.isNull(handle.getVariants())
+                                ? Collections.emptyList()
+                                : handle.getVariants().stream()
+                                        .map(VariantResponse::of)
+                                        .toList())
+                .size(handle.getSize())
+                .uiProperties(handle.getUiProperties())
+                .build();
     }
 }

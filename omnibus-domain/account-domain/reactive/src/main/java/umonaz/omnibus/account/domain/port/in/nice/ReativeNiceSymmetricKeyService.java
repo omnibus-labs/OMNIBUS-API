@@ -5,6 +5,5 @@ import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricKey;
 
 public interface ReativeNiceSymmetricKeyService {
 
-    public Mono<Void> createSymmetricKey( NiceSymmetricKey niceSymmetricKey );
-    
+    public Mono<Void> createSymmetricKey(NiceSymmetricKey niceSymmetricKey);
 }

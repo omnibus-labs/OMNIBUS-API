@@ -1,7 +1,5 @@
 package umonaz.omnibus.decoration.domain.model;
 
-import umonaz.omnibus.asset.domain.model.Asset;
-import umonaz.omnibus.decoration.domain.model.vo.Position;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.AttributeOverrides;
 import jakarta.persistence.Column;
@@ -17,6 +15,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.decoration.domain.model.vo.Position;
 
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -24,7 +24,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder(toBuilder = true)
 @Entity
 @DiscriminatorValue(value = "sign")
-public class Sign extends DoorDecoration{
+public class Sign extends DoorDecoration {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sign_asset_id", nullable = true, referencedColumnName = "asset_id")
@@ -36,19 +36,17 @@ public class Sign extends DoorDecoration{
 
     @Setter(AccessLevel.PUBLIC)
     @Embedded
-        @AttributeOverrides(
-        {
-            @AttributeOverride(name = "dx", column = @Column(name = "sign_dx")),
-            @AttributeOverride(name = "dy", column = @Column(name = "sign_dy"))
-        }
-    )
+    @AttributeOverrides({
+        @AttributeOverride(name = "dx", column = @Column(name = "sign_dx")),
+        @AttributeOverride(name = "dy", column = @Column(name = "sign_dy"))
+    })
     private Position position;
 
     @Setter(AccessLevel.PUBLIC)
     @Column(name = "sign_aspect_ratio")
     private Double aspectRatio;
 
-    public Sign assignAsset(Asset asset){
+    public Sign assignAsset(Asset asset) {
         this.asset = asset;
         return this;
     }

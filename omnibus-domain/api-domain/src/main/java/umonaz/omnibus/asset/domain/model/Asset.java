@@ -1,11 +1,5 @@
 package umonaz.omnibus.asset.domain.model;
 
-import java.util.UUID;
-import org.hibernate.annotations.BatchSize;
-import umonaz.omnibus.asset.domain.converter.AssetTypeConverter;
-import umonaz.omnibus.asset.domain.model.constant.AssetType;
-import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.secrets.rdb.entity.Secrets;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -16,13 +10,18 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import jakarta.persistence.Version;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.BatchSize;
+import umonaz.omnibus.asset.domain.converter.AssetTypeConverter;
+import umonaz.omnibus.asset.domain.model.constant.AssetType;
+import umonaz.omnibus.basic.rdb.BasicTime;
+import umonaz.omnibus.secrets.rdb.entity.Secrets;
 
 @Entity
 @Table(name = "asset", schema = "omnibus")
@@ -32,18 +31,18 @@ import lombok.experimental.SuperBuilder;
 @Getter
 @SuperBuilder
 
-//N+1 방지
+// N+1 방지
 @BatchSize(size = 10)
-public class Asset extends BasicTime{
+public class Asset extends BasicTime {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "asset_id")
     private UUID id;
-    
+
     @Column(name = "content_type")
     private String contentType;
-    
+
     @Column(unique = true, name = "file_name")
     private String fileName;
 
@@ -54,19 +53,19 @@ public class Asset extends BasicTime{
     private String fullURI;
 
     @Column(name = "asset_type")
-    @Convert( converter = AssetTypeConverter.class )
+    @Convert(converter = AssetTypeConverter.class)
     private AssetType assetType;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "secrets_id", referencedColumnName = "secrets_id", nullable = true)
     private Secrets secrets;
 
-    public void setRelationShip(final Secrets secrets){
+    public void setRelationShip(final Secrets secrets) {
         this.secrets = secrets;
         this.secrets.getAssets().add(this);
     }
 
-    public void assignFullURI(final String fullURI){
+    public void assignFullURI(final String fullURI) {
         this.fullURI = fullURI;
     }
 }
