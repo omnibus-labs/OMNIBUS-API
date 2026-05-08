@@ -10,21 +10,16 @@ dependencies {
 
     //spring boot web
     implementation 'org.springframework.boot:spring-boot-starter-web'
-    // Spring boot data jpa
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
     // MapStruct
 	implementation 'org.mapstruct:mapstruct:1.6.3'
 	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
 	testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
 
-    // AWS SDK - S3
-    implementation 'software.amazon.awssdk:s3:2.31.77'
-
     implementation project(":omnibus-service:common-service")
     implementation project(":omnibus-data:data-jpa")
     implementation project(":omnibus-domain:api-domain")
-      
+
     implementation project(":omnibus-api-client:s3-client")
     implementation project(":omnibus-event:event-publisher")
     implementation project(":omnibus-event:asset-event")

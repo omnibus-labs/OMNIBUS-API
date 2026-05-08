@@ -10,9 +10,10 @@ bootJar {
  * api <-> auth <-> account
  */
 dependencies {
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
-    implementation 'org.springframework.security:spring-security-core'
+    // NiceAuthenticationToken이 AbstractAuthenticationToken을 상속 — 소비자 모듈에 타입 전파
+    api 'org.springframework.security:spring-security-core'
+    // Token 엔티티가 @RedisHash / @Indexed 사용 — 소비자 모듈에 타입 전파
+    api 'org.springframework.boot:spring-boot-starter-data-redis'
     implementation project(":omnibus-domain:api-domain")
 
 }

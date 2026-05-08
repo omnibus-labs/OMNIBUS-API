@@ -4,11 +4,8 @@ jar {
 
 dependencies{
 
-    // JWT 생성 및 검증을 위한 라이브러리
-    implementation 'io.jsonwebtoken:jjwt-api:0.12.6' // 핵심 JWT 인터페이스 & 빌더 API
-    implementation 'io.jsonwebtoken:jjwt-impl:0.12.6' // 실제 JWT 구현체
-    implementation 'io.jsonwebtoken:jjwt-jackson:0.12.6' // JWT를 JSON으로 직렬화/역직렬화 하는데 사용
-
+    // Security 설정 모듈 — Spring Security 전체 스택 필요
+    implementation 'org.springframework.boot:spring-boot-starter-security'
     implementation 'org.springframework.session:spring-session-data-redis'
     compileOnly 'jakarta.servlet:jakarta.servlet-api:6.0.0'
 
@@ -19,5 +16,5 @@ dependencies{
     implementation project(":omnibus-service:auth-service")
     implementation project(":omnibus-domain:auth-domain")
     implementation project(":omnibus-domain:api-domain")
-    implementation project(":omnibus-core:common-core")
+    implementation project(":omnibus-core:auth-core")
 }
