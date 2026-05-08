@@ -10,15 +10,12 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.JwtProvider;
+import umonaz.omnibus.auth.domain.NiceAuthenticationToken;
 import umonaz.omnibus.auth.domain.Token;
-import umonaz.omnibus.auth.domain.User;
 import umonaz.omnibus.auth.exception.AuthSessionExpiredException;
 import umonaz.omnibus.auth.exception.AuthTokenNotFoundException;
 import umonaz.omnibus.auth.port.TokenDeleter;
@@ -30,7 +27,7 @@ import umonaz.omnibus.users.port.out.UserLoader;
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class UserCredentialService implements UserDetailsService {
+public class UserCredentialService {
 
     // data-jpa -> userJpaLoader
     private final UserLoader userLoader;
@@ -38,11 +35,6 @@ public class UserCredentialService implements UserDetailsService {
     private final TokenSaver tokenSaver;
     private final TokenDeleter tokenDeleter;
     private final SecurityContextRepository securityContextRepository;
-
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        return User.of(userLoader.loadById(UUID.fromString(username)));
-    }
 
     @Transactional
     public Token issueToken(
@@ -65,27 +57,26 @@ public class UserCredentialService implements UserDetailsService {
                 .userId(uuidUserId)
                 .sessionId(request.getSession(false).getId());
 
-        if (optionalToken.isPresent()) {
-
-            final String newRefreshToken = JwtProvider.generateRefreshToken(uuidUserId);
-
-            UsernamePasswordAuthenticationToken authentication =
-                    (UsernamePasswordAuthenticationToken) securityContext.getAuthentication();
-
-            authentication.setDetails(newRefreshToken);
-
-            securityContext.setAuthentication(authentication);
-
-            securityContextRepository.saveContext(securityContext, request, response);
-
-            return tokenSaver.execute(tokenBuilder
-                    .id(optionalToken.get().getId())
-                    .refreshToken(newRefreshToken)
-                    .build());
+        if (optionalToken.isEmpty()) {
+            return tokenSaver.execute(tokenBuilder.id(UUID.randomUUID()).refreshToken(refreshToken).build());
         }
 
-        return tokenSaver.execute(
-                tokenBuilder.id(UUID.randomUUID()).refreshToken(refreshToken).build());
+        final String newRefreshToken = JwtProvider.generateRefreshToken(uuidUserId);
+
+        NiceAuthenticationToken authentication =
+                (NiceAuthenticationToken) securityContext.getAuthentication();
+
+        authentication.setDetails(newRefreshToken);
+
+        securityContext.setAuthentication(authentication);
+
+        securityContextRepository.saveContext(securityContext, request, response);
+
+        return tokenSaver.execute(tokenBuilder
+                .id(optionalToken.get().getId())
+                .refreshToken(newRefreshToken)
+                .build());
+
     }
 
     @Transactional
@@ -101,11 +92,9 @@ public class UserCredentialService implements UserDetailsService {
 
         SecurityContext emptySecurityContext = SecurityContextHolder.createEmptyContext();
 
-        UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken =
-                new UsernamePasswordAuthenticationToken(
-                        userDetail.getId().toString(), null, AuthorityUtils.createAuthorityList("ROLE_USER"));
+        NiceAuthenticationToken authenticationToken = NiceAuthenticationToken.of( userDetail, token.get().getRefreshToken() );
 
-        emptySecurityContext.setAuthentication(usernamePasswordAuthenticationToken);
+        emptySecurityContext.setAuthentication(authenticationToken);
 
         securityContextRepository.saveContext(emptySecurityContext, request, response);
 
@@ -117,20 +106,5 @@ public class UserCredentialService implements UserDetailsService {
                 .build();
 
         return tokenSaver.execute(newToken);
-    }
-
-    public void certificate(
-            final Users userDetail, final HttpServletRequest request, final HttpServletResponse response) {
-        SecurityContext emptySecurityContext = SecurityContextHolder.createEmptyContext();
-
-        UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken =
-                new UsernamePasswordAuthenticationToken(
-                        userDetail.getId().toString(), null, AuthorityUtils.createAuthorityList("ROLE_USER"));
-
-        usernamePasswordAuthenticationToken.setDetails(JwtProvider.generateRefreshToken(userDetail.getId()));
-
-        emptySecurityContext.setAuthentication(usernamePasswordAuthenticationToken);
-
-        securityContextRepository.saveContext(emptySecurityContext, request, response);
     }
 }
