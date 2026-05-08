@@ -6,8 +6,6 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
@@ -58,13 +56,15 @@ public class UserCredentialService {
                 .sessionId(request.getSession(false).getId());
 
         if (optionalToken.isEmpty()) {
-            return tokenSaver.execute(tokenBuilder.id(UUID.randomUUID()).refreshToken(refreshToken).build());
+            return tokenSaver.execute(tokenBuilder
+                    .id(UUID.randomUUID())
+                    .refreshToken(refreshToken)
+                    .build());
         }
 
         final String newRefreshToken = JwtProvider.generateRefreshToken(uuidUserId);
 
-        NiceAuthenticationToken authentication =
-                (NiceAuthenticationToken) securityContext.getAuthentication();
+        NiceAuthenticationToken authentication = (NiceAuthenticationToken) securityContext.getAuthentication();
 
         authentication.setDetails(newRefreshToken);
 
@@ -76,7 +76,6 @@ public class UserCredentialService {
                 .id(optionalToken.get().getId())
                 .refreshToken(newRefreshToken)
                 .build());
-
     }
 
     @Transactional
@@ -92,7 +91,8 @@ public class UserCredentialService {
 
         SecurityContext emptySecurityContext = SecurityContextHolder.createEmptyContext();
 
-        NiceAuthenticationToken authenticationToken = NiceAuthenticationToken.of( userDetail, token.get().getRefreshToken() );
+        NiceAuthenticationToken authenticationToken =
+                NiceAuthenticationToken.of(userDetail, token.get().getRefreshToken());
 
         emptySecurityContext.setAuthentication(authenticationToken);
 

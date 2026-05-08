@@ -52,21 +52,26 @@ public class SecurityConfig {
                 // 기본 구현이 HttpSessionRequestCache, HttpSession에 SavedRequest를 저장
                 // 로그인 안 한 상태로 보호된 URL에 접근하는 순간 세션이 하나 생김
                 .requestCache(RequestCacheConfigurer::disable)
-                .addFilterAt( new NiceAuthenticationFilter( securityContextRepository(), authenticationManager(niceAuthenticationProvider) ), UsernamePasswordAuthenticationFilter.class )
-                .exceptionHandling( exception -> exception.authenticationEntryPoint( new AuthenticationEntryPointHandler() ))
+                .addFilterAt(
+                        new NiceAuthenticationFilter(
+                                securityContextRepository(), authenticationManager(niceAuthenticationProvider)),
+                        UsernamePasswordAuthenticationFilter.class)
+                .exceptionHandling(
+                        exception -> exception.authenticationEntryPoint(new AuthenticationEntryPointHandler()))
                 .authorizeHttpRequests(requestMatcher -> requestMatcher
-                        .requestMatchers("/account/sign-up/nice","/account/verified/sign-up/nice", "/api/auth/reissue/token", "/error")
+                        .requestMatchers(
+                                "/account/sign-up/nice",
+                                "/account/verified/sign-up/nice",
+                                "/api/auth/reissue/token",
+                                "/error")
                         .permitAll()
                         .anyRequest()
                         .authenticated())
                 .build();
     }
 
-
     @Bean
-    public AuthenticationManager authenticationManager(
-            NiceAuthenticationProvider niceAuthenticationProvider
-    ) {
+    public AuthenticationManager authenticationManager(NiceAuthenticationProvider niceAuthenticationProvider) {
         return new ProviderManager(niceAuthenticationProvider);
     }
 

@@ -68,7 +68,7 @@ import umonaz.omnibus.users.domain.model.vo.Setting;
 @Getter
 @BatchSize(size = 10)
 @Builder(toBuilder = true)
-public class Users extends BasicTime implements UserDetails,Serializable {
+public class Users extends BasicTime implements UserDetails, Serializable {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

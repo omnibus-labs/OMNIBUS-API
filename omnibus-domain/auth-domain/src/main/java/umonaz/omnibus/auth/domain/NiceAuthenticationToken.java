@@ -1,10 +1,10 @@
 package umonaz.omnibus.auth.domain;
 
+import java.util.UUID;
 import lombok.Builder;
 import lombok.Getter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import umonaz.omnibus.users.domain.model.entity.Users;
-import java.util.UUID;
 
 @Getter
 public final class NiceAuthenticationToken extends AbstractAuthenticationToken {
@@ -21,12 +21,7 @@ public final class NiceAuthenticationToken extends AbstractAuthenticationToken {
 
     @Builder
     public NiceAuthenticationToken(
-            Users user,
-            String refreshToken,
-            String tokenVersionId,
-            String encData,
-            String integrityValue
-    ) {
+            Users user, String refreshToken, String tokenVersionId, String encData, String integrityValue) {
         super(user.getAuthorities());
         setAuthenticated(true);
         this.userId = user.getId();
@@ -36,10 +31,7 @@ public final class NiceAuthenticationToken extends AbstractAuthenticationToken {
         this.integrityValue = integrityValue;
     }
 
-    public NiceAuthenticationToken(
-            Users user,
-            String refreshToken
-    ) {
+    public NiceAuthenticationToken(Users user, String refreshToken) {
         super(user.getAuthorities());
         setAuthenticated(true);
         this.userId = user.getId();
@@ -49,11 +41,7 @@ public final class NiceAuthenticationToken extends AbstractAuthenticationToken {
         this.integrityValue = null;
     }
 
-    public NiceAuthenticationToken(
-            String tokenVersionId,
-            String encData,
-            String integrityValue
-    ) {
+    public NiceAuthenticationToken(String tokenVersionId, String encData, String integrityValue) {
         super(null);
         this.userId = null;
         this.refreshToken = null;
@@ -63,24 +51,25 @@ public final class NiceAuthenticationToken extends AbstractAuthenticationToken {
         this.integrityValue = integrityValue;
     }
 
-    public static NiceAuthenticationToken of( final NiceAuthenticationToken niceAuthenticationToken, final String refreshToken, final Users user ){
+    public static NiceAuthenticationToken of(
+            final NiceAuthenticationToken niceAuthenticationToken, final String refreshToken, final Users user) {
         return NiceAuthenticationToken.builder()
-                .user( user )
-                .refreshToken( refreshToken )
-                .tokenVersionId( niceAuthenticationToken.getTokenVersionId() )
-                .encData( niceAuthenticationToken.getEncData() )
-                .integrityValue( niceAuthenticationToken.getIntegrityValue() )
+                .user(user)
+                .refreshToken(refreshToken)
+                .tokenVersionId(niceAuthenticationToken.getTokenVersionId())
+                .encData(niceAuthenticationToken.getEncData())
+                .integrityValue(niceAuthenticationToken.getIntegrityValue())
                 .build();
     }
 
-    public static NiceAuthenticationToken of( final String tokenVersionId, final String encData, final String integrityValue ){
+    public static NiceAuthenticationToken of(
+            final String tokenVersionId, final String encData, final String integrityValue) {
         return new NiceAuthenticationToken(tokenVersionId, encData, integrityValue);
     }
 
-    public static NiceAuthenticationToken of( final Users users, final String refreshToken ){
+    public static NiceAuthenticationToken of(final Users users, final String refreshToken) {
         return new NiceAuthenticationToken(users, refreshToken);
     }
-
 
     @Override
     public Object getPrincipal() {
@@ -96,5 +85,4 @@ public final class NiceAuthenticationToken extends AbstractAuthenticationToken {
     public Object getDetails() {
         return this.refreshToken;
     }
-
 }

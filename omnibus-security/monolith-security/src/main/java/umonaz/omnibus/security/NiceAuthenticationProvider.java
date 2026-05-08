@@ -25,14 +25,14 @@ public class NiceAuthenticationProvider implements AuthenticationProvider {
         NiceAuthenticationToken token = (NiceAuthenticationToken) authentication;
 
         NiceVerifiedUser verifiedUser = niceAccountService.authenticate(NiceCallbackCommand.builder()
-                                                          .encData(token.getEncData())
-                                                          .integrityValue(token.getIntegrityValue())
-                                                          .tokenVersionId(token.getTokenVersionId())
-                                                          .build());
+                .encData(token.getEncData())
+                .integrityValue(token.getIntegrityValue())
+                .tokenVersionId(token.getTokenVersionId())
+                .build());
 
         Users user = niceAuthService.enroll(verifiedUser);
 
-        return NiceAuthenticationToken.of( token, JwtProvider.generateRefreshToken(user.getId()), user );
+        return NiceAuthenticationToken.of(token, JwtProvider.generateRefreshToken(user.getId()), user);
     }
 
     @Override

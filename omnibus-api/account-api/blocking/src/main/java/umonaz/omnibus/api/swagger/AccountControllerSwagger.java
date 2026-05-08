@@ -2,8 +2,6 @@ package umonaz.omnibus.api.swagger;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.ui.Model;
 
 @Tag(name = "account", description = "회원가입 API")
