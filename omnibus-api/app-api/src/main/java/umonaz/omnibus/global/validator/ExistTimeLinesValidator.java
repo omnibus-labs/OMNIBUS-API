@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.common.validator;
+package umonaz.omnibus.global.validator;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -8,7 +8,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import umonaz.omnibus.api.common.annotation.ExistTimeLines;
+import umonaz.omnibus.global.annotation.ExistTimeLines;
 import umonaz.omnibus.timeline.facade.TimeLineFacade;
 
 @Component

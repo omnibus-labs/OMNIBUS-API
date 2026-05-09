@@ -12,8 +12,8 @@ import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.JwtProvider;
-import umonaz.omnibus.auth.domain.NiceAuthenticationToken;
 import umonaz.omnibus.auth.domain.Token;
+import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 import umonaz.omnibus.auth.exception.AuthSessionExpiredException;
 import umonaz.omnibus.auth.exception.AuthTokenNotFoundException;
 import umonaz.omnibus.auth.port.TokenDeleter;
@@ -87,7 +87,7 @@ public class UserCredentialService {
             throw new AuthTokenNotFoundException();
         }
 
-        Users userDetail = userLoader.loadById(token.get().getUserId());
+        Users userDetail = userLoader.loadWithDetailsById(token.get().getUserId());
 
         SecurityContext emptySecurityContext = SecurityContextHolder.createEmptyContext();
 

@@ -7,8 +7,8 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Component;
 import umonaz.omnibus.account.domain.model.command.NiceCallbackCommand;
 import umonaz.omnibus.account.domain.service.NiceAccountService;
-import umonaz.omnibus.auth.domain.NiceAuthenticationToken;
-import umonaz.omnibus.auth.domain.NiceVerifiedUser;
+import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
+import umonaz.omnibus.auth.domain.nice.NiceVerifiedUser;
 import umonaz.omnibus.auth.service.AuthService;
 import umonaz.omnibus.users.domain.model.entity.Users;
 

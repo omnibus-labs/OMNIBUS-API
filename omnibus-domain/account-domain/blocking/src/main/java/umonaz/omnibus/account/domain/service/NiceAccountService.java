@@ -1,7 +1,7 @@
 package umonaz.omnibus.account.domain.service;
 
 import umonaz.omnibus.account.domain.model.command.NiceCallbackCommand;
-import umonaz.omnibus.auth.domain.NiceVerifiedUser;
+import umonaz.omnibus.auth.domain.nice.NiceVerifiedUser;
 
 public interface NiceAccountService {
 

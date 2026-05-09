@@ -11,7 +11,7 @@ import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricContext;
 import umonaz.omnibus.account.domain.port.in.nice.GetNiceSymmetricContextService;
 import umonaz.omnibus.account.domain.port.in.nice.NiceVerificationService;
 import umonaz.omnibus.account.domain.service.NiceAccountService;
-import umonaz.omnibus.auth.domain.NiceVerifiedUser;
+import umonaz.omnibus.auth.domain.nice.NiceVerifiedUser;
 import umonaz.omnibus.service.crypto.NiceAesCbcCryptoService;
 
 @Service

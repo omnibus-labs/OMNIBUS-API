@@ -10,6 +10,8 @@ public interface UserLoader {
 
     public Users loadById(final UUID userId);
 
+    public Users loadWithDetailsById(final UUID userId);
+
     public Users loadByUserCode(final String userCode);
 
     public List<Users> load();

@@ -1,7 +1,8 @@
-package umonaz.omnibus.auth.domain;
+package umonaz.omnibus.auth.domain.nice;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import umonaz.omnibus.auth.domain.AuthCommand;
 
 /**
  * 나이스 본인인증 API-> 검증된 데이터

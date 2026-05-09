@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.util.LinkedHashSet;
 import java.util.Set;
 import lombok.Builder;
-import umonaz.omnibus.api.common.annotation.ExistTimeLines;
+import umonaz.omnibus.global.annotation.ExistTimeLines;
 import umonaz.omnibus.timeline.rdb.command.TimeLineOrderCommand;
 import umonaz.omnibus.validator.ValidUUID;
 

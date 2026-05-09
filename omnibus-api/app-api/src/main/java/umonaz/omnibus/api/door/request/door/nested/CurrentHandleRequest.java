@@ -4,8 +4,8 @@ import static umonaz.omnibus.common.CrudGroup.*;
 
 import java.util.Map;
 import lombok.Builder;
-import umonaz.omnibus.api.common.annotation.ExistDoorDecoration;
 import umonaz.omnibus.door.domain.command.param.CurrentHandleParam;
+import umonaz.omnibus.global.annotation.ExistDoorDecoration;
 import umonaz.omnibus.validator.ValidUUID;
 
 @Builder

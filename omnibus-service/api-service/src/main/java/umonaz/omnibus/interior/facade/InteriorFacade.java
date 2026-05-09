@@ -63,7 +63,7 @@ public class InteriorFacade {
     }
 
     // 연관관계 설정
-    private Interior initalize(final InteriorCommand interiorCommand) {
+    private Interior initialize(final InteriorCommand interiorCommand) {
         if (interiorCommand.type().equals(InteriorType.PROP)
                 && Objects.nonNull(interiorCommand.propParam().variantParam())) {
             Prop prop = (Prop) interiorCommand.toEntity();
@@ -76,7 +76,7 @@ public class InteriorFacade {
 
     private Interior setDefaultImage(final InteriorCommand interiorCommand) {
         // 연관관계 설정 interior(prop) - variant
-        Interior instance = initalize(interiorCommand);
+        Interior instance = initialize(interiorCommand);
 
         // 이미지 조회
         Asset asset = getAssetsUseCase.execute(UUID.fromString(interiorCommand.previewAssetsId()));
