@@ -14,7 +14,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.AbstractAuthenticationProcessingFilter;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
-import umonaz.omnibus.auth.domain.NiceAuthenticationToken;
+import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 
 public class NiceAuthenticationFilter extends AbstractAuthenticationProcessingFilter {
 

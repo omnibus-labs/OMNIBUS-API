@@ -1,13 +1,14 @@
-package umonaz.omnibus.auth.domain;
+package umonaz.omnibus.auth.domain.nice;
 
 import java.util.UUID;
 import lombok.Builder;
 import lombok.Getter;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
+import umonaz.omnibus.auth.domain.AuthenticationToken;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
 @Getter
-public final class NiceAuthenticationToken extends AbstractAuthenticationToken {
+public final class NiceAuthenticationToken extends AbstractAuthenticationToken implements AuthenticationToken<UUID> {
 
     private final UUID userId;
 

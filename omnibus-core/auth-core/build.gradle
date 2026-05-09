@@ -13,4 +13,8 @@ dependencies {
     runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
     runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
 
+    implementation project(":omnibus-data:data-jpa")
+    implementation project(':omnibus-domain:api-domain')
+    implementation project(":omnibus-domain:auth-domain")
+    implementation project(":omnibus-core:common-core")
 }

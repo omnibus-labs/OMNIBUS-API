@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.common.validator;
+package umonaz.omnibus.global.validator;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import umonaz.omnibus.api.common.annotation.ExistInterior;
+import umonaz.omnibus.global.annotation.ExistInterior;
 import umonaz.omnibus.interior.usecase.CheckInteriorUseCase;
 
 @Component

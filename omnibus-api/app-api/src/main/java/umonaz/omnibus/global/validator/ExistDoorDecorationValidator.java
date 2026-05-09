@@ -1,4 +1,4 @@
-package umonaz.omnibus.api.common.validator;
+package umonaz.omnibus.global.validator;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
@@ -8,8 +8,8 @@ import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import umonaz.omnibus.api.common.annotation.ExistDoorDecoration;
 import umonaz.omnibus.decoration.port.in.FindDoorDecorationService;
+import umonaz.omnibus.global.annotation.ExistDoorDecoration;
 
 @Component
 @RequiredArgsConstructor

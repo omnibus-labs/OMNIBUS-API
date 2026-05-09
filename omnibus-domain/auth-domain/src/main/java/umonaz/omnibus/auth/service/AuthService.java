@@ -2,7 +2,7 @@ package umonaz.omnibus.auth.service;
 
 import java.util.Optional;
 import umonaz.omnibus.auth.domain.AuthCommand;
-import umonaz.omnibus.auth.domain.NiceVerifiedUser;
+import umonaz.omnibus.auth.domain.nice.NiceVerifiedUser;
 
 public sealed interface AuthService<U, C extends AuthCommand> permits AuthService.NiceAuthService {
 

@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.util.LinkedHashSet;
 import java.util.Set;
-import umonaz.omnibus.api.common.annotation.ExistTimeLines;
+import umonaz.omnibus.global.annotation.ExistTimeLines;
 import umonaz.omnibus.timeline.rdb.command.TimeLineFavoriteCommand;
 import umonaz.omnibus.validator.ValidUUID;
 

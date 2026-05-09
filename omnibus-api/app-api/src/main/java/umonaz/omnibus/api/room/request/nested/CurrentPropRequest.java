@@ -4,7 +4,7 @@ import static umonaz.omnibus.common.CrudGroup.*;
 
 import java.util.Map;
 import lombok.Builder;
-import umonaz.omnibus.api.common.annotation.ExistInterior;
+import umonaz.omnibus.global.annotation.ExistInterior;
 import umonaz.omnibus.room.rdb.command.param.CurrentPropParam;
 import umonaz.omnibus.validator.ValidUUID;
 

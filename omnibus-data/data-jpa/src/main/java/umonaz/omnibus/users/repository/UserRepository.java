@@ -15,7 +15,6 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
 
     Page<Users> findAllByIdNot(UUID id, Pageable pageable);
 
-    @Override
     @Query(
             value =
                     """
@@ -36,7 +35,7 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             left join fetch h.image hi
             where u.id = :id
             """)
-    Optional<Users> findById(UUID id);
+    Optional<Users> findWithDetailsById(UUID id);
 
     @EntityGraph(attributePaths = {"door", "image"})
     Optional<Users> findByUserCode(final String userCode);

@@ -24,7 +24,7 @@ public class GetUserUseCase implements GetUserService {
 
     @Override
     public Users execute(UUID userId) {
-        return userLoader.loadById(userId);
+        return userLoader.loadWithDetailsById(userId);
     }
 
     @Override
