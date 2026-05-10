@@ -1,5 +1,6 @@
 package umonaz.omnibus.api.room.controller;
 
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -13,8 +14,6 @@ import umonaz.omnibus.common.CrudGroup.Patch;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.room.facade.RoomFacade;
 import umonaz.omnibus.support.LoginToken;
-
-import java.util.UUID;
 
 @RestController
 @RequiredArgsConstructor
@@ -31,7 +30,8 @@ public class MyRoomController implements MyRoomControllerSwagger {
 
     @Override
     @RequestMapping(method = RequestMethod.PATCH)
-    public ApiEntity<RoomResponse> requestPatchMyRoom(@Validated(Patch.class) @RequestBody RoomRequest roomRequest, @LoginToken UUID loginUserId) {
+    public ApiEntity<RoomResponse> requestPatchMyRoom(
+            @Validated(Patch.class) @RequestBody RoomRequest roomRequest, @LoginToken UUID loginUserId) {
         return ApiEntity.ok(RoomResponse.of(roomFacade.patchRoom(roomRequest.toCommand(), loginUserId)));
     }
 }

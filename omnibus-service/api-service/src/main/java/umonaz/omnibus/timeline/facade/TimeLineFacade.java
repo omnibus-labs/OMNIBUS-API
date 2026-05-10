@@ -5,79 +5,68 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.timeline.TimeLineService;
 import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
 import umonaz.omnibus.timeline.rdb.command.TimeLineFavoriteCommand;
 import umonaz.omnibus.timeline.rdb.command.TimeLineOrderCommand;
 import umonaz.omnibus.timeline.rdb.entity.TimeLine;
+import umonaz.omnibus.users.domain.model.entity.Users;
 
 @Component
 @RequiredArgsConstructor
-@Transactional(readOnly = true)
 public class TimeLineFacade {
 
     private final TimeLineService timeLineService;
 
-    @Transactional
-    public TimeLine createTimeLine(final TimeLineCommand timeLineCommand) {
-        return timeLineService.createTimeLine(timeLineCommand);
+    public TimeLine createTimeLine(final Users user, final TimeLineCommand timeLineCommand) {
+        return timeLineService.createTimeLine(user, timeLineCommand);
     }
 
-    public List<TimeLine> findTimeLines() {
-        return timeLineService.findTimeLines();
+    public List<TimeLine> findTimeLines(final UUID userId) {
+        return timeLineService.findTimeLines(userId);
     }
 
-    public List<TimeLine> findTImeLinesOrderSorted() {
-        return timeLineService.findTimeLinesOrderSorted();
+    public List<TimeLine> findTImeLinesOrderSorted(final UUID userId) {
+        return timeLineService.findTimeLinesOrderSorted(userId);
     }
 
-    public TimeLine findTimeLine(final String id) {
-        return timeLineService.findTimeLine(id);
+    public TimeLine findTimeLine(final UUID userId, final String id) {
+        return timeLineService.findTimeLine(userId, id);
     }
 
-    public List<TimeLine> findFavoriteTimeLine() {
-        return timeLineService.findFavoriteTimeLine();
+    public List<TimeLine> findFavoriteTimeLine(final UUID userId) {
+        return timeLineService.findFavoriteTimeLine(userId);
     }
 
-    public boolean existTimeLines(final Collection<UUID> timeLineIds) {
-        return timeLineService.existTimeLines(timeLineIds);
+    public boolean existTimeLines(final UUID userId, final Collection<UUID> timeLineIds) {
+        return timeLineService.existTimeLines(userId, timeLineIds);
     }
 
-    public boolean existFavoriteTimeLines(final Collection<UUID> timeLineIds) {
-        return timeLineService.existFavoriteTimeLines(timeLineIds);
+    public boolean existFavoriteTimeLines(final UUID userId, final Collection<UUID> timeLineIds) {
+        return timeLineService.existFavoriteTimeLines(userId, timeLineIds);
     }
 
-    @Transactional
-    public TimeLine createTimeLine(final TimeLine timeLine) {
-        return timeLineService.createTimeLine(timeLine);
+    public TimeLine createTimeLine(final Users user, final TimeLine timeLine) {
+        return timeLineService.createTimeLine(user, timeLine);
     }
 
-    @Transactional
-    public List<TimeLine> updateTimeLines(final TimeLineOrderCommand timeLineOrderCommand) {
-        return timeLineService.updateTimeLines(timeLineOrderCommand);
+    public List<TimeLine> updateTimeLines(final UUID userId, final TimeLineOrderCommand timeLineOrderCommand) {
+        return timeLineService.updateTimeLines(userId, timeLineOrderCommand);
     }
 
-    @Transactional
-    public List<TimeLine> updateTimeLines(final TimeLineFavoriteCommand timeLineFavoriteCommand) {
-        return timeLineService.updateTimeLines(timeLineFavoriteCommand.toTimeLineOrderCommand());
+    public List<TimeLine> updateTimeLines(final UUID userId, final TimeLineFavoriteCommand timeLineFavoriteCommand) {
+        return timeLineService.updateTimeLines(userId, timeLineFavoriteCommand.toTimeLineOrderCommand());
     }
 
-    @Transactional
-    public TimeLine updateTimeLine(final String id, final TimeLineCommand timeLineCommand) {
-        return timeLineService.updateTimeLine(id, timeLineCommand);
+    public TimeLine updateTimeLine(final UUID userId, final String id, final TimeLineCommand timeLineCommand) {
+        return timeLineService.updateTimeLine(userId, id, timeLineCommand);
     }
 
-    @Transactional
-    public TimeLine patchTimeLine(final String id, final TimeLineCommand timeLineCommand) {
-        return timeLineService.patchTimeLine(id, timeLineCommand);
+    public TimeLine patchTimeLine(final UUID userId, final String id, final TimeLineCommand timeLineCommand) {
+        return timeLineService.patchTimeLine(userId, id, timeLineCommand);
     }
 
-    public void deleteTimeLines() {
-        timeLineService.deleteTimeLines();
-    }
-
-    public void deleteTimeLine(final String id) {
-        timeLineService.deleteTimeLine(id);
+    public void deleteTimeLine(final UUID userId, final String id) {
+        timeLineService.deleteTimeLine(userId, id);
     }
 }

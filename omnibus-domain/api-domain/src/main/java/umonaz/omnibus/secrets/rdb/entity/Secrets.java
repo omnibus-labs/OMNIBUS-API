@@ -11,6 +11,8 @@ import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
@@ -29,6 +31,7 @@ import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.secrets.rdb.core.constant.SecretsType;
 import umonaz.omnibus.secrets.rdb.core.converter.SecretsTypeConverter;
 import umonaz.omnibus.secrets.rdb.core.vo.Position;
+import umonaz.omnibus.users.domain.model.entity.Users;
 
 @Entity
 @Table(name = "secrets", schema = "omnibus")
@@ -78,4 +81,13 @@ public class Secrets extends BasicTime {
     @BatchSize(size = 10)
     @Builder.Default
     private List<Asset> assets = new ArrayList<Asset>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
+    private Users user;
+
+    public Secrets assignUser(final Users user) {
+        this.user = user;
+        return this;
+    }
 }

@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.relation.exception.RelationDeleteFailedException;
 import umonaz.omnibus.relation.port.in.DeleteRelationService;
-import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.relation.port.out.RelationWriterPort;
 import umonaz.omnibus.service.annotation.UseCase;
 
@@ -17,9 +16,9 @@ public class DeleteRelationUseCase implements DeleteRelationService {
 
     @Override
     @Transactional
-    public boolean delete(UUID relationId,UUID userId) {
+    public boolean delete(UUID relationId, UUID userId) {
         try {
-            relationDeleter.execute( relationId, userId );
+            relationDeleter.execute(relationId, userId);
             return true;
         } catch (Exception e) {
             throw new RelationDeleteFailedException();
