@@ -1,10 +1,10 @@
 package umonaz.omnibus.relation.facade;
 
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.relation.domain.command.RelationCommand;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
@@ -27,18 +27,18 @@ public class RelationFacade implements RelationService {
     private final DeleteRelationService deleteRelationService;
 
     @Override
-    public Relation createRelation( final UUID ownerId, RelationCommand relationCommand) {
-       return registerRelationService.register( ownerId, relationCommand );
+    public Relation createRelation(final UUID ownerId, RelationCommand relationCommand) {
+        return registerRelationService.register(ownerId, relationCommand);
     }
 
     @Override
-    public void deleteRelation( final String relationId) {
-        deleteRelationService.delete( UUID.fromString(relationId) );
+    public void deleteRelation(final String relationId, UUID userId) {
+        deleteRelationService.delete(UUID.fromString(relationId), userId);
     }
 
     @Override
     public Page<RelationTargetUserResponse> findSentRelationRequests(Pageable pageable, UUID userId) {
-       return getRelationService.executeBySent(pageable, userId);
+        return getRelationService.executeBySent(pageable, userId);
     }
 
     @Override
@@ -52,8 +52,8 @@ public class RelationFacade implements RelationService {
     }
 
     @Override
-    public Relation patchRelation( final String relationId, final UUID userId, final RelationPatchCommand relationPatchCommand ) {
-        return editRelationService.patch( UUID.fromString(relationId), userId , relationPatchCommand );
+    public Relation patchRelation(
+            final String relationId, final UUID userId, final RelationPatchCommand relationPatchCommand) {
+        return editRelationService.patch(UUID.fromString(relationId), userId, relationPatchCommand);
     }
-
 }

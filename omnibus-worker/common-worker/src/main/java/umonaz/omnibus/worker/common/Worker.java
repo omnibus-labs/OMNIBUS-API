@@ -20,5 +20,5 @@ import org.springframework.stereotype.Service;
 public @interface Worker {
 
     @AliasFor(annotation = Service.class)
-	String value() default "";
+    String value() default "";
 }

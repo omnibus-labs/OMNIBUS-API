@@ -16,11 +16,11 @@ public final class PositionResponse {
 
     @JsonProperty("y")
     private final Double dy;
-    
-    public static PositionResponse of(final Position position){
+
+    public static PositionResponse of(final Position position) {
         return PositionResponse.builder()
-                               .dx(position.getDx())
-                               .dy(position.getDy())
-                               .build();
+                .dx(position.getDx())
+                .dy(position.getDy())
+                .build();
     }
 }

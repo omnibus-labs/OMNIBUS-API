@@ -8,7 +8,7 @@ import umonaz.omnibus.relation.repository.RelationRepository;
 
 @Saver
 @RequiredArgsConstructor
-public class RelationJpaSaver implements RelationWriterPort.Saver{
+public class RelationJpaSaver implements RelationWriterPort.Saver {
 
     private final RelationRepository relationRepository;
 
@@ -16,5 +16,4 @@ public class RelationJpaSaver implements RelationWriterPort.Saver{
     public Relation execute(Relation relation) {
         return relationRepository.save(relation);
     }
-
 }

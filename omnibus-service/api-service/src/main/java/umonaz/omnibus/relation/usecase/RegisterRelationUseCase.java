@@ -1,10 +1,9 @@
 package umonaz.omnibus.relation.usecase;
 
-
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.relation.domain.command.RelationCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.relation.port.in.RegisterRelationService;
@@ -23,8 +22,8 @@ public class RegisterRelationUseCase implements RegisterRelationService {
 
     @Override
     @Transactional
-    public Relation register( UUID ownerId, RelationCommand relationCommand) {
-        UUID authorId = UUID.fromString( relationCommand.targetId() ); 
+    public Relation register(UUID ownerId, RelationCommand relationCommand) {
+        UUID authorId = UUID.fromString(relationCommand.targetId());
 
         // 존재하지 않는 유저 에 대한 예외처리
         Map<UUID, Users> validateUserMap = registerRelationValidator.validateUser(ownerId, authorId);
@@ -35,7 +34,7 @@ public class RegisterRelationUseCase implements RegisterRelationService {
         Relation relation = relationCommand.toEntity();
 
         // 친구 최대 등록 인원 초과에 대한 예외처리
-        Users ownerUser = registerRelationValidator.validateMaxLimitNotExceeded( validateUserMap.get(ownerId) );
+        Users ownerUser = registerRelationValidator.validateMaxLimitNotExceeded(validateUserMap.get(ownerId));
         Users targetUser = validateUserMap.get(authorId);
 
         // 연관관계 설정
@@ -44,6 +43,4 @@ public class RegisterRelationUseCase implements RegisterRelationService {
         // 관계 등록
         return relationSaver.execute(relation);
     }
-
-
 }

@@ -1,7 +1,7 @@
 package umonaz.omnibus.doodle.facade;
 
-import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 import umonaz.omnibus.doodle.domain.command.DoodleCommand;
 import umonaz.omnibus.doodle.domain.command.DoodleContentCommand;
 import umonaz.omnibus.doodle.domain.model.entity.Doodles;
@@ -10,20 +10,17 @@ import umonaz.omnibus.doodle.usecase.RegisterDoodleUseCase;
 
 @Service
 @RequiredArgsConstructor
-public class DoodleFacade implements DoodleService{
+public class DoodleFacade implements DoodleService {
 
     // usecase
     private final RegisterDoodleUseCase registerDoodleUseCase;
 
     @Override
     public Doodles createDoodle(String authorUserId, String ownerUserId, DoodleContentCommand doodlesCommand) {
-        return registerDoodleUseCase.register(
-                DoodleCommand.builder()
-                             .senderUserId(authorUserId)
-                             .ownerUserId(ownerUserId)
-                             .doodleContentCommand(doodlesCommand)
-                             .build()
-        );
+        return registerDoodleUseCase.register(DoodleCommand.builder()
+                .senderUserId(authorUserId)
+                .ownerUserId(ownerUserId)
+                .doodleContentCommand(doodlesCommand)
+                .build());
     }
-
 }

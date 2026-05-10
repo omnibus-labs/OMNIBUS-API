@@ -2,7 +2,6 @@ package umonaz.omnibus.api.asset.controller;
 
 import java.util.List;
 import java.util.concurrent.TimeUnit;
-
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.CacheControl;
 import org.springframework.http.MediaType;
@@ -23,44 +22,46 @@ import umonaz.omnibus.file.MultipartImageFile;
 
 @RestController
 @RequestMapping(value = "/api/asset")
-public class AssetController implements AssetControllerSwagger{
+public class AssetController implements AssetControllerSwagger {
 
     private final AssetService assetService;
 
     private final String IMAGE_PREFIX;
 
-    public AssetController( AssetService assetService, @Value("${asset.full-url}") String prefixPath  ) {
-        this.assetService =  assetService;
+    public AssetController(AssetService assetService, @Value("${asset.full-url}") String prefixPath) {
+        this.assetService = assetService;
         this.IMAGE_PREFIX = prefixPath;
     }
 
     @Override
     @RequestMapping(method = RequestMethod.GET)
-    public ResponseEntity<List<AssetsResponse>> findImages(){
-        return ResponseEntity.ok().body( assetService.findAssets()
-                                                     .stream()
-                                                     .map( AssetsResponse::of )
-                                                     .toList() );
+    public ResponseEntity<List<AssetsResponse>> findImages() {
+        return ResponseEntity.ok()
+                .body(assetService.findAssets().stream().map(AssetsResponse::of).toList());
     }
 
     @Override
-    @RequestMapping(value = "/{path}", method = RequestMethod.GET, produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_GIF_VALUE})
-    public ResponseEntity<StreamingResponseBody> requestLoadImage(@PathVariable(value = "path") final String path){
+    @RequestMapping(
+            value = "/{path}",
+            method = RequestMethod.GET,
+            produces = {MediaType.IMAGE_JPEG_VALUE, MediaType.IMAGE_PNG_VALUE, MediaType.IMAGE_GIF_VALUE})
+    public ResponseEntity<StreamingResponseBody> requestLoadImage(@PathVariable(value = "path") final String path) {
 
-        Asset image = assetService.findAsset( path );
+        Asset image = assetService.findAsset(path);
 
         return ResponseEntity.ok()
-                             .cacheControl( CacheControl.maxAge(15, TimeUnit.DAYS ).cachePublic() )
-                             .contentType( MediaType.parseMediaType(image.getContentType()) )
-                             .body( assetService.findImage( image ) );
+                .cacheControl(CacheControl.maxAge(15, TimeUnit.DAYS).cachePublic())
+                .contentType(MediaType.parseMediaType(image.getContentType()))
+                .body(assetService.findImage(image));
     }
 
     @Override
     @RequestMapping(value = "/upload", method = RequestMethod.POST, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<AssetsResponse> requestUploadFile(@RequestPart("file") MultipartFile file){
-        return ResponseEntity.ok().body(
-            AssetsResponse.of( assetService.createAsset( AssetCommand.builder().file( MultipartImageFile.of(file) ).prefixPath(IMAGE_PREFIX).build() ))
-        );
+    public ResponseEntity<AssetsResponse> requestUploadFile(@RequestPart("file") MultipartFile file) {
+        return ResponseEntity.ok()
+                .body(AssetsResponse.of(assetService.createAsset(AssetCommand.builder()
+                        .file(MultipartImageFile.of(file))
+                        .prefixPath(IMAGE_PREFIX)
+                        .build())));
     }
-
 }

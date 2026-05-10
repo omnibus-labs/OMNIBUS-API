@@ -1,18 +1,18 @@
 package umonaz.omnibus.basic.rdb;
 
-import java.sql.Timestamp;
-import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import jakarta.persistence.Column;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;
+import java.sql.Timestamp;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.SuperBuilder;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
@@ -21,7 +21,7 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @SuperBuilder(toBuilder = true)
-// @SQLDelete(sql = 
+// @SQLDelete(sql =
 //         "update omnibus.user_room_items "+
 //         "set delete_at = CURRENT_TIMESTAMP "+
 //         "where id = ?"
@@ -30,7 +30,7 @@ import lombok.experimental.SuperBuilder;
 public abstract class BasicTime {
 
     @CreatedDate
-    @Column(name = "CREATED_AT", nullable = false, updatable = false )
+    @Column(name = "CREATED_AT", nullable = false, updatable = false)
     private Timestamp createdAt;
 
     @LastModifiedDate

@@ -6,7 +6,5 @@ import umonaz.omnibus.client.properties.NicePepperProperties;
 import umonaz.omnibus.client.properties.NiceProperties;
 
 @Configuration
-@EnableConfigurationProperties( { NiceProperties.class, NicePepperProperties.class } )
-public class PropertiesConfig {
-
-}
+@EnableConfigurationProperties({NiceProperties.class, NicePepperProperties.class})
+public class PropertiesConfig {}

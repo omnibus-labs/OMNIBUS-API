@@ -10,11 +10,10 @@ import umonaz.omnibus.interior.rdb.entity.Floor;
 import umonaz.omnibus.interior.rdb.entity.Prop;
 import umonaz.omnibus.interior.rdb.entity.Wall;
 
-
-@Mapper(componentModel = "spring",
+@Mapper(
+        componentModel = "spring",
         unmappedTargetPolicy = ReportingPolicy.IGNORE,
-        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
-)
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface InteriorMapper {
 
     @Mapping(target = "id", ignore = true)

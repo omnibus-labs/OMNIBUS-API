@@ -17,7 +17,7 @@ import umonaz.omnibus.decoration.domain.model.vo.Gradient;
 @SuperBuilder(toBuilder = true)
 @Setter(AccessLevel.PUBLIC)
 @Getter
-public class Paint extends DoorDecoration{
+public class Paint extends DoorDecoration {
 
     @Column(name = "handle_color_name")
     private String handleColorName;

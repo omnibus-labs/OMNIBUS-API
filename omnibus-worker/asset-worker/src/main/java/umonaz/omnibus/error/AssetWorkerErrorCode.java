@@ -1,14 +1,11 @@
 package umonaz.omnibus.error;
 
-import org.springframework.http.HttpStatus;
-
 import lombok.AccessLevel;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.error.ErrorCode;
+import org.springframework.http.HttpStatus;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-public enum AssetWorkerErrorCode implements ErrorCode{
-
+public enum AssetWorkerErrorCode implements ErrorCode {
     ASSET_WORKER_ERROR("ASSET-WORKER-001", "이미지 처리 중 오류가 발생했습니다.", HttpStatus.INTERNAL_SERVER_ERROR);
 
     private final String code;
@@ -29,5 +26,4 @@ public enum AssetWorkerErrorCode implements ErrorCode{
     public HttpStatus httpStatus() {
         return this.httpStatus;
     }
-
 }

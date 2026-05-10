@@ -7,5 +7,4 @@ public class LimitExceededRelationException extends BusinessException {
     public LimitExceededRelationException() {
         super(RelationErrorCode.LIMIT_EXCEEDED);
     }
-
 }

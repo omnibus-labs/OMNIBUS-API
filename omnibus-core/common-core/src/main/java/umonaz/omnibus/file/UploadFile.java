@@ -3,10 +3,10 @@ package umonaz.omnibus.file;
 import java.io.IOException;
 import java.io.InputStream;
 
-public interface UploadFile{
+public interface UploadFile {
 
     byte[] getBytes() throws IOException;
-    
+
     String originalFilename();
 
     String contentType();
@@ -18,4 +18,4 @@ public interface UploadFile{
     String uuidFileName();
 
     String encryptFileName();
-} 
+}

@@ -1,10 +1,8 @@
 package umonaz.omnibus.api.secrets.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.List;
 import java.util.UUID;
-
-import com.fasterxml.jackson.annotation.JsonInclude;
-
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -33,20 +31,15 @@ public final class SecretsResponse {
 
     private final String updateAt;
 
-    public static SecretsResponse of(Secrets secrets){
+    public static SecretsResponse of(Secrets secrets) {
         return SecretsResponse.builder()
-                              .id(secrets.getId())
-                              .text(secrets.getText())
-                              .type(secrets.getType().getType())
-                              .assets(
-                                secrets.getAssets()
-                                       .stream()
-                                       .map(AssetsResponse::of)
-                                       .toList()
-                              )
-                              .position(PositionResponse.of(secrets.getPosition()))
-                              .createdAt(HangulGenerator.getHangulDate(secrets.getCreatedAt()))
-                              .updateAt(HangulGenerator.getHangulDate(secrets.getUpdatedAt()))
-                              .build();             
+                .id(secrets.getId())
+                .text(secrets.getText())
+                .type(secrets.getType().getType())
+                .assets(secrets.getAssets().stream().map(AssetsResponse::of).toList())
+                .position(PositionResponse.of(secrets.getPosition()))
+                .createdAt(HangulGenerator.getHangulDate(secrets.getCreatedAt()))
+                .updateAt(HangulGenerator.getHangulDate(secrets.getUpdatedAt()))
+                .build();
     }
 }

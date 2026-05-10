@@ -1,91 +1,89 @@
 package umonaz.omnibus.decoration.domain.command;
 
 import java.util.Objects;
-
+import lombok.Builder;
 import umonaz.omnibus.decoration.domain.command.constant.DoorDecorationType;
 import umonaz.omnibus.decoration.domain.model.DoorDecoration;
 import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.decoration.domain.model.Paint;
 import umonaz.omnibus.decoration.domain.model.Sign;
-import lombok.Builder;
 import umonaz.omnibus.decoration.exception.DoorDecorationInvalidTypeException;
 
 @Builder
 public record DoorDecorationCommand(
-    
-    String name,
+        String name,
+        String previewAssetsId,
+        DoorDecorationType type,
+        Boolean isPaid,
+        Integer price,
 
-    String previewAssetsId,
+        /**
+         * type에 따라 받는 값이 다름
+         */
 
-    DoorDecorationType type,
+        // paint
+        PaintCommand paintCommand,
 
-    Boolean isPaid,
+        // handle
+        HandleCommand handleCommand,
 
-    Integer price,
+        // signs
+        SignCommand signRequet) {
 
-    /**
-     * type에 따라 받는 값이 다름
-     */
-
-     //paint
-     PaintCommand paintCommand,
-     
-     //handle
-     HandleCommand handleCommand,
-
-     //signs
-     SignCommand signRequet
-) {
-
-    public boolean isSignCommandWithAssetPresent(){
+    public boolean isSignCommandWithAssetPresent() {
         return Objects.nonNull(signRequet) && Objects.nonNull(signRequet.signAssetsId());
     }
 
-    public boolean isHandleCommandWithVariantPresent(){
-        return Objects.nonNull(handleCommand) && type.equals(DoorDecorationType.HANDLE) && Objects.nonNull(handleCommand.handleVariants()) && !handleCommand.handleVariants().isEmpty();
+    public boolean isHandleCommandWithVariantPresent() {
+        return Objects.nonNull(handleCommand)
+                && type.equals(DoorDecorationType.HANDLE)
+                && Objects.nonNull(handleCommand.handleVariants())
+                && !handleCommand.handleVariants().isEmpty();
     }
 
-    public DoorDecorationCommand{
-        if(Objects.isNull(paintCommand)){
+    public DoorDecorationCommand {
+        if (Objects.isNull(paintCommand)) {
             paintCommand = PaintCommand.builder().build();
         }
-        if(Objects.isNull(handleCommand)){
+        if (Objects.isNull(handleCommand)) {
             handleCommand = HandleCommand.builder().build();
         }
-        if(Objects.isNull(signRequet)){
+        if (Objects.isNull(signRequet)) {
             signRequet = SignCommand.builder().build();
         }
     }
-    
-    public DoorDecoration toEntity(){
+
+    public DoorDecoration toEntity() {
         return switch (type) {
-            //paint
-            case PAINT -> Paint.builder()
-                    .name(name)
-                    .isPaid(!Objects.isNull(isPaid) && isPaid)
-                    .price(price)
-                    .handleColorName(paintCommand.handleColorName())
-                    .paintAspectRatio(paintCommand.aspectRatio())
-                    .gradient(paintCommand.gradient().toEntity())
-                    .build();
-            case HANDLE -> Handle.builder()
-                    .name(name)
-                    .isPaid(!Objects.isNull(isPaid) && isPaid)
-                    .price(price)
-                    .position(handleCommand.position().toEntity())
-                    .size(handleCommand.size())
-                    .uiProperties(handleCommand.uiProperties())
-                    .build();
-            case SIGN -> Sign.builder()
-                    .name(name)
-                    .isPaid(!Objects.isNull(isPaid) && isPaid)
-                    .price(price)
-                    .width(signRequet.width())
-                    .position(signRequet.position().toEntity())
-                    .aspectRatio(signRequet.aspectRatio())
-                    .build();
+            // paint
+            case PAINT ->
+                Paint.builder()
+                        .name(name)
+                        .isPaid(!Objects.isNull(isPaid) && isPaid)
+                        .price(price)
+                        .handleColorName(paintCommand.handleColorName())
+                        .paintAspectRatio(paintCommand.aspectRatio())
+                        .gradient(paintCommand.gradient().toEntity())
+                        .build();
+            case HANDLE ->
+                Handle.builder()
+                        .name(name)
+                        .isPaid(!Objects.isNull(isPaid) && isPaid)
+                        .price(price)
+                        .position(handleCommand.position().toEntity())
+                        .size(handleCommand.size())
+                        .uiProperties(handleCommand.uiProperties())
+                        .build();
+            case SIGN ->
+                Sign.builder()
+                        .name(name)
+                        .isPaid(!Objects.isNull(isPaid) && isPaid)
+                        .price(price)
+                        .width(signRequet.width())
+                        .position(signRequet.position().toEntity())
+                        .aspectRatio(signRequet.aspectRatio())
+                        .build();
             default -> throw new DoorDecorationInvalidTypeException();
         };
     }
-
 }

@@ -11,29 +11,29 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ObituaryContactUpdateCommand {
-    
+
     /**
      * 수신자의 이름 (필수)
      */
     private String name;
-    
+
     /**
      * 일반 연락처 (옴니버스 비회원)
      * phoneNumber와 targetUserId 중 하나는 반드시 존재해야 함
      */
     private String phoneNumber;
-    
+
     /**
      * 옴니버스 회원일 경우 해당 유저의 ID
      * phoneNumber와 targetUserId 중 하나는 반드시 존재해야 함
      */
     private String targetUserId;
-    
+
     /**
      * phoneNumber나 targetUserId 중 하나는 반드시 존재하는지 검증
      */
     public boolean hasValidContact() {
-        return (phoneNumber != null && !phoneNumber.trim().isEmpty()) || 
-               (targetUserId != null && !targetUserId.trim().isEmpty());
+        return (phoneNumber != null && !phoneNumber.trim().isEmpty())
+                || (targetUserId != null && !targetUserId.trim().isEmpty());
     }
 }

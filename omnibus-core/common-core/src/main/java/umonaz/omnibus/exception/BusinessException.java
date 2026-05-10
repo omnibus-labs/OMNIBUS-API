@@ -4,7 +4,7 @@ import lombok.Getter;
 import umonaz.omnibus.error.ErrorCode;
 
 @Getter
-public class BusinessException extends RuntimeException{
+public class BusinessException extends RuntimeException {
 
     private final ErrorCode errorCode;
 
@@ -13,9 +13,8 @@ public class BusinessException extends RuntimeException{
         this.errorCode = errorCode;
     }
 
-    public BusinessException(ErrorCode errorCode, String message){
+    public BusinessException(ErrorCode errorCode, String message) {
         super(message);
         this.errorCode = errorCode;
     }
-
 }

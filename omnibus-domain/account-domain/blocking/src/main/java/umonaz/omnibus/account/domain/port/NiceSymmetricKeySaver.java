@@ -4,6 +4,5 @@ import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricKey;
 
 public interface NiceSymmetricKeySaver {
 
-    public void execute( final NiceSymmetricKey niceSymmetricKey );
-    
+    public void execute(final NiceSymmetricKey niceSymmetricKey);
 }

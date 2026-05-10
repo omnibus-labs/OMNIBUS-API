@@ -1,9 +1,9 @@
 package umonaz.omnibus.api.room.response;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -29,24 +29,33 @@ public final class RoomResponse {
     @JsonProperty("props")
     private final List<CurrentPropResponse> currentProps;
 
-    public static RoomResponse of(final Room room){
+    public static RoomResponse of(final Room room) {
         return RoomResponse.builder()
-                           .roomId(room.getId().toString())
-                           .userName(room.getUser().getName())
-                           .userCode(room.getUser().getUserCode())
-                           .profileImageUrl(nullOrHandle(room.getUser().getImage(), (image) -> image.getFullURI()))
-                           .currentWall(nullOrHandle(room.getCurrentInterior(), (currentInterior) -> nullOrHandle(currentInterior.getWall(), (wall) -> CurrentWallResponse.of(wall, currentInterior.getCurrentWallSetting()))))
-                           .currentFloor(nullOrHandle(room.getCurrentInterior(), (currentInterior) -> nullOrHandle(currentInterior.getFloor(), (floor) -> CurrentFloorResponse.of(floor, currentInterior.getCurrentFloorSetting()))))
-                           .currentProps(nullOrHandle(room.getCurrentInterior(), (currentInterior) -> CurrentPropResponse.of(currentInterior.getCurrentProps())))
-                           .build();
+                .roomId(room.getId().toString())
+                .userName(room.getUser().getName())
+                .userCode(room.getUser().getUserCode())
+                .profileImageUrl(nullOrHandle(room.getUser().getImage(), (image) -> image.getFullURI()))
+                .currentWall(nullOrHandle(
+                        room.getCurrentInterior(),
+                        (currentInterior) -> nullOrHandle(
+                                currentInterior.getWall(),
+                                (wall) -> CurrentWallResponse.of(wall, currentInterior.getCurrentWallSetting()))))
+                .currentFloor(nullOrHandle(
+                        room.getCurrentInterior(),
+                        (currentInterior) -> nullOrHandle(
+                                currentInterior.getFloor(),
+                                (floor) -> CurrentFloorResponse.of(floor, currentInterior.getCurrentFloorSetting()))))
+                .currentProps(nullOrHandle(
+                        room.getCurrentInterior(),
+                        (currentInterior) -> CurrentPropResponse.of(currentInterior.getCurrentProps())))
+                .build();
     }
 
-    private static <T, R> R nullOrHandle(T obj ,Function<? super T, ? extends R> function){
-         if(Objects.isNull(obj)){
+    private static <T, R> R nullOrHandle(T obj, Function<? super T, ? extends R> function) {
+        if (Objects.isNull(obj)) {
             return null;
-         }
+        }
 
-         return function.apply(obj);
+        return function.apply(obj);
     }
 }
-

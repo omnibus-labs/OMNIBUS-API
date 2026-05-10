@@ -1,11 +1,11 @@
 rootProject.name = "omnibus"
 
 include (
-    "omnibus-domain","omnibus-data","omnibus-core",
-    "omnibus-service", "omnibus-api","omnibus-api-client",
-    "omnibus-event","omnibus-bootstrap","omnibus-worker", "omnibus-security",
-    "omnibus-test-support"
-)
+		"omnibus-domain","omnibus-data","omnibus-core",
+		"omnibus-service", "omnibus-api","omnibus-api-client",
+		"omnibus-event","omnibus-bootstrap","omnibus-worker", "omnibus-security",
+		"omnibus-test-support"
+		)
 
 //domain modules
 include "omnibus-domain:api-domain"
@@ -163,8 +163,8 @@ include "omnibus-security:monolith-security"
 findProject(':omnibus-security:monolith-security')?.name = 'monolith-security'
 
 buildCache {
-    local {
-        enabled = true
-        removeUnusedEntriesAfterDays = 30
-    }
+	local {
+		enabled = true
+		removeUnusedEntriesAfterDays = 30
+	}
 }

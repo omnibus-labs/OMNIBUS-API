@@ -14,7 +14,7 @@ public class NiceSymmetricKeyUseCase implements NiceSymmetricKeyService {
     private final NiceSymmetricKeySaver reactiveNiceSymmetricKeySaver;
 
     @Override
-    public Mono<Void> createSymmetricKey( NiceSymmetricKey niceSymmetricKey ) {
-        return reactiveNiceSymmetricKeySaver.execute( niceSymmetricKey );
+    public Mono<Void> createSymmetricKey(NiceSymmetricKey niceSymmetricKey) {
+        return reactiveNiceSymmetricKeySaver.execute(niceSymmetricKey);
     }
 }

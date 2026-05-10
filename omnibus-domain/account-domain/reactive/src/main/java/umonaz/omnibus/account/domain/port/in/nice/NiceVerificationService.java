@@ -6,7 +6,8 @@ import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricContext;
 
 public interface NiceVerificationService {
 
-    public Mono<Void> verify( final NiceSymmetricContext niceSymmetricContext, final NiceCallbackCommand niceCallbackCommand );
+    public Mono<Void> verify(
+            final NiceSymmetricContext niceSymmetricContext, final NiceCallbackCommand niceCallbackCommand);
 
-    public Mono<Void> verify( final NiceSymmetricContext niceSymmetricContext, final String requestNo);
-} 
+    public Mono<Void> verify(final NiceSymmetricContext niceSymmetricContext, final String requestNo);
+}

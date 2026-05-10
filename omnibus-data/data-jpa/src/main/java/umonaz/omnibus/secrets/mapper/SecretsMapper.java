@@ -11,16 +11,14 @@ import umonaz.omnibus.secrets.rdb.core.vo.Position;
 import umonaz.omnibus.secrets.rdb.entity.Secrets;
 
 @Mapper(
-    componentModel = "spring",
-    unmappedTargetPolicy = ReportingPolicy.IGNORE,
-    nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
-)
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface SecretsMapper {
 
-    
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "assets", ignore = true)
     void patchMap(@MappingTarget Secrets secrets, SecretsCommand secretsCommand);
 
     Position map(PositionParam position);
-} 
+}

@@ -1,10 +1,11 @@
 package umonaz.omnibus.api.door.controller;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.api.door.response.door.DoorResponse;
 import umonaz.omnibus.api.door.response.door.PageDoorResponse;
 import umonaz.omnibus.api.door.swagger.DoorControllerSwagger;
@@ -14,39 +15,33 @@ import umonaz.omnibus.door.facade.DoorFacade;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.validator.ValidUUID;
 
-import org.springframework.web.bind.annotation.RequestParam;
-
-
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(value = "/api/doors")
-public class DoorController implements DoorControllerSwagger{
+@RequestMapping(value = "/api/door")
+public class DoorController implements DoorControllerSwagger {
 
     private final DoorFacade doorFacade;
 
     @Override
-    @RequestMapping(value = "/{id}",method = RequestMethod.GET)
-    public ApiEntity<DoorResponse> requestFindDoor(@PathVariable(value = "id") @ValidUUID String doorId){
+    @RequestMapping(value = "/{doorId}", method = RequestMethod.GET)
+    public ApiEntity<DoorResponse> requestFindDoor(@PathVariable(value = "doorId") @ValidUUID String doorId) {
 
         return ApiEntity.ok(DoorResponse.of(doorFacade.findDoor(doorId)));
     }
 
     @Override
-    @RequestMapping(value = "/by-user/{id}",method = RequestMethod.GET)
-    public ApiEntity<DoorResponse> requestFindDoorForUser(@PathVariable(value = "id") @ValidUUID String userId){
+    @RequestMapping(value = "/by-user/{id}", method = RequestMethod.GET)
+    public ApiEntity<DoorResponse> requestFindDoorForUser(@PathVariable(value = "id") @ValidUUID String userId) {
         return ApiEntity.ok(DoorResponse.of(doorFacade.findDoorForUser(userId)));
     }
 
     @Override
-    @RequestMapping(value = "/universe", method=RequestMethod.GET)
+    @RequestMapping(value = "/universe", method = RequestMethod.GET)
     public ApiEntity<PageDoorResponse> requestFindDoors(
-        @RequestParam(name = "page", required = true) Integer page,
-        @RequestParam(name = "pageSize", required = true) Integer size,
-        @RequestParam(name = "sortBy", required = true) DoorSortBy sort
-    ) {
+            @RequestParam(name = "page", required = true) Integer page,
+            @RequestParam(name = "pageSize", required = true) Integer size,
+            @RequestParam(name = "sortBy", required = true) DoorSortBy sort) {
         PageCommand doorPage = PageCommand.of(page, size, sort);
         return ApiEntity.ok(PageDoorResponse.of(doorFacade.findDoors(doorPage)));
     }
-    
-    
 }

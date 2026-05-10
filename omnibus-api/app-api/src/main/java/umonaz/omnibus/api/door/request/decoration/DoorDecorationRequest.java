@@ -17,86 +17,59 @@ import umonaz.omnibus.validator.ValidUUID;
 
 @Builder
 public record DoorDecorationRequest(
-    
-    @NotBlank(message = "값이 빈 값입니다.",
-    groups = {
-        Create.class,
-        Update.class
-    })
-    @NotNull(message = "값이 포함되어야 합니다.",
-        groups = {
-            Create.class,
-            Update.class
-    })
-    String name,
+        @NotBlank(
+                        message = "값이 빈 값입니다.",
+                        groups = {Create.class, Update.class})
+                @NotNull(
+                        message = "값이 포함되어야 합니다.",
+                        groups = {Create.class, Update.class})
+                String name,
+        @ValidUUID
+                @NotBlank(
+                        message = "값이 빈 값입니다.",
+                        groups = {Create.class, Update.class})
+                @NotNull(
+                        message = "값이 포함되어야 합니다.",
+                        groups = {Create.class, Update.class})
+                String previewAssetsId,
+        @NotNull(
+                        message = "값이 포함되어야 합니다.",
+                        groups = {Create.class, Update.class})
+                DoorDecorationType type,
+        Boolean isPaid,
+        @Min(
+                        value = 0,
+                        groups = {Create.class, Update.class, Patch.class},
+                        message = "가격의 최솟값은 0원입니다.")
+                @NotNull(
+                        message = "값이 포함되어야 합니다.",
+                        groups = {Create.class, Update.class})
+                Integer price,
 
-    @ValidUUID
-    @NotBlank(message = "값이 빈 값입니다.",
-    groups = {
-        Create.class,
-        Update.class
-    })
-    @NotNull(message = "값이 포함되어야 합니다.",
-        groups = {
-            Create.class,
-            Update.class
-    })
-    String previewAssetsId,
+        /**
+         * type에 따라 받는 값이 다름
+         */
 
-    @NotNull(message = "값이 포함되어야 합니다.",
-        groups = {
-            Create.class,
-            Update.class
-    })
-    DoorDecorationType type,
+        // paint
+        @JsonProperty("casePaint") PaintRequest paintRequest,
 
-    Boolean isPaid,
+        // handle
+        @JsonProperty("caseHandle") HandleRequest handleRequest,
 
-    @Min(
-        value = 0,
-        groups = {
-            Create.class,
-            Update.class,
-            Patch.class
-        },
-        message = "가격의 최솟값은 0원입니다."
-    )
-    @NotNull(message = "값이 포함되어야 합니다.",
-        groups = {
-            Create.class,
-            Update.class
-    })
-    Integer price,
-
-    /**
-     * type에 따라 받는 값이 다름
-     */
-
-     //paint
-     @JsonProperty("casePaint")
-     PaintRequest paintRequest,
-     
-     //handle
-     @JsonProperty("caseHandle")
-     HandleRequest handleRequest,
-
-     //signs
-     @JsonProperty("caseSign")
-     SignRequet signRequet
-) {
+        // signs
+        @JsonProperty("caseSign") SignRequet signRequet) {
 
     @JsonIgnore
-    public DoorDecorationCommand toCommand(){
+    public DoorDecorationCommand toCommand() {
         return DoorDecorationCommand.builder()
-                                    .name(name)
-                                    .previewAssetsId(previewAssetsId)
-                                    .type(type)
-                                    .isPaid(isPaid)
-                                    .price(price)
-                                    .paintCommand(paintRequest.toCommand())
-                                    .handleCommand(handleRequest.toCommand())
-                                    .signRequet(signRequet.toCommand())
-                                    .build();
+                .name(name)
+                .previewAssetsId(previewAssetsId)
+                .type(type)
+                .isPaid(isPaid)
+                .price(price)
+                .paintCommand(paintRequest.toCommand())
+                .handleCommand(handleRequest.toCommand())
+                .signRequet(signRequet.toCommand())
+                .build();
     }
-
 }

@@ -9,30 +9,23 @@ import umonaz.omnibus.interior.rdb.entity.Floor;
 import umonaz.omnibus.room.rdb.core.vo.CurrentFloorSetting;
 
 @Builder
-public record CurrentFloorParam(
-        
-    String floorId,
+public record CurrentFloorParam(String floorId, Map<String, Object> settings) {
 
-    Map<String, Object> settings
-) {
-
-    public CurrentFloorParam{
-        if(Objects.isNull(settings)){
+    public CurrentFloorParam {
+        if (Objects.isNull(settings)) {
             settings = Collections.emptyMap();
         }
     }
 
-    public CurrentFloorSetting toEntity(Floor floor){
-        return CurrentFloorSetting.builder()
-                                  .settings(createSettings(floor))
-                                  .build();
+    public CurrentFloorSetting toEntity(Floor floor) {
+        return CurrentFloorSetting.builder().settings(createSettings(floor)).build();
     }
 
-    private Map<String, Object> createSettings(Floor floor){
-        return new HashMap<>(){
+    private Map<String, Object> createSettings(Floor floor) {
+        return new HashMap<>() {
             {
                 put("name", getOrNull(floor.getName()));
-                
+
                 put("floorType", getOrNull(floor.getFloorType()));
 
                 put("aspectRatio", getOrNull(floor.getAspectRatio()));
@@ -42,7 +35,7 @@ public record CurrentFloorParam(
         };
     }
 
-    private <T> T getOrNull(T obj){
-        return Objects.isNull(obj)? null: obj;
+    private <T> T getOrNull(T obj) {
+        return Objects.isNull(obj) ? null : obj;
     }
-} 
+}

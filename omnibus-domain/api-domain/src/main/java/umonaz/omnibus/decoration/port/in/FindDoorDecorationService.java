@@ -8,4 +8,4 @@ public interface FindDoorDecorationService {
     boolean execute(final UUID doorDecorationId);
 
     boolean execute(final Collection<UUID> doorDecorationIds);
-} 
+}

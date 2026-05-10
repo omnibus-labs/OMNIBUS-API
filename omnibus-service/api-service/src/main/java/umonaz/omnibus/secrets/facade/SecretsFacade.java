@@ -5,10 +5,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
-import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.usecase.GetAssetUseCase;
 import umonaz.omnibus.secrets.SecretService;
@@ -21,58 +20,55 @@ import umonaz.omnibus.secrets.rdb.entity.Secrets;
 public class SecretsFacade {
     private final SecretService secretsService;
     private final GetAssetUseCase assetService;
-    
-    public Secrets createSecrets(final SecretsCommand secretsRequest){
+
+    public Secrets createSecrets(final SecretsCommand secretsRequest) {
         Secrets secrets = secretsService.createSecrets(secretsRequest);
         return setRelationShip(secrets, secretsRequest.assetIds());
     }
 
-    private Secrets setRelationShip(final Secrets secrets,final Set<String> assets){
-        if(Objects.nonNull(assets) && !assets.isEmpty()){
-            List<Asset> result = assetService.execute(
-                assets.stream()
-                      .map(UUID::fromString)
-                      .toList()
-            );
+    private Secrets setRelationShip(final Secrets secrets, final Set<String> assets) {
+        if (Objects.nonNull(assets) && !assets.isEmpty()) {
+            List<Asset> result =
+                    assetService.execute(assets.stream().map(UUID::fromString).toList());
             result.stream().forEach(asset -> asset.setRelationShip(secrets));
         }
 
         return secretsService.updateSecrets(secrets);
     }
 
-    public List<Secrets> findSecrets(){
+    public List<Secrets> findSecrets() {
         return secretsService.findSecrets();
     }
 
-    public Secrets findSecrets(final String id){
+    public Secrets findSecrets(final String id) {
         return secretsService.findSecrets(id);
     }
 
-    public boolean existSecrets(final Collection<UUID> secretsIds){
+    public boolean existSecrets(final Collection<UUID> secretsIds) {
         return secretsService.existSecrets(secretsIds);
     }
 
-    public Secrets createSecrets(final Secrets secrets){
+    public Secrets createSecrets(final Secrets secrets) {
         return secretsService.createSecrets(secrets);
     }
 
-    public Secrets patchSecrets(final String id, final SecretsCommand secretsRequest){
+    public Secrets patchSecrets(final String id, final SecretsCommand secretsRequest) {
         Secrets Secrets = secretsService.findSecrets(id);
 
-        if(Objects.nonNull(secretsRequest.assetIds()) && !secretsRequest.assetIds().isEmpty()){
+        if (Objects.nonNull(secretsRequest.assetIds())
+                && !secretsRequest.assetIds().isEmpty()) {
             secretsService.patchSecrets(id, secretsRequest);
             return setRelationShip(Secrets, secretsRequest.assetIds());
-        }
-        else{
+        } else {
             return secretsService.patchSecrets(id, secretsRequest);
         }
     }
 
-    public void deleteSecrets(){
+    public void deleteSecrets() {
         secretsService.deleteSecretss();
     }
 
-    public void deleteSecrets(final String id){  
+    public void deleteSecrets(final String id) {
         secretsService.deleteSecrets(id);
     }
 }

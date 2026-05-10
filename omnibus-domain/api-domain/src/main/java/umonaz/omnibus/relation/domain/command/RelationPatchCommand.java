@@ -4,7 +4,4 @@ import lombok.Builder;
 import umonaz.omnibus.relation.domain.model.constant.Status;
 
 @Builder
-public record RelationPatchCommand(
-    Status status
-) {
-}
+public record RelationPatchCommand(Status status) {}

@@ -20,8 +20,10 @@ public interface InteriorControllerSwagger {
     public ApiEntity<InteriorResponse> requestCreateInterior(InteriorRequest interiorRequest);
 
     @Operation(description = "PROP 타입인 방 꾸미기 도구 옵션을 생성합니다", summary = "옵션 생성")
-    public ApiEntity<InteriorResponse> requestCreateOptionForInterior(@ValidUUID String id,  OptionRequest optionRequest);
+    public ApiEntity<InteriorResponse> requestCreateOptionForInterior(
+            @ValidUUID String id, OptionRequest optionRequest);
 
     @Operation(description = "방 꾸미기 도구를 패치합니다.", summary = "방 꾸미기 도구 패치")
-    public ApiEntity<InteriorResponse> requestPatchInterior( @ValidUUID String id, InteriorPatchRequest interiorPatchRequest);
-} 
+    public ApiEntity<InteriorResponse> requestPatchInterior(
+            @ValidUUID String id, InteriorPatchRequest interiorPatchRequest);
+}

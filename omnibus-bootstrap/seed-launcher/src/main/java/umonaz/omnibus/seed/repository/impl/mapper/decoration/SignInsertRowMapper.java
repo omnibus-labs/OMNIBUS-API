@@ -3,7 +3,6 @@ package umonaz.omnibus.seed.repository.impl.mapper.decoration;
 import java.nio.ByteBuffer;
 import java.sql.Timestamp;
 import java.util.UUID;
-
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -40,26 +39,26 @@ public final class SignInsertRowMapper implements AbstractInsertRowMapper {
 
     private final Timestamp updatedAt;
 
-    public static SignInsertRowMapper convert( final Sign sign ){
+    public static SignInsertRowMapper convert(final Sign sign) {
         return SignInsertRowMapper.builder()
-                                  .id( convertBytes( UUID.randomUUID() ) )
-                                  .name( sign.getName() )
-                                  .imageId( convertBytes( sign.getImage().getId() ) )
-                                  .isPaid( sign.getIsPaid() )
-                                  .price( sign.getPrice() )
-                                  .width( sign.getWidth() )
-                                  .signDx( sign.getPosition().getDx() )
-                                  .signDy( sign.getPosition().getDy() )
-                                  .signAspectRatio( sign.getAspectRatio() )
-                                  .createdAt( new Timestamp( System.currentTimeMillis() ) )
-                                  .updatedAt( new Timestamp( System.currentTimeMillis() ) )
-                                  .build();
+                .id(convertBytes(UUID.randomUUID()))
+                .name(sign.getName())
+                .imageId(convertBytes(sign.getImage().getId()))
+                .isPaid(sign.getIsPaid())
+                .price(sign.getPrice())
+                .width(sign.getWidth())
+                .signDx(sign.getPosition().getDx())
+                .signDy(sign.getPosition().getDy())
+                .signAspectRatio(sign.getAspectRatio())
+                .createdAt(new Timestamp(System.currentTimeMillis()))
+                .updatedAt(new Timestamp(System.currentTimeMillis()))
+                .build();
     }
 
-    private static byte[] convertBytes( UUID uuid ){
-        return  ByteBuffer.wrap(new byte[16])
-                          .putLong(uuid.getMostSignificantBits())
-                          .putLong(uuid.getLeastSignificantBits())
-                          .array();
+    private static byte[] convertBytes(UUID uuid) {
+        return ByteBuffer.wrap(new byte[16])
+                .putLong(uuid.getMostSignificantBits())
+                .putLong(uuid.getLeastSignificantBits())
+                .array();
     }
 }

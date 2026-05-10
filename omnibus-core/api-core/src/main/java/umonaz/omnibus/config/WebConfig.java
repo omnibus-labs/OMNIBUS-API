@@ -8,6 +8,4 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 @EnableWebMvc
 @EnableSpringDataWebSupport
-public class WebConfig implements WebMvcConfigurer {
-
-}
+public class WebConfig implements WebMvcConfigurer {}

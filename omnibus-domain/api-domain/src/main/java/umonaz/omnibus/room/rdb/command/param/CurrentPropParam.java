@@ -10,33 +10,24 @@ import umonaz.omnibus.interior.rdb.entity.Prop;
 import umonaz.omnibus.room.rdb.core.vo.CurrentPropSetting;
 
 @Builder
-public record CurrentPropParam(
+public record CurrentPropParam(String propId, Map<String, Object> settings) {
 
-    String propId,
-
-    Map<String, Object> settings
-) {
-
-    public CurrentPropParam{
-        if(Objects.isNull(settings)){
+    public CurrentPropParam {
+        if (Objects.isNull(settings)) {
             settings = Collections.emptyMap();
         }
     }
 
-    public CurrentPropSetting toEntity(){
-        return CurrentPropSetting.builder()
-                                 .settings(settings)
-                                 .build();
+    public CurrentPropSetting toEntity() {
+        return CurrentPropSetting.builder().settings(settings).build();
     }
 
-    public CurrentPropSetting toEntity(Prop prop){
-        return CurrentPropSetting.builder()
-                                 .settings(createSettings(prop))
-                                 .build();
+    public CurrentPropSetting toEntity(Prop prop) {
+        return CurrentPropSetting.builder().settings(createSettings(prop)).build();
     }
-    
-    public Map<String, Object> createSettings(Prop prop){
-        return new HashMap<>(){
+
+    public Map<String, Object> createSettings(Prop prop) {
+        return new HashMap<>() {
             {
                 put("name", getOrNull(prop.getName()));
 
@@ -45,30 +36,34 @@ public record CurrentPropParam(
                 put("position", getOrNull(prop.getPosition(), (position) -> position));
 
                 put("isFlipped", false);
-                
+
                 putAll(settings);
             }
         };
     }
 
-    private <T> T getOrNull(T obj){
-        return Objects.isNull(obj)? null: obj;
+    private <T> T getOrNull(T obj) {
+        return Objects.isNull(obj) ? null : obj;
     }
 
-    private <T, R> R getOrNull(T obj, Function<? super T, ? extends R> function){
-        return Objects.isNull(obj)? null: function.apply(obj);
+    private <T, R> R getOrNull(T obj, Function<? super T, ? extends R> function) {
+        return Objects.isNull(obj) ? null : function.apply(obj);
     }
 
     @Override
-    public boolean equals(Object o){
-        if(o == this){return true;}
-        if(!(o instanceof CurrentPropParam)){return false;}
-        CurrentPropParam safeO = (CurrentPropParam)o;
+    public boolean equals(Object o) {
+        if (o == this) {
+            return true;
+        }
+        if (!(o instanceof CurrentPropParam)) {
+            return false;
+        }
+        CurrentPropParam safeO = (CurrentPropParam) o;
         return Objects.equals(this.propId(), safeO.propId());
     }
 
     @Override
-    public int hashCode(){
+    public int hashCode() {
         return Objects.hash(this.propId());
     }
-} 
+}
