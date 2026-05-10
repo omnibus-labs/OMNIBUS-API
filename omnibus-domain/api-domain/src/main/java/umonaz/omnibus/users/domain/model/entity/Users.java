@@ -16,11 +16,9 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
-import java.io.Serializable;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import lombok.AccessLevel;
@@ -30,8 +28,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
@@ -39,8 +35,10 @@ import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.room.rdb.entity.Room;
 import umonaz.omnibus.users.domain.converter.GenderTypeConverter;
+import umonaz.omnibus.users.domain.converter.RoleConverter;
 import umonaz.omnibus.users.domain.converter.VerificationAgencyConverter;
 import umonaz.omnibus.users.domain.model.constant.Gender;
+import umonaz.omnibus.users.domain.model.constant.Role;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.vo.PrimarySetting;
 import umonaz.omnibus.users.domain.model.vo.Setting;
@@ -68,7 +66,7 @@ import umonaz.omnibus.users.domain.model.vo.Setting;
 @Getter
 @BatchSize(size = 10)
 @Builder(toBuilder = true)
-public class Users extends BasicTime implements UserDetails, Serializable {
+public class Users extends BasicTime {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -109,6 +107,13 @@ public class Users extends BasicTime implements UserDetails, Serializable {
     @Enumerated(EnumType.STRING)
     @Convert(converter = GenderTypeConverter.class)
     private Gender gender;
+
+    /** 성별 */
+    @Column(name = "role", nullable = false)
+    @Enumerated(EnumType.STRING)
+    @Convert(converter = RoleConverter.class)
+    @Builder.Default
+    private Role role = Role.USER;
 
     /** 본인 인증 기관 */
     @Column(name = "verification_agency", nullable = false)
@@ -180,45 +185,5 @@ public class Users extends BasicTime implements UserDetails, Serializable {
         relation.setUser(this);
         this.relation.add(relation);
         return this;
-    }
-
-    @Override
-    public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of(new GrantedAuthority() {
-            @Override
-            public String getAuthority() {
-                return "USER";
-            }
-        });
-    }
-
-    @Override
-    public String getUsername() {
-        return this.id.toString();
-    }
-
-    @Override
-    public String getPassword() {
-        return this.getCiHash();
-    }
-
-    @Override
-    public boolean isAccountNonExpired() {
-        return UserDetails.super.isAccountNonExpired();
-    }
-
-    @Override
-    public boolean isAccountNonLocked() {
-        return UserDetails.super.isAccountNonLocked();
-    }
-
-    @Override
-    public boolean isCredentialsNonExpired() {
-        return UserDetails.super.isCredentialsNonExpired();
-    }
-
-    @Override
-    public boolean isEnabled() {
-        return UserDetails.super.isEnabled();
     }
 }
