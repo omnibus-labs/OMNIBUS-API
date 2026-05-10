@@ -1,8 +1,8 @@
 package umonaz.omnibus.postit.port.out;
 
-import umonaz.omnibus.postit.domain.model.entity.Postit;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
-public interface PostitSaver {
+public interface PostItSaver {
 
-    public Postit execute(final Postit postit);
+    public PostIt execute(final PostIt postIt);
 }

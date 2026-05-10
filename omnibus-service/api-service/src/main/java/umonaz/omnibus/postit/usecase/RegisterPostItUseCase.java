@@ -1,4 +1,4 @@
-package umonaz.omnibus.postits.usecase;
+package umonaz.omnibus.postit.usecase;
 
 import java.util.List;
 import java.util.Map;
@@ -8,26 +8,26 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
-import umonaz.omnibus.postit.domain.command.PostitCommand;
-import umonaz.omnibus.postit.domain.model.entity.Postit;
+import umonaz.omnibus.postit.domain.command.PostItCommand;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.exception.AttachOwnDoorForBiddenException;
 import umonaz.omnibus.postit.exception.AttachTargetDoorNotFoundException;
-import umonaz.omnibus.postit.port.in.RegisterPostitService;
-import umonaz.omnibus.postit.port.out.PostitSaver;
+import umonaz.omnibus.postit.port.in.RegisterPostItService;
+import umonaz.omnibus.postit.port.out.PostItSaver;
 import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.out.UserLoader;
 
 @UseCase
 @RequiredArgsConstructor
-public class RegisterPostitUseCase implements RegisterPostitService {
+public class RegisterPostItUseCase implements RegisterPostItService {
 
-    private final PostitSaver postitSaver;
+    private final PostItSaver postitSaver;
     private final UserLoader userLoader;
 
     @Override
     @Transactional
-    public Postit register(UUID authorUserId, UUID ownerUserId, PostitCommand postitCommand) {
+    public PostIt register(UUID authorUserId, UUID ownerUserId, PostItCommand postitCommand) {
 
         List<UUID> ids = List.of(authorUserId, ownerUserId);
         List<Users> users = userLoader.loadByIds(ids);
@@ -44,13 +44,12 @@ public class RegisterPostitUseCase implements RegisterPostitService {
         if (Objects.isNull(ownerUser.getDoor())) {
             throw new AttachTargetDoorNotFoundException();
         }
-        ;
 
-        Postit postit = postitCommand.toEntity();
+        PostIt postIt = postitCommand.toEntity();
 
-        postit.assignOwnerUser(ownerUser);
-        postit.assignAuthorUser(authorUser);
+        postIt.assignOwnerUser(ownerUser);
+        postIt.assignAuthorUser(authorUser);
 
-        return postitSaver.execute(postit);
+        return postitSaver.execute(postIt);
     }
 }

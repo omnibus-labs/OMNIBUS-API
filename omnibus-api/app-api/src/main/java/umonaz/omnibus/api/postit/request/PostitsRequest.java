@@ -8,11 +8,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import lombok.Builder;
-import umonaz.omnibus.postit.domain.command.PostitCommand;
+import umonaz.omnibus.postit.domain.command.PostItCommand;
 import umonaz.omnibus.postit.domain.model.constant.Color;
 
 @Builder
-public record PostitsRequest(
+public record PostItsRequest(
         @NotBlank(
                         message = "값이 빈 값입니다.",
                         groups = {Create.class, Update.class})
@@ -28,21 +28,21 @@ public record PostitsRequest(
                         message = "값이 포함되어야 합니다.",
                         groups = {Create.class, Update.class})
                 PositionRequest positionRequest,
-        List<HiddenRangeForPostitRequest> hiddenRanges) {
+        List<HiddenRangeForPostItRequest> hiddenRanges) {
 
-    public PostitsRequest {
+    public PostItsRequest {
         if (Objects.isNull(hiddenRanges)) {
             hiddenRanges = Collections.emptyList();
         }
     }
 
-    public PostitCommand toCommand() {
-        return PostitCommand.builder()
+    public PostItCommand toCommand() {
+        return PostItCommand.builder()
                 .message(message)
                 .color(color)
                 .positionParam(positionRequest.toField())
                 .hiddenRangeParams(hiddenRanges.stream()
-                        .map(HiddenRangeForPostitRequest::toParam)
+                        .map(HiddenRangeForPostItRequest::toParam)
                         .toList())
                 .build();
     }

@@ -1,9 +1,9 @@
 package umonaz.omnibus.postit.port.in;
 
 import java.util.UUID;
-import umonaz.omnibus.postit.domain.model.entity.Postit;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
-public interface GetPostitService {
+public interface GetPostItService {
 
-    public Postit execute(final UUID postitId);
+    public PostIt execute(final UUID postItId);
 }

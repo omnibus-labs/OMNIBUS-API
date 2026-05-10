@@ -1,18 +1,19 @@
 package umonaz.omnibus.postit.service;
 
 import java.util.List;
-import umonaz.omnibus.postit.domain.command.PostitCommand;
-import umonaz.omnibus.postit.domain.model.entity.Postit;
+import java.util.UUID;
+import umonaz.omnibus.postit.domain.command.PostItCommand;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
-public interface PostitService {
+public interface PostItService {
 
-    public Postit findPostit(final String postitId);
+    public PostIt findPostIt(final String postitId);
 
-    public List<Postit> findPostitsByDoorId(final String userId);
+    public List<PostIt> findPostItsByDoorId(final String userId);
 
-    public Postit createPostit(final String authorUserId, final String ownerUserId, final PostitCommand postitsCommand);
+    public PostIt createPostIt(final String authorUserId, final String ownerUserId, final PostItCommand postitsCommand);
 
-    public Postit patchPostit(final String postitId, PostitCommand postitsRequest);
+    public PostIt patchPostIt(final String postItId, final UUID userId, final PostItCommand postItRequests);
 
-    public Postit archivePostit(final String postitId, final String doorId);
+    public void archivePostIt(final String postItId, final String doorId);
 }

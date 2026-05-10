@@ -6,12 +6,12 @@ import java.util.Objects;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.postit.domain.model.entity.Postit;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
 @RequiredArgsConstructor
 @Builder
 @Getter
-public final class ActivePostitResponse {
+public final class ActivePostItResponse {
 
     /** 포스트잇의 고유 ID */
     @JsonProperty(value = "id")
@@ -39,31 +39,31 @@ public final class ActivePostitResponse {
     private final PositionResponse positionResponse;
 
     /** 가려진 텍스트의 범위 목록 */
-    private final List<HiddenRangeForPostitResponse> hiddenRanges;
+    private final List<HiddenRangeForPostItResponse> hiddenRanges;
 
     /** 생성 일시 */
     private final String createAt;
 
-    public static ActivePostitResponse of(final Postit postit) {
-        return ActivePostitResponse.builder()
-                .postitId(postit.getId().toString())
-                .doorOwnerId(postit.getOwnerDoor().getId().toString())
-                .senderUserId(postit.getAuthorUser().getId().toString())
-                .senderUserName(postit.getAuthorUser().getName())
+    public static ActivePostItResponse of(final PostIt postIt) {
+        return ActivePostItResponse.builder()
+                .postitId(postIt.getId().toString())
+                .doorOwnerId(postIt.getOwnerDoor().getId().toString())
+                .senderUserId(postIt.getAuthorUser().getId().toString())
+                .senderUserName(postIt.getAuthorUser().getName())
                 .senderUserProfileImageUrl(
-                        Objects.isNull(postit.getOwnerDoor().getUser().getImage())
+                        Objects.isNull(postIt.getOwnerDoor().getUser().getImage())
                                 ? null
-                                : postit.getOwnerDoor().getUser().getImage().getFullURI())
-                .content(postit.getMessage())
-                .color(postit.getColor().getValue())
-                .positionResponse(PositionResponse.of(postit.getPosition()))
-                .hiddenRanges(postit.getHiddenRanges().stream()
-                        .map(HiddenRangeForPostitResponse::of)
+                                : postIt.getOwnerDoor().getUser().getImage().getFullURI())
+                .content(postIt.getMessage())
+                .color(postIt.getColor().getValue())
+                .positionResponse(PositionResponse.of(postIt.getPosition()))
+                .hiddenRanges(postIt.getHiddenRanges().stream()
+                        .map(HiddenRangeForPostItResponse::of)
                         .toList())
                 .createAt(
-                        Objects.isNull(postit.getCreatedAt())
+                        Objects.isNull(postIt.getCreatedAt())
                                 ? null
-                                : postit.getCreatedAt().toString())
+                                : postIt.getCreatedAt().toString())
                 .build();
     }
 }

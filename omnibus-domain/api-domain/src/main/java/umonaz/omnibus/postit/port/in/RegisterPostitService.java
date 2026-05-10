@@ -1,10 +1,10 @@
 package umonaz.omnibus.postit.port.in;
 
 import java.util.UUID;
-import umonaz.omnibus.postit.domain.command.PostitCommand;
-import umonaz.omnibus.postit.domain.model.entity.Postit;
+import umonaz.omnibus.postit.domain.command.PostItCommand;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
-public interface RegisterPostitService {
+public interface RegisterPostItService {
 
-    public Postit register(UUID authorUserId, UUID ownerUserId, PostitCommand postitCommand);
+    public PostIt register(UUID authorUserId, UUID ownerUserId, PostItCommand postitCommand);
 }

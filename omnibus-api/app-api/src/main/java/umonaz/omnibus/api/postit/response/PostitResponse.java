@@ -5,12 +5,12 @@ import java.util.Objects;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.postit.domain.model.entity.Postit;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
 @RequiredArgsConstructor
 @Builder
 @Getter
-public final class PostitResponse {
+public final class PostItResponse {
 
     /** 포스트잇의 고유 ID */
     @JsonProperty(value = "id")
@@ -31,8 +31,8 @@ public final class PostitResponse {
     /** 포스트잇 색상 이름  */
     private final String color;
 
-    public static PostitResponse of(final Postit postits) {
-        return PostitResponse.builder()
+    public static PostItResponse of(final PostIt postits) {
+        return PostItResponse.builder()
                 .postitId(postits.getId().toString())
                 .senderUserId(postits.getAuthorUser().getId().toString())
                 .senderUserName(postits.getAuthorUser().getName().toString())

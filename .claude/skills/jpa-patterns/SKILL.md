@@ -9,7 +9,7 @@ JPA 쿼리, N+1 문제, QueryDSL 작성, 엔티티 관계 설정에 대한 질�
 ```java
 @OneToMany(mappedBy = "door", fetch = FetchType.LAZY)
 @BatchSize(size = 100)
-private List<PostIt> postIts = new ArrayList<>();
+private List<postIt> postIts = new ArrayList<>();
 ```
 
 ### @EntityGraph — 특정 쿼리에서 즉시 로딩

@@ -2,18 +2,18 @@ package umonaz.omnibus.postit.adapter;
 
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.data.annotation.Saver;
-import umonaz.omnibus.postit.domain.model.entity.Postit;
-import umonaz.omnibus.postit.port.out.PostitSaver;
-import umonaz.omnibus.postit.repository.PostitRepository;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
+import umonaz.omnibus.postit.port.out.PostItSaver;
+import umonaz.omnibus.postit.repository.PostItRepository;
 
 @Saver
 @RequiredArgsConstructor
-public class PostitJpaSaver implements PostitSaver {
+public class PostItJpaSaver implements PostItSaver {
 
-    private final PostitRepository postitRepository;
+    private final PostItRepository postitRepository;
 
     @Override
-    public Postit execute(Postit postit) {
-        return postitRepository.save(postit);
+    public PostIt execute(PostIt postIt) {
+        return postitRepository.save(postIt);
     }
 }

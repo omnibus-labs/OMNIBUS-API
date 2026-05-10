@@ -2,13 +2,15 @@ package umonaz.omnibus.postit.port.out;
 
 import java.util.List;
 import java.util.UUID;
-import umonaz.omnibus.postit.domain.model.entity.Postit;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
-public interface PostitLoader {
+public interface PostItLoader {
 
-    public Postit loadById(final UUID postitId);
+    public PostIt loadById(final UUID postitId);
 
-    public Postit loadByIdAndDoorId(final UUID postitId, final UUID doorId);
+    public PostIt loadByIdAndDoorId(final UUID postitId, final UUID doorId);
 
-    public List<Postit> loadByDoorId(final UUID userId);
+    public PostIt loadByIdAndAuthorDoorId(final UUID postItId, final UUID userId);
+
+    public List<PostIt> loadByDoorId(final UUID userId);
 }
