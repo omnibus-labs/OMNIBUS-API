@@ -19,15 +19,17 @@ import umonaz.omnibus.api.relation.response.RelationTargetUsersResponse;
 import umonaz.omnibus.api.relation.swagger.RelationControllerSwagger;
 import umonaz.omnibus.common.CrudGroup.Create;
 import umonaz.omnibus.common.CrudGroup.Patch;
-import umonaz.omnibus.common.OmnibusTestUser;
 import umonaz.omnibus.relation.service.RelationService;
 import umonaz.omnibus.response.ApiEntity;
+import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.validator.ValidUUID;
+
+import java.util.UUID;
 
 @Validated
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(value = "/api/relations")
+@RequestMapping(value = "/api/relation")
 public class RelationController implements RelationControllerSwagger {
 
     private final RelationService relationService;
@@ -39,9 +41,10 @@ public class RelationController implements RelationControllerSwagger {
                     Integer page,
             @RequestParam(value = "pageSize", required = false, defaultValue = "4")
                     @Min(value = 1, message = "최솟값이 1입니다.")
-                    Integer pageSize) {
+                    Integer pageSize,
+            @LoginToken UUID userId) {
         return ApiEntity.ok(RelationTargetUsersResponse.of(
-                relationService.findSentRelationRequests(PageRequest.of(page - 1, pageSize), OmnibusTestUser.USER_ID)));
+                relationService.findSentRelationRequests(PageRequest.of(page - 1, pageSize), userId)));
     }
 
     @Override
@@ -51,10 +54,11 @@ public class RelationController implements RelationControllerSwagger {
                     Integer page,
             @RequestParam(value = "pageSize", required = false, defaultValue = "4")
                     @Min(value = 1, message = "최솟값이 1입니다.")
-                    Integer pageSize) {
+                    Integer pageSize,
+            @LoginToken UUID userId) {
 
         return ApiEntity.ok(RelationRequestsResponse.of(relationService.findReceivedRelationRequests(
-                PageRequest.of(page - 1, pageSize), OmnibusTestUser.USER_ID)));
+                PageRequest.of(page - 1, pageSize), userId)));
     }
 
     @Override
@@ -64,23 +68,24 @@ public class RelationController implements RelationControllerSwagger {
                     Integer page,
             @RequestParam(value = "pageSize", required = false, defaultValue = "4")
                     @Min(value = 1, message = "최솟값이 1입니다.")
-                    Integer pageSize) {
+                    Integer pageSize,
+            @LoginToken UUID userId) {
         return ApiEntity.ok(FriendshipsRelationResponse.of(
-                relationService.findRelationsByConCluded(PageRequest.of(page - 1, pageSize), OmnibusTestUser.USER_ID)));
+                relationService.findRelationsByConCluded(PageRequest.of(page - 1, pageSize), userId)));
     }
 
     @Override
     @RequestMapping(method = RequestMethod.POST)
     public ApiEntity<RelationResponse> requestCreateRelation(
-            @RequestBody @Validated(Create.class) RelationRequest relationRequest) {
+            @RequestBody @Validated(Create.class) RelationRequest relationRequest, @LoginToken UUID userId) {
         return ApiEntity.ok(RelationResponse.of(
-                relationService.createRelation(OmnibusTestUser.USER_ID, relationRequest.toCommand())));
+                relationService.createRelation(userId, relationRequest.toCommand())));
     }
 
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
-    public ApiEntity<String> requestDeleteRelation(@ValidUUID @PathVariable(value = "id") final String relationId) {
-        relationService.deleteRelation(relationId);
+    public ApiEntity<String> requestDeleteRelation(@ValidUUID @PathVariable(value = "id") final String relationId , @LoginToken UUID userId) {
+        relationService.deleteRelation(relationId, userId);
         return ApiEntity.ok("삭제를 완료하였습니다.");
     }
 
@@ -91,8 +96,9 @@ public class RelationController implements RelationControllerSwagger {
     @RequestMapping(value = "/{relationId}", method = RequestMethod.PATCH)
     public ApiEntity<RelationResponse> requestPatchRelation(
             @ValidUUID @PathVariable(value = "relationId") final String relationId,
-            @RequestBody @Validated(Patch.class) RelationPatchRequest relationPatchRequest) {
+            @RequestBody @Validated(Patch.class) RelationPatchRequest relationPatchRequest,
+            @LoginToken UUID userId) {
         return ApiEntity.ok(RelationResponse.of(
-                relationService.patchRelation(relationId, OmnibusTestUser.USER_ID, relationPatchRequest.toCommand())));
+                relationService.patchRelation(relationId, userId, relationPatchRequest.toCommand())));
     }
 }

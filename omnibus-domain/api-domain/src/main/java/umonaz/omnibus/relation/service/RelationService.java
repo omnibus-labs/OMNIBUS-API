@@ -23,5 +23,5 @@ public interface RelationService {
     public Relation patchRelation(
             final String relationId, final UUID userId, final RelationPatchCommand relationPatchCommand);
 
-    public void deleteRelation(final String relationId);
+    public void deleteRelation(final String relationId, final UUID userId);
 }
