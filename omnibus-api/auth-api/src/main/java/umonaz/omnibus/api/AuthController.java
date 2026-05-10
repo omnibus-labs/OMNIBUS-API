@@ -20,6 +20,7 @@ public class AuthController implements AuthControllerSwagger {
 
     private final UserCredentialService userCredentialService;
 
+    @Override
     @RequestMapping(value = "/token", method = RequestMethod.GET)
     public ApiEntity<TokenResponse> token(
             final Authentication authentication, final HttpServletRequest request, final HttpServletResponse response) {
@@ -27,6 +28,7 @@ public class AuthController implements AuthControllerSwagger {
                 (String) authentication.getPrincipal(), (String) authentication.getDetails(), request, response)));
     }
 
+    @Override
     @RequestMapping(value = "/reissue/token", method = RequestMethod.GET)
     public ApiEntity<TokenResponse> reissueToken(
             @RequestParam(value = "refreshToken") final String refreshToken,
