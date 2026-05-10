@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component;
 import umonaz.omnibus.auth.domain.PepperCommand;
 import umonaz.omnibus.auth.domain.nice.NiceVerifiedUser;
 import umonaz.omnibus.users.domain.model.constant.Gender;
+import umonaz.omnibus.users.domain.model.constant.Role;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
@@ -30,6 +31,7 @@ public interface UserMapper {
                     .phoneNumber(niceVerifiedUser.mobileNo())
                     .gender(gender)
                     .verificationAgency(VerificationAgency.NICE)
+                    .role(Role.USER)
                     .ciHash(pepperCommand.ciHash())
                     .diHash(pepperCommand.diHash())
                     .userCode(gender.getGenderType().toString().concat(generateRandomSecureContext()))

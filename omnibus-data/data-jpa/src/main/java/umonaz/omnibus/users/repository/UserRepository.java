@@ -13,6 +13,18 @@ import umonaz.omnibus.users.domain.model.entity.Users;
 
 public interface UserRepository extends JpaRepository<Users, UUID> {
 
+    @EntityGraph(attributePaths = {"door", "image"})
+    @Query(
+            value =
+                    """
+            select distinct u
+            from Users u
+            left join fetch u.door d
+            left join fetch u.image a
+            where u.id = :id
+            """)
+    Optional<Users> findWithDoorById(UUID id);
+
     Page<Users> findAllByIdNot(UUID id, Pageable pageable);
 
     @Query(

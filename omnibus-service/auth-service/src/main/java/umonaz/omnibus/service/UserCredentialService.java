@@ -78,7 +78,7 @@ public class UserCredentialService {
                 .build());
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public Token reissueToken(
             final String refreshToken, final HttpServletRequest request, final HttpServletResponse response) {
         final Optional<Token> token = tokenLoader.loadByRefreshToken(refreshToken);
@@ -87,12 +87,14 @@ public class UserCredentialService {
             throw new AuthTokenNotFoundException();
         }
 
-        Users userDetail = userLoader.loadWithDetailsById(token.get().getUserId());
+        Users userDetail = userLoader.loadById(token.get().getUserId());
 
         SecurityContext emptySecurityContext = SecurityContextHolder.createEmptyContext();
 
-        NiceAuthenticationToken authenticationToken =
-                NiceAuthenticationToken.of(userDetail, token.get().getRefreshToken());
+        NiceAuthenticationToken authenticationToken = NiceAuthenticationToken.of(
+                userDetail.getRole().getAuthorities(),
+                userDetail.getId(),
+                token.get().getRefreshToken());
 
         emptySecurityContext.setAuthentication(authenticationToken);
 

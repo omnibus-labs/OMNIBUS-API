@@ -32,7 +32,8 @@ public class NiceAuthenticationProvider implements AuthenticationProvider {
 
         Users user = niceAuthService.enroll(verifiedUser);
 
-        return NiceAuthenticationToken.of(token, JwtProvider.generateRefreshToken(user.getId()), user);
+        return NiceAuthenticationToken.of(
+                user.getRole().getAuthorities(), token, JwtProvider.generateRefreshToken(user.getId()), user.getId());
     }
 
     @Override

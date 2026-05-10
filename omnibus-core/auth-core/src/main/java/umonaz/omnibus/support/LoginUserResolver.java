@@ -47,7 +47,7 @@ public class LoginUserResolver implements HandlerMethodArgumentResolver {
         Object getUserId = authenticationToken.getUserId();
 
         if (getUserId instanceof UUID uuidUserId) {
-            return userLoader.loadById(uuidUserId);
+            return userLoader.loadWithDoorById(uuidUserId);
         }
 
         throw new AuthSupportTypeMismatchException();
