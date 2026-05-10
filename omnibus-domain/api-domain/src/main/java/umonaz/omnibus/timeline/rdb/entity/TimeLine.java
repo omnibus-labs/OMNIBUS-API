@@ -9,6 +9,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,6 +25,7 @@ import lombok.ToString;
 import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
+import umonaz.omnibus.users.domain.model.entity.Users;
 
 @Entity
 @Table(name = "timeline", schema = "omnibus")
@@ -60,6 +62,10 @@ public class TimeLine extends BasicTime {
             inverseJoinColumns = @JoinColumn(name = "asset_id", referencedColumnName = "asset_id", nullable = false))
     private List<Asset> images = new ArrayList<Asset>();
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
+    private Users user;
+
     @Column(name = "is_favorite", columnDefinition = "boolean default false")
     @Builder.Default
     private Boolean isFavorite = false;
@@ -67,6 +73,11 @@ public class TimeLine extends BasicTime {
     public TimeLine attachAssets(final List<Asset> assets) {
         this.images.clear();
         this.images.addAll(assets);
+        return this;
+    }
+
+    public TimeLine assignUser(final Users user) {
+        this.user = user;
         return this;
     }
 }

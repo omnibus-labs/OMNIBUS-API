@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import umonaz.omnibus.relation.domain.model.Relation;
-import umonaz.omnibus.users.domain.model.entity.Users;
 
 public interface RelationRepository extends JpaRepository<Relation, UUID> {
     @Query(

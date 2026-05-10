@@ -32,7 +32,7 @@ public class RelationFacade implements RelationService {
     }
 
     @Override
-    public void deleteRelation(final String relationId,UUID userId ) {
+    public void deleteRelation(final String relationId, UUID userId) {
         deleteRelationService.delete(UUID.fromString(relationId), userId);
     }
 

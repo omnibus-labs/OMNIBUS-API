@@ -13,7 +13,6 @@ import umonaz.omnibus.users.domain.model.entity.Users;
 
 public interface UserRepository extends JpaRepository<Users, UUID> {
 
-    @EntityGraph(attributePaths = {"door", "image"})
     @Query(
             value =
                     """

@@ -7,7 +7,10 @@ import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
+import umonaz.omnibus.auth.domain.AuthenticationToken;
 import umonaz.omnibus.global.annotation.ExistTimeLines;
 import umonaz.omnibus.timeline.facade.TimeLineFacade;
 
@@ -29,13 +32,23 @@ public class ExistTimeLinesValidator implements ConstraintValidator<ExistTimeLin
 
         context.buildConstraintViolationWithTemplate(existTimeLines.message()).addConstraintViolation();
 
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+        if (!(authentication instanceof AuthenticationToken<?> token)) {
+            return false;
+        }
+
+        if (!(token.getUserId() instanceof UUID uuidUserId)) {
+            return false;
+        }
+
         if (Objects.nonNull(ids) && ids.size() > 1) {
             if (existTimeLines.isFavorite()) {
                 return timeLineFacade.existFavoriteTimeLines(
-                        ids.stream().map(UUID::fromString).collect(Collectors.toList()));
+                        uuidUserId, ids.stream().map(UUID::fromString).collect(Collectors.toList()));
             } else {
                 return timeLineFacade.existTimeLines(
-                        ids.stream().map(UUID::fromString).collect(Collectors.toList()));
+                        uuidUserId, ids.stream().map(UUID::fromString).collect(Collectors.toList()));
             }
         } else {
             return false;

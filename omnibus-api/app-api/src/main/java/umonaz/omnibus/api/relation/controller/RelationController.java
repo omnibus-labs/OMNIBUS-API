@@ -1,6 +1,7 @@
 package umonaz.omnibus.api.relation.controller;
 
 import jakarta.validation.constraints.Min;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.validation.annotation.Validated;
@@ -23,8 +24,6 @@ import umonaz.omnibus.relation.service.RelationService;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.validator.ValidUUID;
-
-import java.util.UUID;
 
 @Validated
 @RestController
@@ -57,8 +56,8 @@ public class RelationController implements RelationControllerSwagger {
                     Integer pageSize,
             @LoginToken UUID userId) {
 
-        return ApiEntity.ok(RelationRequestsResponse.of(relationService.findReceivedRelationRequests(
-                PageRequest.of(page - 1, pageSize), userId)));
+        return ApiEntity.ok(RelationRequestsResponse.of(
+                relationService.findReceivedRelationRequests(PageRequest.of(page - 1, pageSize), userId)));
     }
 
     @Override
@@ -78,13 +77,13 @@ public class RelationController implements RelationControllerSwagger {
     @RequestMapping(method = RequestMethod.POST)
     public ApiEntity<RelationResponse> requestCreateRelation(
             @RequestBody @Validated(Create.class) RelationRequest relationRequest, @LoginToken UUID userId) {
-        return ApiEntity.ok(RelationResponse.of(
-                relationService.createRelation(userId, relationRequest.toCommand())));
+        return ApiEntity.ok(RelationResponse.of(relationService.createRelation(userId, relationRequest.toCommand())));
     }
 
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
-    public ApiEntity<String> requestDeleteRelation(@ValidUUID @PathVariable(value = "id") final String relationId , @LoginToken UUID userId) {
+    public ApiEntity<String> requestDeleteRelation(
+            @ValidUUID @PathVariable(value = "id") final String relationId, @LoginToken UUID userId) {
         relationService.deleteRelation(relationId, userId);
         return ApiEntity.ok("삭제를 완료하였습니다.");
     }

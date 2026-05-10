@@ -32,7 +32,8 @@ public class MyDoorController implements MyDoorControllerSwagger {
 
     @Override
     @RequestMapping(method = RequestMethod.PATCH)
-    public ApiEntity<DoorResponse> requestPatchMyDoor(@Validated(Patch.class) @RequestBody DoorRequest doorRequest, @LoginToken UUID loginUserId) {
+    public ApiEntity<DoorResponse> requestPatchMyDoor(
+            @Validated(Patch.class) @RequestBody DoorRequest doorRequest, @LoginToken UUID loginUserId) {
         Door door = doorFacade.patchMyDoor(doorRequest.toCommand(), loginUserId.toString());
         return ApiEntity.ok(DoorResponse.ofMy(door));
     }

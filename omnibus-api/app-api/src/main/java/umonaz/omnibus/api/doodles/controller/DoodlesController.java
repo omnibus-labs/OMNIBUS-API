@@ -1,5 +1,6 @@
 package umonaz.omnibus.api.doodles.controller;
 
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,8 +15,6 @@ import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.validator.ValidUUID;
 
-import java.util.UUID;
-
 @RestController
 @RequestMapping(value = "/api/doodles")
 @RequiredArgsConstructor
@@ -26,8 +25,10 @@ public class DoodlesController implements DoodlesControllerSwagger {
     @Override
     @RequestMapping(value = "/{userId}", method = RequestMethod.POST)
     public ApiEntity<DoodlesResponse> requestCreateDoodles(
-            @PathVariable(value = "userId") @ValidUUID String id, @RequestBody DoodlesRequest doodlesRequest, @LoginToken UUID loginUserId) {
-        return ApiEntity.ok(DoodlesResponse.of(
-                doodleService.createDoodle(loginUserId.toString(), id, doodlesRequest.toCommand())));
+            @PathVariable(value = "userId") @ValidUUID String id,
+            @RequestBody DoodlesRequest doodlesRequest,
+            @LoginToken UUID loginUserId) {
+        return ApiEntity.ok(
+                DoodlesResponse.of(doodleService.createDoodle(loginUserId.toString(), id, doodlesRequest.toCommand())));
     }
 }
