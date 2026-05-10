@@ -17,14 +17,14 @@ import umonaz.omnibus.validator.ValidUUID;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping(value = "/api/doors")
+@RequestMapping(value = "/api/door")
 public class DoorController implements DoorControllerSwagger {
 
     private final DoorFacade doorFacade;
 
     @Override
-    @RequestMapping(value = "/{id}", method = RequestMethod.GET)
-    public ApiEntity<DoorResponse> requestFindDoor(@PathVariable(value = "id") @ValidUUID String doorId) {
+    @RequestMapping(value = "/{doorId}", method = RequestMethod.GET)
+    public ApiEntity<DoorResponse> requestFindDoor(@PathVariable(value = "doorId") @ValidUUID String doorId) {
 
         return ApiEntity.ok(DoorResponse.of(doorFacade.findDoor(doorId)));
     }

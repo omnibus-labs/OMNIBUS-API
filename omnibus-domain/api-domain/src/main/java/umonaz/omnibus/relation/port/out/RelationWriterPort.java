@@ -11,5 +11,6 @@ public sealed interface RelationWriterPort permits RelationWriterPort.Saver, Rel
 
     non-sealed interface Deleter extends RelationWriterPort {
         public boolean execute(final UUID relationId);
+        public boolean execute(final UUID relationId, final UUID userId);
     }
 }

@@ -22,4 +22,17 @@ public class RelationJpaDeleter implements RelationWriterPort.Deleter {
             throw new RelationNotFoundException();
         }
     }
+
+    @Override
+    public boolean execute(UUID relationId, UUID userId) {
+        try {
+            relationRepository.deleteByIdAndUserId(relationId,userId);
+            return true;
+        } catch (Exception e) {
+            throw new RelationNotFoundException();
+        }
+    }
+
+
+
 }

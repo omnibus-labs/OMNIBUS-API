@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import umonaz.omnibus.relation.domain.model.Relation;
+import umonaz.omnibus.users.domain.model.entity.Users;
 
 public interface RelationRepository extends JpaRepository<Relation, UUID> {
     @Query(
@@ -30,8 +31,11 @@ public interface RelationRepository extends JpaRepository<Relation, UUID> {
             value =
                     """
         delete from Relation relation
-        where (relation.user.id = :userId and relation.relationUser.id = :relationUserId)
-           or (relation.user.id = :relationUserId and relation.relationUser.id = :userId)
+        where relation.id = :relationId
+              and (
+                  relation.user.id = :userId
+                  or relation.relationUser.id = :userId
+              )
         """)
-    void deleteByUserIdAndRelationUserId(UUID userId, UUID relationUserId);
+    void deleteByIdAndUserId(UUID relationId, UUID userId);
 }
