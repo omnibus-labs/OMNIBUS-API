@@ -14,7 +14,7 @@ import umonaz.omnibus.data.annotation.Loader;
 @RequiredArgsConstructor
 public class AssetJpaLoader implements AssetLoader {
 
-    //repository
+    // repository
     private final AssetRepository assetRepository;
 
     @Override
@@ -24,21 +24,16 @@ public class AssetJpaLoader implements AssetLoader {
 
     @Override
     public Asset loadByEncryptFileName(String encryptFileName) {
-        return assetRepository.findByEncryptFileName( encryptFileName )
-                              .orElseThrow(AssetNotFoundException::new);
+        return assetRepository.findByEncryptFileName(encryptFileName).orElseThrow(AssetNotFoundException::new);
     }
-
 
     @Override
     public Asset loadById(UUID id) {
-        return assetRepository.findById(id)
-                              .orElseThrow(AssetNotFoundException::new);
+        return assetRepository.findById(id).orElseThrow(AssetNotFoundException::new);
     }
 
     @Override
     public List<Asset> loadByIds(Collection<UUID> ids) {
         return assetRepository.findByIdIn(ids);
     }
-
-    
 }

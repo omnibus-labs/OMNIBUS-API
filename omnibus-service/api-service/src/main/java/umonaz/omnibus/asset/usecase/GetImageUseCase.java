@@ -1,10 +1,9 @@
 package umonaz.omnibus.asset.usecase;
 
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
-
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import software.amazon.awssdk.core.ResponseInputStream;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
@@ -21,39 +20,37 @@ import umonaz.omnibus.service.annotation.UseCase;
 @Slf4j
 public class GetImageUseCase implements GetImageService {
 
-    //loader
+    // loader
     private final AssetLoader assetLoader;
 
-    //client
+    // client
     private final S3Client s3Client;
 
     @Override
-    @Transactional( readOnly = true )
-    public Asset execute( String encryptFileName ) {
-        return  assetLoader.loadByEncryptFileName( encryptFileName );
+    @Transactional(readOnly = true)
+    public Asset execute(String encryptFileName) {
+        return assetLoader.loadByEncryptFileName(encryptFileName);
     }
 
     @Override
-    @Transactional( readOnly = true ) 
-    public StreamingResponseBody execute( Asset imageDetail ) {
+    @Transactional(readOnly = true)
+    public StreamingResponseBody execute(Asset imageDetail) {
         GetObjectRequest getObjectRequest = GetObjectRequest.builder()
-                                                            .bucket( imageDetail.getAssetType().getRequiredBucketName().getBucketName() )
-                                                            .key( imageDetail.getFileName() )
-                                                            .build();
-        
-        try{
-            ResponseInputStream<GetObjectResponse> result = s3Client.getObject( getObjectRequest );
-            
+                .bucket(imageDetail.getAssetType().getRequiredBucketName().getBucketName())
+                .key(imageDetail.getFileName())
+                .build();
+
+        try {
+            ResponseInputStream<GetObjectResponse> result = s3Client.getObject(getObjectRequest);
+
             return outputStream -> {
-                try( outputStream ){
+                try (outputStream) {
                     result.transferTo(outputStream);
                 }
             };
-        }
-        catch ( Exception e ) {
+        } catch (Exception e) {
             e.printStackTrace();
-            throw new AssetNotFoundException( AssetErrorCode.IMAGE_NOT_FOUND , " 해당 이미지를 찾을 수 없습니다." );
+            throw new AssetNotFoundException(AssetErrorCode.IMAGE_NOT_FOUND, " 해당 이미지를 찾을 수 없습니다.");
         }
     }
-
 }

@@ -12,15 +12,16 @@ import umonaz.omnibus.relation.domain.projection.relation.RelationTargetUserResp
 
 public interface RelationService {
 
-    public Page<RelationTargetUserResponse> findSentRelationRequests(final Pageable pageable,final UUID userId);
+    public Page<RelationTargetUserResponse> findSentRelationRequests(final Pageable pageable, final UUID userId);
 
-    public Page<RelationRequesterReponse> findReceivedRelationRequests(final Pageable pageable,final UUID userId);
+    public Page<RelationRequesterReponse> findReceivedRelationRequests(final Pageable pageable, final UUID userId);
 
-    public Page<RelationDetailReponse> findRelationsByConCluded( final Pageable pageable, final UUID userId );
+    public Page<RelationDetailReponse> findRelationsByConCluded(final Pageable pageable, final UUID userId);
 
-    public Relation createRelation( final UUID userId ,final RelationCommand relationCommand );
+    public Relation createRelation(final UUID userId, final RelationCommand relationCommand);
 
-    public Relation patchRelation( final String relationId, final UUID userId, final RelationPatchCommand relationPatchCommand );
+    public Relation patchRelation(
+            final String relationId, final UUID userId, final RelationPatchCommand relationPatchCommand);
 
-    public void deleteRelation(final String relationId);
-} 
+    public void deleteRelation(final String relationId, final UUID userId);
+}

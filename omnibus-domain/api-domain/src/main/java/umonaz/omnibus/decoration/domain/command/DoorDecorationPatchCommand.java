@@ -10,50 +10,38 @@ import umonaz.omnibus.decoration.domain.command.param.VariantParam;
 
 @Builder
 public record DoorDecorationPatchCommand(
-    String name,
+        String name,
+        Boolean isPaid,
+        String previewAssetsId,
+        Integer price,
+        /**
+         * type에 따라 받는 값이 다름
+         */
 
-    Boolean isPaid,
-    String previewAssetsId,
-    
-    Integer price,
-     /**
-     * type에 따라 받는 값이 다름
-     */
+        // paint
+        GradientParam gradient,
+        String handleColorName,
+        Double paintAspectRatio,
 
-     //paint
-     GradientParam gradient,
-     
-     String handleColorName,
+        // handle
+        List<VariantParam> handleVariants,
+        PositionField handlePosition,
+        Map<String, Double> size,
+        Map<String, String> uiProperties,
+        String signAssetsId,
+        Double signWidth,
+        PositionField signPosition,
+        Double signAspectRatio) {
 
-     Double paintAspectRatio,
-     
-     //handle
-     List<VariantParam> handleVariants,
-
-     PositionField handlePosition,
-
-     Map<String, Double> size,
-
-     Map<String, String> uiProperties,
-
-     String signAssetsId,
-
-     Double signWidth,
-
-     PositionField signPosition,
-
-     Double signAspectRatio
-) {
-
-    public boolean isAssetPresent(){
+    public boolean isAssetPresent() {
         return Objects.nonNull(previewAssetsId);
     }
 
-    public boolean isVariantPresent(){
+    public boolean isVariantPresent() {
         return Objects.nonNull(handleVariants) && !handleVariants.isEmpty();
     }
 
-    public boolean isSignAssetPresent(){
+    public boolean isSignAssetPresent() {
         return Objects.nonNull(signAssetsId);
     }
-} 
+}

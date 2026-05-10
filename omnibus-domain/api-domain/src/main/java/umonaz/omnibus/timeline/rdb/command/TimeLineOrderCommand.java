@@ -10,22 +10,15 @@ import java.util.stream.Collectors;
 import lombok.Builder;
 
 @Builder
-public record TimeLineOrderCommand(
+public record TimeLineOrderCommand(LocalDate date, Set<String> orderedTimeLineIds) {
 
-    LocalDate date,
+    public List<UUID> getUUIDTimeLineIds() {
+        return orderedTimeLineIds.stream().map(UUID::fromString).collect(Collectors.toList());
+    }
 
-    Set<String> orderedTimeLineIds
-) {
+    public String getDate() {
 
-    public List<UUID> getUUIDTimeLineIds(){
-        return orderedTimeLineIds.stream()
-                                 .map(UUID::fromString)
-                                 .collect(Collectors.toList());
-    } 
-
-    public String getDate(){
-        
-        if(Objects.isNull(date)){
+        if (Objects.isNull(date)) {
             return null;
         }
 

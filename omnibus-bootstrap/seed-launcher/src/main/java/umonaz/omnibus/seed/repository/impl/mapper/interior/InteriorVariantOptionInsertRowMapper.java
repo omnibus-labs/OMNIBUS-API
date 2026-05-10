@@ -6,11 +6,12 @@ import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.interior.rdb.entity.variant.Option;
 import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
 import umonaz.omnibus.seed.util.UuidToBytesConverter;
+
 @RequiredArgsConstructor
 @Builder
 @Getter
 public final class InteriorVariantOptionInsertRowMapper implements AbstractInsertRowMapper {
-    
+
     private final byte[] imageId;
 
     private final byte[] variantId;
@@ -21,14 +22,13 @@ public final class InteriorVariantOptionInsertRowMapper implements AbstractInser
 
     private final Integer price;
 
-    public static InteriorVariantOptionInsertRowMapper convert( byte[] variantId , Option option ) {
+    public static InteriorVariantOptionInsertRowMapper convert(byte[] variantId, Option option) {
         return InteriorVariantOptionInsertRowMapper.builder()
-                                                   .imageId( UuidToBytesConverter.generate( option.getImage().getId() ) )
-                                                   .variantId( variantId )
-                                                   .name( option.getName() )
-                                                   .isPaid( option.getIsPaid() )
-                                                   .price( option.getPrice() )
-                                                   .build();
+                .imageId(UuidToBytesConverter.generate(option.getImage().getId()))
+                .variantId(variantId)
+                .name(option.getName())
+                .isPaid(option.getIsPaid())
+                .price(option.getPrice())
+                .build();
     }
-
 }

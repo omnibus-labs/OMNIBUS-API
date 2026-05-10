@@ -1,12 +1,11 @@
 package umonaz.omnibus.service.nice;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import reactor.core.publisher.Mono;
 import umonaz.omnibus.account.domain.credential.NiceCredential;
 import umonaz.omnibus.account.domain.credential.NiceCredentialFoundation;
@@ -28,27 +27,29 @@ import umonaz.omnibus.service.crypto.NiceAesCbcCryptoService;
 import umonaz.omnibus.service.crypto.NiceHmacIntegrityService;
 
 @Service
-public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
+public class NiceHttpCredentialFacade implements NiceCredentialIssuer {
 
-    //service
+    // service
     private final NiceAesCbcCryptoService niceAesCbcCryptoService;
     private final NiceHmacIntegrityService niceHmacIntegrityService;
     private final NiceSymmetricKeyService reativeNiceSymmetricKeyService;
 
-    @Qualifier("nice")
-    private final HasingService hasingService;
+    @Qualifier("nice") private final HasingService hasingService;
 
     private final WebClient webClient;
 
     private final NiceProperties niceProperties;
 
     private final ObjectMapper objectMapper;
-    
-    public NiceHttpCredentialFacade( 
-        WebClient webClient, NiceProperties niceProperties, NiceAesCbcCryptoService niceAesCbcCryptoService,
-        NiceHmacIntegrityService niceHmacIntegrityService, @Qualifier("nice") HasingService hasingService,
-        NiceSymmetricKeyService niceSymmetricKeyService) {
-        
+
+    public NiceHttpCredentialFacade(
+            WebClient webClient,
+            NiceProperties niceProperties,
+            NiceAesCbcCryptoService niceAesCbcCryptoService,
+            NiceHmacIntegrityService niceHmacIntegrityService,
+            @Qualifier("nice") HasingService hasingService,
+            NiceSymmetricKeyService niceSymmetricKeyService) {
+
         this.webClient = webClient;
         this.niceProperties = niceProperties;
         this.niceAesCbcCryptoService = niceAesCbcCryptoService;
@@ -60,83 +61,84 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
 
     @Override
     public Mono<NiceCredential> issue() {
-        
+
         NiceAuthRequest niceAuthRequest = niceProperties.generateNiceAuthRequest();
 
-        return webClient.post()
-                        .uri( niceProperties.requestUrl() )
-                        .headers(headers -> {
-                            headers.setAll( niceAuthRequest.header() );
-                        })
-                        .contentType( MediaType.APPLICATION_JSON )
-                        .bodyValue( niceAuthRequest.body() )
-                        .retrieve()
-                        .bodyToMono( String.class )
-                        .flatMap(response -> {
-                            //해당 요청이 유효한지 검증
-                            if( validateIssueRequest(response) ){
+        return webClient
+                .post()
+                .uri(niceProperties.requestUrl())
+                .headers(headers -> {
+                    headers.setAll(niceAuthRequest.header());
+                })
+                .contentType(MediaType.APPLICATION_JSON)
+                .bodyValue(niceAuthRequest.body())
+                .retrieve()
+                .bodyToMono(String.class)
+                .flatMap(response -> {
+                    // 해당 요청이 유효한지 검증
+                    if (validateIssueRequest(response)) {
 
-                                //요청 결과를 받아서 payload(NiceAuthResponsePayload)로 변환
-                                NiceAuthResponsePayload responsePayload = convertNicePayload(response);
+                        // 요청 결과를 받아서 payload(NiceAuthResponsePayload)로 변환
+                        NiceAuthResponsePayload responsePayload = convertNicePayload(response);
 
-                                // payload에서 body 추출
-                                NiceAuthResponseBody responseBody = responsePayload.dataBody();
+                        // payload에서 body 추출
+                        NiceAuthResponseBody responseBody = responsePayload.dataBody();
 
-                                // 암호화토큰요청 API를 통해 요청 및 응답 받은 값으로 대칭키에 필요한 DTO 생성
-                                NiceKeyMaterial niceKey = NiceKeyMaterial.of( niceAuthRequest.body().dataBody(), responseBody );
-                                
-                                // DTO를 활용해 대칭키(솔트) 생성
-                                NiceSymmetricSalt niceSymMetricSalt = generateSymmetricSalt( niceKey );
+                        // 암호화토큰요청 API를 통해 요청 및 응답 받은 값으로 대칭키에 필요한 DTO 생성
+                        NiceKeyMaterial niceKey =
+                                NiceKeyMaterial.of(niceAuthRequest.body().dataBody(), responseBody);
 
-                                // payload에서 받은 body와 대칭키(솔트)로 NiceCredentialMaterial 생성
-                                NiceCredentialMaterial niceCredentialMaterial =  NiceCredentialMaterial.of( responseBody, niceSymMetricSalt, niceProperties );
+                        // DTO를 활용해 대칭키(솔트) 생성
+                        NiceSymmetricSalt niceSymMetricSalt = generateSymmetricSalt(niceKey);
 
-                                return Mono.just( niceCredentialMaterial );
-                            }
-                            else{
-                                return Mono.error(new AccountPayloadResponseFailedException());
-                            }
-                        })
-                        .flatMap( niceCredentialMaterial -> 
-                            //대칭키 Redis 저장
-                            reativeNiceSymmetricKeyService.createSymmetricKey( NiceSymmetricKey.of(niceCredentialMaterial) )
-                                                          .thenReturn( niceCredentialMaterial )
-                        )
-                        .flatMap( niceCredentialMaterial -> {
+                        // payload에서 받은 body와 대칭키(솔트)로 NiceCredentialMaterial 생성
+                        NiceCredentialMaterial niceCredentialMaterial =
+                                NiceCredentialMaterial.of(responseBody, niceSymMetricSalt, niceProperties);
 
-                                //값 추출(재활용)
-                                final NiceAuthResponseBody responseBody = niceCredentialMaterial.niceAuthResponseBody();
+                        return Mono.just(niceCredentialMaterial);
+                    } else {
+                        return Mono.error(new AccountPayloadResponseFailedException());
+                    }
+                })
+                .flatMap(niceCredentialMaterial ->
+                        // 대칭키 Redis 저장
+                        reativeNiceSymmetricKeyService
+                                .createSymmetricKey(NiceSymmetricKey.of(niceCredentialMaterial))
+                                .thenReturn(niceCredentialMaterial))
+                .flatMap(niceCredentialMaterial -> {
 
-                                // 대칭키를 사용하여 각각 패턴에 맞게 암호화 진행
-                                NiceCredentialFoundation niceCredentialFoundation = encryptedKeyMaterial( niceCredentialMaterial );
+                    // 값 추출(재활용)
+                    final NiceAuthResponseBody responseBody = niceCredentialMaterial.niceAuthResponseBody();
 
-                                // 최종적으로 NiceCredential 생성
-                                NiceCredential niceCredential = generateNiceCredential( niceCredentialFoundation, responseBody );
-                                
-                                //대칭키 Redis 저장
-                                reativeNiceSymmetricKeyService.createSymmetricKey( NiceSymmetricKey.of( niceCredentialMaterial ) );
+                    // 대칭키를 사용하여 각각 패턴에 맞게 암호화 진행
+                    NiceCredentialFoundation niceCredentialFoundation = encryptedKeyMaterial(niceCredentialMaterial);
 
-                                return Mono.just( niceCredential );
-                            }
-                        );
-                        
+                    // 최종적으로 NiceCredential 생성
+                    NiceCredential niceCredential = generateNiceCredential(niceCredentialFoundation, responseBody);
+
+                    // 대칭키 Redis 저장
+                    reativeNiceSymmetricKeyService.createSymmetricKey(NiceSymmetricKey.of(niceCredentialMaterial));
+
+                    return Mono.just(niceCredential);
+                });
     }
-
 
     @Override
-    public NiceSymmetricSalt generateSymmetricSalt( NiceKeyMaterial niceKeyMaterial ) {
-        final String content = niceKeyMaterial.reqDtim().trim() + niceKeyMaterial.reqNo().trim() + niceKeyMaterial.tokenVal().trim();
-        
-        String cipherText = hasingService.hash( content );
+    public NiceSymmetricSalt generateSymmetricSalt(NiceKeyMaterial niceKeyMaterial) {
+        final String content = niceKeyMaterial.reqDtim().trim()
+                + niceKeyMaterial.reqNo().trim()
+                + niceKeyMaterial.tokenVal().trim();
+
+        String cipherText = hasingService.hash(content);
 
         return NiceSymmetricSalt.builder()
-                                .key( cipherText.substring(0,16) )
-                                .iv( cipherText.substring(cipherText.length()-16) )
-                                .hmacKey( cipherText.substring(0,32) )
-                                .build();
+                .key(cipherText.substring(0, 16))
+                .iv(cipherText.substring(cipherText.length() - 16))
+                .hmacKey(cipherText.substring(0, 32))
+                .build();
     }
 
-    public NiceAuthResponsePayload convertNicePayload(final String response){
+    public NiceAuthResponsePayload convertNicePayload(final String response) {
         try {
             return objectMapper.readValue(response, NiceAuthResponsePayload.class);
         } catch (JsonProcessingException e) {
@@ -145,44 +147,45 @@ public class NiceHttpCredentialFacade implements NiceCredentialIssuer{
     }
 
     @Override
-    public NiceCredentialFoundation encryptedKeyMaterial( final NiceCredentialMaterial niceCredentialMaterial ) {
-        try{
-            final String plain = objectMapper.writeValueAsString( niceProperties.getRequestContext(niceCredentialMaterial.niceAuthResponseBody()) );
-            
+    public NiceCredentialFoundation encryptedKeyMaterial(final NiceCredentialMaterial niceCredentialMaterial) {
+        try {
+            final String plain = objectMapper.writeValueAsString(
+                    niceProperties.getRequestContext(niceCredentialMaterial.niceAuthResponseBody()));
+
             final NiceSymmetricSalt niceSymMetricSalt = niceCredentialMaterial.niceSymMetricSalt();
 
-            String aesCryptoPlain = niceAesCbcCryptoService.encrypt( plain, niceSymMetricSalt );
-            String hmacCrpyoPlain = niceHmacIntegrityService.generateHmac( aesCryptoPlain, niceSymMetricSalt );
+            String aesCryptoPlain = niceAesCbcCryptoService.encrypt(plain, niceSymMetricSalt);
+            String hmacCrpyoPlain = niceHmacIntegrityService.generateHmac(aesCryptoPlain, niceSymMetricSalt);
 
             return NiceCredentialFoundation.builder()
-                                           .encryptedCipherText( aesCryptoPlain )
-                                           .hmacEncryptedCipherText( hmacCrpyoPlain )
-                                           .build();
-        }
-        catch(Exception exception){
+                    .encryptedCipherText(aesCryptoPlain)
+                    .hmacEncryptedCipherText(hmacCrpyoPlain)
+                    .build();
+        } catch (Exception exception) {
             throw new AccountPayloadResponseFailedException();
         }
     }
 
     @Override
-    public NiceCredential generateNiceCredential( NiceCredentialFoundation niceCredentialFoundation, NiceAuthResponseBody niceAuthResponseBody ) {
+    public NiceCredential generateNiceCredential(
+            NiceCredentialFoundation niceCredentialFoundation, NiceAuthResponseBody niceAuthResponseBody) {
         return NiceCredential.builder()
-                             .tokenVersionId( niceAuthResponseBody.tokenVersionId() )
-                             .plainEncrypt( niceCredentialFoundation.encryptedCipherText() )
-                             .plainHmacEncrypt( niceCredentialFoundation.hmacEncryptedCipherText() )
-                             .build();
+                .tokenVersionId(niceAuthResponseBody.tokenVersionId())
+                .plainEncrypt(niceCredentialFoundation.encryptedCipherText())
+                .plainHmacEncrypt(niceCredentialFoundation.hmacEncryptedCipherText())
+                .build();
     }
 
-
-    public Boolean validateIssueRequest(final String json){
+    public Boolean validateIssueRequest(final String json) {
         try {
-            Integer status = objectMapper.readTree(json).path("dataHeader").get("GW_RSLT_CD").asInt();
+            Integer status = objectMapper
+                    .readTree(json)
+                    .path("dataHeader")
+                    .get("GW_RSLT_CD")
+                    .asInt();
             return status.equals(APIM.NO_ERROR.getGwRSLTCD());
         } catch (JsonProcessingException e) {
             throw new AccountAuthenticationValidationFailedException();
         }
     }
-
-
-
 }

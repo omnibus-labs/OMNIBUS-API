@@ -1,11 +1,10 @@
 package umonaz.omnibus.validator;
 
+import jakarta.validation.Constraint;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
-import jakarta.validation.Constraint;
-
 
 /**
  * UUID 형식의 문자열인지 검증하는 어노테이션(Valid UUID)

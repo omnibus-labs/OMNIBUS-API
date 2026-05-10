@@ -8,9 +8,9 @@ bootJar {
 
 dependencies {
     // db
-    implementation 'com.mysql:mysql-connector-j:8.0.33'
     runtimeOnly 'com.mysql:mysql-connector-j'
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    // @Transactional, Pageable 등 JPA 타입을 소비자 모듈에 전파
+    api 'org.springframework.boot:spring-boot-starter-data-jpa'
 
     // QueryDsl
 	implementation 'com.querydsl:querydsl-jpa:5.1.0:jakarta'

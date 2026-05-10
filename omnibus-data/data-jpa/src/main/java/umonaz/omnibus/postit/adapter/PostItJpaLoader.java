@@ -1,0 +1,41 @@
+package umonaz.omnibus.postit.adapter;
+
+import java.util.List;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.data.annotation.Loader;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
+import umonaz.omnibus.postit.exception.PostItNotFoundException;
+import umonaz.omnibus.postit.port.out.PostItLoader;
+import umonaz.omnibus.postit.repository.PostItRepository;
+
+@Loader
+@RequiredArgsConstructor
+public class PostItJpaLoader implements PostItLoader {
+
+    private final PostItRepository postitRepository;
+
+    @Override
+    public PostIt loadById(UUID postitId) {
+        return postitRepository.findById(postitId).orElseThrow(() -> new PostItNotFoundException("해당 포스트잇은 없습니다."));
+    }
+
+    @Override
+    public PostIt loadByIdAndDoorId(final UUID postitId, final UUID doorId) {
+        return postitRepository
+                .findByIdAndOwnerDoor_Id(postitId, doorId)
+                .orElseThrow(() -> new PostItNotFoundException("해당 포스트잇은 없습니다."));
+    }
+
+    @Override
+    public PostIt loadByIdAndAuthorDoorId(final UUID postItId, final UUID userId) {
+        return postitRepository
+                .findByIdAndAuthorUser_Id(postItId, userId)
+                .orElseThrow(() -> new PostItNotFoundException("해당 포스트잇은 없습니다."));
+    }
+
+    @Override
+    public List<PostIt> loadByDoorId(UUID doorId) {
+        return postitRepository.findByOwnerDoor_Id(doorId);
+    }
+}

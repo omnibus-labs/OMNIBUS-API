@@ -1,7 +1,7 @@
 package umonaz.omnibus.api.doodles.response;
 
-import java.util.List;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -21,12 +21,12 @@ public final class DoodlesResponse {
 
     private final String createdAt;
 
-    public static DoodlesResponse of(final Doodles doodles){
+    public static DoodlesResponse of(final Doodles doodles) {
         return DoodlesResponse.builder()
-                              .doodleId(doodles.getId().toString())
-                              .senderUserId(doodles.getAuthorUser().getId().toString())
-                              .doodleResponses(DoodleContentResponse.of(doodles.getDoodleContents()))
-                              .createdAt(doodles.getCreatedAt().toString())
-                              .build();
+                .doodleId(doodles.getId().toString())
+                .senderUserId(doodles.getAuthorUser().getId().toString())
+                .doodleResponses(DoodleContentResponse.of(doodles.getDoodleContents()))
+                .createdAt(doodles.getCreatedAt().toString())
+                .build();
     }
 }

@@ -7,5 +7,4 @@ public class AlreadyRegisteredRelationException extends BusinessException {
     public AlreadyRegisteredRelationException() {
         super(RelationErrorCode.ALREADY_REGISTERED);
     }
-
 }

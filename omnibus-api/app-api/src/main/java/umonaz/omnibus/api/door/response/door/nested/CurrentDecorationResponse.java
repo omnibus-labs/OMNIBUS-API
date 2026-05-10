@@ -1,9 +1,7 @@
 package umonaz.omnibus.api.door.response.door.nested;
 
-import java.util.Map;
-
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
-
+import java.util.Map;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,5 +20,4 @@ public abstract class CurrentDecorationResponse {
 
     @JsonAnyGetter
     private Map<String, Object> settings;
-    
 }

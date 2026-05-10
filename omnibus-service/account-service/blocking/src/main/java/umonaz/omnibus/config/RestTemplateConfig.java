@@ -10,7 +10,7 @@ public class RestTemplateConfig {
 
     @Bean
     @ConditionalOnMissingBean(RestTemplate.class)
-    RestTemplate restTemplate(){
+    RestTemplate restTemplate() {
         return new RestTemplate();
     }
 }

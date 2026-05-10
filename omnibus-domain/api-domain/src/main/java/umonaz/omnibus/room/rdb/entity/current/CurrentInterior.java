@@ -1,16 +1,5 @@
 package umonaz.omnibus.room.rdb.entity.current;
 
-import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.interior.rdb.entity.Floor;
-import umonaz.omnibus.interior.rdb.entity.Wall;
-import umonaz.omnibus.room.rdb.core.vo.CurrentFloorSetting;
-import umonaz.omnibus.room.rdb.core.vo.CurrentWallSetting;
-import umonaz.omnibus.room.rdb.entity.Room;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-import org.hibernate.annotations.BatchSize;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Embedded;
@@ -23,16 +12,25 @@ import jakarta.persistence.MapsId;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.BatchSize;
+import umonaz.omnibus.basic.rdb.BasicTime;
+import umonaz.omnibus.interior.rdb.entity.Floor;
+import umonaz.omnibus.interior.rdb.entity.Wall;
+import umonaz.omnibus.room.rdb.core.vo.CurrentFloorSetting;
+import umonaz.omnibus.room.rdb.core.vo.CurrentWallSetting;
+import umonaz.omnibus.room.rdb.entity.Room;
 
 @Entity
 @Table(name = "current_interior", schema = "omnibus")
-
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @EqualsAndHashCode(of = "id", callSuper = false)
@@ -42,7 +40,7 @@ import lombok.NoArgsConstructor;
 /**
  * 현재 방 내부 장식 엔티티
  */
-public class CurrentInterior extends BasicTime{
+public class CurrentInterior extends BasicTime {
 
     @Id
     @Column(name = "current_interior_id")
@@ -61,7 +59,7 @@ public class CurrentInterior extends BasicTime{
     @JoinColumn(name = "floor_id", referencedColumnName = "interior_id", nullable = true)
     private Floor floor;
 
-    @OneToMany(mappedBy = "currentInterior",fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "currentInterior", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 10)
     @Builder.Default
     private List<CurrentProp> currentProps = new ArrayList<CurrentProp>();
@@ -72,20 +70,19 @@ public class CurrentInterior extends BasicTime{
     @Embedded
     private CurrentFloorSetting currentFloorSetting;
 
-
-    public CurrentInterior setRelationShip(final Wall wall, final CurrentWallSetting currentWallSetting){
+    public CurrentInterior setRelationShip(final Wall wall, final CurrentWallSetting currentWallSetting) {
         this.wall = wall;
         this.currentWallSetting = currentWallSetting;
         return this;
     }
 
-    public CurrentInterior setRelationShip(final Floor floor, final CurrentFloorSetting currentFloorSetting){
+    public CurrentInterior setRelationShip(final Floor floor, final CurrentFloorSetting currentFloorSetting) {
         this.floor = floor;
         this.currentFloorSetting = currentFloorSetting;
         return this;
     }
 
-    public CurrentInterior setRelationShip(final List<CurrentProp> currentProps){
+    public CurrentInterior setRelationShip(final List<CurrentProp> currentProps) {
         currentProps.forEach(cp -> cp.setCurrentInterior(this));
         this.currentProps.addAll(currentProps);
         return this;

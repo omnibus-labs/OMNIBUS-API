@@ -18,18 +18,17 @@ public class NiceVerificationUseCase implements NiceVerificationService {
 
     @Override
     public Mono<Void> verify(NiceSymmetricContext niceSymmetricContext, NiceCallbackCommand niceCallbackCommand) {
-        if ( niceHmacIntegrityService.verifyHmac( VerifyHmac.of( niceSymmetricContext, niceCallbackCommand) ) ) {
+        if (niceHmacIntegrityService.verifyHmac(VerifyHmac.of(niceSymmetricContext, niceCallbackCommand))) {
             return Mono.empty();
         }
-        return Mono.error( new AccountAuthenticationValidationFailedException() );
+        return Mono.error(new AccountAuthenticationValidationFailedException());
     }
 
     @Override
-    public Mono<Void> verify(NiceSymmetricContext niceSymmetricContext, final String requestNo ) {
-        if ( niceSymmetricContext.requestNo().equals( requestNo ) ) {
+    public Mono<Void> verify(NiceSymmetricContext niceSymmetricContext, final String requestNo) {
+        if (niceSymmetricContext.requestNo().equals(requestNo)) {
             return Mono.empty();
         }
-        return Mono.error( new AccountAuthenticationValidationFailedException() );
+        return Mono.error(new AccountAuthenticationValidationFailedException());
     }
-
 }

@@ -9,13 +9,12 @@ import umonaz.omnibus.data.symmetricKey.reactive.repository.NiceSymmetricKeyRepo
 
 @Loader
 @RequiredArgsConstructor
-public class NiceSymmetricKeyRedisLoader implements NiceSymmetricContextLoader{
+public class NiceSymmetricKeyRedisLoader implements NiceSymmetricContextLoader {
 
     private final NiceSymmetricKeyRepository reativeNiceSymmetricKeyRepository;
-    
+
     @Override
     public Mono<NiceSymmetricContext> loadById(String tokenVersionId) {
-        return reativeNiceSymmetricKeyRepository.findById( tokenVersionId );
+        return reativeNiceSymmetricKeyRepository.findById(tokenVersionId);
     }
-
 }

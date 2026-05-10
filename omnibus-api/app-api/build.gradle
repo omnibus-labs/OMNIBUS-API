@@ -3,7 +3,7 @@ jar {
 }
 
 bootJar {
-    enabled = false 
+    enabled = false
 }
 
 dependencies {
@@ -21,7 +21,9 @@ dependencies {
     implementation project(":omnibus-service:api-service")
     implementation project(":omnibus-data:data-jpa")
     implementation project(":omnibus-domain:api-domain")
-      
+    implementation project(":omnibus-domain:auth-domain")
+
     implementation project(":omnibus-core:api-core")
+    implementation project(":omnibus-core:auth-core")
     implementation project(":omnibus-worker:asset-worker")
 }

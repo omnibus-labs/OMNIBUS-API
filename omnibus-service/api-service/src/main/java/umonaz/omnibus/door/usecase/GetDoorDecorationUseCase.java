@@ -4,9 +4,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.decoration.domain.model.DoorDecoration;
 import umonaz.omnibus.decoration.exception.DoorDecorationInvalidTypeException;
 import umonaz.omnibus.decoration.exception.DoorDecorationNotFoundException;
@@ -15,15 +15,14 @@ import umonaz.omnibus.decoration.repository.DoorDecorationRepository;
 
 @Service
 @RequiredArgsConstructor
-public class GetDoorDecorationUseCase implements GetDoorDecorationService{
+public class GetDoorDecorationUseCase implements GetDoorDecorationService {
 
     private final DoorDecorationRepository doorDecorationRepository;
 
     @Override
     @Transactional(readOnly = true)
     public DoorDecoration execute(UUID doorDecorationId) {
-        return doorDecorationRepository.findById(doorDecorationId)
-                                       .orElseThrow(DoorDecorationNotFoundException::new);
+        return doorDecorationRepository.findById(doorDecorationId).orElseThrow(DoorDecorationNotFoundException::new);
     }
 
     @Override
@@ -41,14 +40,13 @@ public class GetDoorDecorationUseCase implements GetDoorDecorationService{
     @Override
     @Transactional(readOnly = true)
     public <T extends DoorDecoration> T execute(UUID doorDecorationId, Class<T> classInstance) {
-        DoorDecoration doorDecoration = doorDecorationRepository.findById(doorDecorationId)
-                                                                .orElseThrow(DoorDecorationNotFoundException::new);
+        DoorDecoration doorDecoration =
+                doorDecorationRepository.findById(doorDecorationId).orElseThrow(DoorDecorationNotFoundException::new);
 
-        
-        if(classInstance.isInstance(doorDecoration)){
+        if (classInstance.isInstance(doorDecoration)) {
             return classInstance.cast(doorDecoration);
         }
-        
+
         throw new DoorDecorationNotFoundException();
     }
 
@@ -56,14 +54,13 @@ public class GetDoorDecorationUseCase implements GetDoorDecorationService{
     @Transactional(readOnly = true)
     public <T extends DoorDecoration> List<T> execute(Collection<UUID> ids, Class<T> classInstance) {
         List<DoorDecoration> doorDecorations = doorDecorationRepository.findByIdIn(ids);
-        
+
         doorDecorations.forEach(doorDecoration -> {
-            if(classInstance.isInstance(doorDecorations)){
+            if (classInstance.isInstance(doorDecorations)) {
                 throw new DoorDecorationInvalidTypeException();
             }
         });
-        
+
         return doorDecorations.stream().map(classInstance::cast).collect(Collectors.toList());
     }
-
 }

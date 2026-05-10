@@ -1,7 +1,6 @@
 package umonaz.omnibus.config;
 
 import javax.sql.DataSource;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -19,13 +18,13 @@ public class JdbcConfig {
 
     @Bean
     @ConditionalOnMissingBean(JdbcTemplate.class)
-    JdbcTemplate jdbcTemplate(){
-        return new JdbcTemplate( dataSource );
+    JdbcTemplate jdbcTemplate() {
+        return new JdbcTemplate(dataSource);
     }
 
     @Bean
     @ConditionalOnMissingBean(NamedParameterJdbcTemplate.class)
-    NamedParameterJdbcTemplate namedParameterJdbcTemplate(){
-        return new NamedParameterJdbcTemplate( dataSource );
+    NamedParameterJdbcTemplate namedParameterJdbcTemplate() {
+        return new NamedParameterJdbcTemplate(dataSource);
     }
 }

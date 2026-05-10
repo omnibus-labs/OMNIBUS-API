@@ -1,10 +1,9 @@
 package umonaz.omnibus.door.domain.model;
 
-import java.io.Serializable;
-import java.util.UUID;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import java.io.Serializable;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,7 +20,7 @@ import umonaz.omnibus.decoration.domain.model.Sign;
 @Builder
 @EqualsAndHashCode
 @ToString
-public class CurrentSignId implements Serializable{
+public class CurrentSignId implements Serializable {
 
     @Column(name = "current_door_decoration", nullable = false)
     private UUID doorId;
@@ -29,10 +28,10 @@ public class CurrentSignId implements Serializable{
     @Column(name = "sign_element_id", nullable = false)
     private UUID doorElementId;
 
-    public static CurrentSignId of(final CurrentDoorDecoration currentDoorDecoration, final Sign sign){
+    public static CurrentSignId of(final CurrentDoorDecoration currentDoorDecoration, final Sign sign) {
         return CurrentSignId.builder()
-                            .doorId(currentDoorDecoration.getId())
-                            .doorElementId(sign.getId())
-                            .build();
+                .doorId(currentDoorDecoration.getId())
+                .doorElementId(sign.getId())
+                .build();
     }
 }

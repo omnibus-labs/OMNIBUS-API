@@ -3,9 +3,7 @@ package umonaz.omnibus.decoration.port.in;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
-
 import umonaz.omnibus.decoration.domain.model.DoorDecoration;
-
 
 public interface GetDoorDecorationService {
 
@@ -18,5 +16,4 @@ public interface GetDoorDecorationService {
     public DoorDecoration execute(final UUID doorDecorationId);
 
     public <T extends DoorDecoration> T execute(final UUID doorDecorationId, Class<T> classInstance);
-
 }

@@ -6,5 +6,4 @@ import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 public interface RegisterDoodleService {
 
     public Doodles register(DoodleCommand doodleCommand);
-
 }

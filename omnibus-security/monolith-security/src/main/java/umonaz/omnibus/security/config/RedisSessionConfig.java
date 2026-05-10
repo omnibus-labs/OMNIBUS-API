@@ -8,17 +8,13 @@ import org.springframework.session.web.http.CookieHttpSessionIdResolver;
 import org.springframework.session.web.http.HeaderHttpSessionIdResolver;
 import org.springframework.session.web.http.HttpSessionIdResolver;
 
-
 @Configuration
-@EnableRedisHttpSession( maxInactiveIntervalInSeconds = 180 )
+@EnableRedisHttpSession(maxInactiveIntervalInSeconds = 180)
 public class RedisSessionConfig {
 
     @Bean
-    HttpSessionIdResolver httpSessionIdResolver(){
+    HttpSessionIdResolver httpSessionIdResolver() {
         return new CompositeHttpSessionIdResolver(
-                HeaderHttpSessionIdResolver.xAuthToken(),
-                new CookieHttpSessionIdResolver()
-        );
+                HeaderHttpSessionIdResolver.xAuthToken(), new CookieHttpSessionIdResolver());
     }
-
 }

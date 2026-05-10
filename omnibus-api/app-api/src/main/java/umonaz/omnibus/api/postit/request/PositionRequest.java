@@ -8,27 +8,16 @@ import umonaz.omnibus.postit.domain.command.param.PositionParam;
 
 @Builder
 public record PositionRequest(
-
-    @NotNull(message = "값이 포함되어야 합니다.",
-        groups = {
-            Create.class,
-            Update.class
-    })
-    Double dx,
-
-    
-    @NotNull(message = "값이 포함되어야 합니다.",
-        groups = {
-            Create.class,
-            Update.class
-    })
-    Double dy
-) {
+        @NotNull(
+                        message = "값이 포함되어야 합니다.",
+                        groups = {Create.class, Update.class})
+                Double dx,
+        @NotNull(
+                        message = "값이 포함되어야 합니다.",
+                        groups = {Create.class, Update.class})
+                Double dy) {
 
     public PositionParam toField() {
-        return PositionParam.builder()
-                            .dx(dx)
-                            .dy(dy)
-                            .build();
+        return PositionParam.builder().dx(dx).dy(dy).build();
     }
-} 
+}

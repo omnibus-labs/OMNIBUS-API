@@ -1,13 +1,5 @@
 package umonaz.omnibus.relation.domain.model;
 
-import java.util.UUID;
-import org.hibernate.annotations.BatchSize;
-import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.relation.domain.converter.RelationNameConverter;
-import umonaz.omnibus.relation.domain.converter.StatusConverter;
-import umonaz.omnibus.relation.domain.model.constant.RelationName;
-import umonaz.omnibus.relation.domain.model.constant.Status;
-import umonaz.omnibus.users.domain.model.entity.Users;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -20,6 +12,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,18 +20,24 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
+import umonaz.omnibus.basic.rdb.BasicTime;
+import umonaz.omnibus.relation.domain.converter.RelationNameConverter;
+import umonaz.omnibus.relation.domain.converter.StatusConverter;
+import umonaz.omnibus.relation.domain.model.constant.RelationName;
+import umonaz.omnibus.relation.domain.model.constant.Status;
+import umonaz.omnibus.users.domain.model.entity.Users;
 
 @Entity
 @Table(name = "relation", schema = "omnibus")
 @BatchSize(size = 10)
-
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @EqualsAndHashCode(of = "id", callSuper = false)
 @Getter
 @Builder
-public class Relation extends BasicTime{
-    
+public class Relation extends BasicTime {
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "relation_id")

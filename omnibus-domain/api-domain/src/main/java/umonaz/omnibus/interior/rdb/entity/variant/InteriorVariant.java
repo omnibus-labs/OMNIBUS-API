@@ -1,21 +1,5 @@
 package umonaz.omnibus.interior.rdb.entity.variant;
 
-import jakarta.persistence.Table;
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
-import org.hibernate.annotations.BatchSize;
-
-import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.interior.rdb.entity.Prop;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -25,16 +9,29 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.BatchSize;
+import umonaz.omnibus.basic.rdb.BasicTime;
+import umonaz.omnibus.interior.rdb.entity.Prop;
 
 @Entity
-@Table(schema = "omnibus",name = "interior_variant")
+@Table(schema = "omnibus", name = "interior_variant")
 @BatchSize(size = 10)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Builder
 @Setter(AccessLevel.PUBLIC)
 @Getter
-public class InteriorVariant extends BasicTime{
+public class InteriorVariant extends BasicTime {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -46,7 +43,7 @@ public class InteriorVariant extends BasicTime{
 
     @Column(name = "variant_type")
     private String type;
-    
+
     @Column(name = "variant_default_option_name")
     private String defaultOptionName;
 
@@ -54,6 +51,4 @@ public class InteriorVariant extends BasicTime{
     @OneToMany(mappedBy = "variant", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @BatchSize(size = 10)
     private List<Option> options = new ArrayList<Option>();
-
-
 }

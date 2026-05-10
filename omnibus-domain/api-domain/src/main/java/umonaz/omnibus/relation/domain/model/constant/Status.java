@@ -1,29 +1,27 @@
 package umonaz.omnibus.relation.domain.model.constant;
 
 import java.util.stream.Stream;
-
 import lombok.Getter;
 import umonaz.omnibus.relation.exception.RelationNotSupportedTypeException;
 
 @Getter
 public enum Status {
-
     PENDING("pending", "요청 대기중"),
     ACCEPTED("accepted", "요청 수락됨"),
-    REJECTED("rejected","요청 거절됨");
+    REJECTED("rejected", "요청 거절됨");
 
     private final String status;
     private final String description;
 
-    Status(final String status, final String description){
+    Status(final String status, final String description) {
         this.status = status;
         this.description = description;
     }
 
-    public static Status of(final String reqStatus){
+    public static Status of(final String reqStatus) {
         return Stream.of(values())
-                     .filter(status -> status.getStatus().equalsIgnoreCase(reqStatus))
-                     .findAny()
-                     .orElseThrow(RelationNotSupportedTypeException::new);
+                .filter(status -> status.getStatus().equalsIgnoreCase(reqStatus))
+                .findAny()
+                .orElseThrow(RelationNotSupportedTypeException::new);
     }
 }

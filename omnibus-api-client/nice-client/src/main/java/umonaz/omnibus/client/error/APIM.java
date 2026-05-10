@@ -4,7 +4,6 @@ import lombok.Getter;
 
 @Getter
 public enum APIM {
-
     NO_ERROR(1200, "오류 없음 (정상)"),
     REQUEST_BODY_IS_NULL(1300, "request body가 비었습니다."),
     BAD_REQUEST(1400, "잘못된 요청"),
@@ -40,11 +39,11 @@ public enum APIM {
     EXCEEDED_PRODUCT_USE_LIMIT(1906, "상품이용 한도 초과"),
     EXCEEDED_API_USE_TIME_LIMIT(1907, "API 이용 주기 초과"),
     EXCEEDED_PRODUCT_USE_TIME_LIMIT(1908, "상품 이용 주기 초과");
-    
-    //응답 코드
+
+    // 응답 코드
     private final Integer gwRSLTCD;
-    
-    //응답 메세지
+
+    // 응답 메세지
     private final String gwRSLTMSG;
 
     APIM(Integer gwRSLTCD, String gwRSLTMSG) {

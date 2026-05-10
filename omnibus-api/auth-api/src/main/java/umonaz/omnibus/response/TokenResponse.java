@@ -13,7 +13,7 @@ public final class TokenResponse {
 
     private final String refreshToken;
 
-    @JsonProperty( value = "X-Auth-Token")
+    @JsonProperty(value = "X-Auth-Token")
     private final String xAuthToken;
 
     @JsonProperty("X-Auth-Token")
@@ -21,10 +21,10 @@ public final class TokenResponse {
         return xAuthToken;
     }
 
-    public static TokenResponse of( final Token token ){
+    public static TokenResponse of(final Token token) {
         return TokenResponse.builder()
-                            .refreshToken( token.getRefreshToken() )
-                            .xAuthToken( token.getSessionId() )
-                            .build();
+                .refreshToken(token.getRefreshToken())
+                .xAuthToken(token.getSessionId())
+                .build();
     }
 }

@@ -1,10 +1,10 @@
 package umonaz.omnibus.seed.repository.impl.mapper.interior;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.ByteBuffer;
 import java.sql.Timestamp;
 import java.util.UUID;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -46,7 +46,10 @@ public final class FloorInsertRowMapper implements AbstractInsertRowMapper {
                 .imageId(convertBytes(source.getImage().getId()))
                 .isPaid(source.getIsPaid())
                 .price(source.getPrice())
-                .floorType(source.getFloorType() == null ? null : source.getFloorType().name())
+                .floorType(
+                        source.getFloorType() == null
+                                ? null
+                                : source.getFloorType().name())
                 .pattern(objectMapper.writeValueAsString(source.getPattern()))
                 .aspectRatio(source.getAspectRatio())
                 .createdAt(source.getCreatedAt())

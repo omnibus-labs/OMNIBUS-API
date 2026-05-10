@@ -1,0 +1,233 @@
+# ERROR CODE SPECIFICATION
+
+| 항목 | 내용 |
+|---|---|
+| 문서 번호 | OMNIBUS-SPEC-ERR-001 |
+| 버전 | v1.1 |
+| 작성일 | 2026-05-08 |
+| 상태 | ACTIVE |
+
+---
+
+## 개요
+
+Omnibus API 서버에서 사용하는 모든 에러 코드를 정의합니다.
+모든 에러 코드는 `ErrorCode` 인터페이스를 구현한 enum 으로 관리되며,
+`BusinessException` 을 통해 클라이언트에 전달됩니다.
+
+```
+interface ErrorCode
+  └── code()       : String      — 에러 식별자 (예: USER-001)
+  └── message()    : String      — 사용자 메시지
+  └── httpStatus() : HttpStatus  — HTTP 응답 상태 코드
+```
+
+---
+
+## 변경 이력
+
+| 버전 | 날짜 | 변경 내용 |
+|---|---|---|
+| v1.1 | 2026-05-08 | `RelationErrorCode` prefix 오류 수정 (`DOODLE` → `RELATION`), `DoorDecorationErrorCode` prefix 오류 수정 (`DOOR` → `DECORATION`), `TimeLineErrorCode` prefix 오류 수정 (`SECRET` → `TIMELINE`) |
+| v1.0 | 2026-05-08 | 최초 작성 |
+
+---
+
+## 에러 코드 prefix 일람
+
+| Prefix | 도메인 | enum 클래스 |
+|---|---|---|
+| `BUSINESS` | 공통 비즈니스 | `BusinessErrorCode` |
+| `AUTH` | 인증 | `AuthErrorCode` |
+| `ACCOUNT` | 본인인증(NICE) | `AccountErrorCode` |
+| `USER` | 사용자 | `UserErrorCode` |
+| `DOOR` | 문 | `DoorErrorCode` |
+| `DECORATION` | 문 꾸미기 | `DoorDecorationErrorCode` |
+| `INTERIOR` | 인테리어 | `InteriorErrorCode` |
+| `ROOM` | 방 | `RoomErrorCode` |
+| `postIt` | 포스트잇 | `PostItErrorCode` |
+| `DOODLE` | 낙서 | `DoodleErrorCode` |
+| `RELATION` | 인연 | `RelationErrorCode` |
+| `SECRET` | 비밀 | `SecretErrorCode` |
+| `TIMELINE` | 인생 연혁 | `TimeLineErrorCode` |
+| `ASSET` | 에셋(이미지) | `AssetErrorCode` |
+| `ASSET-WORKER` | 에셋 워커 | `AssetWorkerErrorCode` |
+
+---
+
+## 에러 코드 상세
+
+### BUSINESS — 공통 비즈니스
+
+> **위치** `omnibus-core/common-core` · `umonaz.omnibus.exception.BusinessErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `BUSINESS-001` | `ENCRYPTION_FAILED` | 암호화 중 오류가 발생했습니다. | 500 |
+| `BUSINESS-002` | `INVALID_SORT_TYPE` | 해당 방식은 올바른 정렬 방식이 아닙니다. | 400 |
+
+---
+
+### AUTH — 인증
+
+> **위치** `omnibus-domain/auth-domain` · `umonaz.omnibus.auth.exception.AuthErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `AUTH-001` | `AUTH_TOKEN_NOT_FOUND` | 해당 인증 토큰을 찾을 수 없어요. | 400 |
+| `AUTH-002` | `AUTH_SESSION_EXPIRED` | 인증 세션이 만료되었어요. | 400 |
+
+---
+
+### ACCOUNT — 본인인증 (NICE)
+
+> **위치** `omnibus-domain/account-domain/core` · `umonaz.omnibus.account.domain.exception.AccountErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `ACCOUNT-001` | `ACCOUNT_FAILED_SAVE` | 인증키를 저장하는 중 오류가 발생했어요. | 500 |
+| `ACCOUNT-002` | `ACCOUNT_NOT_FOUND` | 인증 중에 데이터가 손실되었습니다. | 500 |
+| `ACCOUNT-003` | `ACCOUNT_ENCRYPTION_FAILED` | 인증 중에 암호화에 실패했습니다. | 500 |
+| `ACCOUNT-004` | `ACCOUNT_DECRYPTION_FAILED` | 인증 중에 복호화에 실패했습니다. | 500 |
+| `ACCOUNT-005` | `ACCOUNT_PAYLOAD_RESPONSE_FAILED` | 인증 Payload로 반환하는 중에 실패했습니다. | 500 |
+| `ACCOUNT-006` | `ACCOUNT_AUTH_VALID_FAILED` | 인증 유효성 검사에 실패했습니다. | 500 |
+| `ACCOUNT-007` | `ACCOUNT_NICE_API_INTERNAL_SERVER` | NICE API 통신 오류가 발생했습니다. | 500 |
+
+---
+
+### USER — 사용자
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.users.exception.UserErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `USER-001` | `INVALID_USER` | 사용자 검증 중, 오류가 발생했습니다. | 400 |
+| `USER-002` | `USER_NOT_SUPPORTED_TYPE` | 해당 값은 지원하지 않습니다! | 400 |
+| `USER-003` | `USER_NOT_FOUND` | 등록된 사용자가 아닙니다. | 400 |
+
+---
+
+### DOOR — 문
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.door.exception.DoorErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `DOOR-001` | `DOOR_NOT_FOUND` | 해당 문은 등록되지 않았어요 | 400 |
+| `DOOR-002` | `DOOR_INVALID_SORT_TYPE` | 해당 방식은 올바른 정렬 방식이 아닙니다. | 400 |
+| `DOOR-003` | `DOOR_NOT_CREATED` | 문을 아직 만들지 않았어요. | 400 |
+
+---
+
+### DECORATION — 문 꾸미기
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.decoration.exception.DoorDecorationErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `DECORATION-001` | `DOOR_DECORATION_NOT_FOUND` | 해당 문 꾸미기 아이템을 찾을 수 없어요. | 400 |
+| `DECORATION-002` | `DOOR_DECORATION_INVALID_TYPE` | 해당 타입의 문 꾸미기 아이템이 아닙니다. | 400 |
+| `DECORATION-003` | `DOOR_DECORATION_RESPONSE_MAPPING_FAILED` | 응답 DTO 변환 중 예기치 못한 오류가 발생했습니다. | 400 |
+
+---
+
+### INTERIOR — 인테리어
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.interior.exception.InteriorErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `INTERIOR-001` | `INTERIOR_NOT_FOUND` | 해당 방 꾸미기(인테리어) 아이템을 찾을 수 없어요. | 400 |
+| `INTERIOR-002` | `INTERIOR_UN_SUPPORTED_OPTION` | 해당 방 꾸미기(인테리어) 아이템은 적용할 수 있는 옵션이 없습니다. | 400 |
+| `INTERIOR-003` | `INTERIOR_INVALID_TYPE` | 해당 타입의 방 꾸미기(인테리어) 아이템이 아닙니다. | 400 |
+
+---
+
+### ROOM — 방
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.room.RoomErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `ROOM-001` | `ROOM_NOT_FOUND` | 해당 문을 찾을 수 없습니다. | 400 |
+
+---
+
+### postIt — 포스트잇
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.postit.exception.PostItErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `postIt-001` | `NOT_FOUND_POSTIT` | 해당 포스트잇을 찾을 수 없습니다. | 400 |
+| `postIt-002` | `ATTACH_OWN_DOOR_FORBIDDEN` | 자신의 문에 포스트잇을 붙일 수 없습니다. | 403 |
+| `postIt-003` | `ATTACH_TARGET_DOOR_NOT_FOUND` | 포스트잇을 붙일 대상 문을 찾을 수 없습니다. | 400 |
+| `postIt-004` | `POSTIT_INVALID_REQUEST` | 잘못된 요청입니다. | 400 |
+
+---
+
+### DOODLE — 낙서
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.doodle.exception.DoodleErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `DOODLE-001` | `DOODLE_NOT_FOUND` | 해당 낙서를 찾을 수 없습니다. | 400 |
+| `DOODLE-002` | `DOODLE_DELETE_FAILED` | 낙서를 지우는 도중 오류가 발생했어요. | 500 |
+
+---
+
+### RELATION — 인연
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.relation.exception.RelationErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `RELATION-001` | `LIMIT_EXCEEDED` | 인연은 최대 50명까지 맺을 수 있습니다. | 400 |
+| `RELATION-002` | `ALREADY_REGISTERED` | 이미 등록된 인연입니다. | 400 |
+| `RELATION-003` | `RELATION_NOT_FOUND` | 등록된 요청이 아닙니다. | 400 |
+| `RELATION-004` | `RELATION_DELETE_FAILED` | 요청을 지우는 도중 오류가 발생했어요. | 500 |
+| `RELATION-005` | `RELATION_INVALID_REQUEST` | 잘못된 요청입니다. | 400 |
+| `RELATION-006` | `RELATION_NOT_SUPPORTED` | 해당 값은 지원하지 않습니다! | 400 |
+
+---
+
+### SECRET — 비밀
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.secrets.exception.SecretErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `SECRET-001` | `SECRET_NOT_FOUND` | 등록된 비밀이 아닙니다. | 400 |
+| `SECRET-002` | `SECRET_NOT_SUPPORTED_TYPE` | 해당 값은 지원하지 않습니다! | 400 |
+
+---
+
+### TIMELINE — 인생 연혁
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.timeline.exception.TimeLineErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `TIMELINE-001` | `TIME_LINE_NOT_FOUND` | 등록된 인생 연혁이 아닙니다. | 400 |
+
+---
+
+### ASSET — 에셋 (이미지)
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.asset.exception.AssetErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `ASSET-001` | `IMAGE_NOT_FOUND` | 해당 리소스(이미지)를 찾을 수 없습니다. | 400 |
+| `ASSET-002` | `ASSET_CONVERT_ERROR` | 리소스(이미지) 변환 중 오류가 발생했습니다. | 500 |
+
+---
+
+### ASSET-WORKER — 에셋 워커
+
+> **위치** `omnibus-worker/asset-worker` · `umonaz.omnibus.error.AssetWorkerErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `ASSET-WORKER-001` | `ASSET_WORKER_ERROR` | 이미지 처리 중 오류가 발생했습니다. | 500 |

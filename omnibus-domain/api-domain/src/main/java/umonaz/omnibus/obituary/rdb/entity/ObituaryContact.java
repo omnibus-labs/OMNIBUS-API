@@ -1,9 +1,5 @@
 package umonaz.omnibus.obituary.rdb.entity;
 
-import java.util.UUID;
-
-import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.users.domain.model.entity.Users;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -13,12 +9,15 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import umonaz.omnibus.basic.rdb.BasicTime;
+import umonaz.omnibus.users.domain.model.entity.Users;
 
 /**
  * 부고 연락처 엔티티
@@ -32,7 +31,7 @@ import lombok.NoArgsConstructor;
 @Getter
 @Builder
 public class ObituaryContact extends BasicTime {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id")
@@ -65,10 +64,10 @@ public class ObituaryContact extends BasicTime {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "target_user_id")
     private Users targetUser;
-    
+
     /**
      * 부고 연락처 정보 업데이트
-     * 
+     *
      * @param name 새로운 이름
      * @param phoneNumber 새로운 전화번호 (옵션)
      * @param targetUser 새로운 대상 사용자 (옵션)

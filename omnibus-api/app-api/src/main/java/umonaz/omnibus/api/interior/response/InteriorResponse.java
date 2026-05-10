@@ -19,18 +19,17 @@ public abstract class InteriorResponse {
     private final String name;
 
     private final Boolean isPaid;
-    
+
     private final String imageUrl;
 
     private final Integer price;
 
-    public static InteriorResponse of(final Interior interior){
-        return switch( interior ) {
+    public static InteriorResponse of(final Interior interior) {
+        return switch (interior) {
             case Wall wall -> WallResponse.of(wall);
             case Floor floor -> FloorResponse.of(floor);
             case Prop prop -> PropResponse.of(prop);
             default -> throw new InteriorInvalidTypeException();
         };
     }
-
 }

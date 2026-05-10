@@ -24,14 +24,14 @@ public final class RelationResponse {
 
     private final String requestedAt;
 
-    public static RelationResponse of(final Relation relation){
+    public static RelationResponse of(final Relation relation) {
         return RelationResponse.builder()
-                               .relationId(relation.getId().toString())
-                               .requesterId(relation.getUser().getId().toString())
-                               .targetId(relation.getRelationUser().getId().toString())
-                               .relationName(relation.getRelationName().getDescription())
-                               .status(relation.getStatus().getDescription())
-                               .requestedAt(relation.getCreatedAt().toString())
-                               .build();
+                .relationId(relation.getId().toString())
+                .requesterId(relation.getUser().getId().toString())
+                .targetId(relation.getRelationUser().getId().toString())
+                .relationName(relation.getRelationName().getDescription())
+                .status(relation.getStatus().getDescription())
+                .requestedAt(relation.getCreatedAt().toString())
+                .build();
     }
 }

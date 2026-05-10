@@ -11,11 +11,9 @@ dependencies {
 	// spring boot web
     implementation 'org.springframework.boot:spring-boot-starter-web'
 
-    // Spring boot data jpa
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    // @TransactionalEventListener 사용
+    implementation 'org.springframework:spring-tx'
 
-    implementation 'software.amazon.awssdk:s3:2.31.77'
-    
     implementation project(":omnibus-api-client:s3-client")
       
     implementation project(":omnibus-event:event-publisher")

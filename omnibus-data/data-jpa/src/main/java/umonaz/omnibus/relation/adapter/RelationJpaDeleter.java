@@ -10,18 +10,26 @@ import umonaz.omnibus.relation.repository.RelationRepository;
 @Deleter
 @RequiredArgsConstructor
 public class RelationJpaDeleter implements RelationWriterPort.Deleter {
-    
+
     private final RelationRepository relationRepository;
-    
+
     @Override
-    public boolean execute( final UUID relationId) {
-        try{
+    public boolean execute(final UUID relationId) {
+        try {
             relationRepository.deleteById(relationId);
             return true;
-        }
-        catch(Exception e){
+        } catch (Exception e) {
             throw new RelationNotFoundException();
         }
     }
 
+    @Override
+    public boolean execute(UUID relationId, UUID userId) {
+        try {
+            relationRepository.deleteByIdAndUserId(relationId, userId);
+            return true;
+        } catch (Exception e) {
+            throw new RelationNotFoundException();
+        }
+    }
 }

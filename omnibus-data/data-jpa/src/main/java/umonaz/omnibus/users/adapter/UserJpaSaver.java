@@ -8,13 +8,12 @@ import umonaz.omnibus.users.repository.UserRepository;
 
 @Saver
 @RequiredArgsConstructor
-public class UserJpaSaver implements UserSaver{
+public class UserJpaSaver implements UserSaver {
 
     private final UserRepository userRepository;
 
     @Override
     public Users execute(Users user) {
-        return userRepository.save( user );
+        return userRepository.save(user);
     }
-
 }

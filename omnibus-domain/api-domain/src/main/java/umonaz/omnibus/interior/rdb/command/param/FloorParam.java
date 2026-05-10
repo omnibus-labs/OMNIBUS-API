@@ -7,25 +7,17 @@ import lombok.Builder;
 import umonaz.omnibus.interior.rdb.core.constant.FloorType;
 
 @Builder
-public record FloorParam(
+public record FloorParam(Double aspectRatio, FloorType floorType, Map<String, Object> pattern) {
 
-    Double aspectRatio,
-
-    FloorType floorType,
-
-    Map<String, Object> pattern 
-) {
-
-    public FloorParam{
-        if(Objects.isNull(pattern)){
+    public FloorParam {
+        if (Objects.isNull(pattern)) {
             pattern = Collections.emptyMap();
         }
-        if(Objects.isNull(floorType)){
+        if (Objects.isNull(floorType)) {
             floorType = FloorType.NONE;
         }
-        if(Objects.isNull(aspectRatio)){
+        if (Objects.isNull(aspectRatio)) {
             aspectRatio = 0.0;
         }
-
     }
 }

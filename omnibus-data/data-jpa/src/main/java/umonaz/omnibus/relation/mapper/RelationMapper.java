@@ -9,16 +9,12 @@ import org.mapstruct.ReportingPolicy;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
 
-
 @Mapper(
-    componentModel = "spring",
-    unmappedTargetPolicy = ReportingPolicy.IGNORE,
-    nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE
-)
+        componentModel = "spring",
+        unmappedTargetPolicy = ReportingPolicy.IGNORE,
+        nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface RelationMapper {
 
-    @Mappings({
-        @Mapping(target = "status", source = "status")
-    })
+    @Mappings({@Mapping(target = "status", source = "status")})
     void patchMap(@MappingTarget Relation relation, RelationPatchCommand relationPatchCommand);
-} 
+}

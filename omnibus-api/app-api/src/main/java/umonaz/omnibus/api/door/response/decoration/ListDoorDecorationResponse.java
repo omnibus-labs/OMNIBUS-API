@@ -1,10 +1,9 @@
 package umonaz.omnibus.api.door.response.decoration;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -28,23 +27,22 @@ public final class ListDoorDecorationResponse {
     @Builder.Default
     private final List<SignResponse> signResponses = new ArrayList<>();
 
-    public static ListDoorDecorationResponse of(final List<DoorDecorationResponse> doorDecorationResponses){
-        ListDoorDecorationResponse listDoorDecorationResponse = ListDoorDecorationResponse.builder().build();
+    public static ListDoorDecorationResponse of(final List<DoorDecorationResponse> doorDecorationResponses) {
+        ListDoorDecorationResponse listDoorDecorationResponse =
+                ListDoorDecorationResponse.builder().build();
 
-        doorDecorationResponses.stream()
-                               .forEach(doorDecorationResponse -> {
-                                if(doorDecorationResponse instanceof HandleResponse handleResponse){
-                                    listDoorDecorationResponse.getHandleResponses().add(handleResponse);
-                                }
-                                if(doorDecorationResponse instanceof PaintResponse paintResponse){
-                                    listDoorDecorationResponse.getPaintResponses().add(paintResponse);
-                                }
-                                if(doorDecorationResponse instanceof SignResponse signResponse){
-                                    listDoorDecorationResponse.getSignResponses().add(signResponse);
-                                }
-                               });
+        doorDecorationResponses.stream().forEach(doorDecorationResponse -> {
+            if (doorDecorationResponse instanceof HandleResponse handleResponse) {
+                listDoorDecorationResponse.getHandleResponses().add(handleResponse);
+            }
+            if (doorDecorationResponse instanceof PaintResponse paintResponse) {
+                listDoorDecorationResponse.getPaintResponses().add(paintResponse);
+            }
+            if (doorDecorationResponse instanceof SignResponse signResponse) {
+                listDoorDecorationResponse.getSignResponses().add(signResponse);
+            }
+        });
 
         return listDoorDecorationResponse;
     }
-
 }

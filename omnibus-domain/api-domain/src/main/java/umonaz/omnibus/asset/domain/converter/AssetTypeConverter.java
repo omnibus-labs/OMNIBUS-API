@@ -5,7 +5,7 @@ import jakarta.persistence.Converter;
 import umonaz.omnibus.asset.domain.model.constant.AssetType;
 
 @Converter
-public class AssetTypeConverter implements AttributeConverter<AssetType, String>{
+public class AssetTypeConverter implements AttributeConverter<AssetType, String> {
 
     @Override
     public String convertToDatabaseColumn(AssetType attribute) {
@@ -14,8 +14,6 @@ public class AssetTypeConverter implements AttributeConverter<AssetType, String>
 
     @Override
     public AssetType convertToEntityAttribute(String dbData) {
-        return AssetType.of( dbData );
+        return AssetType.of(dbData);
     }
-    
-
 }

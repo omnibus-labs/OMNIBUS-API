@@ -2,8 +2,6 @@ package umonaz.omnibus.api.timeline.response;
 
 import java.util.List;
 import java.util.stream.Collectors;
-
-
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -26,22 +24,17 @@ public final class TimeLineResponse {
     private final String updatedAt;
     private final Boolean isFavorite;
 
-    public static TimeLineResponse of(final TimeLine timeline){
+    public static TimeLineResponse of(final TimeLine timeline) {
         return TimeLineResponse.builder()
-                               .id(timeline.getId().toString())
-                               .date(timeline.getDate())
-                               .keyword(timeline.getKeyword())
-                               .content(timeline.getContent())
-                               .assets(
-                                    timeline.getImages()
-                                    .stream()
-                                    .map(AssetsResponse::of)
-                                    .collect(Collectors.toList())
-                                )
-                                .order(timeline.getOrder())
-                                .isFavorite(timeline.getIsFavorite())
-                                .createdAt(HangulGenerator.getHangulDate(((BasicTime)timeline).getCreatedAt()))
-                                .updatedAt(HangulGenerator.getHangulDate(((BasicTime)timeline).getUpdatedAt()))
-                                .build();
+                .id(timeline.getId().toString())
+                .date(timeline.getDate())
+                .keyword(timeline.getKeyword())
+                .content(timeline.getContent())
+                .assets(timeline.getImages().stream().map(AssetsResponse::of).collect(Collectors.toList()))
+                .order(timeline.getOrder())
+                .isFavorite(timeline.getIsFavorite())
+                .createdAt(HangulGenerator.getHangulDate(((BasicTime) timeline).getCreatedAt()))
+                .updatedAt(HangulGenerator.getHangulDate(((BasicTime) timeline).getUpdatedAt()))
+                .build();
     }
 }
