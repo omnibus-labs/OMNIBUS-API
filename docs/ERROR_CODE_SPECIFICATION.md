@@ -45,7 +45,7 @@ interface ErrorCode
 | `DECORATION` | 문 꾸미기 | `DoorDecorationErrorCode` |
 | `INTERIOR` | 인테리어 | `InteriorErrorCode` |
 | `ROOM` | 방 | `RoomErrorCode` |
-| `POSTIT` | 포스트잇 | `PostitErrorCode` |
+| `postIt` | 포스트잇 | `PostItErrorCode` |
 | `DOODLE` | 낙서 | `DoodleErrorCode` |
 | `RELATION` | 인연 | `RelationErrorCode` |
 | `SECRET` | 비밀 | `SecretErrorCode` |
@@ -153,16 +153,16 @@ interface ErrorCode
 
 ---
 
-### POSTIT — 포스트잇
+### postIt — 포스트잇
 
-> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.postit.exception.PostitErrorCode`
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.postit.exception.PostItErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
-| `POSTIT-001` | `NOT_FOUND_POSTIT` | 해당 포스트잇을 찾을 수 없습니다. | 400 |
-| `POSTIT-002` | `ATTACH_OWN_DOOR_FORBIDDEN` | 자신의 문에 포스트잇을 붙일 수 없습니다. | 403 |
-| `POSTIT-003` | `ATTACH_TARGET_DOOR_NOT_FOUND` | 포스트잇을 붙일 대상 문을 찾을 수 없습니다. | 400 |
-| `POSTIT-004` | `POSTIT_INVALID_REQUEST` | 잘못된 요청입니다. | 400 |
+| `postIt-001` | `NOT_FOUND_POSTIT` | 해당 포스트잇을 찾을 수 없습니다. | 400 |
+| `postIt-002` | `ATTACH_OWN_DOOR_FORBIDDEN` | 자신의 문에 포스트잇을 붙일 수 없습니다. | 403 |
+| `postIt-003` | `ATTACH_TARGET_DOOR_NOT_FOUND` | 포스트잇을 붙일 대상 문을 찾을 수 없습니다. | 400 |
+| `postIt-004` | `POSTIT_INVALID_REQUEST` | 잘못된 요청입니다. | 400 |
 
 ---
 

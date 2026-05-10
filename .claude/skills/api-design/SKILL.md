@@ -50,7 +50,7 @@ DELETE /api/{feature}/{id}      — 삭제
 
 - `{id}` 는 UUID 형식, 반드시 `@ValidUUID` 적용
 - 리소스명은 복수형이 아닌 단수형 사용 (프로젝트 관례)
-- 중첩 리소스: `/api/door/{doorId}/postit`
+- 중첩 리소스: `/api/door/{doorId}/postIt`
 
 ## Springdoc Swagger 분리 패턴
 

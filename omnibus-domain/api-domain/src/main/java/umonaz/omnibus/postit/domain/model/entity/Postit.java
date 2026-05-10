@@ -22,13 +22,13 @@ import umonaz.omnibus.postit.domain.model.vo.Position;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
 @Entity
-@Table(name = "postit", schema = "omnibus")
+@Table(name = "postIt", schema = "omnibus")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @BatchSize(size = 20)
 @Builder
 @Getter
-public class Postit extends BasicTime {
+public class PostIt extends BasicTime {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -84,22 +84,22 @@ public class Postit extends BasicTime {
             joinColumns = @JoinColumn(name = "postit_id", referencedColumnName = "postit_id", nullable = false))
     private List<HiddenRange> hiddenRanges = new ArrayList<>();
 
-    public Postit archive() {
+    public PostIt archive() {
         this.status = Status.ARCHIVED;
         return this;
     }
 
-    public Postit assignHiddenRanges(final List<HiddenRange> hiddenRanges) {
+    public PostIt assignHiddenRanges(final List<HiddenRange> hiddenRanges) {
         this.hiddenRanges = hiddenRanges;
         return this;
     }
 
-    public Postit assignAuthorUser(final Users authorUser) {
+    public PostIt assignAuthorUser(final Users authorUser) {
         this.authorUser = authorUser;
         return this;
     }
 
-    public Postit assignOwnerUser(final Users ownerUser) {
+    public PostIt assignOwnerUser(final Users ownerUser) {
         ownerUser.getDoor().setRelationShip(this);
         return this;
     }

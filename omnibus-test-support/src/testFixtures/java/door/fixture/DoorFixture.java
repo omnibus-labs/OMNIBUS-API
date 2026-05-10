@@ -10,7 +10,7 @@ import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.doodle.domain.model.vo.DoodleContent;
 import umonaz.omnibus.doodle.domain.model.vo.Path;
 import umonaz.omnibus.door.domain.model.Door;
-import umonaz.omnibus.postit.domain.model.entity.Postit;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.domain.model.vo.Position;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
@@ -34,7 +34,7 @@ public class DoorFixture {
         final Door ownerDoor =
                 Door.builder().id(UUID.randomUUID()).user(ownerUser).build();
 
-        final Set<Postit> postits = Set.of(Postit.builder()
+        final Set<PostIt> postits = Set.of(PostIt.builder()
                 .id(UUID.randomUUID())
                 .message("첫 번째 포스트잇")
                 .ownerDoor(ownerDoor)

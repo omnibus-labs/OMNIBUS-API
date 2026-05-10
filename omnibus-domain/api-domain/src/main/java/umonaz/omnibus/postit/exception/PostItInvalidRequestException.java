@@ -10,6 +10,6 @@ public class PostItInvalidRequestException extends BusinessException {
     }
 
     public PostItInvalidRequestException() {
-        super(PostitErrorCode.POSTIT_INVALID_REQUEST);
+        super(PostItErrorCode.POSTIT_INVALID_REQUEST);
     }
 }

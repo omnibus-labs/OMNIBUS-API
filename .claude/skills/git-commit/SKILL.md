@@ -22,7 +22,7 @@
 모듈 이름 또는 도메인 이름을 스코프로 사용한다.
 
 - 모듈: `api`, `service`, `domain`, `data`, `core`, `security`, `worker`, `event`
-- 도메인: `door`, `user`, `asset`, `interior`, `postit`, `doodle`, `account`, `auth`
+- 도메인: `door`, `user`, `asset`, `interior`, `postIt`, `doodle`, `account`, `auth`
 - 설정: `config`, `project`
 
 ## 형식

@@ -2,9 +2,9 @@ package umonaz.omnibus.postit.exception;
 
 import umonaz.omnibus.exception.BusinessException;
 
-public class PostitNotFoundException extends BusinessException {
+public class PostItNotFoundException extends BusinessException {
 
-    public PostitNotFoundException(final String message) {
-        super(PostitErrorCode.NOT_FOUND_POSTIT, message);
+    public PostItNotFoundException(final String message) {
+        super(PostItErrorCode.NOT_FOUND_POSTIT, message);
     }
 }

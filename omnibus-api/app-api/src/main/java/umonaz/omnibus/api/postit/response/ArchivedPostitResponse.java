@@ -5,12 +5,12 @@ import java.util.Objects;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import umonaz.omnibus.postit.domain.model.entity.Postit;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
 @RequiredArgsConstructor
 @Builder
 @Getter
-public final class ArchivedPostitResponse {
+public final class ArchivedPostItResponse {
 
     /** 포스트잇의 고유 ID */
     @JsonProperty(value = "id")
@@ -31,17 +31,17 @@ public final class ArchivedPostitResponse {
     /** 포스트잇 색상 이름  */
     private final String color;
 
-    public static ArchivedPostitResponse of(final Postit postit) {
-        return ArchivedPostitResponse.builder()
-                .postitId(postit.getId().toString())
-                .senderUserId(postit.getAuthorUser().getId().toString())
-                .senderUserName(postit.getAuthorUser().getName().toString())
+    public static ArchivedPostItResponse of(final PostIt postIt) {
+        return ArchivedPostItResponse.builder()
+                .postitId(postIt.getId().toString())
+                .senderUserId(postIt.getAuthorUser().getId().toString())
+                .senderUserName(postIt.getAuthorUser().getName().toString())
                 .senderUserProfileImageUrl(
-                        Objects.isNull(postit.getOwnerDoor().getUser().getImage())
+                        Objects.isNull(postIt.getOwnerDoor().getUser().getImage())
                                 ? null
-                                : postit.getOwnerDoor().getUser().getImage().getFullURI())
-                .content(postit.getMessage())
-                .color(postit.getColor().getValue())
+                                : postIt.getOwnerDoor().getUser().getImage().getFullURI())
+                .content(postIt.getMessage())
+                .color(postIt.getColor().getValue())
                 .build();
     }
 }

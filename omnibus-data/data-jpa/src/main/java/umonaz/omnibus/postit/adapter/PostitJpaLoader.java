@@ -4,31 +4,38 @@ import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.data.annotation.Loader;
-import umonaz.omnibus.postit.domain.model.entity.Postit;
-import umonaz.omnibus.postit.exception.PostitNotFoundException;
-import umonaz.omnibus.postit.port.out.PostitLoader;
-import umonaz.omnibus.postit.repository.PostitRepository;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
+import umonaz.omnibus.postit.exception.PostItNotFoundException;
+import umonaz.omnibus.postit.port.out.PostItLoader;
+import umonaz.omnibus.postit.repository.PostItRepository;
 
 @Loader
 @RequiredArgsConstructor
-public class PostitJpaLoader implements PostitLoader {
+public class PostItJpaLoader implements PostItLoader {
 
-    private final PostitRepository postitRepository;
+    private final PostItRepository postitRepository;
 
     @Override
-    public Postit loadById(UUID postitId) {
-        return postitRepository.findById(postitId).orElseThrow(() -> new PostitNotFoundException("해당 포스트잇은 없습니다."));
+    public PostIt loadById(UUID postitId) {
+        return postitRepository.findById(postitId).orElseThrow(() -> new PostItNotFoundException("해당 포스트잇은 없습니다."));
     }
 
     @Override
-    public Postit loadByIdAndDoorId(final UUID postitId, final UUID doorId) {
+    public PostIt loadByIdAndDoorId(final UUID postitId, final UUID doorId) {
         return postitRepository
                 .findByIdAndOwnerDoor_Id(postitId, doorId)
-                .orElseThrow(() -> new PostitNotFoundException("해당 포스트잇은 없습니다."));
+                .orElseThrow(() -> new PostItNotFoundException("해당 포스트잇은 없습니다."));
     }
 
     @Override
-    public List<Postit> loadByDoorId(UUID doorId) {
+    public PostIt loadByIdAndAuthorDoorId(final UUID postItId, final UUID userId) {
+        return postitRepository
+                .findByIdAndAuthorUser_Id(postItId, userId)
+                .orElseThrow(() -> new PostItNotFoundException("해당 포스트잇은 없습니다."));
+    }
+
+    @Override
+    public List<PostIt> loadByDoorId(UUID doorId) {
         return postitRepository.findByOwnerDoor_Id(doorId);
     }
 }
