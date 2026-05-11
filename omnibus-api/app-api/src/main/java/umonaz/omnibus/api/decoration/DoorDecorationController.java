@@ -2,7 +2,6 @@ package umonaz.omnibus.api.decoration;
 
 import static umonaz.omnibus.common.CrudGroup.*;
 
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -54,7 +53,7 @@ public class DoorDecorationController implements DoorDecorationControllerSwagger
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.PATCH)
     public ApiEntity<DoorDecorationResponse> requestPatchDoorDecoration(
-            @PathVariable(value = "id") String id, @RequestBody @Valid DoorDecorationPatchRequest decorationRequest) {
+            @PathVariable(value = "id") String id, @RequestBody @Validated(Patch.class) DoorDecorationPatchRequest decorationRequest) {
         return ApiEntity.ok(
                 DoorDecorationResponse.of(decorationService.patchDoorDecoration(id, decorationRequest.toCommand())));
     }
