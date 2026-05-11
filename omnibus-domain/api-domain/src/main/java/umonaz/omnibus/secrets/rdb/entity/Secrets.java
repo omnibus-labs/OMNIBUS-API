@@ -12,6 +12,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
@@ -77,14 +79,26 @@ public class Secrets extends BasicTime {
     /**
      * 포함된 모든 미디어 에셋 목록
      */
-    @OneToMany(mappedBy = "secrets", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "secrets_image_map",
+            schema = "omnibus",
+            joinColumns = @JoinColumn( name = "secrets_id", referencedColumnName = "secrets_id", nullable = false),
+            inverseJoinColumns = @JoinColumn(name = "asset_id", referencedColumnName = "asset_id", nullable = false)
+    )
     @BatchSize(size = 10)
     @Builder.Default
-    private List<Asset> assets = new ArrayList<Asset>();
+    private List<Asset> images = new ArrayList<>();
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
     private Users user;
+
+    public Secrets assignImages(final List<Asset> images) {
+        this.images.clear();
+        this.images.addAll(images);
+        return this;
+    }
 
     public Secrets assignUser(final Users user) {
         this.user = user;

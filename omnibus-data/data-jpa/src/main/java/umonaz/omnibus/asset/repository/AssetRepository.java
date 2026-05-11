@@ -14,4 +14,5 @@ public interface AssetRepository extends JpaRepository<Asset, UUID> {
     Optional<Asset> findByFileName(final String fileName);
 
     List<Asset> findByIdIn(Collection<UUID> ids);
+
 }
