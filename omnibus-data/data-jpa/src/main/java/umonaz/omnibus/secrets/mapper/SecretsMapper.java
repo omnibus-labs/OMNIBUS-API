@@ -17,7 +17,8 @@ import umonaz.omnibus.secrets.rdb.entity.Secrets;
 public interface SecretsMapper {
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "assets", ignore = true)
+    @Mapping(target = "images", ignore = true)
+    @Mapping(target = "user", ignore = true)
     void patchMap(@MappingTarget Secrets secrets, SecretsCommand secretsCommand);
 
     Position map(PositionParam position);
