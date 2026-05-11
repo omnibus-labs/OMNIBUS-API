@@ -5,8 +5,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContext;
@@ -22,9 +22,10 @@ public class NiceAuthenticationFilter extends AbstractAuthenticationProcessingFi
 
     public NiceAuthenticationFilter(
             SecurityContextRepository securityContextRepository, AuthenticationManager authenticationManager) {
-        super(PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.GET, "/account/verified/sign-up/nice"));
+        super(PathPatternRequestMatcher.withDefaults().matcher("/account/verified/sign-up/nice"));
         this.securityContextRepository = securityContextRepository;
         setAuthenticationManager(authenticationManager);
+        setAuthenticationFailureHandler(new NiceAuthenticationFailureHandler());
     }
 
     @Override
@@ -34,6 +35,9 @@ public class NiceAuthenticationFilter extends AbstractAuthenticationProcessingFi
         String encData = request.getParameter("enc_data");
         String integrityValue = request.getParameter("integrity_value");
 
+        if (tokenVersionId == null || encData == null || integrityValue == null){
+            throw new BadCredentialsException("본인인증 요청값이 올바르지 않습니다.");
+        }
         NiceAuthenticationToken token = new NiceAuthenticationToken(tokenVersionId, encData, integrityValue);
 
         return getAuthenticationManager().authenticate(token);

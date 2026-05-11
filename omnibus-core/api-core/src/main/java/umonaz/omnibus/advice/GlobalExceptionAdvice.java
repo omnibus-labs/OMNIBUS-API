@@ -2,8 +2,11 @@ package umonaz.omnibus.advice;
 
 import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
+
+import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -45,16 +48,30 @@ public class GlobalExceptionAdvice {
         return ResponseEntity.badRequest().body(ApiEntity.fail(ErrorDto.of(ex.getMessage(), "VALIDATION_ERROR")));
     }
 
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ApiEntity<?>> badCredentialsException(BadCredentialsException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiEntity.fail(
+                        ErrorDto.of(ex.getMessage(), "INVALID_NICE_AUTH_REQUEST")));
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ApiEntity<?>> exception() {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(ApiEntity.fail(
+                        ErrorDto.of("오류가 발생했습니다. 잠시 후 다시 시도해주세요.", "INTERNAL_SERVER_ERROR")));
+    }
+
     // 존재하지 않는 URL로 접근 시 -> NoHandlerFoundException 예외 발생 핸들링
     @ExceptionHandler(NoHandlerFoundException.class)
-    public ResponseEntity<ApiEntity<?>> handleNoHandlerFoundException(NoHandlerFoundException ex) {
+    public ResponseEntity<ApiEntity<?>> handleNoHandlerFoundException() {
         return ResponseEntity.status(404)
                 .body(ApiEntity.fail(ErrorDto.of("지원하지 않는 API 입니다.", "NOT_SUPPORTED_REQUEST")));
     }
 
     // 존재하지 않는 리소스 접근 시
     @ExceptionHandler(NoResourceFoundException.class)
-    public ResponseEntity<ApiEntity<?>> handleNoResourceFoundException(NoResourceFoundException exception) {
+    public ResponseEntity<ApiEntity<?>> handleNoResourceFoundException() {
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiEntity.fail(ErrorDto.of("지원하지 않는 요청 입니다.", "NOT_SUPPORTED_REQUEST")));
     }
