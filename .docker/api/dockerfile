@@ -5,8 +5,11 @@ WORKDIR /omnibus
 # source 라벨 설정
 LABEL org.opencontainers.image.source=https://github.com/aunai-dev/OMNIBUS-API
 # 호스트와 컨테이너 사이에서 파일을 복사
-COPY omnibus-bootstrap/monolith-launcher/build/libs/omnibus.jar omnibus.jar
+COPY omnibus-bootstrap/monolith-launcher/build/libs/omnibus.jar /app/omnibus.jar
+# 실행 파일 복사
+COPY .docker/api/omnibus.sh /app/omnibus.sh
 # 시드 jar 파일 복사
-COPY omnibus-bootstrap/seed-launcher/build/libs/omnibus-seed.jar omnibus-seed.jar
-# Dockerfile에서 컨테이너가 시작될 때 실행되는 기본 명령어 지정
-CMD ["java","-jar","omnibus.jar"]
+COPY omnibus-bootstrap/seed-launcher/build/libs/omnibus-seed.jar /app/omnibus-seed.jar
+# omnibus 서버 실행
+RUN chmod +x /app/omnibus.sh
+ENTRYPOINT ["sh", "/app/omnibus.sh"]
