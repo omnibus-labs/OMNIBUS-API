@@ -8,12 +8,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
+import org.springframework.data.redis.repository.configuration.EnableRedisRepositories;
 import org.springframework.data.redis.connection.lettuce.LettuceClientConfiguration;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import umonaz.omnibus.data.properties.RedisProperties;
 
 @Configuration
 @Import(RedisPropertiesConfig.class)
+@EnableRedisRepositories(basePackages = "umonaz.omnibus.data")
 @RequiredArgsConstructor
 @Slf4j
 public class RedisConfig {
