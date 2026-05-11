@@ -36,7 +36,7 @@ public final class SecretsResponse {
                 .id(secrets.getId())
                 .text(secrets.getText())
                 .type(secrets.getType().getType())
-                .assets(secrets.getAssets().stream().map(AssetsResponse::of).toList())
+                .assets(secrets.getImages().stream().map(AssetsResponse::of).toList())
                 .position(PositionResponse.of(secrets.getPosition()))
                 .createdAt(HangulGenerator.getHangulDate(secrets.getCreatedAt()))
                 .updateAt(HangulGenerator.getHangulDate(secrets.getUpdatedAt()))

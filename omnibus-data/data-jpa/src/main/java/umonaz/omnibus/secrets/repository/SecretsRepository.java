@@ -1,6 +1,6 @@
 package umonaz.omnibus.secrets.repository;
 
-import java.util.Collection;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -10,13 +10,11 @@ import umonaz.omnibus.secrets.rdb.entity.Secrets;
 
 public interface SecretsRepository extends JpaRepository<Secrets, UUID> {
 
-    @Override
-    @EntityGraph(attributePaths = {"assets"})
-    List<Secrets> findAll();
+    @EntityGraph(attributePaths = {"images"})
+    List<Secrets> findAllByUserId(final UUID userId);
 
-    @Override
-    @EntityGraph(attributePaths = {"assets"})
-    Optional<Secrets> findById(final UUID secretsId);
+    @EntityGraph(attributePaths = {"images"})
+    Optional<Secrets> findByIdAndUserId(UUID id, UUID userId);
 
-    Integer countByIdIn(Collection<UUID> id);
+    void deleteByIdAndUserId(UUID id, UUID userId);
 }
