@@ -56,15 +56,6 @@ public class Asset extends BasicTime {
     @Convert(converter = AssetTypeConverter.class)
     private AssetType assetType;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "secrets_id", referencedColumnName = "secrets_id", nullable = true)
-    private Secrets secrets;
-
-    public void setRelationShip(final Secrets secrets) {
-        this.secrets = secrets;
-        this.secrets.getAssets().add(this);
-    }
-
     public void assignFullURI(final String fullURI) {
         this.fullURI = fullURI;
     }

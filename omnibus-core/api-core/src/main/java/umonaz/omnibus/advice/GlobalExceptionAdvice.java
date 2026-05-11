@@ -55,12 +55,12 @@ public class GlobalExceptionAdvice {
                         ErrorDto.of(ex.getMessage(), "INVALID_NICE_AUTH_REQUEST")));
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiEntity<?>> exception() {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiEntity.fail(
-                        ErrorDto.of("오류가 발생했습니다. 잠시 후 다시 시도해주세요.", "INTERNAL_SERVER_ERROR")));
-    }
+//    @ExceptionHandler(Exception.class)
+//    public ResponseEntity<ApiEntity<?>> exception() {
+//        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                .body(ApiEntity.fail(
+//                        ErrorDto.of("오류가 발생했습니다. 잠시 후 다시 시도해주세요.", "INTERNAL_SERVER_ERROR")));
+//    }
 
     // 존재하지 않는 URL로 접근 시 -> NoHandlerFoundException 예외 발생 핸들링
     @ExceptionHandler(NoHandlerFoundException.class)
