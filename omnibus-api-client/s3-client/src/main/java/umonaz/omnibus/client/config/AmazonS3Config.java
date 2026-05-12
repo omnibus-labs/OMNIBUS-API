@@ -33,8 +33,6 @@ public class AmazonS3Config {
                 AwsBasicCredentials.create(amazonS3Properties.accessKey(), amazonS3Properties.secretKey());
 
         S3AsyncClientBuilder s3AsyncClientBuilder = S3AsyncClient.builder()
-                // endpoint 설정
-                .endpointOverride(URI.create(amazonS3Properties.endpoint()))
                 .credentialsProvider(StaticCredentialsProvider.create(awsBasicCredentials))
                 .region(Region.AP_NORTHEAST_2);
 
@@ -52,6 +50,8 @@ public class AmazonS3Config {
          */
         if (amazonS3Properties.local()) {
             return s3AsyncClientBuilder
+                    // endpoint 설정
+                    .endpointOverride(URI.create(amazonS3Properties.endpoint()))
                     .serviceConfiguration(configuration ->
                             configuration.pathStyleAccessEnabled(true).build())
                     .build();
@@ -68,14 +68,14 @@ public class AmazonS3Config {
                 AwsBasicCredentials.create(amazonS3Properties.accessKey(), amazonS3Properties.secretKey());
 
         S3ClientBuilder s3ClientBuilder = S3Client.builder()
-                // endpoint 설정
-                .endpointOverride(URI.create(amazonS3Properties.endpoint()))
                 .credentialsProvider(StaticCredentialsProvider.create(awsBasicCredentials))
                 .region(Region.AP_NORTHEAST_2);
 
         // 로컬 환경 여부에 따른 클라이언트 빌더 설정
         if (amazonS3Properties.local()) {
             return s3ClientBuilder
+                    // endpoint 설정
+                    .endpointOverride(URI.create(amazonS3Properties.endpoint()))
                     .serviceConfiguration(configuration ->
                             configuration.pathStyleAccessEnabled(true).build())
                     .build();

@@ -36,7 +36,6 @@ public class ReactiveRedisConfig {
         configuration.setUsername(redisProperties.userName());
         configuration.setPassword(redisProperties.password());
 
-        log.info("[ACCOUNT: Redis 연결 설정이 되어있지 않습니다. 로컬로 진행합니다]");
         log.info("[ACCOUNT: Redis 정보] username: {}, url: {}", redisProperties.userName(), redisProperties.host());
 
         LettuceClientConfiguration clientConfiguration = LettuceClientConfiguration.builder()
