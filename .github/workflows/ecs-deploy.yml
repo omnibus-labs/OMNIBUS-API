@@ -66,7 +66,7 @@ jobs:
             - name: Build & Push Redis to ECR
               id: push-redis
               run: |
-                  IMAGE=${{ env.ECR_REGISTRY }}/omnibus-api-deploy/repo:${{ github.event.workflow_run.head_sha }}
+                  IMAGE=${{ env.ECR_REGISTRY }}/omnibus-api-deploy/redis-repo:${{ github.event.workflow_run.head_sha }}
                   docker build -f .docker/api/redis.dockerfile -t $IMAGE .
                   docker push $IMAGE
                   echo "image=$IMAGE" >> $GITHUB_OUTPUT
@@ -75,9 +75,12 @@ jobs:
             - name: Mirror omnibus to ECR
               id: push-omnibus
               run: |
-                  IMAGE=${{ env.ECR_REGISTRY }}/omnibus-api-deploy/redis-repo:${{ github.event.workflow_run.head_sha }}
+                  IMAGE=${{ env.ECR_REGISTRY }}/omnibus-api-deploy/repo:${{ github.event.workflow_run.head_sha }}
+
                   docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
                   docker pull ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }}:latest
+
+                  aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
                   docker tag ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }}:latest $IMAGE
                   docker push $IMAGE
                   echo "image=$IMAGE" >> $GITHUB_OUTPUT
