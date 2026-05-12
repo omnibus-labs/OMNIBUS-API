@@ -9,4 +9,5 @@ bootJar {
 dependencies {
     // S3Client 등 SDK 타입이 클라이언트 인터페이스에 노출 — 소비자 모듈에 전파
     api 'software.amazon.awssdk:s3:2.31.77'
+
 }

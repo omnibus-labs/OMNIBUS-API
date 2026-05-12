@@ -13,6 +13,7 @@ import umonaz.omnibus.asset.exception.AssetErrorCode;
 import umonaz.omnibus.asset.exception.AssetNotFoundException;
 import umonaz.omnibus.asset.port.in.GetImageService;
 import umonaz.omnibus.asset.port.out.AssetLoader;
+import umonaz.omnibus.client.common.AmazonS3Properties;
 import umonaz.omnibus.service.annotation.UseCase;
 
 @UseCase
@@ -26,6 +27,8 @@ public class GetImageUseCase implements GetImageService {
     // client
     private final S3Client s3Client;
 
+    private final AmazonS3Properties amazonS3Properties;
+
     @Override
     @Transactional(readOnly = true)
     public Asset execute(String encryptFileName) {
@@ -36,7 +39,7 @@ public class GetImageUseCase implements GetImageService {
     @Transactional(readOnly = true)
     public StreamingResponseBody execute(Asset imageDetail) {
         GetObjectRequest getObjectRequest = GetObjectRequest.builder()
-                .bucket(imageDetail.getAssetType().getRequiredBucketName().getBucketName())
+                .bucket(amazonS3Properties.bucket())
                 .key(imageDetail.getFileName())
                 .build();
 

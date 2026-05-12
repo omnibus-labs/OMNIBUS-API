@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import umonaz.omnibus.client.common.AmazonS3Properties;
 import umonaz.omnibus.constant.required.RequiredBucketName;
 import umonaz.omnibus.seed.application.folder.command.FileCommand;
 import umonaz.omnibus.seed.common.constant.image.ImageDescriptor;
@@ -49,6 +50,8 @@ public interface ResourceUploadService {
 
         private final S3Client s3Client;
 
+        private final AmazonS3Properties amazonS3Properties;
+
         @Override
         public void execute(final Map<RequiredBucketName, Map<ImageDescriptor, FileCommand>> fileDescriptorMap) {
             ProgressBarProvider uploadManageProgressBarProvider =
@@ -61,11 +64,11 @@ public interface ResourceUploadService {
                 if (Objects.nonNull(fileCommands) && !fileCommands.isEmpty()) {
 
                     ProgressBarProvider uploadProgressBarProvider =
-                            ProgressBarProvider.of(name.getBucketName(), UPLOAD_PROGRESS_BAR_STYLE);
+                            ProgressBarProvider.of(amazonS3Properties.bucket(), UPLOAD_PROGRESS_BAR_STYLE);
 
                     uploadProgressBarProvider.execute(fileCommands, fileDescriptor -> {
                         PutObjectRequest putObjectRequest = PutObjectRequest.builder()
-                                .bucket(name.getBucketName())
+                                .bucket(amazonS3Properties.bucket())
                                 .key(fileDescriptor.getAsset().getFileName())
                                 .build();
 
