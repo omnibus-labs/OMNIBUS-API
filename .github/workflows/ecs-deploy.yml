@@ -114,6 +114,13 @@ jobs:
                   mkdir -p .deploy
                   echo "$TASK_DEF" | base64 --decode > .deploy/task-def.json
 
+            - name: Debug outputs from push-to-ecr
+              run: |
+                  echo "redis_image='${{ needs.push-to-ecr.outputs.redis_image }}'"
+                  echo "omnibus_image='${{ needs.push-to-ecr.outputs.omnibus_image }}'"
+                  test -n "${{ needs.push-to-ecr.outputs.redis_image }}" || (echo "redis_image is EMPTY"; exit 1)
+                  test -n "${{ needs.push-to-ecr.outputs.omnibus_image }}" || (echo "omnibus_image is EMPTY"; exit 1)
+
             # redis 컨테이너 이미지 교체`
             - name: Render task definition (redis)
               id: task-def-redis
