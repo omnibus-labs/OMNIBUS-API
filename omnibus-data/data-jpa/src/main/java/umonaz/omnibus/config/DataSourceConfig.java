@@ -53,7 +53,6 @@ public class DataSourceConfig {
                 "hibernate.format_sql", "true"));
 
         if (log.isInfoEnabled()) {
-            log.info("[DB 연결 설정이 되어있지 않습니다. 로컬로 진행합니다]");
 
             if (localDataSource instanceof HikariDataSource localHikariDataSource) {
                 log.info(
