@@ -76,6 +76,7 @@ jobs:
               id: push-omnibus
               run: |
                   IMAGE=${{ env.ECR_REGISTRY }}/omnibus-api-deploy/redis-repo:${{ github.event.workflow_run.head_sha }}
+                  docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
                   docker pull ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }}:latest
                   docker tag ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }}:latest $IMAGE
                   docker push $IMAGE
@@ -110,7 +111,7 @@ jobs:
                   mkdir -p .deploy
                   echo "$TASK_DEF" | base64 --decode > .deploy/task-def.json
 
-            # redis 컨테이너 이미지 교체
+            # redis 컨테이너 이미지 교체`
             - name: Render task definition (redis)
               id: task-def-redis
               uses: aws-actions/amazon-ecs-render-task-definition@v1
