@@ -1,5 +1,6 @@
 package umonaz.omnibus.file;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.UUID;
@@ -8,13 +9,23 @@ import umonaz.omnibus.utils.Sha256Generator;
 
 public final class MultipartImageFile implements UploadFile {
 
-    private final MultipartFile file;
+    private final String originalFilename;
+    private final String contentType;
+    private final long size;
+    private final byte[] bytes;
     private final String uuidFileName;
     private final String encryptFileName;
 
     public MultipartImageFile(final MultipartFile file) {
-        this.file = file;
-        this.uuidFileName = UUID.randomUUID().toString().concat(file.getOriginalFilename());
+        try {
+            this.originalFilename = file.getOriginalFilename();
+            this.contentType = file.getContentType();
+            this.size = file.getSize();
+            this.bytes = file.getBytes();
+        } catch (IOException e) {
+            throw new IllegalStateException("multipart 파일 읽기 실패", e);
+        }
+        this.uuidFileName = UUID.randomUUID().toString().concat(originalFilename);
         this.encryptFileName = Sha256Generator.execute(uuidFileName);
     }
 
@@ -24,22 +35,22 @@ public final class MultipartImageFile implements UploadFile {
 
     @Override
     public String originalFilename() {
-        return file.getOriginalFilename();
+        return originalFilename;
     }
 
     @Override
     public String contentType() {
-        return file.getContentType();
+        return contentType;
     }
 
     @Override
     public long getSize() {
-        return file.getSize();
+        return size;
     }
 
     @Override
-    public InputStream getInputStream() throws IOException {
-        return file.getInputStream();
+    public InputStream getInputStream() {
+        return new ByteArrayInputStream(bytes);
     }
 
     @Override
@@ -53,7 +64,7 @@ public final class MultipartImageFile implements UploadFile {
     }
 
     @Override
-    public byte[] getBytes() throws IOException {
-        return file.getBytes();
+    public byte[] getBytes() {
+        return bytes;
     }
 }

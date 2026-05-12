@@ -20,8 +20,6 @@ import umonaz.omnibus.seed.common.constant.image.ImageDescriptor;
 @Slf4j
 public class ImageSeederRunner implements ApplicationRunner {
 
-    private final BucketProvisioner ensureBucketInitializer;
-
     private final FolderCheckService folderCheckService;
 
     private final ResourceUploadService resourceUploadService;
@@ -32,10 +30,6 @@ public class ImageSeederRunner implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) throws Exception {
-
-        // 운영에 반드시 필요한 버킷이 존재하는지 확인하고, 존재하지 않는다면 생성
-        ensureBucketInitializer.execute();
-
         // 리소스 생성에 필요한 서버 자원(폴더)이 존재하는지 확인하고, 존재하지 않는다면 예외 발생
         Map<RequiredBucketName, Map<ImageDescriptor, FileCommand>> results = folderCheckService.execute();
 

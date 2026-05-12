@@ -1,6 +1,7 @@
 package umonaz.omnibus.worker;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -21,6 +22,7 @@ public interface AssetWorker {
 
     @Worker
     @RequiredArgsConstructor
+    @Slf4j
     class AssetWorkerImpl implements AssetWorker {
 
         private final S3Client s3Client;
@@ -28,7 +30,7 @@ public interface AssetWorker {
         private final AmazonS3Properties amazonS3Properties;
 
         @Async
-        @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
+        @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
         @Override
         public void uploadImage(final CreateImageEvent event) {
 
@@ -43,6 +45,7 @@ public interface AssetWorker {
             try {
                 s3Client.putObject(putObjectRequest, RequestBody.fromBytes(uploadFile.getBytes()));
             } catch (Exception e) {
+                log.error("S3 이미지 업로드 실패: key={}, error={}", uploadFile.uuidFileName(), e.getMessage(), e);
                 throw new AssetWorkerErrorException("이미지 업로드 중 오류가 발생했습니다.. 관리자에게 문의해주세요!");
             }
         }
