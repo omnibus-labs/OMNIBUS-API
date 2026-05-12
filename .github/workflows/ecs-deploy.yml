@@ -8,6 +8,12 @@ on:
         branches:
             - master
 
+env:
+    AWS_REGION: ap-northeast-2
+    ECS_CLUSTER: omnibus-cluster
+    ECS_SERVICE: omnibus-service
+    TASK_DEFINITION: .deploy/task-def.json
+
 jobs:
     # ─────────────────────────────────────────
     # 0. CONTAINER-PUBLISH 실패 시 전체 스킵
@@ -44,7 +50,7 @@ jobs:
               with:
                   aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
                   aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-                  aws-region: ${{ secrets.AWS_REGION }}
+                  aws-region: ${{ env.AWS_REGION }}
 
             - name: Login to ECR
               uses: aws-actions/amazon-ecr-login@v2
@@ -74,7 +80,7 @@ jobs:
                   docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
                   docker pull ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }}:latest
 
-                  aws ecr get-login-password --region ${{ secrets.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
+                  aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
                   docker tag ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }}:latest $IMAGE
                   docker push $IMAGE
                   echo "image=$IMAGE" >> $GITHUB_OUTPUT
@@ -89,7 +95,7 @@ jobs:
         environment: production
         env:
             ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-northeast-2.amazonaws.com
-            IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
+
         steps:
             - name: Checkout
               uses: actions/checkout@v4
@@ -99,7 +105,7 @@ jobs:
               with:
                   aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
                   aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-                  aws-region: ${{ secrets.AWS_REGION }}
+                  aws-region: ${{ env.AWS_REGION }}
 
             - name: Copy task-def.json
               env:
@@ -113,9 +119,9 @@ jobs:
               id: task-def-redis
               uses: aws-actions/amazon-ecs-render-task-definition@v1
               with:
-                  task-definition: .deploy/task-def.json
+                  task-definition: ${{ env.TASK_DEFINITION }}
                   container-name: redis
-                  image: ${{ env.ECR_REGISTRY }}/omnibus-api-deploy/redis-repo:${{ env.IMAGE_TAG }}
+                  image: ${{ needs.push-to-ecr.outputs.redis_image }}
 
             # omnibus 컨테이너 이미지 교체
             - name: Render task definition (omnibus)
@@ -124,13 +130,13 @@ jobs:
               with:
                   task-definition: ${{ steps.task-def-redis.outputs.task-definition }}
                   container-name: omnibus
-                  image: ${{ env.ECR_REGISTRY }}/omnibus-api-deploy/repo:${{ env.IMAGE_TAG }}
+                  image: ${{ needs.push-to-ecr.outputs.omnibus_image }}
 
             # ECS 배포
             - name: Deploy to ECS
               uses: aws-actions/amazon-ecs-deploy-task-definition@v2
               with:
                   task-definition: ${{ steps.task-def-omnibus.outputs.task-definition }}
-                  service: ${{ secrets.ECS_SERVICE }}
-                  cluster: ${{ secrets.ECS_CLUSTER }}
+                  service: ${{ env.ECS_SERVICE }}
+                  cluster: ${{ env.ECS_CLUSTER }}
                   wait-for-service-stability: true
