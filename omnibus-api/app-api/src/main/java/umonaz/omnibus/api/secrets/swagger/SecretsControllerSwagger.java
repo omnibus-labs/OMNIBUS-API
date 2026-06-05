@@ -5,7 +5,6 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import java.util.UUID;
-
 import umonaz.omnibus.api.secrets.request.SecretsRequest;
 import umonaz.omnibus.api.secrets.response.SecretsResponse;
 import umonaz.omnibus.response.ApiEntity;
@@ -17,15 +16,16 @@ import umonaz.omnibus.users.domain.model.entity.Users;
 public interface SecretsControllerSwagger {
 
     @Operation(description = "모든 비밀을 불러옵니다", summary = "비밀 전체 조회")
-    public ApiEntity<List<SecretsResponse>> requestFindAllSecrets( @Parameter(hidden = true) @LoginToken UUID userId );
+    public ApiEntity<List<SecretsResponse>> requestFindAllSecrets(@Parameter(hidden = true) @LoginToken UUID userId);
 
     @Operation(description = "비밀을 패치합니다.", summary = "비밀 패치")
-    public ApiEntity<SecretsResponse> requestPatchSecret(final String id, SecretsRequest SecretRequest, @Parameter(hidden = true) @LoginToken UUID userId);
+    public ApiEntity<SecretsResponse> requestPatchSecret(
+            final String id, SecretsRequest SecretRequest, @Parameter(hidden = true) @LoginToken UUID userId);
 
     @Operation(description = "비밀을 생성합니다.", summary = "비밀 생성")
-    public ApiEntity<SecretsResponse> requestCreateSecret(SecretsRequest SecretRequest, @Parameter(hidden = true) @LoginUser Users user);
+    public ApiEntity<SecretsResponse> requestCreateSecret(
+            SecretsRequest SecretRequest, @Parameter(hidden = true) @LoginUser Users user);
 
     @Operation(description = "비밀을 삭제합니다.", summary = "비밀 삭제")
     public ApiEntity<String> requestDeleteSecret(final String id, @Parameter(hidden = true) @LoginToken UUID userId);
-
 }

@@ -29,10 +29,11 @@ public class NiceHmacIntegrityService implements HmacIntegrityService<NiceSymmet
     public String generateHmac(String plainText, NiceSymmetricSalt salt) {
         try {
             Mac mac = MAC_TL.get();
-            SecretKey secretKey =
-                    new SecretKeySpec(salt.hmacKey().getBytes(StandardCharsets.US_ASCII), ENCRYPT_ALGORITHM);
+            SecretKey secretKey = new SecretKeySpec(salt.hmacKey().getBytes(StandardCharsets.UTF_8), ENCRYPT_ALGORITHM);
             mac.init(secretKey);
-            return Base64.getEncoder().encodeToString(mac.doFinal(plainText.getBytes(StandardCharsets.US_ASCII)));
+            return Base64.getUrlEncoder()
+                    .withoutPadding()
+                    .encodeToString(mac.doFinal(plainText.getBytes(StandardCharsets.UTF_8)));
         } catch (InvalidKeyException e) {
             throw new AccountEncryptionFailedException();
         }
@@ -52,10 +53,11 @@ public class NiceHmacIntegrityService implements HmacIntegrityService<NiceSymmet
         try {
             Mac mac = MAC_TL.get();
             SecretKey secretKey =
-                    new SecretKeySpec(verifyHmac.salt().getBytes(StandardCharsets.US_ASCII), ENCRYPT_ALGORITHM);
+                    new SecretKeySpec(verifyHmac.salt().getBytes(StandardCharsets.UTF_8), ENCRYPT_ALGORITHM);
             mac.init(secretKey);
-            String expected = Base64.getEncoder()
-                    .encodeToString(mac.doFinal(verifyHmac.plainText().getBytes(StandardCharsets.US_ASCII)));
+            String expected = Base64.getUrlEncoder()
+                    .withoutPadding()
+                    .encodeToString(mac.doFinal(verifyHmac.plainText().getBytes(StandardCharsets.UTF_8)));
             return verifyHmac.target().equals(expected);
         } catch (InvalidKeyException e) {
             throw new AccountAuthenticationValidationFailedException();

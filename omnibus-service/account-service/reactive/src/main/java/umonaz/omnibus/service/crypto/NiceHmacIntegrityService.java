@@ -16,6 +16,7 @@ import umonaz.omnibus.account.domain.port.in.HmacIntegrityService;
 public class NiceHmacIntegrityService implements HmacIntegrityService<NiceSymmetricSalt> {
 
     private static final String ENCRYPT_ALGORITHM = "HmacSHA256";
+
     private static final ThreadLocal<Mac> macTL = ThreadLocal.withInitial(() -> {
         try {
             return Mac.getInstance(ENCRYPT_ALGORITHM);
@@ -28,9 +29,11 @@ public class NiceHmacIntegrityService implements HmacIntegrityService<NiceSymmet
     public String generateHmac(String plainText, NiceSymmetricSalt salt) {
         try {
             Mac mac = macTL.get();
-            SecretKey secretKey = new SecretKeySpec(salt.hmacKey().getBytes(StandardCharsets.US_ASCII), "HmacSHA256");
+            SecretKey secretKey = new SecretKeySpec(salt.hmacKey().getBytes(StandardCharsets.UTF_8), ENCRYPT_ALGORITHM);
             mac.init(secretKey);
-            return Base64.getEncoder().encodeToString(mac.doFinal(plainText.getBytes(StandardCharsets.US_ASCII)));
+            return Base64.getUrlEncoder()
+                    .withoutPadding()
+                    .encodeToString(mac.doFinal(plainText.getBytes(StandardCharsets.UTF_8)));
         } catch (InvalidKeyException e) {
             throw new AccountEncryptionFailedException();
         }
@@ -42,19 +45,20 @@ public class NiceHmacIntegrityService implements HmacIntegrityService<NiceSymmet
     }
 
     @Override
-    public boolean verifyHmac(VerifyHmac vertifyHmac) {
-        return verify(vertifyHmac);
+    public boolean verifyHmac(VerifyHmac verifyHmac) {
+        return verify(verifyHmac);
     }
 
-    private boolean verify(final VerifyHmac vertifyHmac) {
+    private boolean verify(final VerifyHmac verifyHmac) {
         try {
             Mac mac = macTL.get();
             SecretKey secretKey =
-                    new SecretKeySpec(vertifyHmac.salt().getBytes(StandardCharsets.US_ASCII), "HmacSHA256");
+                    new SecretKeySpec(verifyHmac.salt().getBytes(StandardCharsets.UTF_8), ENCRYPT_ALGORITHM);
             mac.init(secretKey);
-            return vertifyHmac.target()
-                    == Base64.getEncoder()
-                            .encodeToString(mac.doFinal(vertifyHmac.plainText().getBytes(StandardCharsets.US_ASCII)));
+            String expected = Base64.getUrlEncoder()
+                    .withoutPadding()
+                    .encodeToString(mac.doFinal(verifyHmac.plainText().getBytes(StandardCharsets.UTF_8)));
+            return verifyHmac.target().equals(expected);
         } catch (InvalidKeyException e) {
             throw new AccountAuthenticationValidationFailedException();
         }

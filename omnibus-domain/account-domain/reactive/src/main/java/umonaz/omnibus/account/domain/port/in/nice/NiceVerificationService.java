@@ -1,13 +1,12 @@
 package umonaz.omnibus.account.domain.port.in.nice;
 
 import reactor.core.publisher.Mono;
-import umonaz.omnibus.account.domain.model.command.NiceCallbackCommand;
+import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
 import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricContext;
 
 public interface NiceVerificationService {
 
-    public Mono<Void> verify(
-            final NiceSymmetricContext niceSymmetricContext, final NiceCallbackCommand niceCallbackCommand);
+    void verify(NiceSymmetricSalt salt, String encData, String integrityValue);
 
-    public Mono<Void> verify(final NiceSymmetricContext niceSymmetricContext, final String requestNo);
+    Mono<Void> verify(NiceSymmetricContext niceSymmetricContext, String requestNo);
 }

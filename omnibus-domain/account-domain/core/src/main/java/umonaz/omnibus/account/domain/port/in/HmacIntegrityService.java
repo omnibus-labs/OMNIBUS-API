@@ -1,8 +1,6 @@
 package umonaz.omnibus.account.domain.port.in;
 
 import lombok.Builder;
-import umonaz.omnibus.account.domain.model.command.NiceCallbackCommand;
-import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricContext;
 
 public interface HmacIntegrityService<Salt> {
 
@@ -13,15 +11,6 @@ public interface HmacIntegrityService<Salt> {
                     .target(target)
                     .plainText(plainText)
                     .salt(salt)
-                    .build();
-        }
-
-        public static VerifyHmac of(
-                final NiceSymmetricContext niceSymmetricContext, final NiceCallbackCommand niceCallbackCommand) {
-            return VerifyHmac.builder()
-                    .target(niceCallbackCommand.integrityValue())
-                    .plainText(niceCallbackCommand.encData())
-                    .salt(niceSymmetricContext.niceSymmetricSalt().hmacKey())
                     .build();
         }
     }

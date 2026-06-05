@@ -6,7 +6,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import umonaz.omnibus.constant.required.RequiredBucketName;
-import umonaz.omnibus.seed.application.bucket.BucketProvisioner;
 import umonaz.omnibus.seed.application.folder.FolderCheckService;
 import umonaz.omnibus.seed.application.folder.command.FileCommand;
 import umonaz.omnibus.seed.application.upload.AssetProvisioner;

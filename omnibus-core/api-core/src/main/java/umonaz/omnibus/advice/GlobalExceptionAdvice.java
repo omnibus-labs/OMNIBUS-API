@@ -2,8 +2,6 @@ package umonaz.omnibus.advice;
 
 import jakarta.validation.ConstraintViolationException;
 import java.util.Map;
-
-import org.springframework.dao.InvalidDataAccessApiUsageException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -51,15 +49,13 @@ public class GlobalExceptionAdvice {
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<ApiEntity<?>> badCredentialsException(BadCredentialsException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(ApiEntity.fail(
-                        ErrorDto.of(ex.getMessage(), "INVALID_NICE_AUTH_REQUEST")));
+                .body(ApiEntity.fail(ErrorDto.of(ex.getMessage(), "INVALID_NICE_AUTH_REQUEST")));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiEntity<?>> exception() {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(ApiEntity.fail(
-                        ErrorDto.of("오류가 발생했습니다. 잠시 후 다시 시도해주세요.", "INTERNAL_SERVER_ERROR")));
+                .body(ApiEntity.fail(ErrorDto.of("오류가 발생했습니다. 잠시 후 다시 시도해주세요.", "INTERNAL_SERVER_ERROR")));
     }
 
     // 존재하지 않는 URL로 접근 시 -> NoHandlerFoundException 예외 발생 핸들링

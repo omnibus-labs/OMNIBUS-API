@@ -4,5 +4,5 @@ import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricContext;
 
 public interface GetNiceSymmetricContextService {
 
-    public NiceSymmetricContext execute(String tokenVersionId);
+    public NiceSymmetricContext execute(String transactionId);
 }

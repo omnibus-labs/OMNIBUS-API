@@ -25,10 +25,10 @@ public class SecretsFacade {
     }
 
     public Secrets patchSecrets(final String id, final SecretsCommand secretsRequest, final UUID userId) {
-        return secretsService.patchSecrets(id, secretsRequest,userId);
+        return secretsService.patchSecrets(id, secretsRequest, userId);
     }
 
     public void deleteSecrets(final String id, final UUID userId) {
-        secretsService.deleteSecrets(id,userId);
+        secretsService.deleteSecrets(id, userId);
     }
 }

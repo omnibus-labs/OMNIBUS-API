@@ -1,21 +1,17 @@
 package umonaz.omnibus.account.domain.credential;
 
 import lombok.Builder;
-import umonaz.omnibus.client.properties.NiceProperties;
-import umonaz.omnibus.client.response.NiceAuthResponseBody;
+import umonaz.omnibus.client.response.NiceAuthUrlResponse;
+import umonaz.omnibus.client.response.NiceTokenResponse;
 
 @Builder
-public record NiceCredentialMaterial(
-        NiceAuthResponseBody niceAuthResponseBody, NiceSymmetricSalt niceSymMetricSalt, NiceProperties niceProperties) {
+public record NiceCredentialMaterial(NiceTokenResponse niceTokenResponse, NiceAuthUrlResponse niceAuthUrlResponse) {
 
     public static NiceCredentialMaterial of(
-            NiceAuthResponseBody niceAuthResponseBody,
-            NiceSymmetricSalt niceSymMetricSalt,
-            NiceProperties niceProperties) {
+            NiceTokenResponse niceTokenResponse, NiceAuthUrlResponse niceAuthUrlResponse) {
         return NiceCredentialMaterial.builder()
-                .niceAuthResponseBody(niceAuthResponseBody)
-                .niceSymMetricSalt(niceSymMetricSalt)
-                .niceProperties(niceProperties)
+                .niceTokenResponse(niceTokenResponse)
+                .niceAuthUrlResponse(niceAuthUrlResponse)
                 .build();
     }
 }

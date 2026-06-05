@@ -1,8 +1,8 @@
 package umonaz.omnibus.service.nice.usecase;
 
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
 import umonaz.omnibus.account.domain.exception.AccountAuthenticationValidationFailedException;
-import umonaz.omnibus.account.domain.model.command.NiceCallbackCommand;
 import umonaz.omnibus.account.domain.model.symmetric.NiceSymmetricContext;
 import umonaz.omnibus.account.domain.port.in.HmacIntegrityService.VerifyHmac;
 import umonaz.omnibus.account.domain.port.in.nice.NiceVerificationService;
@@ -16,8 +16,9 @@ public class NiceVerificationUseCase implements NiceVerificationService {
     private final NiceHmacIntegrityService niceHmacIntegrityService;
 
     @Override
-    public void verify(NiceSymmetricContext niceSymmetricContext, NiceCallbackCommand niceCallbackCommand) {
-        if (niceHmacIntegrityService.verifyHmac(VerifyHmac.of(niceSymmetricContext, niceCallbackCommand))) {
+    public void verify(NiceSymmetricSalt salt, String encData, String integrityValue) {
+        String hmacKey = salt.hmacKey();
+        if (niceHmacIntegrityService.verifyHmac(VerifyHmac.of(integrityValue, encData, hmacKey))) {
             return;
         }
         throw new AccountAuthenticationValidationFailedException();

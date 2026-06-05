@@ -1,6 +1,5 @@
 package umonaz.omnibus.secrets;
 
-import java.util.Collection;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -26,13 +25,15 @@ public class SecretService {
     private final SecretsMapper secretsMapper;
 
     @Transactional(readOnly = true)
-    public List<Secrets> findSecrets( final UUID userId) {
+    public List<Secrets> findSecrets(final UUID userId) {
         return secretsRepository.findAllByUserId(userId);
     }
 
     @Transactional(readOnly = true)
-    public Secrets findSecrets(final String id,final UUID userId) {
-        return secretsRepository.findByIdAndUserId(UUID.fromString(id), userId).orElseThrow(SecretNotFoundException::new);
+    public Secrets findSecrets(final String id, final UUID userId) {
+        return secretsRepository
+                .findByIdAndUserId(UUID.fromString(id), userId)
+                .orElseThrow(SecretNotFoundException::new);
     }
 
     @Transactional
@@ -44,8 +45,8 @@ public class SecretService {
 
         Set<String> assetIds = secretsRequest.assetIds();
         if (Objects.nonNull(assetIds) && !assetIds.isEmpty()) {
-            List<Asset> result =
-                    assetRepository.findByIdIn(assetIds.stream().map(UUID::fromString).toList());
+            List<Asset> result = assetRepository.findByIdIn(
+                    assetIds.stream().map(UUID::fromString).toList());
             secret.assignImages(result);
         }
 
@@ -53,15 +54,16 @@ public class SecretService {
     }
 
     @Transactional
-    public Secrets patchSecrets(final String id, final SecretsCommand secretsRequest, final UUID userId ) {
-        Secrets secret = findSecrets(id,userId);
+    public Secrets patchSecrets(final String id, final SecretsCommand secretsRequest, final UUID userId) {
+        Secrets secret = findSecrets(id, userId);
         secretsMapper.patchMap(secret, secretsRequest);
 
-        if (Objects.nonNull(secretsRequest.assetIds()) && !secretsRequest.assetIds().isEmpty()) {
+        if (Objects.nonNull(secretsRequest.assetIds())
+                && !secretsRequest.assetIds().isEmpty()) {
             Set<String> assetIds = secretsRequest.assetIds();
 
-            List<Asset> result =
-                    assetRepository.findByIdIn(assetIds.stream().map(UUID::fromString).toList());
+            List<Asset> result = assetRepository.findByIdIn(
+                    assetIds.stream().map(UUID::fromString).toList());
             secret.assignImages(result);
         }
 
@@ -70,12 +72,10 @@ public class SecretService {
 
     @Transactional
     public void deleteSecrets(final String id, final UUID userId) {
-        try{
-            secretsRepository.deleteByIdAndUserId(UUID.fromString(id),userId);
-        }
-        catch ( Exception e ){
+        try {
+            secretsRepository.deleteByIdAndUserId(UUID.fromString(id), userId);
+        } catch (Exception e) {
             throw new SecretNotFoundException();
         }
     }
-
 }

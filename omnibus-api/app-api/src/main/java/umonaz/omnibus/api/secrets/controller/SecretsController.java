@@ -4,7 +4,6 @@ import static umonaz.omnibus.common.CrudGroup.*;
 
 import java.util.List;
 import java.util.UUID;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,17 +30,16 @@ public class SecretsController implements SecretsControllerSwagger {
     @Override
     @RequestMapping(method = RequestMethod.GET)
     public ApiEntity<List<SecretsResponse>> requestFindAllSecrets(@LoginToken UUID userId) {
-        return ApiEntity.ok(
-                SecretFacade.findSecrets(userId).stream().map(SecretsResponse::of).toList());
+        return ApiEntity.ok(SecretFacade.findSecrets(userId).stream()
+                .map(SecretsResponse::of)
+                .toList());
     }
 
     @Override
     @RequestMapping(method = RequestMethod.POST)
     public ApiEntity<SecretsResponse> requestCreateSecret(
-            @Validated(Create.class) @RequestBody SecretsRequest SecretRequest,
-            @LoginUser Users user
-            ) {
-        return ApiEntity.ok(SecretsResponse.of(SecretFacade.createSecrets(SecretRequest.toCommand(),user)));
+            @Validated(Create.class) @RequestBody SecretsRequest SecretRequest, @LoginUser Users user) {
+        return ApiEntity.ok(SecretsResponse.of(SecretFacade.createSecrets(SecretRequest.toCommand(), user)));
     }
 
     @Override
@@ -50,14 +48,13 @@ public class SecretsController implements SecretsControllerSwagger {
             @PathVariable(value = "id") final String id,
             @Validated(Patch.class) @RequestBody SecretsRequest SecretRequest,
             @LoginToken UUID userId) {
-        return ApiEntity.ok(SecretsResponse.of(SecretFacade.patchSecrets(id, SecretRequest.toCommand(),userId)));
+        return ApiEntity.ok(SecretsResponse.of(SecretFacade.patchSecrets(id, SecretRequest.toCommand(), userId)));
     }
 
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
     public ApiEntity<String> requestDeleteSecret(@PathVariable(value = "id") final String id, @LoginToken UUID userId) {
-        SecretFacade.deleteSecrets(id,userId);
+        SecretFacade.deleteSecrets(id, userId);
         return ApiEntity.ok("삭제를 완료하였습니다.");
     }
-
 }

@@ -8,10 +8,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.redis.core.RedisHash;
-import umonaz.omnibus.account.domain.credential.NiceCredentialMaterial;
-import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
-import umonaz.omnibus.client.properties.NiceProperties;
-import umonaz.omnibus.client.response.NiceAuthResponseBody;
+import umonaz.omnibus.client.response.NiceAuthUrlResponse;
+import umonaz.omnibus.client.response.NiceTokenResponse;
 
 @RedisHash(value = "nice:symmetrickey", timeToLive = 600L)
 @Builder
@@ -25,32 +23,28 @@ public class NiceSymmetricKey {
     private static final String redisHashKey = "nice:symmetrickey:";
 
     @Id
-    private String tokenVersionId;
+    private String transactionId;
 
     private NiceSymmetricContext niceSymmetricContext;
 
-    public static String getId(final String tokenVersionId) {
-        return redisHashKey.concat(tokenVersionId);
+    public static String getId(final String transactionId) {
+        return redisHashKey.concat(transactionId);
     }
 
     public String getId() {
-        return redisHashKey.concat(tokenVersionId);
+        return redisHashKey.concat(transactionId);
     }
 
     public static NiceSymmetricKey of(
-            NiceAuthResponseBody responseBody, NiceSymmetricSalt niceSymmetricSalt, NiceProperties niceProperties) {
+            String requestNo, NiceTokenResponse tokenResponse, NiceAuthUrlResponse authUrlResponse) {
         return NiceSymmetricKey.builder()
-                .tokenVersionId(responseBody.tokenVersionId())
-                .niceSymmetricContext(NiceSymmetricContext.of(niceSymmetricSalt, niceProperties.requestNo()))
-                .build();
-    }
-
-    public static NiceSymmetricKey of(final NiceCredentialMaterial niceCredentialMaterial) {
-        return NiceSymmetricKey.builder()
-                .tokenVersionId(niceCredentialMaterial.niceAuthResponseBody().tokenVersionId())
+                .transactionId(requestNo)
                 .niceSymmetricContext(NiceSymmetricContext.of(
-                        niceCredentialMaterial.niceSymMetricSalt(),
-                        niceCredentialMaterial.niceProperties().requestNo()))
+                        tokenResponse.ticket(),
+                        tokenResponse.iterators(),
+                        requestNo,
+                        tokenResponse.accessToken(),
+                        authUrlResponse.transactionId()))
                 .build();
     }
 }
