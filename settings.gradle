@@ -1,166 +1,166 @@
 rootProject.name = "omnibus"
 
 include (
-		"omnibus-domain","omnibus-data","omnibus-core",
-		"omnibus-service", "omnibus-api","omnibus-api-client",
-		"omnibus-event","omnibus-bootstrap","omnibus-worker", "omnibus-security",
-		"omnibus-test-support"
+		"domain","data","core",
+		"service", "api","client",
+		"event","bootstrap","worker", "security",
+		"test-support"
 		)
 
 //domain modules
-include "omnibus-domain:api-domain"
+include "domain:api-domain"
 
-findProject(':omnibus-domain:api-domain')?.name = 'api-domain'
+findProject(':domain:api-domain')?.name = 'api-domain'
 
-include "omnibus-domain:account-domain"
+include "domain:account-domain"
 
-findProject(':omnibus-domain:account-domain')?.name = 'account-domain'
+findProject(':domain:account-domain')?.name = 'account-domain'
 
-include "omnibus-domain:auth-domain"
+include "domain:auth-domain"
 
-findProject(':omnibus-domain:auth-domain')?.name = 'auth-domain'
+findProject(':domain:auth-domain')?.name = 'auth-domain'
 
-include "omnibus-domain:account-domain:core"
+include "domain:account-domain:core"
 
-findProject(':omnibus-domain:account-domain:core')?.name = 'account-domain-core'
+findProject(':domain:account-domain:core')?.name = 'account-domain-core'
 
-include "omnibus-domain:account-domain:blocking"
+include "domain:account-domain:blocking"
 
-findProject(':omnibus-domain:account-domain:blocking')?.name = 'account-domain-blocking'
+findProject(':domain:account-domain:blocking')?.name = 'account-domain-blocking'
 
-include "omnibus-domain:account-domain:reactive"
+include "domain:account-domain:reactive"
 
-findProject(':omnibus-domain:account-domain:reactive')?.name = 'account-domain-reactive'
+findProject(':domain:account-domain:reactive')?.name = 'account-domain-reactive'
 
 //data modules
 
-include "omnibus-data:data-jpa"
+include "data:data-jpa"
 
-findProject(':omnibus-data:data-jpa')?.name = 'data-jpa'
+findProject(':data:data-jpa')?.name = 'data-jpa'
 
-include "omnibus-data:data-redis"
+include "data:data-redis"
 
-findProject(':omnibus-data:data-redis')?.name = 'data-redis'
+findProject(':data:data-redis')?.name = 'data-redis'
 
-include "omnibus-data:data-redis:reactive"
+include "data:data-redis:reactive"
 
-findProject(':omnibus-data:data-redis:reactive')?.name = 'data-redis-reactive'
+findProject(':data:data-redis:reactive')?.name = 'data-redis-reactive'
 
-include "omnibus-data:data-redis:blocking"
+include "data:data-redis:blocking"
 
-findProject(':omnibus-data:data-redis:blocking')?.name = 'data-redis-blocking'
+findProject(':data:data-redis:blocking')?.name = 'data-redis-blocking'
 
-include "omnibus-data:common-data"
+include "data:common-data"
 
-findProject(':omnibus-data:common-data')?.name = 'common-data'
+findProject(':data:common-data')?.name = 'common-data'
 
 //service modules
-include "omnibus-service:api-service"
+include "service:api-service"
 
-findProject(':omnibus-service:api-service')?.name = 'api-service'
+findProject(':service:api-service')?.name = 'api-service'
 
-include "omnibus-service:auth-service"
+include "service:auth-service"
 
-findProject(':omnibus-service:auth-service')?.name = 'auth-service'
+findProject(':service:auth-service')?.name = 'auth-service'
 
-include "omnibus-service:account-service"
+include "service:account-service"
 
-findProject(':omnibus-service:account-service')?.name = 'account-service'
+findProject(':service:account-service')?.name = 'account-service'
 
-include "omnibus-service:account-service:blocking"
+include "service:account-service:blocking"
 
-findProject(':omnibus-service:account-service:blocking')?.name = 'account-service-blocking'
+findProject(':service:account-service:blocking')?.name = 'account-service-blocking'
 
-include "omnibus-service:account-service:reactive"
+include "service:account-service:reactive"
 
-findProject(':omnibus-service:account-service:reactive')?.name = 'account-service-reactive'
+findProject(':service:account-service:reactive')?.name = 'account-service-reactive'
 
-include "omnibus-service:common-service"
+include "service:common-service"
 
-findProject(':omnibus-service:common-service')?.name = 'common-service'
+findProject(':service:common-service')?.name = 'common-service'
 
 //api modules
-include "omnibus-api:app-api"
+include "api:app-api"
 
-findProject(':omnibus-api:app-api')?.name = 'app-api'
+findProject(':api:app-api')?.name = 'app-api'
 
-include "omnibus-api:auth-api"
+include "api:auth-api"
 
-findProject(':omnibus-api:auth-api')?.name = 'auth-api'
+findProject(':api:auth-api')?.name = 'auth-api'
 
-include "omnibus-api:account-api"
+include "api:account-api"
 
-findProject(':omnibus-api:account-api')?.name = 'account-api'
+findProject(':api:account-api')?.name = 'account-api'
 
-include "omnibus-api:account-api:blocking"
+include "api:account-api:blocking"
 
-findProject(':omnibus-api:account-api:blocking')?.name = 'account-api-blocking'
+findProject(':api:account-api:blocking')?.name = 'account-api-blocking'
 
-include "omnibus-api:account-api:reactive"
+include "api:account-api:reactive"
 
-findProject(':omnibus-api:account-api:reactive')?.name = 'account-api-reactive'
+findProject(':api:account-api:reactive')?.name = 'account-api-reactive'
 
 //bootstrap modules
-include "omnibus-bootstrap:monolith-launcher"
+include "bootstrap:monolith-launcher"
 
-findProject(':omnibus-bootstrap:monolith-launcher')?.name = 'monolith-launcher'
+findProject(':bootstrap:monolith-launcher')?.name = 'monolith-launcher'
 
-include "omnibus-bootstrap:seed-launcher"
+include "bootstrap:seed-launcher"
 
-findProject(':omnibus-bootstrap:seed-launcher')?.name = 'seed-launcher'
+findProject(':bootstrap:seed-launcher')?.name = 'seed-launcher'
 
-include "omnibus-bootstrap:account-launcher"
+include "bootstrap:account-launcher"
 
-findProject(':omnibus-bootstrap:account-launcher')?.name = 'account-launcher'
+findProject(':bootstrap:account-launcher')?.name = 'account-launcher'
 
 //core modules
-include "omnibus-core:api-core"
+include "core:api-core"
 
-findProject(':omnibus-core:api-core')?.name = 'api-core'
+findProject(':core:api-core')?.name = 'api-core'
 
-include "omnibus-core:auth-core"
+include "core:auth-core"
 
-findProject(':omnibus-core:auth-core')?.name = 'auth-core'
+findProject(':core:auth-core')?.name = 'auth-core'
 
-include "omnibus-core:common-core"
+include "core:common-core"
 
-findProject(':omnibus-core:common-core')?.name = 'common-core'
+findProject(':core:common-core')?.name = 'common-core'
 
-//api client modules
-include "omnibus-api-client:http-client"
+//client modules
+include "client:http-client"
 
-findProject(':omnibus-api-client:http-client')?.name = 'http-client'
+findProject(':client:http-client')?.name = 'http-client'
 
-include "omnibus-api-client:s3-client"
+include "client:s3-client"
 
-findProject(':omnibus-api-client:s3-client')?.name = 's3-client'
+findProject(':client:s3-client')?.name = 's3-client'
 
-include "omnibus-api-client:nice-client"
+include "client:nice-client"
 
-findProject(':omnibus-api-client:nice-client')?.name = 'nice-client'
+findProject(':client:nice-client')?.name = 'nice-client'
 
 //event modules
-include "omnibus-event:event-publisher"
+include "event:event-publisher"
 
-findProject(':omnibus-event:event-publisher')?.name = 'event-publisher'
+findProject(':event:event-publisher')?.name = 'event-publisher'
 
-include "omnibus-event:asset-event"
+include "event:asset-event"
 
-findProject(':omnibus-event:asset-event')?.name = 'asset-event'
+findProject(':event:asset-event')?.name = 'asset-event'
 
 //worker modules
-include "omnibus-worker:asset-worker"
+include "worker:asset-worker"
 
-findProject(':omnibus-worker:asset-worker')?.name = 'asset-worker'
+findProject(':worker:asset-worker')?.name = 'asset-worker'
 
-include "omnibus-worker:common-worker"
+include "worker:common-worker"
 
-findProject(':omnibus-worker:common-worker')?.name = 'common-worker'
+findProject(':worker:common-worker')?.name = 'common-worker'
 
 //security modules
-include "omnibus-security:monolith-security"
+include "security:monolith-security"
 
-findProject(':omnibus-security:monolith-security')?.name = 'monolith-security'
+findProject(':security:monolith-security')?.name = 'monolith-security'
 
 buildCache {
 	local {
