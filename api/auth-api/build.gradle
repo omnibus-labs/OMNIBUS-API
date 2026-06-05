@@ -1,0 +1,22 @@
+jar {
+    enabled = true
+}
+
+bootJar {
+    enabled = false 
+}
+
+
+dependencies {
+    
+    //spring boot web
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    //swagger
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.3'
+
+      
+    implementation project(":service:auth-service")
+    implementation project(":domain:auth-domain")
+    implementation project(":domain:api-domain")
+}
