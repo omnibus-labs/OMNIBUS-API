@@ -1,0 +1,20 @@
+jar {
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    implementation project(":service:common-service")
+    implementation project(":data:data-redis:data-redis-blocking")
+    implementation project(":domain:account-domain:account-domain-blocking")
+    implementation project(":domain:account-domain:account-domain-core")
+    implementation project(":domain:auth-domain")
+    implementation project(":domain:api-domain")
+    implementation project(":client:nice-client")
+
+}

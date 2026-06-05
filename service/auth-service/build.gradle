@@ -1,0 +1,21 @@
+jar {
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+
+    // UserCredentialService에서 SecurityContextRepository 사용
+    implementation 'org.springframework.security:spring-security-web'
+
+    implementation project(":data:data-jpa")
+    implementation project(":data:data-redis:data-redis-blocking")
+    implementation project(":domain:api-domain")
+    implementation project(":domain:auth-domain")
+    implementation project(":client:nice-client")
+    implementation project(":core:auth-core")
+
+}
