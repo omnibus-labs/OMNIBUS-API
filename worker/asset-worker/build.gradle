@@ -1,0 +1,22 @@
+jar{
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+
+	// spring boot web
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // @TransactionalEventListener 사용
+    implementation 'org.springframework:spring-tx'
+
+    implementation project(":client:s3-client")
+      
+    implementation project(":event:event-publisher")
+    implementation project(":event:asset-event")
+    implementation project(":worker:common-worker")
+}

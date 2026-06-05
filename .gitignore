@@ -48,3 +48,6 @@ settings.local.json
 .docker/dev/*
 redis.conf
 task-def.json
+**/config/DataSourceConfig.java
+
+

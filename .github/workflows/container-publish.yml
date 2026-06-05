@@ -32,36 +32,36 @@ jobs:
         env:
           APPLICATION_YML_FILE: ${{ secrets.APPLICATION_YML }}
         run: |
-          mkdir -p omnibus-bootstrap/monolith-launcher/src/main/resources
-          echo "$APPLICATION_YML_FILE" | base64 --decode > omnibus-bootstrap/monolith-launcher/src/main/resources/application.yml
+          mkdir -p bootstrap/monolith-launcher/src/main/resources
+          echo "$APPLICATION_YML_FILE" | base64 --decode > bootstrap/monolith-launcher/src/main/resources/application.yml
 
       # application.yml 복사(Seed Launcher)
       - name: Copy Seed Launcher application.yml
         env:
           APPLICATION_YML_FILE: ${{ secrets.SEED_APPLICATION_YML }}
         run: |
-          mkdir -p omnibus-bootstrap/seed-launcher/src/main/resources
-          echo "$APPLICATION_YML_FILE" | base64 --decode > omnibus-bootstrap/seed-launcher/src/main/resources/application.yml
+          mkdir -p bootstrap/seed-launcher/src/main/resources
+          echo "$APPLICATION_YML_FILE" | base64 --decode > bootstrap/seed-launcher/src/main/resources/application.yml
 
       # application.yml 복사(Account Launcher)
       - name: Copy Account Launcher application.yml
         env:
           APPLICATION_YML_FILE: ${{ secrets.ACCOUNT_APPLICATION_YML }}
         run: |
-          mkdir -p omnibus-bootstrap/account-launcher/src/main/resources
-          echo "$APPLICATION_YML_FILE" | base64 --decode > omnibus-bootstrap/account-launcher/src/main/resources/application.yml
+          mkdir -p bootstrap/account-launcher/src/main/resources
+          echo "$APPLICATION_YML_FILE" | base64 --decode > bootstrap/account-launcher/src/main/resources/application.yml
 
       # build(API Launcher)
       - name: Build API Launcher
-        run: ./gradlew --no-daemon :omnibus-bootstrap:monolith-launcher:clean :omnibus-bootstrap:monolith-launcher:bootJar
+        run: ./gradlew --no-daemon :bootstrap:monolith-launcher:clean :bootstrap:monolith-launcher:bootJar
 
       # build(Seed Launcher)
       - name: Build Seed Launcher
-        run: ./gradlew --no-daemon :omnibus-bootstrap:seed-launcher:clean :omnibus-bootstrap:seed-launcher:bootJar
+        run: ./gradlew --no-daemon :bootstrap:seed-launcher:clean :bootstrap:seed-launcher:bootJar
 
       # build(Account Launcher)
       - name: Build Account Launcher
-        run: ./gradlew --no-daemon :omnibus-bootstrap:account-launcher:clean :omnibus-bootstrap:account-launcher:bootJar
+        run: ./gradlew --no-daemon :bootstrap:account-launcher:clean :bootstrap:account-launcher:bootJar
 
       # 도커 이미지 빌드 & 도커 hub 푸시
       - name: Docker build & push to dockerhub(API SERVICE)

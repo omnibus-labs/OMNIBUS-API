@@ -1,0 +1,16 @@
+jar {
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation project(":domain:account-domain:account-domain-blocking")
+    implementation project(":domain:account-domain:account-domain-core")
+    implementation project(":domain:auth-domain")
+    implementation project(":data:common-data")
+      
+}

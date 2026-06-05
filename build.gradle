@@ -5,7 +5,7 @@ plugins {
 	id "org.asciidoctor.jvm.convert" version "4.0.5" apply false
 	id 'org.springframework.boot' version '3.5.13' apply false
 	id 'io.spring.dependency-management' version '1.1.7' apply false
-    id 'org.graalvm.buildtools.native' version '0.10.3' apply false
+	id 'org.graalvm.buildtools.native' version '0.10.3' apply false
 	id 'com.diffplug.spotless' version '6.25.0' apply true
 }
 
@@ -29,7 +29,7 @@ allprojects {
 	}
 }
 
-project(":omnibus-test-support") {
+project(":test-support") {
 	apply plugin: 'java-library'
 	apply plugin: 'java-test-fixtures'
 	java {
@@ -100,9 +100,9 @@ subprojects {
 	}
 
 	// 모든 모듈에 common-core 적용
-	if (path != ":omnibus-core:common-core") {
+	if (path != ":core:common-core") {
 		dependencies {
-			implementation project(":omnibus-core:common-core")
+			implementation project(":core:common-core")
 		}
 	}
 
@@ -124,12 +124,12 @@ subprojects {
 
 // data-jpa, service 3개 모듈에 공통 설정 적용
 configure([
-	project(":omnibus-api:app-api"),
-	project(":omnibus-data:data-jpa"),
-	project(":omnibus-service:api-service")
+	project(":api:app-api"),
+	project(":data:data-jpa"),
+	project(":service:api-service")
 ]) {
 	dependencies {
-		testImplementation(testFixtures(project(":omnibus-test-support")))
+		testImplementation(testFixtures(project(":test-support")))
 	}
 }
 
