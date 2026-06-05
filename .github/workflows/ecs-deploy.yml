@@ -75,7 +75,7 @@ jobs:
             - name: Mirror omnibus to ECR
               id: push-omnibus
               run: |
-                  IMAGE=${{ env.ECR_REGISTRY }}/omnibus-api-deploy/repo:${{ github.event.workflow_run.head_sha }}
+                  IMAGE=${{ env.ECR_REGISTRY }}/omnibus-api-deploy/repo:${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
                   docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
                   docker pull ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }}:latest
