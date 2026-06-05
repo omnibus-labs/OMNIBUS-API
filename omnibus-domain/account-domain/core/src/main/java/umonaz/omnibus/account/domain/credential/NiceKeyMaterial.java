@@ -1,21 +1,23 @@
 package umonaz.omnibus.account.domain.credential;
 
 import lombok.Builder;
-import umonaz.omnibus.client.request.data.NiceAuthRequestBody;
-import umonaz.omnibus.client.response.NiceAuthResponseBody;
+import umonaz.omnibus.client.response.NiceAuthUrlResponse;
+import umonaz.omnibus.client.response.NiceTokenResponse;
 
 /**
- * 암호화토큰요청 API를 통해 요청 및 응답 받은 값으로 대칭키 생성에 필요한 DTO
- * 대칭키와 무결성키는 암호화토큰요청_API에서 요청(req_dtim, req_no) 및 응답(token_val)값을 SHA-256 암호화방식을 활용해 생성
+ * PBKDF2 대칭키 생성에 필요한 입력값
+ * - ticket: NICE 접근토큰 API 응답값 (PBKDF2 password)
+ * - transactionId: NICE 인증URL API 응답값 (PBKDF2 salt)
+ * - iterators: NICE 접근토큰 API 응답값 (PBKDF2 반복횟수)
  */
 @Builder
-public record NiceKeyMaterial(String reqDtim, String reqNo, String tokenVal) {
-    public static NiceKeyMaterial of(
-            NiceAuthRequestBody niceAuthRequestBody, NiceAuthResponseBody niceAuthResponseBody) {
+public record NiceKeyMaterial(String ticket, String transactionId, int iterators) {
+
+    public static NiceKeyMaterial of(NiceTokenResponse tokenResponse, NiceAuthUrlResponse authUrlResponse) {
         return NiceKeyMaterial.builder()
-                .reqDtim(niceAuthRequestBody.reqDtim())
-                .reqNo(niceAuthRequestBody.reqNo())
-                .tokenVal(niceAuthResponseBody.tokenVal())
+                .ticket(tokenResponse.ticket())
+                .transactionId(authUrlResponse.transactionId())
+                .iterators(tokenResponse.iterators())
                 .build();
     }
 }

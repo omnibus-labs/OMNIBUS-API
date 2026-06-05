@@ -61,17 +61,17 @@ public record NiceVerifiedUser(
         /**
          * 내외국인
          */
-        @JsonProperty("nationalinfo") String nationalInfo,
+        @JsonProperty("national_info") String nationalInfo,
 
         /**
          * 이통사 구분(휴대폰 인증 시)
          */
-        @JsonProperty("mobileco") String mobileCo,
+        @JsonProperty("mobile_co") String mobileCo,
 
         /**
          * 휴대폰 번호(휴대폰 인증 시)
          */
-        @JsonProperty("mobileno") String mobileNo,
+        @JsonProperty("mobile_no") String mobileNo,
 
         /**
          * 개인 식별 코드(CI)

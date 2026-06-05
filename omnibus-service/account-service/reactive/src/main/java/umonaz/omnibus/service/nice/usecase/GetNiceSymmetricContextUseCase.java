@@ -14,7 +14,7 @@ public class GetNiceSymmetricContextUseCase implements GetNiceSymmetricContextSe
     private final NiceSymmetricContextLoader reactiveNiceSymmetricContextLoader;
 
     @Override
-    public Mono<NiceSymmetricContext> execute(String tokenVersionId) {
-        return reactiveNiceSymmetricContextLoader.loadById(tokenVersionId);
+    public Mono<NiceSymmetricContext> execute(String transactionId) {
+        return reactiveNiceSymmetricContextLoader.loadById(transactionId);
     }
 }

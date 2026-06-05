@@ -50,8 +50,11 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http, ProviderManager providerManager,          // 직접 호출 대신 주입
-                                            SecurityContextRepository securityContextRepository) throws Exception {
+    SecurityFilterChain securityFilterChain(
+            HttpSecurity http,
+            ProviderManager providerManager, // 직접 호출 대신 주입
+            SecurityContextRepository securityContextRepository)
+            throws Exception {
         return http.csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .sessionManagement(
@@ -60,7 +63,7 @@ public class SecurityConfig {
                 // 로그인 안 한 상태로 보호된 URL에 접근하는 순간 세션이 하나 생김
                 .requestCache(RequestCacheConfigurer::disable)
                 .addFilterAt(
-                        new NiceAuthenticationFilter( securityContextRepository, providerManager),
+                        new NiceAuthenticationFilter(securityContextRepository, providerManager),
                         UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(
                         exception -> exception.authenticationEntryPoint(new AuthenticationEntryPointHandler()))

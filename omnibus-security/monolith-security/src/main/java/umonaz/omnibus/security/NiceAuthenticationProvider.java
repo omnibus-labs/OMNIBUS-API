@@ -25,9 +25,8 @@ public class NiceAuthenticationProvider implements AuthenticationProvider {
         NiceAuthenticationToken token = (NiceAuthenticationToken) authentication;
 
         NiceVerifiedUser verifiedUser = niceAccountService.authenticate(NiceCallbackCommand.builder()
-                .encData(token.getEncData())
-                .integrityValue(token.getIntegrityValue())
-                .tokenVersionId(token.getTokenVersionId())
+                .transactionId(token.getTransactionId())
+                .webTransactionId(token.getWebTransactionId())
                 .build());
 
         Users user = niceAuthService.enroll(verifiedUser);

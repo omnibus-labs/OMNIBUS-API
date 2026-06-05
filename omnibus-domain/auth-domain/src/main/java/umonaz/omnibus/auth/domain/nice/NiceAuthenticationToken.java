@@ -17,27 +17,23 @@ public final class NiceAuthenticationToken extends AbstractAuthenticationToken
 
     private final String refreshToken;
 
-    private final String tokenVersionId;
+    private final String transactionId;
 
-    private final String encData;
-
-    private final String integrityValue;
+    private final String webTransactionId;
 
     @Builder
     public NiceAuthenticationToken(
             final Collection<? extends GrantedAuthority> authorities,
             UUID userId,
             String refreshToken,
-            String tokenVersionId,
-            String encData,
-            String integrityValue) {
+            String transactionId,
+            String webTransactionId) {
         super(authorities);
         setAuthenticated(true);
         this.userId = userId;
         this.refreshToken = refreshToken;
-        this.tokenVersionId = tokenVersionId;
-        this.encData = encData;
-        this.integrityValue = integrityValue;
+        this.transactionId = transactionId;
+        this.webTransactionId = webTransactionId;
     }
 
     public NiceAuthenticationToken(
@@ -46,19 +42,17 @@ public final class NiceAuthenticationToken extends AbstractAuthenticationToken
         setAuthenticated(true);
         this.userId = userId;
         this.refreshToken = refreshToken;
-        this.tokenVersionId = null;
-        this.encData = null;
-        this.integrityValue = null;
+        this.transactionId = null;
+        this.webTransactionId = null;
     }
 
-    public NiceAuthenticationToken(String tokenVersionId, String encData, String integrityValue) {
+    public NiceAuthenticationToken(String transactionId, String webTransactionId) {
         super(null);
         this.userId = null;
         this.refreshToken = null;
         setAuthenticated(false);
-        this.tokenVersionId = tokenVersionId;
-        this.encData = encData;
-        this.integrityValue = integrityValue;
+        this.transactionId = transactionId;
+        this.webTransactionId = webTransactionId;
     }
 
     public static NiceAuthenticationToken of(
@@ -69,15 +63,13 @@ public final class NiceAuthenticationToken extends AbstractAuthenticationToken
         return NiceAuthenticationToken.builder()
                 .userId(userId)
                 .refreshToken(refreshToken)
-                .tokenVersionId(niceAuthenticationToken.getTokenVersionId())
-                .encData(niceAuthenticationToken.getEncData())
-                .integrityValue(niceAuthenticationToken.getIntegrityValue())
+                .transactionId(niceAuthenticationToken.getTransactionId())
+                .webTransactionId(niceAuthenticationToken.getWebTransactionId())
                 .build();
     }
 
-    public static NiceAuthenticationToken of(
-            final String tokenVersionId, final String encData, final String integrityValue) {
-        return new NiceAuthenticationToken(tokenVersionId, encData, integrityValue);
+    public static NiceAuthenticationToken of(final String transactionId, final String webTransactionId) {
+        return new NiceAuthenticationToken(transactionId, webTransactionId);
     }
 
     public static NiceAuthenticationToken of(

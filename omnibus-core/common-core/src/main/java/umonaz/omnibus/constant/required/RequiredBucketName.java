@@ -13,7 +13,8 @@ public enum RequiredBucketName {
 
     ROOM_WALL("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.ROOM_WALL, "방벽 리소스를 저장하는 버킷"),
     ROOM_FLOOR("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.ROOM_FLOOR, "방바닥 리소스를 저장하는 버킷"),
-    ROOM_BACKGROUND("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.ROOM_BACKGROUND, "방 배경화면 리소스를 저장하는 버킷"),
+    ROOM_BACKGROUND(
+            "omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.ROOM_BACKGROUND, "방 배경화면 리소스를 저장하는 버킷"),
     ROOM_ITEMS("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.ROOM_ITEMS, "방 아이템 리소스를 저장하는 버킷"),
 
     SERVICE("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.SERVICE, "서비스 운영에 필요한 리소스를 저장하는 버킷");

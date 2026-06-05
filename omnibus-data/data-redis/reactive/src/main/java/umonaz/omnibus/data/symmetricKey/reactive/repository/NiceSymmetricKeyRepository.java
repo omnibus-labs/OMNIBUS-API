@@ -1,7 +1,6 @@
 package umonaz.omnibus.data.symmetricKey.reactive.repository;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.ReactiveRedisTemplate;
 import org.springframework.stereotype.Repository;
 import reactor.core.publisher.Mono;
@@ -14,11 +13,10 @@ public interface NiceSymmetricKeyRepository {
 
     Mono<Void> save(NiceSymmetricKey niceSymmetricKey);
 
-    Mono<NiceSymmetricContext> findById(final String tokenVersionId);
+    Mono<NiceSymmetricContext> findById(final String transactionId);
 
     @Repository
     @RequiredArgsConstructor
-    @Slf4j
     class ReativeNiceSymmetricKeyRepositoryImpl implements NiceSymmetricKeyRepository {
 
         private final ReactiveRedisTemplate<String, Object> reactiveRedisTemplate;
@@ -40,10 +38,10 @@ public interface NiceSymmetricKeyRepository {
         }
 
         @Override
-        public Mono<NiceSymmetricContext> findById(String tokenVersionId) {
+        public Mono<NiceSymmetricContext> findById(String transactionId) {
             return reactiveRedisTemplate
                     .opsForValue()
-                    .get(NiceSymmetricKey.getId(tokenVersionId))
+                    .get(NiceSymmetricKey.getId(transactionId))
                     .switchIfEmpty(Mono.error(AccountNotFoundException::new))
                     .cast(NiceSymmetricContext.class);
         }

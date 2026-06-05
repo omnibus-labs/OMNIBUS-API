@@ -53,7 +53,8 @@ public class DoorDecorationController implements DoorDecorationControllerSwagger
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.PATCH)
     public ApiEntity<DoorDecorationResponse> requestPatchDoorDecoration(
-            @PathVariable(value = "id") String id, @RequestBody @Validated(Patch.class) DoorDecorationPatchRequest decorationRequest) {
+            @PathVariable(value = "id") String id,
+            @RequestBody @Validated(Patch.class) DoorDecorationPatchRequest decorationRequest) {
         return ApiEntity.ok(
                 DoorDecorationResponse.of(decorationService.patchDoorDecoration(id, decorationRequest.toCommand())));
     }

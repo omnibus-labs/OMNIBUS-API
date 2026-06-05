@@ -1,6 +1,5 @@
 package umonaz.omnibus.secrets.rdb.entity;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Embedded;
@@ -15,7 +14,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
@@ -83,9 +81,8 @@ public class Secrets extends BasicTime {
     @JoinTable(
             name = "secrets_image_map",
             schema = "omnibus",
-            joinColumns = @JoinColumn( name = "secrets_id", referencedColumnName = "secrets_id", nullable = false),
-            inverseJoinColumns = @JoinColumn(name = "asset_id", referencedColumnName = "asset_id", nullable = false)
-    )
+            joinColumns = @JoinColumn(name = "secrets_id", referencedColumnName = "secrets_id", nullable = false),
+            inverseJoinColumns = @JoinColumn(name = "asset_id", referencedColumnName = "asset_id", nullable = false))
     @BatchSize(size = 10)
     @Builder.Default
     private List<Asset> images = new ArrayList<>();

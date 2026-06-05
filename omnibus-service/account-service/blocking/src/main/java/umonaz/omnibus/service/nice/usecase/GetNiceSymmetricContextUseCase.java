@@ -13,7 +13,7 @@ public class GetNiceSymmetricContextUseCase implements GetNiceSymmetricContextSe
     private final NiceSymmetricContextLoader reactiveNiceSymmetricContextLoader;
 
     @Override
-    public NiceSymmetricContext execute(String tokenVersionId) {
-        return reactiveNiceSymmetricContextLoader.loadById(tokenVersionId);
+    public NiceSymmetricContext execute(String transactionId) {
+        return reactiveNiceSymmetricContextLoader.loadById(transactionId);
     }
 }

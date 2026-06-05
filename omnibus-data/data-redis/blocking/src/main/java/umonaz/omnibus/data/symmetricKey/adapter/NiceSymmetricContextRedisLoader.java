@@ -14,8 +14,8 @@ public class NiceSymmetricContextRedisLoader implements NiceSymmetricContextLoad
     private final NiceSymmetricKeyRepository NiceSymmetricKeyRepository;
 
     @Override
-    public NiceSymmetricContext loadById(String tokenVersionId) {
-        return NiceSymmetricKeyRepository.findById(tokenVersionId)
+    public NiceSymmetricContext loadById(String transactionId) {
+        return NiceSymmetricKeyRepository.findById(transactionId)
                 .orElseThrow(AuthTokenNotFoundException::new)
                 .getNiceSymmetricContext();
     }

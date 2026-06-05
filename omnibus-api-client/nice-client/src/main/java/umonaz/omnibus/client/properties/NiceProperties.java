@@ -1,71 +1,45 @@
 package umonaz.omnibus.client.properties;
 
 import java.nio.charset.StandardCharsets;
-import java.text.SimpleDateFormat;
-import java.time.Instant;
 import java.util.Base64;
-import java.util.Date;
-import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import umonaz.omnibus.client.request.NiceAuthRequest;
-import umonaz.omnibus.client.request.NiceAuthRequestContext;
-import umonaz.omnibus.client.request.data.NiceAuthRequestBody;
-import umonaz.omnibus.client.request.data.NiceAuthRequestHeader;
-import umonaz.omnibus.client.request.payload.NiceAuthRequestPayload;
-import umonaz.omnibus.client.response.NiceAuthResponseBody;
+import umonaz.omnibus.client.request.NiceAuthUrlRequest;
 
 @ConfigurationProperties(prefix = "omnibus.nice")
 public record NiceProperties(
         String clientId,
-        String permanentToken,
-        String requestUrl,
-        String productId,
-        String redirectUrl,
-        String requestNo) {
+        String clientSecret,
+        String tokenRequestUrl,
+        String authUrlRequestUrl,
+        String authResultRequestUrl,
+        String returnUrl,
+        String closeUrl,
+        List<String> svcTypes,
+        String methodType) {
 
-    public NiceProperties {
-        requestNo = UUID.randomUUID().toString().substring(0, 30);
+    public static String generateRequestNo() {
+        return UUID.randomUUID().toString().replace("-", "").substring(0, 30);
     }
 
-    public NiceAuthRequestContext getRequestContext(final NiceAuthResponseBody niceAuthResponseBody) {
-        return NiceAuthRequestContext.builder()
-                .requestno(requestNo)
-                .returnurl(redirectUrl)
-                .sitecode(niceAuthResponseBody.siteCode())
-                .build();
+    public String generateBasicAuthHeader() {
+        String credentials = clientId + ":" + clientSecret;
+        return "Basic "
+                + Base64.getUrlEncoder().withoutPadding().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
     }
 
-    public NiceAuthRequest generateNiceAuthRequest() {
-        Date now = Date.from(Instant.now());
+    public String generateBearerAuthHeader(final String accessToken) {
+        return "Bearer " + accessToken;
+    }
 
-        long currentMillisecond = now.getTime() / 1000;
-        final String message = permanentToken
-                .concat(":")
-                .concat(Long.toString(currentMillisecond))
-                .concat(":")
-                .concat(clientId);
-        final String token = Base64.getEncoder().encodeToString(message.getBytes(StandardCharsets.UTF_8));
-
-        SimpleDateFormat dateFormat = new SimpleDateFormat("yyyyMMddHHmmss");
-        String reqDtim = dateFormat.format(now);
-        String encMode = "1";
-
-        return NiceAuthRequest.builder()
-                .header(new HashMap<String, String>() {
-                    {
-                        put("Authorization", "Bearer ".concat(token));
-                        put("ProductID", productId);
-                    }
-                })
-                .body(NiceAuthRequestPayload.builder()
-                        .dataHeader(NiceAuthRequestHeader.builder().cntyCD("ko").build())
-                        .dataBody(NiceAuthRequestBody.builder()
-                                .reqDtim(reqDtim)
-                                .reqNo(requestNo)
-                                .encMode(encMode)
-                                .build())
-                        .build())
+    public NiceAuthUrlRequest buildAuthUrlRequest(String requestNo, String dynamicReturnUrl) {
+        return NiceAuthUrlRequest.builder()
+                .requestNo(requestNo)
+                .returnUrl(dynamicReturnUrl)
+                .closeUrl(closeUrl)
+                .svcTypes(svcTypes)
+                .methodType(methodType)
                 .build();
     }
 }

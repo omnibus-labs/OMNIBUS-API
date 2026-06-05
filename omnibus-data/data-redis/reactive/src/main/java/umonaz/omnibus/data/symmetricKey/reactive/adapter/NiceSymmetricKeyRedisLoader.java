@@ -14,7 +14,7 @@ public class NiceSymmetricKeyRedisLoader implements NiceSymmetricContextLoader {
     private final NiceSymmetricKeyRepository reativeNiceSymmetricKeyRepository;
 
     @Override
-    public Mono<NiceSymmetricContext> loadById(String tokenVersionId) {
-        return reativeNiceSymmetricKeyRepository.findById(tokenVersionId);
+    public Mono<NiceSymmetricContext> loadById(String transactionId) {
+        return reativeNiceSymmetricKeyRepository.findById(transactionId);
     }
 }
