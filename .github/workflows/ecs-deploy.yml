@@ -66,7 +66,7 @@ jobs:
             - name: Build & Push Redis to ECR
               id: push-redis
               run: |
-                  IMAGE=${{ env.ECR_REGISTRY }}/omnibus-api-deploy/redis-repo:${{ github.event.workflow_run.head_sha }}
+                  IMAGE=${{ env.ECR_REGISTRY }}/omnibus-api-deploy/redis-repo:${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
                   docker build -f .docker/api/redis.dockerfile -t $IMAGE .
                   docker push $IMAGE
                   echo "image=$IMAGE" >> $GITHUB_OUTPUT
@@ -95,7 +95,7 @@ jobs:
         environment: production
         env:
             ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-northeast-2.amazonaws.com
-            IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
+            IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
         steps:
             - uses: actions/checkout@v4
 
