@@ -47,8 +47,7 @@ public class DataSourceConfig {
         em.setPackagesToScan("umonaz.omnibus");
         em.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
 
-        em.setJpaPropertyMap(Map.of(
-                "hibernate.hbm2ddl.auto", "validate"));
+        em.setJpaPropertyMap(Map.of("hibernate.hbm2ddl.auto", "validate"));
 
         if (log.isInfoEnabled()) {
 
