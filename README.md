@@ -56,19 +56,19 @@ $env:GHCR_TOKEN | docker login ghcr.io -u <GITHUB_USERNAME> --password-stdin
 ## 3. Docker 이미지 Pull
 
 ```bash
-docker pull ghcr.io/aunai-dev/omnibus:0.0.0
+docker pull ghcr.io/aunai-dev/omnibus-local:latest
 ```
 
 정상적으로 pull되면 아래와 같은 이미지가 로컬에 생성됩니다.
 
 ```text
-ghcr.io/aunai-dev/omnibus:0.0.0
+docker pull ghcr.io/aunai-dev/omnibus-local:latest
 ```
 
 확인:
 
 ```bash
-docker image ls ghcr.io/aunai-dev/omnibus
+docker image ls ghcr.io/aunai-dev/omnibus-local
 ```
 
 ---
@@ -145,7 +145,7 @@ services:
       start_period: 20s
 
   omnibus:
-    image: ghcr.io/aunai-dev/omnibus:0.0.0
+    image: ghcr.io/aunai-dev/omnibus-local:latest
     container_name: omnibus
     network_mode: "service:mysql"
     deploy:
