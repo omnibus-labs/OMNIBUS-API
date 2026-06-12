@@ -13,16 +13,14 @@ public class SwaggerConfig {
     @Bean
     OpenAPI openAPI() {
         return new OpenAPI()
-                .servers(List.of(new Server().description("개발 서버").url("http://localhost:8808")))
+                .servers(List.of(
+                        new Server().description("본 서버").url("https://api.aunai.kr"),
+                        new Server().description("로컬 서버").url("http://localhost:8808")))
                 .info(info());
     }
 
     @Bean
     Info info() {
-        return new Info()
-                .title("OMNIBUS")
-                .version("0.0.1")
-                .description("omnibus 개발용 Swagger 입니다!")
-                .description("개발 진행 상황이 실시간으로 적용됩니다");
+        return new Info().title("OMNIBUS").version("0.0.1").description("omnibus 개발용 Swagger 입니다!");
     }
 }
