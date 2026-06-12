@@ -7,6 +7,7 @@ import java.sql.SQLException;
 import java.util.Map;
 import javax.sql.DataSource;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.jdbc.DataSourceBuilder;
@@ -29,6 +30,12 @@ import org.springframework.transaction.PlatformTransactionManager;
 @Slf4j
 public class DataSourceConfig {
 
+    private final String ddlMode;
+
+    public DataSourceConfig(@Value("${omnibus-rdb-local.ddl-mode}") String ddlMode) {
+        this.ddlMode = ddlMode;
+    }
+
     @Bean
     @ConditionalOnMissingBean(DataSource.class)
     @ConfigurationProperties("omnibus-rdb-local")
@@ -47,7 +54,7 @@ public class DataSourceConfig {
         em.setPackagesToScan("umonaz.omnibus");
         em.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
 
-        em.setJpaPropertyMap(Map.of("hibernate.hbm2ddl.auto", "validate"));
+        em.setJpaPropertyMap(Map.of("hibernate.hbm2ddl.auto", ddlMode));
 
         if (log.isInfoEnabled()) {
 
