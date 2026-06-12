@@ -112,5 +112,5 @@ jobs:
       - name: Docker build & push to GitHub Container Registry(LOCAL SERVICE)
         run: |
             docker login ghcr.io -u ${{ secrets.USERNAME }} -p ${{ secrets.PASSWORD }}
-            docker build -f .docker/local/dockerfile -t ${{ secrets.LOCAL_REPO }} .
+            docker build -f .docker/api/dockerfile -t ${{ secrets.LOCAL_REPO }} .
             docker push ${{ secrets.LOCAL_REPO }}
