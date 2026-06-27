@@ -29,9 +29,15 @@ public class UserJpaLoader implements UserLoader {
 
     @Override
     public Users loadWithDetailsById(UUID userId) {
-        return userRepository
+        Users user = userRepository
                 .findWithDetailsById(userId)
                 .orElseThrow(() -> new UserNotInvalidException("등록된 사용자가 아닙니다."));
+        if (user.getDoor() != null
+                && user.getDoor().getCurrentDoorDecoration() != null
+                && user.getDoor().getCurrentDoorDecoration().getHandle() != null) {
+            user.getDoor().getCurrentDoorDecoration().getHandle().getVariants().size();
+        }
+        return user;
     }
 
     @Override
