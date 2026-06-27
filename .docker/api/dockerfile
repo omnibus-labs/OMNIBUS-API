@@ -11,5 +11,5 @@ COPY .docker/api/omnibus.sh /app/omnibus.sh
 # 시드 jar 파일 복사
 COPY bootstrap/seed-launcher/build/libs/omnibus-seed.jar /app/omnibus-seed.jar
 # omnibus 서버 실행
-RUN chmod +x /app/omnibus.sh
+RUN sed -i 's/\r$//' /app/omnibus.sh && chmod +x /app/omnibus.sh
 ENTRYPOINT ["sh", "/app/omnibus.sh"]
