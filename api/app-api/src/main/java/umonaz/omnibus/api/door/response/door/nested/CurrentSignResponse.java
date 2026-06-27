@@ -1,8 +1,10 @@
 package umonaz.omnibus.api.door.response.door.nested;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
@@ -23,6 +25,12 @@ public final class CurrentSignResponse extends CurrentDecorationResponse {
             return List.of();
         }
         return currentSigns.stream()
+                .collect(Collectors.toMap(
+                        cs -> cs.getSign().getId(),
+                        cs -> cs,
+                        (existing, duplicate) -> existing,
+                        LinkedHashMap::new))
+                .values().stream()
                 .map(currentSign -> (CurrentSignResponse) CurrentSignResponse.builder()
                         .id(currentSign.getSign().getId().toString())
                         .imageUrl(currentSign.getSign().getImage().getFullURI())
