@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.port.in.DeleteUserService;
 import umonaz.omnibus.users.port.in.EditUserService;
 import umonaz.omnibus.users.port.in.GetUserService;
 import umonaz.omnibus.users.service.UserService;
@@ -17,6 +18,7 @@ public class UserFacade implements UserService {
 
     private final GetUserService getUserService;
     private final EditUserService editUserService;
+    private final DeleteUserService deleteUserService;
 
     @Override
     public Users findUserByUserCode(String userCode) {
@@ -52,5 +54,10 @@ public class UserFacade implements UserService {
     @Override
     public Users updateUser(Users user) {
         return editUserService.update(user);
+    }
+
+    @Override
+    public void withdrawUser(UUID userId) {
+        deleteUserService.withdraw(userId);
     }
 }
