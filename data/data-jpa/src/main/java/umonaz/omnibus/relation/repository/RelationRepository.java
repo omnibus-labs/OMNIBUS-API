@@ -37,4 +37,8 @@ public interface RelationRepository extends JpaRepository<Relation, UUID> {
               )
         """)
     void deleteByIdAndUserId(UUID relationId, UUID userId);
+
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("DELETE FROM Relation r WHERE r.relationUser.id = :targetUserId")
+    void deleteAllByRelationUserId(UUID targetUserId);
 }
