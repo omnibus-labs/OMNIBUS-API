@@ -27,7 +27,9 @@ public class DoorService {
 
     @Transactional
     public Door updateDoor(final Door door) {
-        return doorRepository.save(door);
+        doorRepository.save(door);
+        return doorRepository.findById(door.getId())
+                .orElseThrow(DoorNotFoundException::new);
     }
 
     public Door findDoor(final String doorId) {
