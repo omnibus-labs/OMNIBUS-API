@@ -33,7 +33,7 @@ public record SecretsRequest(
         return SecretsCommand.builder()
                 .text(text)
                 .type(type)
-                .positionParam(position.toParam())
+                .positionParam(position != null ? position.toParam() : null)
                 .assetIds(assetIds)
                 .build();
     }

@@ -1,11 +1,13 @@
 package umonaz.omnibus.api.door.response.door.nested;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Collectors;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import umonaz.omnibus.decoration.domain.model.Sign;
 import umonaz.omnibus.door.domain.model.CurrentSign;
 
 @SuperBuilder
@@ -23,15 +25,21 @@ public final class CurrentSignResponse extends CurrentDecorationResponse {
             return List.of();
         }
         return currentSigns.stream()
-                .map(currentSign -> {
-                    Sign sign = currentSign.getSign();
-                    return (CurrentSignResponse) CurrentSignResponse.builder()
-                            .id(sign.getId().toString())
-                            .imageUrl(sign.getImage() != null ? sign.getImage().getFullURI() : null)
-                            .settings(currentSign.getCurrentSignSetting().getSettings())
-                            .catalogId(sign.getName())
-                            .build();
-                })
+                .collect(Collectors.toMap(
+                        cs -> cs.getSign().getId(),
+                        cs -> cs,
+                        (existing, duplicate) -> existing,
+                        LinkedHashMap::new))
+                .values().stream()
+                .map(currentSign -> (CurrentSignResponse) CurrentSignResponse.builder()
+                        .id(currentSign.getSign().getId().toString())
+                        .imageUrl(currentSign.getSign().getImage().getFullURI())
+                        .settings(currentSign.getCurrentSignSetting().getSettings())
+                        .catalogId(
+                                Objects.isNull(currentSign.getSign())
+                                        ? null
+                                        : currentSign.getSign().getName())
+                        .build())
                 .toList();
     }
 }
