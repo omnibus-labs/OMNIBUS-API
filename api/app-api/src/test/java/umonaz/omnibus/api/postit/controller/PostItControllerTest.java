@@ -91,7 +91,7 @@ class PostItControllerTest {
         @Test
         @DisplayName("존재하지 않는 포스트잇 조회 시 400 반환")
         void findPostIt_notFound_returns400() throws Exception {
-            given(postitService.findPostIt(anyString())).willThrow(new PostItNotFoundException());
+            given(postitService.findPostIt(anyString())).willThrow(new PostItNotFoundException("존재하지 않는 포스트잇입니다."));
 
             mockMvc.perform(get("/api/postIt/{id}", UUID.randomUUID()))
                     .andExpect(status().isBadRequest())

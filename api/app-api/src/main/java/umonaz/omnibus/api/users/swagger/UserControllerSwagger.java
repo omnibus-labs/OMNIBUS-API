@@ -9,6 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Min;
 import java.util.List;
 import java.util.UUID;
+import umonaz.omnibus.api.users.response.OnboardResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
@@ -28,6 +29,14 @@ public interface UserControllerSwagger {
             @ValidUUID String userId,
             @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
             @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize);
+
+    @Operation(description = "NICE 본인인증 후 최초 1회 도어(Door)와 방(Room)을 생성합니다. 이미 온보딩된 사용자가 재요청하면 기존 도어/방 정보를 그대로 반환합니다.", summary = "회원가입 온보딩 (도어/방 생성)")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "온보딩 완료 또는 이미 온보딩된 상태"),
+        @ApiResponse(responseCode = "400", description = "미인증 또는 존재하지 않는 사용자")
+    })
+    public ApiEntity<OnboardResponse> requestEnrollUser(
+            @Parameter(hidden = true) @LoginToken UUID loginUserId);
 
     @Operation(description = "현재 로그인한 사용자의 계정과 모든 데이터를 영구 삭제합니다. 탈퇴 즉시 세션이 무효화됩니다.", summary = "회원 탈퇴")
     @ApiResponses({

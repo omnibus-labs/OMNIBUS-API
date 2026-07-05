@@ -23,5 +23,7 @@ public interface UserService {
 
     public Users updateUser(final Users user);
 
+    public Users enrollUser(UUID userId);
+
     public void withdrawUser(UUID userId);
 }
