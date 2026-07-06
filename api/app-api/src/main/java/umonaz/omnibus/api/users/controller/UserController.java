@@ -1,18 +1,25 @@
 package umonaz.omnibus.api.users.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.constraints.Min;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import umonaz.omnibus.api.users.response.OnboardResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
 import umonaz.omnibus.api.users.swagger.UserControllerSwagger;
 import umonaz.omnibus.response.ApiEntity;
+import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.users.facade.UserFacade;
 import umonaz.omnibus.validator.ValidUUID;
 
@@ -49,5 +56,20 @@ public class UserController implements UserControllerSwagger {
     @RequestMapping(value = "/{userId}", method = RequestMethod.GET)
     public ApiEntity<UserResponse> requestFindUser(@PathVariable("userId") @ValidUUID String userId) {
         return ApiEntity.ok(UserResponse.of(userService.findUser(userId)));
+    }
+
+    @Override
+    @RequestMapping(value = "/me/onboard", method = RequestMethod.POST)
+    public ApiEntity<OnboardResponse> requestEnrollUser(@LoginToken UUID loginUserId) {
+        return ApiEntity.ok(OnboardResponse.of(userService.enrollUser(loginUserId)));
+    }
+
+    @Override
+    @RequestMapping(value = "/me", method = RequestMethod.DELETE)
+    public ApiEntity<Void> requestWithdrawUser(@LoginToken UUID loginUserId, HttpServletRequest request) {
+        userService.withdrawUser(loginUserId);
+        SecurityContextHolder.clearContext();
+        Optional.ofNullable(request.getSession(false)).ifPresent(HttpSession::invalidate);
+        return ApiEntity.ok();
     }
 }

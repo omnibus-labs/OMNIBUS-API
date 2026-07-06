@@ -69,7 +69,7 @@ public class DoorService {
 
     public Door findById(String id) {
         return doorRepository.findById(UUID.fromString(id))
-                .orElseThrow(() -> new DoorNotFoundException(DoorErrorCode.DOOR_NOT_FOUND));
+                .orElseThrow(DoorNotFoundException::new);
     }
 }
 ```
@@ -83,6 +83,36 @@ public class DoorService {
 - `BasicTime` 상속
 - `@Builder(toBuilder = true)` + `@EqualsAndHashCode(of = "id", callSuper = false)`
 - 양방향 관계는 `setRelationShip()` 메서드로 설정
+
+## 외부 API 클라이언트 — HTTP Interface (`omnibus-api-client`)
+
+Spring Boot 3.x 에서는 `@HttpExchange` 인터페이스로 선언적 HTTP 클라이언트를 작성한다.
+
+```java
+// 인터페이스 선언
+@HttpExchange("https://external.api.com")
+public interface NiceAuthClient {
+
+    @PostExchange("/v1/auth/token")
+    NiceTokenResponse requestToken(@RequestBody NiceTokenRequest request);
+}
+
+// 빈 등록 (Config)
+@Bean
+public NiceAuthClient niceAuthClient(RestClient.Builder builder) {
+    RestClient restClient = builder.baseUrl("https://external.api.com").build();
+    RestClientAdapter adapter = RestClientAdapter.create(restClient);
+    HttpServiceProxyFactory factory = HttpServiceProxyFactory.builderFor(adapter).build();
+    return factory.createClient(NiceAuthClient.class);
+}
+```
+
+## Virtual Thread 주의사항 (Spring Boot 3.2+)
+
+`spring.threads.virtual.enabled=true` 활성화 시:
+- `synchronized` 블록은 carrier thread를 고정(pin)시켜 성능 저하 발생
+- `ReentrantLock` 으로 교체 권장
+- Hikari CP 는 가상 스레드에 최적화되어 별도 설정 불필요
 
 ## 계층 위반 패턴 (금지)
 
@@ -109,4 +139,18 @@ public record DoorResponse(String id, String name) {
         return new DoorResponse(door.getId().toString(), door.getName());
     }
 }
+```
+
+## 테스트 — Spring Boot 3.4+ Mock 주의
+
+Spring Boot 3.4 부터 `@MockBean` / `@SpyBean` 이 deprecated 되었다.
+
+```java
+// Spring Boot 3.4 이전 (deprecated)
+@MockBean
+private DoorFacade doorFacade;
+
+// Spring Boot 3.4+ 권장
+@MockitoBean
+private DoorFacade doorFacade;
 ```

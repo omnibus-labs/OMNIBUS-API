@@ -2,6 +2,11 @@ package umonaz.omnibus.api.postit.swagger;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.UUID;
 import umonaz.omnibus.api.postit.request.PostItsRequest;
@@ -17,13 +22,80 @@ import umonaz.omnibus.validator.ValidUUID;
 public interface PostItControllerSwagger {
 
     @Operation(description = "피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임", summary = "포스트잇 생성")
+    @ApiResponses({
+        @ApiResponse(
+                responseCode = "200",
+                description = "포스트잇 생성 성공",
+                content =
+                        @Content(
+                                schema = @Schema(implementation = PostItResponse.class),
+                                examples =
+                                        @ExampleObject(
+                                                value =
+                                                        """
+                    {
+                      "data": {
+                        "id": "550e8400-e29b-41d4-a716-446655440000",
+                        "doorOwnerId": "door-uuid",
+                        "senderUserId": "author-uuid",
+                        "senderUserName": "홍길동",
+                        "senderUserProfileImageUrl": "https://...",
+                        "content": "안녕하세요!",
+                        "color": "PINK",
+                        "position": { "dx": 0.3, "dy": 0.5 },
+                        "hiddenRanges": [{ "start": 0, "end": 3 }],
+                        "createdAt": "2026-07-04T13:00:00"
+                      },
+                      "success": true,
+                      "error": null
+                    }
+                    """))),
+        @ApiResponse(responseCode = "400", description = "잘못된 요청"),
+        @ApiResponse(responseCode = "403", description = "자신의 문에 포스트잇 붙이기 금지")
+    })
     ApiEntity<PostItResponse> requestCreatePostIt(
             PostItsRequest postitsRequest, @ValidUUID String id, @Parameter(hidden = true) @LoginToken UUID userId);
 
     @Operation(description = "사용자의 문 포스트잇 조회", summary = "사용자 문 ID로 포스트잇 조회")
     ApiEntity<PostItResponseDetail> requestFindPostItForUser(@ValidUUID String id);
 
-    @Operation(description = "특정 포스트잇 조회", summary = "포스트잇 ID로 포스트잇 조회")
+    @Operation(
+            description = "특정 포스트잇 단건 조회. hiddenRanges(마스킹 구간), position(좌표), doorOwnerId, createdAt 포함",
+            summary = "포스트잇 ID로 포스트잇 단건 조회")
+    @ApiResponses({
+        @ApiResponse(
+                responseCode = "200",
+                description = "단건 조회 성공",
+                content =
+                        @Content(
+                                schema = @Schema(implementation = PostItResponse.class),
+                                examples =
+                                        @ExampleObject(
+                                                name = "hiddenRanges 있는 경우",
+                                                value =
+                                                        """
+                    {
+                      "data": {
+                        "id": "550e8400-e29b-41d4-a716-446655440000",
+                        "doorOwnerId": "door-uuid",
+                        "senderUserId": "author-uuid",
+                        "senderUserName": "홍길동",
+                        "senderUserProfileImageUrl": "https://...",
+                        "content": "안녕하세요!",
+                        "color": "PINK",
+                        "position": { "dx": 0.3, "dy": 0.5 },
+                        "hiddenRanges": [
+                          { "start": 0, "end": 3 },
+                          { "start": 10, "end": 15 }
+                        ],
+                        "createdAt": "2026-07-04T13:00:00"
+                      },
+                      "success": true,
+                      "error": null
+                    }
+                    """))),
+        @ApiResponse(responseCode = "400", description = "포스트잇을 찾을 수 없음 또는 유효하지 않은 UUID")
+    })
     ApiEntity<PostItResponse> requestFindPostIt(@ValidUUID String id);
 
     @Operation(description = "내 문(My Door)에 붙어있는 포스트잇 보관", summary = "현재 사용자 포스트잇 아이디로 포스트잇 보관")

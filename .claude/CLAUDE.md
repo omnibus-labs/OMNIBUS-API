@@ -90,6 +90,7 @@ Controller → Facade (@Component) → Service (@Transactional) → Repository �
 | Skill | 용도 |
 |---|---|
 | `git-commit` | 컨벤셔널 커밋 메시지 생성 |
+| `pr-review` | PR 생성, 본문 작성, 코드 리뷰 기준 |
 | `java-code-review` | Java 21 코드 리뷰 |
 | `spring-boot-patterns` | 계층 구조 패턴 검토 |
 | `jpa-patterns` | JPA/QueryDSL 최적화 검토 |

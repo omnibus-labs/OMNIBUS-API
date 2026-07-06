@@ -21,4 +21,8 @@ public interface UserService {
     public <T> T findUsers(List<UUID> ids, Function<List<Users>, T> users);
 
     public Users updateUser(final Users user);
+
+    public Users enrollUser(UUID userId);
+
+    public void withdrawUser(UUID userId);
 }
