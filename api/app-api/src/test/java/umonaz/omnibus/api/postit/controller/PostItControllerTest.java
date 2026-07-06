@@ -26,9 +26,7 @@ import umonaz.omnibus.postit.exception.PostItNotFoundException;
 import umonaz.omnibus.postit.service.PostItService;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-@WebMvcTest(
-        value = PostItController.class,
-        excludeAutoConfiguration = SecurityAutoConfiguration.class)
+@WebMvcTest(value = PostItController.class, excludeAutoConfiguration = SecurityAutoConfiguration.class)
 @DisplayName("PostItController")
 class PostItControllerTest {
 
@@ -52,9 +50,12 @@ class PostItControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true))
                     .andExpect(jsonPath("$.data.id").value(postIt.getId().toString()))
-                    .andExpect(jsonPath("$.data.doorOwnerId").value(postIt.getOwnerDoor().getId().toString()))
-                    .andExpect(jsonPath("$.data.senderUserId").value(postIt.getAuthorUser().getId().toString()))
-                    .andExpect(jsonPath("$.data.senderUserName").value(postIt.getAuthorUser().getName()))
+                    .andExpect(jsonPath("$.data.doorOwnerId")
+                            .value(postIt.getOwnerDoor().getId().toString()))
+                    .andExpect(jsonPath("$.data.senderUserId")
+                            .value(postIt.getAuthorUser().getId().toString()))
+                    .andExpect(jsonPath("$.data.senderUserName")
+                            .value(postIt.getAuthorUser().getName()))
                     .andExpect(jsonPath("$.data.content").value(postIt.getMessage()))
                     .andExpect(jsonPath("$.data.color").value(postIt.getColor().getValue()))
                     .andExpect(jsonPath("$.data.hiddenRanges").isArray())
@@ -68,7 +69,8 @@ class PostItControllerTest {
         @Test
         @DisplayName("hiddenRanges 없는 포스트잇 조회 시 hiddenRanges 빈 배열로 응답")
         void findPostIt_noHiddenRanges_returnsEmptyArray() throws Exception {
-            PostIt postIt = buildPostIt(List.of(), Position.builder().dx(0.1).dy(0.2).build());
+            PostIt postIt =
+                    buildPostIt(List.of(), Position.builder().dx(0.1).dy(0.2).build());
             given(postitService.findPostIt(anyString())).willReturn(postIt);
 
             mockMvc.perform(get("/api/postIt/{id}", postIt.getId()))
@@ -106,7 +108,8 @@ class PostItControllerTest {
                     HiddenRange.builder().start(0).end(3).build(),
                     HiddenRange.builder().start(10).end(15).build(),
                     HiddenRange.builder().start(20).end(25).build());
-            PostIt postIt = buildPostIt(ranges, Position.builder().dx(0.5).dy(0.5).build());
+            PostIt postIt =
+                    buildPostIt(ranges, Position.builder().dx(0.5).dy(0.5).build());
             given(postitService.findPostIt(anyString())).willReturn(postIt);
 
             mockMvc.perform(get("/api/postIt/{id}", postIt.getId()))

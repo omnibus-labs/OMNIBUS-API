@@ -41,8 +41,7 @@ class UserControllerTest {
     @BeforeEach
     void setUp() {
         userFacade = mock(UserFacade.class);
-        mockMvc = MockMvcBuilders
-                .standaloneSetup(new UserController(userFacade))
+        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(userFacade))
                 .setCustomArgumentResolvers(new LoginTokenResolver())
                 .setControllerAdvice(new GlobalExceptionAdvice())
                 .build();
@@ -70,7 +69,8 @@ class UserControllerTest {
             UUID roomId = UUID.randomUUID();
             Door door = Door.builder().id(doorId).build();
             Room room = Room.builder().id(roomId).build();
-            Users enrolledUser = Users.builder().id(loginUserId).door(door).room(room).build();
+            Users enrolledUser =
+                    Users.builder().id(loginUserId).door(door).room(room).build();
             given(userFacade.enrollUser(loginUserId)).willReturn(enrolledUser);
 
             mockMvc.perform(post("/api/users/me/onboard"))
@@ -86,8 +86,7 @@ class UserControllerTest {
         @Test
         @DisplayName("존재하지 않는 사용자 온보딩 시 400 반환")
         void enrollUser_userNotFound_returns400() throws Exception {
-            given(userFacade.enrollUser(any(UUID.class)))
-                    .willThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."));
+            given(userFacade.enrollUser(any(UUID.class))).willThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."));
 
             mockMvc.perform(post("/api/users/me/onboard"))
                     .andExpect(status().isBadRequest())
@@ -126,7 +125,8 @@ class UserControllerTest {
         @DisplayName("존재하지 않는 사용자 탈퇴 시 400 반환")
         void withdrawUser_userNotFound_returns400() throws Exception {
             doThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."))
-                    .when(userFacade).withdrawUser(any(UUID.class));
+                    .when(userFacade)
+                    .withdrawUser(any(UUID.class));
 
             mockMvc.perform(delete("/api/users/me"))
                     .andExpect(status().isBadRequest())

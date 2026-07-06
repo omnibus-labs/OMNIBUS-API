@@ -52,11 +52,9 @@ class DeleteUserUseCaseTest {
         @DisplayName("존재하지 않는 사용자 탈퇴 시 UserNotInvalidException 전파")
         void withdraw_userNotFound_propagatesException() {
             UUID userId = UUID.randomUUID();
-            given(userLoader.loadWithDoorById(userId))
-                    .willThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."));
+            given(userLoader.loadWithDoorById(userId)).willThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."));
 
-            assertThatThrownBy(() -> deleteUserUseCase.withdraw(userId))
-                    .isInstanceOf(UserNotInvalidException.class);
+            assertThatThrownBy(() -> deleteUserUseCase.withdraw(userId)).isInstanceOf(UserNotInvalidException.class);
 
             then(userDeleter).shouldHaveNoInteractions();
         }

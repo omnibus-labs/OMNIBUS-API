@@ -26,11 +26,9 @@ public final class CurrentSignResponse extends CurrentDecorationResponse {
         }
         return currentSigns.stream()
                 .collect(Collectors.toMap(
-                        cs -> cs.getSign().getId(),
-                        cs -> cs,
-                        (existing, duplicate) -> existing,
-                        LinkedHashMap::new))
-                .values().stream()
+                        cs -> cs.getSign().getId(), cs -> cs, (existing, duplicate) -> existing, LinkedHashMap::new))
+                .values()
+                .stream()
                 .map(currentSign -> (CurrentSignResponse) CurrentSignResponse.builder()
                         .id(currentSign.getSign().getId().toString())
                         .imageUrl(currentSign.getSign().getImage().getFullURI())

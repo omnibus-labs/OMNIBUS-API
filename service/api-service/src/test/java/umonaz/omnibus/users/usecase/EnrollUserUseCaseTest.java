@@ -74,11 +74,9 @@ class EnrollUserUseCaseTest {
         @DisplayName("존재하지 않는 사용자 요청 시 UserNotInvalidException 전파")
         void enroll_userNotFound_propagatesException() {
             UUID userId = UUID.randomUUID();
-            given(userLoader.loadById(userId))
-                    .willThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."));
+            given(userLoader.loadById(userId)).willThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."));
 
-            assertThatThrownBy(() -> enrollUserUseCase.enroll(userId))
-                    .isInstanceOf(UserNotInvalidException.class);
+            assertThatThrownBy(() -> enrollUserUseCase.enroll(userId)).isInstanceOf(UserNotInvalidException.class);
 
             then(userSaver).shouldHaveNoInteractions();
         }

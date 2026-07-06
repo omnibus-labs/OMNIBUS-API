@@ -23,9 +23,16 @@ public interface PostItControllerSwagger {
 
     @Operation(description = "피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임", summary = "포스트잇 생성")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "포스트잇 생성 성공",
-            content = @Content(schema = @Schema(implementation = PostItResponse.class),
-                examples = @ExampleObject(value = """
+        @ApiResponse(
+                responseCode = "200",
+                description = "포스트잇 생성 성공",
+                content =
+                        @Content(
+                                schema = @Schema(implementation = PostItResponse.class),
+                                examples =
+                                        @ExampleObject(
+                                                value =
+                                                        """
                     {
                       "data": {
                         "id": "550e8400-e29b-41d4-a716-446655440000",
@@ -56,9 +63,17 @@ public interface PostItControllerSwagger {
             description = "특정 포스트잇 단건 조회. hiddenRanges(마스킹 구간), position(좌표), doorOwnerId, createdAt 포함",
             summary = "포스트잇 ID로 포스트잇 단건 조회")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "단건 조회 성공",
-            content = @Content(schema = @Schema(implementation = PostItResponse.class),
-                examples = @ExampleObject(name = "hiddenRanges 있는 경우", value = """
+        @ApiResponse(
+                responseCode = "200",
+                description = "단건 조회 성공",
+                content =
+                        @Content(
+                                schema = @Schema(implementation = PostItResponse.class),
+                                examples =
+                                        @ExampleObject(
+                                                name = "hiddenRanges 있는 경우",
+                                                value =
+                                                        """
                     {
                       "data": {
                         "id": "550e8400-e29b-41d4-a716-446655440000",

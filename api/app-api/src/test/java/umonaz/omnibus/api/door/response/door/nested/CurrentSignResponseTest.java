@@ -5,7 +5,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,7 +34,8 @@ class CurrentSignResponseTest {
                 currentSign_생성(signId2, "sign2", "http://image2.png")));
 
         assertThat(result).hasSize(2);
-        assertThat(result).extracting(CurrentDecorationResponse::getId)
+        assertThat(result)
+                .extracting(CurrentDecorationResponse::getId)
                 .containsExactly(signId1.toString(), signId2.toString());
     }
 
@@ -46,10 +46,8 @@ class CurrentSignResponseTest {
         Sign 동일_sign = sign_생성(signId, "sign", "http://image.png");
 
         // 같은 sign이 variants 수만큼 반복되는 Cartesian product 상황 재현
-        List<CurrentSignResponse> result = CurrentSignResponse.of(List.of(
-                currentSign_from(동일_sign),
-                currentSign_from(동일_sign),
-                currentSign_from(동일_sign)));
+        List<CurrentSignResponse> result = CurrentSignResponse.of(
+                List.of(currentSign_from(동일_sign), currentSign_from(동일_sign), currentSign_from(동일_sign)));
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getId()).isEqualTo(signId.toString());
@@ -65,9 +63,8 @@ class CurrentSignResponseTest {
         Sign 첫_번째_sign = sign_생성(signId, "sign", 첫_번째_이미지_url);
         Sign 두_번째_sign = sign_생성(signId, "sign", 두_번째_이미지_url);
 
-        List<CurrentSignResponse> result = CurrentSignResponse.of(List.of(
-                currentSign_from(첫_번째_sign),
-                currentSign_from(두_번째_sign)));
+        List<CurrentSignResponse> result =
+                CurrentSignResponse.of(List.of(currentSign_from(첫_번째_sign), currentSign_from(두_번째_sign)));
 
         assertThat(result).hasSize(1);
         assertThat(result.get(0).getImageUrl()).isEqualTo(첫_번째_이미지_url);
@@ -82,13 +79,12 @@ class CurrentSignResponseTest {
         Sign signB = sign_생성(signIdB, "signB", "http://imageB.png");
 
         // A, B, A(중복) 순서 입력 → A, B 순서로 반환되어야 함
-        List<CurrentSignResponse> result = CurrentSignResponse.of(List.of(
-                currentSign_from(signA),
-                currentSign_from(signB),
-                currentSign_from(signA)));
+        List<CurrentSignResponse> result = CurrentSignResponse.of(
+                List.of(currentSign_from(signA), currentSign_from(signB), currentSign_from(signA)));
 
         assertThat(result).hasSize(2);
-        assertThat(result).extracting(CurrentDecorationResponse::getId)
+        assertThat(result)
+                .extracting(CurrentDecorationResponse::getId)
                 .containsExactly(signIdA.toString(), signIdB.toString());
     }
 
@@ -98,8 +94,8 @@ class CurrentSignResponseTest {
         UUID signId = UUID.randomUUID();
         String signName = "행운의_네잎클로버";
 
-        List<CurrentSignResponse> result = CurrentSignResponse.of(List.of(
-                currentSign_생성(signId, signName, "http://image.png")));
+        List<CurrentSignResponse> result =
+                CurrentSignResponse.of(List.of(currentSign_생성(signId, signName, "http://image.png")));
 
         assertThat(result.get(0).getCatalogId()).isEqualTo(signName);
     }
