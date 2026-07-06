@@ -57,10 +57,7 @@ public final class PostItResponse {
                                 : postIt.getAuthorUser().getImage().getFullURI())
                 .content(postIt.getMessage())
                 .color(postIt.getColor().getValue())
-                .position(
-                        Objects.nonNull(postIt.getPosition())
-                                ? PositionResponse.of(postIt.getPosition())
-                                : null)
+                .position(Objects.nonNull(postIt.getPosition()) ? PositionResponse.of(postIt.getPosition()) : null)
                 .hiddenRanges(postIt.getHiddenRanges().stream()
                         .map(HiddenRangeForPostItResponse::of)
                         .toList())

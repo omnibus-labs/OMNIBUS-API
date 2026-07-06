@@ -72,7 +72,6 @@ public class UserFacade implements UserService {
         // JPA 트랜잭션이 여기서 커밋됨 (UseCase @Transactional 경계 종료)
         deleteUserService.withdraw(userId);
         // Redis Token은 JPA 트랜잭션 밖에서 삭제 — 커밋 성공 후에만 실행
-        tokenLoader.loadByUserId(userId)
-                .ifPresent(token -> tokenDeleter.deleteById(token.getId()));
+        tokenLoader.loadByUserId(userId).ifPresent(token -> tokenDeleter.deleteById(token.getId()));
     }
 }

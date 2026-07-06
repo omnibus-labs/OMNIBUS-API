@@ -6,7 +6,6 @@ import java.util.function.Function;
 import org.springframework.data.domain.Pageable;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-
 public interface UserService {
 
     public Users findUserByUserCode(final String userCode);
