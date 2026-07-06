@@ -1,13 +1,19 @@
 package umonaz.omnibus.users.facade;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import umonaz.omnibus.auth.domain.Token;
+import umonaz.omnibus.auth.port.TokenDeleter;
+import umonaz.omnibus.auth.port.TokenLoader;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.port.in.DeleteUserService;
 import umonaz.omnibus.users.port.in.EditUserService;
+import umonaz.omnibus.users.port.in.EnrollUserService;
 import umonaz.omnibus.users.port.in.GetUserService;
 import umonaz.omnibus.users.service.UserService;
 
@@ -17,6 +23,10 @@ public class UserFacade implements UserService {
 
     private final GetUserService getUserService;
     private final EditUserService editUserService;
+    private final EnrollUserService enrollUserService;
+    private final DeleteUserService deleteUserService;
+    private final TokenLoader tokenLoader;
+    private final TokenDeleter tokenDeleter;
 
     @Override
     public Users findUserByUserCode(String userCode) {
@@ -52,5 +62,18 @@ public class UserFacade implements UserService {
     @Override
     public Users updateUser(Users user) {
         return editUserService.update(user);
+    }
+
+    @Override
+    public Users enrollUser(UUID userId) {
+        return enrollUserService.enroll(userId);
+    }
+
+    @Override
+    public void withdrawUser(UUID userId) {
+        // Redis 조회는 JPA 트랜잭션 시작 전에 수행 — 트랜잭션 컨텍스트 간섭 방지
+        Optional<Token> token = tokenLoader.loadByUserId(userId);
+        deleteUserService.withdraw(userId);
+        token.ifPresent(t -> tokenDeleter.deleteById(t.getId()));
     }
 }

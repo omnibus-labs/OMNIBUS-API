@@ -28,6 +28,32 @@ public enum PostItFixture {
                     HiddenRange.builder().start(0).end(3).build(),
                     HiddenRange.builder().start(10).end(15).build()))
             .position(Position.builder().dx(0.3).dy(0.5).build())
+            .build()),
+
+    포스트잇_hiddenRanges_없음(PostIt.builder()
+            .id(UUID.randomUUID())
+            .ownerDoor(Door.builder()
+                    .id(UUID.randomUUID())
+                    .user(Users.builder().id(UUID.randomUUID()).name("문주인").build())
+                    .build())
+            .authorUser(Users.builder().id(UUID.randomUUID()).name("이영희").build())
+            .message("반가워요!")
+            .color(Color.YELLOW)
+            .hiddenRanges(List.of())
+            .position(Position.builder().dx(0.1).dy(0.9).build())
+            .build()),
+
+    포스트잇_보관됨(PostIt.builder()
+            .id(UUID.randomUUID())
+            .ownerDoor(Door.builder()
+                    .id(UUID.randomUUID())
+                    .user(Users.builder().id(UUID.randomUUID()).name("문주인2").build())
+                    .build())
+            .authorUser(Users.builder().id(UUID.randomUUID()).name("박민수").build())
+            .message("잘 지내세요~")
+            .color(Color.BLUE)
+            .hiddenRanges(List.of())
+            .position(Position.builder().dx(0.5).dy(0.5).build())
             .build());
 
     private final PostIt postIt;
