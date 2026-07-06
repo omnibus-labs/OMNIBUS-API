@@ -1,11 +1,13 @@
 package umonaz.omnibus.users.facade;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import umonaz.omnibus.auth.domain.Token;
 import umonaz.omnibus.auth.port.TokenDeleter;
 import umonaz.omnibus.auth.port.TokenLoader;
 import umonaz.omnibus.users.domain.model.entity.Users;
@@ -69,9 +71,9 @@ public class UserFacade implements UserService {
 
     @Override
     public void withdrawUser(UUID userId) {
-        // JPA 트랜잭션이 여기서 커밋됨 (UseCase @Transactional 경계 종료)
+        // Redis 조회는 JPA 트랜잭션 시작 전에 수행 — 트랜잭션 컨텍스트 간섭 방지
+        Optional<Token> token = tokenLoader.loadByUserId(userId);
         deleteUserService.withdraw(userId);
-        // Redis Token은 JPA 트랜잭션 밖에서 삭제 — 커밋 성공 후에만 실행
-        tokenLoader.loadByUserId(userId).ifPresent(token -> tokenDeleter.deleteById(token.getId()));
+        token.ifPresent(t -> tokenDeleter.deleteById(t.getId()));
     }
 }
