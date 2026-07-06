@@ -71,7 +71,7 @@ public class UserController implements UserControllerSwagger {
         userService.withdrawUser(loginUserId);
         SecurityContextHolder.clearContext();
         Optional.ofNullable(request.getSession(false)).ifPresent(HttpSession::invalidate);
-        return ApiEntity.ok(null);
+        return ApiEntity.ok();
     }
 }
 

@@ -22,6 +22,10 @@ public final class ApiEntity<T> {
         return new ApiEntity<T>(Optional.of(data), true, Optional.empty());
     }
 
+    public static ApiEntity<Void> ok() {
+        return new ApiEntity<>(Optional.empty(), true, Optional.empty());
+    }
+
     public static <T> ApiEntity<T> fail(ErrorDto<T> errorDto) {
         return new ApiEntity<>(Optional.empty(), false, Optional.of(errorDto));
     }
