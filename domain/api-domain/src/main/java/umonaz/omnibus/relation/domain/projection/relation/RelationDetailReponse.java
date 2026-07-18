@@ -8,7 +8,6 @@ import lombok.Getter;
 import umonaz.omnibus.door.domain.model.QCurrentDoorDecoration;
 import umonaz.omnibus.door.domain.model.QCurrentSign;
 import umonaz.omnibus.relation.domain.model.QRelation;
-import umonaz.omnibus.relation.domain.model.constant.RelationName;
 import umonaz.omnibus.users.domain.model.entity.QUsers;
 
 @Getter
@@ -28,11 +27,11 @@ public final class RelationDetailReponse {
     @QueryProjection
     public RelationDetailReponse(
             final UUID relationId,
-            final RelationName relationName,
+            final String relationName,
             final RelationUserReponse relationUserReponse,
             final RelationDecorationResponse relationDecorationResponse) {
         this.relationId = relationId.toString();
-        this.relationName = relationName.getDescription();
+        this.relationName = relationName;
         this.relationUserReponse = relationUserReponse;
         this.relationDecorationResponse = relationDecorationResponse;
     }

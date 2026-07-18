@@ -15,6 +15,9 @@ import umonaz.omnibus.relation.domain.model.Relation;
         nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
 public interface RelationMapper {
 
-    @Mappings({@Mapping(target = "status", source = "status")})
+    @Mappings({
+        @Mapping(target = "status", source = "status"),
+        @Mapping(target = "relationName", source = "relationName")
+    })
     void patchMap(@MappingTarget Relation relation, RelationPatchCommand relationPatchCommand);
 }
