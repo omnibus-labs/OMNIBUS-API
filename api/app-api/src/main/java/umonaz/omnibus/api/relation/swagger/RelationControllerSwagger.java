@@ -40,6 +40,15 @@ public interface RelationControllerSwagger {
     public ApiEntity<RelationResponse> requestCreateRelation(
             RelationRequest relationRequest, @Parameter(hidden = true) @LoginToken UUID userId);
 
+    @Operation(
+            description = "내가 보낸 친구 요청을 나의 '보낸 요청 목록'에서만 숨깁니다. "
+                    + "요청 자체는 취소되지 않으며, 상대방의 받은 요청 목록과 알림에는 어떠한 영향도 없습니다. "
+                    + "숨김 처리된 요청은 이후 보낸 요청 목록 조회(GET /api/relation/sent)에서 제외됩니다.",
+            summary = "보낸 친구 요청 숨김")
+    public ApiEntity<String> requestDismissSentRelation(
+            @Parameter(description = "숨김 처리할 보낸 요청(relation)의 ID입니다.") @ValidUUID final String relationId,
+            @Parameter(hidden = true) @LoginToken final UUID userId);
+
     @Operation(description = "내가 받은 특정 친구 요청을 거절(삭제)합니다", summary = "친구 삭제")
     public ApiEntity<String> requestDeleteRelation(@ValidUUID final String relationId, final UUID userId);
 

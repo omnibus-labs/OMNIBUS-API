@@ -1,0 +1,227 @@
+package umonaz.omnibus.relation.usecase;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.times;
+
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
+import umonaz.omnibus.relation.domain.model.Relation;
+import umonaz.omnibus.relation.domain.model.constant.Status;
+import umonaz.omnibus.relation.exception.RelationInvalidRequestException;
+import umonaz.omnibus.relation.exception.RelationNotFoundException;
+import umonaz.omnibus.relation.mapper.RelationMapper;
+import umonaz.omnibus.relation.port.out.RelationLoader;
+import umonaz.omnibus.relation.port.out.RelationWriterPort;
+import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.port.out.UserLoader;
+
+@ExtendWith(MockitoExtension.class)
+@DisplayName("EditRelationUseCase")
+class EditRelationUseCaseTest {
+
+    @Mock
+    private RelationWriterPort.Saver relationSaver;
+
+    @Mock
+    private RelationLoader relationLoader;
+
+    @Mock
+    private UserLoader userLoader;
+
+    @Mock
+    private RelationMapper relationMapper;
+
+    @InjectMocks
+    private EditRelationUseCase editRelationUseCase;
+
+    @Nested
+    @DisplayName("patch — 관계명 수정")
+    class PatchRelationName {
+
+        @Test
+        @DisplayName("status 없이 관계명만 수정하면 역방향 관계 생성 없이 매핑 후 저장한다")
+        void patch_relationNameOnly_savesWithoutReverseRelation() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation = Relation.builder()
+                    .id(relationId)
+                    .status(Status.ACCEPTED)
+                    .relationName("친구")
+                    .build();
+            RelationPatchCommand command =
+                    RelationPatchCommand.builder().relationName("베프").build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+            given(relationSaver.execute(relation)).willReturn(relation);
+
+            Relation result = editRelationUseCase.patch(relationId, userId, command);
+
+            then(userLoader).shouldHaveNoInteractions();
+            then(relationMapper).should().patchMap(relation, command);
+            then(relationSaver).should(times(1)).execute(relation);
+            assertThat(result).isEqualTo(relation);
+        }
+
+        @Test
+        @DisplayName("당사자가 아니면 RelationNotFoundException 전파")
+        void patch_notParticipant_propagatesException() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            RelationPatchCommand command =
+                    RelationPatchCommand.builder().relationName("베프").build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId))
+                    .willThrow(new RelationNotFoundException());
+
+            assertThatThrownBy(() -> editRelationUseCase.patch(relationId, userId, command))
+                    .isInstanceOf(RelationNotFoundException.class);
+
+            then(relationSaver).shouldHaveNoInteractions();
+        }
+    }
+
+    @Nested
+    @DisplayName("patch — 친구 요청 수락")
+    class PatchStatus {
+
+        @Test
+        @DisplayName("PENDING 관계를 수락하면 역방향 관계를 함께 생성한다")
+        void patch_acceptPending_createsReverseRelation() {
+            UUID relationId = UUID.randomUUID();
+            UUID requesterId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Users requester = Users.builder().id(requesterId).build();
+            Users me = Users.builder().id(userId).build();
+            Relation relation = Relation.builder()
+                    .id(relationId)
+                    .user(requester)
+                    .relationUser(me)
+                    .status(Status.PENDING)
+                    .relationName("동료")
+                    .build();
+            RelationPatchCommand command =
+                    RelationPatchCommand.builder().status(Status.ACCEPTED).build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+            given(userLoader.loadByIds(List.of(requesterId, userId))).willReturn(List.of(requester, me));
+            given(relationSaver.execute(any(Relation.class))).willReturn(relation);
+
+            editRelationUseCase.patch(relationId, userId, command);
+
+            ArgumentCaptor<Relation> captor = ArgumentCaptor.forClass(Relation.class);
+            then(relationSaver).should(times(2)).execute(captor.capture());
+            Relation reverseRelation = captor.getAllValues().get(0);
+            assertThat(reverseRelation.getUser()).isEqualTo(me);
+            assertThat(reverseRelation.getRelationUser()).isEqualTo(requester);
+            assertThat(reverseRelation.getStatus()).isEqualTo(Status.ACCEPTED);
+            assertThat(reverseRelation.getRelationName()).isEqualTo("동료");
+            then(relationMapper).should().patchMap(relation, command);
+        }
+
+        @Test
+        @DisplayName("이미 ACCEPTED 상태면 역방향 관계를 다시 생성하지 않는다")
+        void patch_alreadyAccepted_skipsReverseRelation() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation = Relation.builder()
+                    .id(relationId)
+                    .status(Status.ACCEPTED)
+                    .relationName("친구")
+                    .build();
+            RelationPatchCommand command =
+                    RelationPatchCommand.builder().status(Status.ACCEPTED).build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+            given(relationSaver.execute(relation)).willReturn(relation);
+
+            editRelationUseCase.patch(relationId, userId, command);
+
+            then(userLoader).shouldHaveNoInteractions();
+            then(relationSaver).should(times(1)).execute(relation);
+        }
+    }
+
+    @Nested
+    @DisplayName("dismissSent — 보낸 요청 숨김")
+    class DismissSent {
+
+        @Test
+        @DisplayName("PENDING 상태의 보낸 요청을 숨김 처리하고 저장한다")
+        void dismissSent_pending_marksDismissedAndSaves() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation = Relation.builder()
+                    .id(relationId)
+                    .status(Status.PENDING)
+                    .build();
+            given(relationLoader.loadByIdAndUserId(relationId, userId)).willReturn(relation);
+            given(relationSaver.execute(relation)).willReturn(relation);
+
+            Relation result = editRelationUseCase.dismissSent(relationId, userId);
+
+            assertThat(relation.isDismissed()).isTrue();
+            assertThat(result).isEqualTo(relation);
+            then(relationSaver).should(times(1)).execute(relation);
+            then(userLoader).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("이미 숨김 처리된 요청을 다시 숨겨도 예외 없이 처리된다 (멱등)")
+        void dismissSent_alreadyDismissed_isIdempotent() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation = Relation.builder()
+                    .id(relationId)
+                    .status(Status.PENDING)
+                    .dismissed(true)
+                    .build();
+            given(relationLoader.loadByIdAndUserId(relationId, userId)).willReturn(relation);
+            given(relationSaver.execute(relation)).willReturn(relation);
+
+            Relation result = editRelationUseCase.dismissSent(relationId, userId);
+
+            assertThat(result.isDismissed()).isTrue();
+            then(relationSaver).should(times(1)).execute(relation);
+        }
+
+        @Test
+        @DisplayName("PENDING 상태가 아니면 RelationInvalidRequestException 발생")
+        void dismissSent_notPending_throwsInvalidRequest() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation = Relation.builder()
+                    .id(relationId)
+                    .status(Status.ACCEPTED)
+                    .build();
+            given(relationLoader.loadByIdAndUserId(relationId, userId)).willReturn(relation);
+
+            assertThatThrownBy(() -> editRelationUseCase.dismissSent(relationId, userId))
+                    .isInstanceOf(RelationInvalidRequestException.class);
+
+            assertThat(relation.isDismissed()).isFalse();
+            then(relationSaver).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("요청을 보낸 본인이 아니면 RelationNotFoundException 전파")
+        void dismissSent_notSender_propagatesException() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            given(relationLoader.loadByIdAndUserId(relationId, userId)).willThrow(new RelationNotFoundException());
+
+            assertThatThrownBy(() -> editRelationUseCase.dismissSent(relationId, userId))
+                    .isInstanceOf(RelationNotFoundException.class);
+
+            then(relationSaver).shouldHaveNoInteractions();
+        }
+    }
+}

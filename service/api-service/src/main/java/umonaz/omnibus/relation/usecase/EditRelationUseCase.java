@@ -10,6 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.relation.domain.model.constant.Status;
+import umonaz.omnibus.relation.exception.RelationErrorCode;
+import umonaz.omnibus.relation.exception.RelationInvalidRequestException;
 import umonaz.omnibus.relation.mapper.RelationMapper;
 import umonaz.omnibus.relation.port.in.EditRelationService;
 import umonaz.omnibus.relation.port.out.RelationLoader;
@@ -43,6 +45,25 @@ public class EditRelationUseCase implements EditRelationService {
         }
 
         relationMapper.patchMap(relation, relationPatchCommand);
+
+        return relationSaver.execute(relation);
+    }
+
+    /**
+     * 보낸 친구 요청을 요청자(발신자) 본인의 '보낸 요청 목록'에서만 숨김 처리한다.
+     * 요청 자체는 취소되지 않으며, 상대방의 받은 요청 목록/알림에는 영향이 없다.
+     */
+    @Override
+    @Transactional
+    public Relation dismissSent(UUID relationId, UUID userId) {
+        Relation relation = relationLoader.loadByIdAndUserId(relationId, userId);
+
+        if (!Status.PENDING.equals(relation.getStatus())) {
+            throw new RelationInvalidRequestException(
+                    RelationErrorCode.RELATION_INVALID_REQUEST, "대기중(pending)인 보낸 요청만 숨길 수 있습니다.");
+        }
+
+        relation.dismiss();
 
         return relationSaver.execute(relation);
     }

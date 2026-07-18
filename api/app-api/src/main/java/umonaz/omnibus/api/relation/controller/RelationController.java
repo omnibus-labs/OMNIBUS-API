@@ -81,6 +81,14 @@ public class RelationController implements RelationControllerSwagger {
     }
 
     @Override
+    @RequestMapping(value = "/sent/{relationId}/dismiss", method = RequestMethod.POST)
+    public ApiEntity<String> requestDismissSentRelation(
+            @ValidUUID @PathVariable(value = "relationId") final String relationId, @LoginToken UUID userId) {
+        relationService.dismissSentRelation(relationId, userId);
+        return ApiEntity.ok("보낸 요청을 목록에서 숨김 처리하였습니다.");
+    }
+
+    @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
     public ApiEntity<String> requestDeleteRelation(
             @ValidUUID @PathVariable(value = "id") final String relationId, @LoginToken UUID userId) {

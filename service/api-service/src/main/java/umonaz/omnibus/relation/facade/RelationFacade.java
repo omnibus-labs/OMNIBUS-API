@@ -56,4 +56,9 @@ public class RelationFacade implements RelationService {
             final String relationId, final UUID userId, final RelationPatchCommand relationPatchCommand) {
         return editRelationService.patch(UUID.fromString(relationId), userId, relationPatchCommand);
     }
+
+    @Override
+    public void dismissSentRelation(final String relationId, final UUID userId) {
+        editRelationService.dismissSent(UUID.fromString(relationId), userId);
+    }
 }
