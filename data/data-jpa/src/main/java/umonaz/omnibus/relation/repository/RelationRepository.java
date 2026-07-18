@@ -25,6 +25,8 @@ public interface RelationRepository extends JpaRepository<Relation, UUID> {
     @EntityGraph(attributePaths = {"relationUser"})
     Optional<Relation> findByIdAndRelationUserId(UUID relationId, UUID relationUserId);
 
+    Optional<Relation> findByIdAndUserId(UUID relationId, UUID userId);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(
             value =

@@ -19,6 +19,8 @@ public interface RelationLoader {
 
     public Relation loadByIdAndRelationUserId(UUID relationId, UUID relationUserId);
 
+    public Relation loadByIdAndUserId(UUID relationId, UUID userId);
+
     public Relation loadById(UUID relationId);
 
     public List<Relation> loadByUserIdAndRelationUserId(UUID userId, UUID relationUserId);
