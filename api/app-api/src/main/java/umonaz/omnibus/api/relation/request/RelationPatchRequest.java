@@ -10,7 +10,7 @@ import umonaz.omnibus.relation.domain.model.constant.Status;
 
 public record RelationPatchRequest(
         @JsonProperty(value = "status") Status status,
-        @Size(max = 20, message = "관계명은 20자 이하여야 합니다.", groups = Patch.class) @JsonProperty(value = "relation")
+        @Size(max = 5, message = "관계명은 5자 이하여야 합니다.", groups = Patch.class) @JsonProperty(value = "relation")
                 String relation) {
 
     @JsonIgnore
