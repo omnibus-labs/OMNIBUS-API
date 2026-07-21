@@ -108,18 +108,18 @@ class RelationControllerTest {
         @DisplayName("관계명 앞뒤 공백은 제거되어 서비스로 전달")
         void patchRelationName_trimsWhitespace() throws Exception {
             UUID relationId = UUID.randomUUID();
-            Relation relation = stubRelation(relationId, "동네 친구", Status.ACCEPTED);
+            Relation relation = stubRelation(relationId, "친구", Status.ACCEPTED);
             given(relationService.patchRelation(eq(relationId.toString()), eq(loginUserId), any()))
                     .willReturn(relation);
 
             mockMvc.perform(patch("/api/relation/{relationId}", relationId)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"relation\": \"  동네 친구  \"}"))
+                            .content("{\"relation\": \" 친구 \"}"))
                     .andExpect(status().isOk());
 
             ArgumentCaptor<RelationPatchCommand> captor = ArgumentCaptor.forClass(RelationPatchCommand.class);
             verify(relationService).patchRelation(eq(relationId.toString()), eq(loginUserId), captor.capture());
-            assertThat(captor.getValue().relationName()).isEqualTo("동네 친구");
+            assertThat(captor.getValue().relationName()).isEqualTo("친구");
         }
 
         @Test
@@ -132,11 +132,11 @@ class RelationControllerTest {
         }
 
         @Test
-        @DisplayName("20자를 초과하는 관계명 요청 시 400 반환")
+        @DisplayName("5자를 초과하는 관계명 요청 시 400 반환")
         void patchRelationName_tooLong_returns400() throws Exception {
             mockMvc.perform(patch("/api/relation/{relationId}", UUID.randomUUID())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"relation\": \"" + "가".repeat(21) + "\"}"))
+                            .content("{\"relation\": \"" + "가".repeat(6) + "\"}"))
                     .andExpect(status().isBadRequest());
         }
 
