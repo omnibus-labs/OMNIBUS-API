@@ -9,7 +9,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Min;
 import java.util.List;
 import java.util.UUID;
-
 import umonaz.omnibus.api.users.request.DeleteUserRequest;
 import umonaz.omnibus.api.users.response.OnboardResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
@@ -41,11 +40,17 @@ public interface UserControllerSwagger {
     })
     public ApiEntity<OnboardResponse> requestEnrollUser(@Parameter(hidden = true) @LoginToken UUID loginUserId);
 
-    @Operation(description = "현재 로그인한 사용자의 계정과 모든 데이터를 영구 삭제합니다. 탈퇴 즉시 세션이 무효화됩니다.", summary = "회원 탈퇴")
+    @Operation(
+            description = "현재 로그인한 사용자의 계정과 모든 데이터를 영구 삭제합니다. 탈퇴 사유(reasonCode)는 필수이며, "
+                    + "OTHER 선택 시 상세 사유(reasonDetail)는 5자 이상 입력해야 합니다. 탈퇴 즉시 세션이 무효화됩니다.",
+            summary = "회원 탈퇴")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "탈퇴 성공"),
+        @ApiResponse(responseCode = "400", description = "탈퇴 사유 누락 또는 상세 사유 검증 실패"),
         @ApiResponse(responseCode = "401", description = "인증 필요")
     })
     public ApiEntity<Void> requestWithdrawUser(
-            @Parameter(hidden = true) @LoginToken UUID loginUserId, DeleteUserRequest deleteUserRequest , HttpServletRequest request);
+            @Parameter(hidden = true) @LoginToken UUID loginUserId,
+            DeleteUserRequest deleteUserRequest,
+            HttpServletRequest request);
 }

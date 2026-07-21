@@ -18,6 +18,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
@@ -114,7 +115,9 @@ class UserControllerTest {
         void withdrawUser_success_returns200() throws Exception {
             doNothing().when(userFacade).withdrawUser(loginUserId);
 
-            mockMvc.perform(delete("/api/users/me"))
+            mockMvc.perform(delete("/api/users/me")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"reasonCode\": \"LOW_USAGE\"}"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true));
 
@@ -128,7 +131,9 @@ class UserControllerTest {
                     .when(userFacade)
                     .withdrawUser(any(UUID.class));
 
-            mockMvc.perform(delete("/api/users/me"))
+            mockMvc.perform(delete("/api/users/me")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"reasonCode\": \"LOW_USAGE\"}"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.success").value(false))
                     .andExpect(jsonPath("$.error.errorCode").value("USER-001"));
@@ -139,9 +144,29 @@ class UserControllerTest {
         void withdrawUser_unauthenticated_returns400() throws Exception {
             SecurityContextHolder.clearContext();
 
-            mockMvc.perform(delete("/api/users/me"))
+            mockMvc.perform(delete("/api/users/me")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"reasonCode\": \"LOW_USAGE\"}"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
+        }
+
+        @Test
+        @DisplayName("탈퇴 사유 누락 시 400 반환")
+        void withdrawUser_reasonCodeMissing_returns400() throws Exception {
+            mockMvc.perform(delete("/api/users/me")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("기타 사유 선택 시 상세 사유 미입력이면 400 반환")
+        void withdrawUser_otherReasonWithoutDetail_returns400() throws Exception {
+            mockMvc.perform(delete("/api/users/me")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"reasonCode\": \"OTHER\"}"))
+                    .andExpect(status().isBadRequest());
         }
     }
 }

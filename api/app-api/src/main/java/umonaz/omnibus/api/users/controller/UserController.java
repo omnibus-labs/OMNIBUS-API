@@ -20,6 +20,7 @@ import umonaz.omnibus.api.users.request.DeleteUserRequest;
 import umonaz.omnibus.api.users.response.OnboardResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
 import umonaz.omnibus.api.users.swagger.UserControllerSwagger;
+import umonaz.omnibus.common.CrudGroup.Delete;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.users.facade.UserFacade;
@@ -68,8 +69,10 @@ public class UserController implements UserControllerSwagger {
 
     @Override
     @RequestMapping(value = "/me", method = RequestMethod.DELETE)
-    public ApiEntity<Void> requestWithdrawUser(@LoginToken UUID loginUserId,
-                                               @RequestBody DeleteUserRequest deleteUserRequest, HttpServletRequest request) {
+    public ApiEntity<Void> requestWithdrawUser(
+            @LoginToken UUID loginUserId,
+            @RequestBody @Validated(Delete.class) DeleteUserRequest deleteUserRequest,
+            HttpServletRequest request) {
         userService.withdrawUser(loginUserId);
         SecurityContextHolder.clearContext();
         Optional.ofNullable(request.getSession(false)).ifPresent(HttpSession::invalidate);
