@@ -22,7 +22,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.relation.domain.converter.RelationNameConverter;
 import umonaz.omnibus.relation.domain.converter.StatusConverter;
 import umonaz.omnibus.relation.domain.model.constant.RelationName;
 import umonaz.omnibus.relation.domain.model.constant.Status;
@@ -60,10 +59,8 @@ public class Relation extends BasicTime {
     @Setter
     private Status status = Status.PENDING;
 
-    @Enumerated(EnumType.STRING)
-    @Convert(converter = RelationNameConverter.class)
-    @Column(name = "relation_name", nullable = false)
+    @Column(name = "relation_name", nullable = false, length = 20)
     @Builder.Default
     @Setter
-    private RelationName relationName = RelationName.FRIEND;
+    private String relationName = RelationName.FRIEND.getDescription();
 }

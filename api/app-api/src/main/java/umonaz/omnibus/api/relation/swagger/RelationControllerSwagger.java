@@ -43,7 +43,11 @@ public interface RelationControllerSwagger {
     @Operation(description = "내가 받은 특정 친구 요청을 거절(삭제)합니다", summary = "친구 삭제")
     public ApiEntity<String> requestDeleteRelation(@ValidUUID final String relationId, final UUID userId);
 
-    @Operation(description = "받은 친구 요청을 수락하거나 거절합니다", summary = "친구 수락 또는 거절")
+    @Operation(
+            description =
+                    "받은 친구 요청을 수락(status: accepted) 또는 거절(status: rejected)하거나, 상대와의 관계명(relation: 자유 텍스트, 5자 이하)을 수정합니다."
+                            + " status와 relation 중 전달된 필드만 반영됩니다.",
+            summary = "친구 수락/거절 및 관계명 수정")
     public ApiEntity<RelationResponse> requestPatchRelation(
             @ValidUUID final String relationId,
             RelationPatchRequest relationPatchRequest,

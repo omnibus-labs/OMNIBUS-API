@@ -8,6 +8,6 @@ import umonaz.omnibus.relation.domain.model.constant.RelationName;
 public record RelationCommand(RelationName relationName, String targetId) {
 
     public Relation toEntity() {
-        return Relation.builder().relationName(relationName).build();
+        return Relation.builder().relationName(relationName.getDescription()).build();
     }
 }
