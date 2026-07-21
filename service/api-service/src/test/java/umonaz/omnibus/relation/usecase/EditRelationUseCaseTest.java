@@ -159,10 +159,8 @@ class EditRelationUseCaseTest {
         void dismissSent_pending_marksDismissedAndSaves() {
             UUID relationId = UUID.randomUUID();
             UUID userId = UUID.randomUUID();
-            Relation relation = Relation.builder()
-                    .id(relationId)
-                    .status(Status.PENDING)
-                    .build();
+            Relation relation =
+                    Relation.builder().id(relationId).status(Status.PENDING).build();
             given(relationLoader.loadByIdAndUserId(relationId, userId)).willReturn(relation);
             given(relationSaver.execute(relation)).willReturn(relation);
 
@@ -198,10 +196,8 @@ class EditRelationUseCaseTest {
         void dismissSent_notPending_throwsInvalidRequest() {
             UUID relationId = UUID.randomUUID();
             UUID userId = UUID.randomUUID();
-            Relation relation = Relation.builder()
-                    .id(relationId)
-                    .status(Status.ACCEPTED)
-                    .build();
+            Relation relation =
+                    Relation.builder().id(relationId).status(Status.ACCEPTED).build();
             given(relationLoader.loadByIdAndUserId(relationId, userId)).willReturn(relation);
 
             assertThatThrownBy(() -> editRelationUseCase.dismissSent(relationId, userId))
