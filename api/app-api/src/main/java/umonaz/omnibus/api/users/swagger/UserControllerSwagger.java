@@ -9,6 +9,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.Min;
 import java.util.List;
 import java.util.UUID;
+
+import umonaz.omnibus.api.users.request.DeleteUserRequest;
 import umonaz.omnibus.api.users.response.OnboardResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
 import umonaz.omnibus.response.ApiEntity;
@@ -45,5 +47,5 @@ public interface UserControllerSwagger {
         @ApiResponse(responseCode = "401", description = "인증 필요")
     })
     public ApiEntity<Void> requestWithdrawUser(
-            @Parameter(hidden = true) @LoginToken UUID loginUserId, HttpServletRequest request);
+            @Parameter(hidden = true) @LoginToken UUID loginUserId, DeleteUserRequest deleteUserRequest , HttpServletRequest request);
 }
