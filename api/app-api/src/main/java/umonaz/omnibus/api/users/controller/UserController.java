@@ -11,10 +11,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import umonaz.omnibus.api.users.request.DeleteUserRequest;
 import umonaz.omnibus.api.users.response.OnboardResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
 import umonaz.omnibus.api.users.swagger.UserControllerSwagger;
@@ -66,7 +68,8 @@ public class UserController implements UserControllerSwagger {
 
     @Override
     @RequestMapping(value = "/me", method = RequestMethod.DELETE)
-    public ApiEntity<Void> requestWithdrawUser(@LoginToken UUID loginUserId, HttpServletRequest request) {
+    public ApiEntity<Void> requestWithdrawUser(@LoginToken UUID loginUserId,
+                                               @RequestBody DeleteUserRequest deleteUserRequest, HttpServletRequest request) {
         userService.withdrawUser(loginUserId);
         SecurityContextHolder.clearContext();
         Optional.ofNullable(request.getSession(false)).ifPresent(HttpSession::invalidate);
