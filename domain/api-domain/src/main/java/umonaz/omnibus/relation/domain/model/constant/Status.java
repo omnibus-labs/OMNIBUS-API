@@ -1,5 +1,6 @@
 package umonaz.omnibus.relation.domain.model.constant;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import java.util.stream.Stream;
 import lombok.Getter;
 import umonaz.omnibus.relation.exception.RelationNotSupportedTypeException;
@@ -23,5 +24,10 @@ public enum Status {
                 .filter(status -> status.getStatus().equalsIgnoreCase(reqStatus))
                 .findAny()
                 .orElseThrow(RelationNotSupportedTypeException::new);
+    }
+
+    @JsonCreator
+    public static Status execute(final String status) {
+        return Status.of(status);
     }
 }

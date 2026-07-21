@@ -9,7 +9,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
-import umonaz.omnibus.relation.domain.model.constant.RelationName;
 import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.relation.mapper.RelationMapper;
 import umonaz.omnibus.relation.port.in.EditRelationService;
@@ -37,8 +36,9 @@ public class EditRelationUseCase implements EditRelationService {
 
         // 친구 요청 수락 시, 양방향으로 친구 관계가 생성되어야 함. (ex. A가 B에게 친구 요청을 보냈고, B가 수락하면 A와 B는 서로 친구 관계가 되어야 함.)
         // 이미 Relation이 ACCEPTED 상태가 아닌 경우에만 역방향 친구 관계를 생성해야함
-        if (relationPatchCommand.status().equals(Status.ACCEPTED)
-                && !relation.getStatus().equals(Status.ACCEPTED)) {
+        // 관계명만 수정하는 요청은 status가 null이므로 역방향 생성 없이 매핑만 수행함
+        if (Status.ACCEPTED.equals(relationPatchCommand.status())
+                && !Status.ACCEPTED.equals(relation.getStatus())) {
             accept(relation, userId, relation.getRelationName());
         }
 
@@ -47,7 +47,7 @@ public class EditRelationUseCase implements EditRelationService {
         return relationSaver.execute(relation);
     }
 
-    private void accept(Relation relation, UUID userId, RelationName relationName) {
+    private void accept(Relation relation, UUID userId, String relationName) {
 
         final UUID relationUserId = relation.getUser().getId();
 
