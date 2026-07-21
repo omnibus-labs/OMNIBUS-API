@@ -63,4 +63,13 @@ public class Relation extends BasicTime {
     @Builder.Default
     @Setter
     private String relationName = RelationName.FRIEND.getDescription();
+
+    // 요청을 보낸 사용자(owner)의 '보낸 요청 목록'에서만 숨김 여부. 요청 자체의 상태(status)와는 무관하다.
+    @Column(name = "dismissed", nullable = false)
+    @Builder.Default
+    private boolean dismissed = false;
+
+    public void dismiss() {
+        this.dismissed = true;
+    }
 }
