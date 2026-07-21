@@ -7,6 +7,8 @@ public interface CrudGroup {
 
     public static interface Head {}
 
+    public static interface Delete {}
+
     public static interface Update {}
 
     public static interface Patch {}
