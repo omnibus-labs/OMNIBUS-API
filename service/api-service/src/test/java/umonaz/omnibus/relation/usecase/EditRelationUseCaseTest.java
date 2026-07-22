@@ -7,6 +7,9 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.times;
 
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +23,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.relation.domain.model.constant.Status;
+import umonaz.omnibus.relation.domain.policy.RelationRequestPolicy;
 import umonaz.omnibus.relation.exception.RelationInvalidRequestException;
 import umonaz.omnibus.relation.exception.RelationNotFoundException;
 import umonaz.omnibus.relation.mapper.RelationMapper;
@@ -43,6 +47,9 @@ class EditRelationUseCaseTest {
 
     @Mock
     private RelationMapper relationMapper;
+
+    @Mock
+    private RelationRequestPolicy relationRequestPolicy;
 
     @InjectMocks
     private EditRelationUseCase editRelationUseCase;
@@ -146,6 +153,71 @@ class EditRelationUseCaseTest {
             editRelationUseCase.patch(relationId, userId, command);
 
             then(userLoader).shouldHaveNoInteractions();
+            then(relationSaver).should(times(1)).execute(relation);
+        }
+    }
+
+    @Nested
+    @DisplayName("patch — 만료된 요청")
+    class PatchExpired {
+
+        @Test
+        @DisplayName("EXPIRED 상태의 요청은 수락/거절할 수 없다")
+        void patch_expiredStatus_throwsInvalidRequest() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation = Relation.builder()
+                    .id(relationId)
+                    .status(Status.EXPIRED)
+                    .build();
+            RelationPatchCommand command =
+                    RelationPatchCommand.builder().status(Status.ACCEPTED).build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+
+            assertThatThrownBy(() -> editRelationUseCase.patch(relationId, userId, command))
+                    .isInstanceOf(RelationInvalidRequestException.class);
+
+            then(relationSaver).shouldHaveNoInteractions();
+            then(userLoader).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("만료 배치 전이라도 보관 기간이 지난 대기중 요청은 수락할 수 없다")
+        void patch_overduePending_throwsInvalidRequest() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation = Relation.builder()
+                    .id(relationId)
+                    .status(Status.PENDING)
+                    .build();
+            relation.setCreatedAt(Timestamp.from(Instant.now().minus(31, ChronoUnit.DAYS)));
+            RelationPatchCommand command =
+                    RelationPatchCommand.builder().status(Status.ACCEPTED).build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+            given(relationRequestPolicy.isExpired(relation.getCreatedAt())).willReturn(true);
+
+            assertThatThrownBy(() -> editRelationUseCase.patch(relationId, userId, command))
+                    .isInstanceOf(RelationInvalidRequestException.class);
+
+            then(relationSaver).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("만료된 요청이어도 관계명만 수정하는 요청은 그대로 처리된다")
+        void patch_expiredButRelationNameOnly_isAllowed() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation = Relation.builder()
+                    .id(relationId)
+                    .status(Status.EXPIRED)
+                    .build();
+            RelationPatchCommand command =
+                    RelationPatchCommand.builder().relationName("친구").build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+            given(relationSaver.execute(relation)).willReturn(relation);
+
+            editRelationUseCase.patch(relationId, userId, command);
+
             then(relationSaver).should(times(1)).execute(relation);
         }
     }
