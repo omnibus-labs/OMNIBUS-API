@@ -9,7 +9,9 @@ import umonaz.omnibus.relation.exception.RelationNotSupportedTypeException;
 public enum Status {
     PENDING("pending", "요청 대기중"),
     ACCEPTED("accepted", "요청 수락됨"),
-    REJECTED("rejected", "요청 거절됨");
+    REJECTED("rejected", "요청 거절됨"),
+    // 응답 없이 보관 기간이 지난 요청. REJECTED 와 동일하게 목록에서 제외되며 외부 응답에는 노출되지 않는다.
+    EXPIRED("expired", "요청 만료됨");
 
     private final String status;
     private final String description;
