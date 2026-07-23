@@ -51,6 +51,11 @@ public class RelationJpaLoader implements RelationLoader {
     }
 
     @Override
+    public boolean existsAcceptedBetween(UUID userId, UUID relationUserId) {
+        return relationRepository.existsBetweenByStatus(Status.ACCEPTED, userId, relationUserId);
+    }
+
+    @Override
     public Relation loadByIdAndRelationUserId(UUID relationId, UUID relationUserId) {
         return relationRepository
                 .findByIdAndRelationUserId(relationId, relationUserId)

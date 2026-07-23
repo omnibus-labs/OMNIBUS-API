@@ -69,6 +69,14 @@ public class PostIt extends BasicTime {
     private Status status = Status.ACTIVE;
 
     /**
+     * 공개 범위 (true = 전체 공개, false = 문 주인에게만 공개)
+     */
+    @Setter
+    @Column(name = "visible_to_public", nullable = false, columnDefinition = "BOOLEAN DEFAULT TRUE")
+    @Builder.Default
+    private Boolean visibleToPublic = true;
+
+    /**
      * 상대 좌표
      */
     @Embedded

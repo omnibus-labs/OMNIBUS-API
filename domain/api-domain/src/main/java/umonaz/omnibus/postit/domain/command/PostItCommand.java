@@ -11,11 +11,18 @@ import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
 @Builder
 public record PostItCommand(
-        String message, Color color, PositionParam positionParam, List<HiddenRangeParam> hiddenRangeParams) {
+        String message,
+        Color color,
+        PositionParam positionParam,
+        List<HiddenRangeParam> hiddenRangeParams,
+        Boolean visibleToPublic) {
 
     public PostItCommand {
         if (Objects.isNull(hiddenRangeParams)) {
             hiddenRangeParams = Collections.emptyList();
+        }
+        if (Objects.isNull(visibleToPublic)) {
+            visibleToPublic = Boolean.TRUE;
         }
     }
 
@@ -27,6 +34,7 @@ public record PostItCommand(
                 .hiddenRanges(hiddenRangeParams.stream()
                         .map(HiddenRangeParam::toEntity)
                         .toList())
+                .visibleToPublic(visibleToPublic)
                 .build();
     }
 }

@@ -24,6 +24,17 @@ public interface RelationRepository extends JpaRepository<Relation, UUID> {
             """)
     List<Relation> findByUserIdAndRelationUserId(UUID userId, UUID relationUserId);
 
+    @Query(
+            value =
+                    """
+        select case when count(relation) > 0 then true else false end
+        from Relation relation
+        where relation.status = :status
+          and ((relation.user.id = :userId and relation.relationUser.id = :relationUserId)
+            or (relation.user.id = :relationUserId and relation.relationUser.id = :userId))
+            """)
+    boolean existsBetweenByStatus(Status status, UUID userId, UUID relationUserId);
+
     @EntityGraph(attributePaths = {"relationUser"})
     Optional<Relation> findByIdAndRelationUserId(UUID relationId, UUID relationUserId);
 

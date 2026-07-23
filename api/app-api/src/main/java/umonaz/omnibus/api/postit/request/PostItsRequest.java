@@ -28,11 +28,15 @@ public record PostItsRequest(
                         message = "값이 포함되어야 합니다.",
                         groups = {Create.class, Update.class})
                 PositionRequest positionRequest,
-        List<HiddenRangeForPostItRequest> hiddenRanges) {
+        List<HiddenRangeForPostItRequest> hiddenRanges,
+        Boolean visibleToPublic) {
 
     public PostItsRequest {
         if (Objects.isNull(hiddenRanges)) {
             hiddenRanges = Collections.emptyList();
+        }
+        if (Objects.isNull(visibleToPublic)) {
+            visibleToPublic = Boolean.TRUE;
         }
     }
 
@@ -44,6 +48,7 @@ public record PostItsRequest(
                 .hiddenRangeParams(hiddenRanges.stream()
                         .map(HiddenRangeForPostItRequest::toParam)
                         .toList())
+                .visibleToPublic(visibleToPublic)
                 .build();
     }
 }
