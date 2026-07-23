@@ -19,6 +19,7 @@ public interface PostItMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "ownerDoor", ignore = true)
     @Mapping(target = "authorUser", ignore = true)
+    @Mapping(target = "visibleToPublic", ignore = true)
     void patchMap(@MappingTarget PostIt postIt, PostItCommand postitsCommand);
 
     Position map(PositionParam positionParam);

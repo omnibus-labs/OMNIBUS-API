@@ -163,6 +163,7 @@ interface ErrorCode
 | `postIt-002` | `ATTACH_OWN_DOOR_FORBIDDEN` | 자신의 문에 포스트잇을 붙일 수 없습니다. | 403 |
 | `postIt-003` | `ATTACH_TARGET_DOOR_NOT_FOUND` | 포스트잇을 붙일 대상 문을 찾을 수 없습니다. | 400 |
 | `postIt-004` | `POSTIT_INVALID_REQUEST` | 잘못된 요청입니다. | 400 |
+| `postIt-005` | `OWNER_ONLY_NOT_ENTITLED` | 「문 주인에게만 공개」는 인연이거나 별도 구매가 필요합니다. | 403 |
 
 ---
 
