@@ -1,0 +1,11 @@
+spring:
+  flyway:
+      # Flyway 자동 실행 여부를 정합니다
+      enabled: true
+      # 마이그레이션 SQL 파일을 찾는 위치를 의미하고, 보통 classpath:db/migration을 사용합니다
+      locations: classpath:db/migration
+      # 이미 존재하는 DB에 처음 Flyway를 붙일 때 기준점을 잡아주는 옵션입니다
+      baseline-on-migrate: true
+      # 현재 DB 구조라는 시점을, Flyway 버전 타임라인 상에서 특정 버전으로 태깅합니다
+      baseline-version: 1
+
