@@ -15,12 +15,13 @@ dependencies {
 
     // prometheus
     runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
-    
+
     //etc
 	//실시간 핫 리로딩
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
     implementation project(":security:monolith-security")
     implementation project(":api:app-api")
+    implementation project(":domain:api-domain")
     implementation project(":api:account-api:account-api-blocking")
     implementation project(":api:auth-api")
 }
