@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
+import umonaz.omnibus.relation.domain.model.constant.RelationName;
 import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.relation.exception.RelationErrorCode;
 import umonaz.omnibus.relation.exception.RelationInvalidRequestException;
@@ -67,7 +68,7 @@ public class EditRelationUseCase implements EditRelationService {
         return relationSaver.execute(relation);
     }
 
-    private void accept(Relation relation, UUID userId, String relationName) {
+    private void accept(Relation relation, UUID userId, RelationName relationName) {
 
         final UUID relationUserId = relation.getUser().getId();
 
