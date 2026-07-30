@@ -29,7 +29,7 @@ public final class RelationResponse {
                 .relationId(relation.getId().toString())
                 .requesterId(relation.getUser().getId().toString())
                 .targetId(relation.getRelationUser().getId().toString())
-                .relationName(relation.getRelationName())
+                .relationName(relation.getRelationName().getDescription())
                 .status(relation.getStatus().getDescription())
                 .requestedAt(relation.getCreatedAt().toString())
                 .build();

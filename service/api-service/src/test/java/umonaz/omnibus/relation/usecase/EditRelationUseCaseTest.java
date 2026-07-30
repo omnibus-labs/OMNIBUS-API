@@ -19,6 +19,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
+import umonaz.omnibus.relation.domain.model.constant.RelationName;
 import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.relation.exception.RelationInvalidRequestException;
 import umonaz.omnibus.relation.exception.RelationNotFoundException;
@@ -59,10 +60,11 @@ class EditRelationUseCaseTest {
             Relation relation = Relation.builder()
                     .id(relationId)
                     .status(Status.ACCEPTED)
-                    .relationName("친구")
+                    .relationName(RelationName.FRIEND)
                     .build();
-            RelationPatchCommand command =
-                    RelationPatchCommand.builder().relationName("베프").build();
+            RelationPatchCommand command = RelationPatchCommand.builder()
+                    .relationName(RelationName.COLLEAGUE)
+                    .build();
             given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
             given(relationSaver.execute(relation)).willReturn(relation);
 
@@ -79,8 +81,9 @@ class EditRelationUseCaseTest {
         void patch_notParticipant_propagatesException() {
             UUID relationId = UUID.randomUUID();
             UUID userId = UUID.randomUUID();
-            RelationPatchCommand command =
-                    RelationPatchCommand.builder().relationName("베프").build();
+            RelationPatchCommand command = RelationPatchCommand.builder()
+                    .relationName(RelationName.COLLEAGUE)
+                    .build();
             given(relationLoader.loadByIdAndRelationUserId(relationId, userId))
                     .willThrow(new RelationNotFoundException());
 
@@ -108,7 +111,7 @@ class EditRelationUseCaseTest {
                     .user(requester)
                     .relationUser(me)
                     .status(Status.PENDING)
-                    .relationName("동료")
+                    .relationName(RelationName.COLLEAGUE)
                     .build();
             RelationPatchCommand command =
                     RelationPatchCommand.builder().status(Status.ACCEPTED).build();
@@ -124,7 +127,7 @@ class EditRelationUseCaseTest {
             assertThat(reverseRelation.getUser()).isEqualTo(me);
             assertThat(reverseRelation.getRelationUser()).isEqualTo(requester);
             assertThat(reverseRelation.getStatus()).isEqualTo(Status.ACCEPTED);
-            assertThat(reverseRelation.getRelationName()).isEqualTo("동료");
+            assertThat(reverseRelation.getRelationName()).isEqualTo(RelationName.COLLEAGUE);
             then(relationMapper).should().patchMap(relation, command);
         }
 
@@ -136,7 +139,7 @@ class EditRelationUseCaseTest {
             Relation relation = Relation.builder()
                     .id(relationId)
                     .status(Status.ACCEPTED)
-                    .relationName("친구")
+                    .relationName(RelationName.FRIEND)
                     .build();
             RelationPatchCommand command =
                     RelationPatchCommand.builder().status(Status.ACCEPTED).build();
