@@ -23,7 +23,6 @@ import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.relation.domain.converter.StatusConverter;
-import umonaz.omnibus.relation.domain.model.constant.RelationName;
 import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
@@ -59,11 +58,10 @@ public class Relation extends BasicTime {
     @Setter
     private Status status = Status.PENDING;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "relation_name", nullable = false)
+    @Column(name = "relation_name", nullable = false, length = 20)
     @Builder.Default
     @Setter
-    private RelationName relationName = RelationName.FRIEND;
+    private String relationName = "친구";
 
     // 요청을 보낸 사용자(owner)의 '보낸 요청 목록'에서만 숨김 여부. 요청 자체의 상태(status)와는 무관하다.
     @Column(name = "dismissed", nullable = false)
