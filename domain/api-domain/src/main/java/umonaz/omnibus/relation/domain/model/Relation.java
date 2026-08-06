@@ -59,10 +59,11 @@ public class Relation extends BasicTime {
     @Setter
     private Status status = Status.PENDING;
 
-    @Column(name = "relation_name", nullable = false, length = 20)
+    @Enumerated(EnumType.STRING)
+    @Column(name = "relation_name", nullable = false)
     @Builder.Default
     @Setter
-    private String relationName = RelationName.FRIEND.getDescription();
+    private RelationName relationName = RelationName.FRIEND;
 
     // 요청을 보낸 사용자(owner)의 '보낸 요청 목록'에서만 숨김 여부. 요청 자체의 상태(status)와는 무관하다.
     @Column(name = "dismissed", nullable = false)
