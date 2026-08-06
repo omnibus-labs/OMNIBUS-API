@@ -69,11 +69,11 @@ public interface RelationControllerSwagger {
     public ApiEntity<String> requestDeleteRelation(@ValidUUID final String relationId, final UUID userId);
 
     @Operation(
-            description =
-                    "받은 친구 요청을 수락(status: accepted) 또는 거절(status: rejected)하거나, 상대와의 관계명(relation: 자유 텍스트, 5자 이하)을 수정합니다."
-                            + " status와 relation 중 전달된 필드만 반영됩니다."
-                            + " status에는 accepted / rejected만 지정할 수 있고, expired는 만료 배치가 사용하는 내부 상태이므로 요청으로 지정할 수 없습니다."
-                            + " 거절하더라도 발신자에게 알림이 전송되지 않으며, 발신자의 보낸 요청 목록에서는 수락/만료와 동일하게 제외될 뿐 거절 사실은 노출되지 않습니다.",
+            description = "받은 친구 요청을 수락(status: accepted) 또는 거절(status: rejected)하거나,"
+                    + " 상대와의 관계명(relation: friend, colleague, family 중 하나)을 수정합니다."
+                    + " status와 relation 중 전달된 필드만 반영됩니다."
+                    + " status에는 accepted / rejected만 지정할 수 있고, expired는 만료 배치가 사용하는 내부 상태이므로 요청으로 지정할 수 없습니다."
+                    + " 거절하더라도 발신자에게 알림이 전송되지 않으며, 발신자의 보낸 요청 목록에서는 수락/만료와 동일하게 제외될 뿐 거절 사실은 노출되지 않습니다.",
             summary = "친구 수락/거절 및 관계명 수정")
     public ApiEntity<RelationResponse> requestPatchRelation(
             @ValidUUID final String relationId,

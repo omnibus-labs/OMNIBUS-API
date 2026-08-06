@@ -22,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
+import umonaz.omnibus.relation.domain.model.constant.RelationName;
 import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.relation.domain.policy.RelationRequestPolicy;
 import umonaz.omnibus.relation.exception.RelationInvalidRequestException;
@@ -66,10 +67,11 @@ class EditRelationUseCaseTest {
             Relation relation = Relation.builder()
                     .id(relationId)
                     .status(Status.ACCEPTED)
-                    .relationName("친구")
+                    .relationName(RelationName.FRIEND)
                     .build();
-            RelationPatchCommand command =
-                    RelationPatchCommand.builder().relationName("베프").build();
+            RelationPatchCommand command = RelationPatchCommand.builder()
+                    .relationName(RelationName.COLLEAGUE)
+                    .build();
             given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
             given(relationSaver.execute(relation)).willReturn(relation);
 
@@ -86,8 +88,9 @@ class EditRelationUseCaseTest {
         void patch_notParticipant_propagatesException() {
             UUID relationId = UUID.randomUUID();
             UUID userId = UUID.randomUUID();
-            RelationPatchCommand command =
-                    RelationPatchCommand.builder().relationName("베프").build();
+            RelationPatchCommand command = RelationPatchCommand.builder()
+                    .relationName(RelationName.COLLEAGUE)
+                    .build();
             given(relationLoader.loadByIdAndRelationUserId(relationId, userId))
                     .willThrow(new RelationNotFoundException());
 
@@ -115,7 +118,7 @@ class EditRelationUseCaseTest {
                     .user(requester)
                     .relationUser(me)
                     .status(Status.PENDING)
-                    .relationName("동료")
+                    .relationName(RelationName.COLLEAGUE)
                     .build();
             RelationPatchCommand command =
                     RelationPatchCommand.builder().status(Status.ACCEPTED).build();
@@ -131,7 +134,7 @@ class EditRelationUseCaseTest {
             assertThat(reverseRelation.getUser()).isEqualTo(me);
             assertThat(reverseRelation.getRelationUser()).isEqualTo(requester);
             assertThat(reverseRelation.getStatus()).isEqualTo(Status.ACCEPTED);
-            assertThat(reverseRelation.getRelationName()).isEqualTo("동료");
+            assertThat(reverseRelation.getRelationName()).isEqualTo(RelationName.COLLEAGUE);
             then(relationMapper).should().patchMap(relation, command);
         }
 
@@ -143,7 +146,7 @@ class EditRelationUseCaseTest {
             Relation relation = Relation.builder()
                     .id(relationId)
                     .status(Status.ACCEPTED)
-                    .relationName("친구")
+                    .relationName(RelationName.FRIEND)
                     .build();
             RelationPatchCommand command =
                     RelationPatchCommand.builder().status(Status.ACCEPTED).build();
@@ -212,7 +215,7 @@ class EditRelationUseCaseTest {
                     .status(Status.EXPIRED)
                     .build();
             RelationPatchCommand command =
-                    RelationPatchCommand.builder().relationName("친구").build();
+                    RelationPatchCommand.builder().relationName(RelationName.FRIEND).build();
             given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
             given(relationSaver.execute(relation)).willReturn(relation);
 
@@ -231,10 +234,8 @@ class EditRelationUseCaseTest {
         void dismissSent_pending_marksDismissedAndSaves() {
             UUID relationId = UUID.randomUUID();
             UUID userId = UUID.randomUUID();
-            Relation relation = Relation.builder()
-                    .id(relationId)
-                    .status(Status.PENDING)
-                    .build();
+            Relation relation =
+                    Relation.builder().id(relationId).status(Status.PENDING).build();
             given(relationLoader.loadByIdAndUserId(relationId, userId)).willReturn(relation);
             given(relationSaver.execute(relation)).willReturn(relation);
 
@@ -270,10 +271,8 @@ class EditRelationUseCaseTest {
         void dismissSent_notPending_throwsInvalidRequest() {
             UUID relationId = UUID.randomUUID();
             UUID userId = UUID.randomUUID();
-            Relation relation = Relation.builder()
-                    .id(relationId)
-                    .status(Status.ACCEPTED)
-                    .build();
+            Relation relation =
+                    Relation.builder().id(relationId).status(Status.ACCEPTED).build();
             given(relationLoader.loadByIdAndUserId(relationId, userId)).willReturn(relation);
 
             assertThatThrownBy(() -> editRelationUseCase.dismissSent(relationId, userId))
