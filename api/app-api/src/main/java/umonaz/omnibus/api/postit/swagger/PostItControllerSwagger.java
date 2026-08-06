@@ -22,11 +22,10 @@ import umonaz.omnibus.validator.ValidUUID;
 public interface PostItControllerSwagger {
 
     @Operation(
-            description =
-                    "피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임. "
-                            + "visibleToPublic(boolean, 생략 시 true)로 공개 범위를 지정한다. "
-                            + "false(문 주인에게만 공개)는 인연이면 무료, 비인연이면 유료 권한 보유 시에만 허용된다. "
-                            + "hiddenRanges는 생성 시 optional(미전송·빈 배열 허용).",
+            description = "피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임. "
+                    + "visibleToPublic(boolean, 생략 시 true)로 공개 범위를 지정한다. "
+                    + "false(문 주인에게만 공개)는 인연이면 무료, 비인연이면 유료 권한 보유 시에만 허용된다. "
+                    + "hiddenRanges는 생성 시 optional(미전송·빈 배열 허용).",
             summary = "포스트잇 생성")
     @ApiResponses({
         @ApiResponse(
@@ -60,9 +59,7 @@ public interface PostItControllerSwagger {
         @ApiResponse(responseCode = "400", description = "잘못된 요청 (postIt-003/004)"),
         @ApiResponse(
                 responseCode = "403",
-                description =
-                        "자신의 문에 포스트잇 붙이기 금지(postIt-002), "
-                                + "또는 비인연·유료 권한 없이 「문 주인에게만 공개」 요청(postIt-005)")
+                description = "자신의 문에 포스트잇 붙이기 금지(postIt-002), " + "또는 비인연·유료 권한 없이 「문 주인에게만 공개」 요청(postIt-005)")
     })
     ApiEntity<PostItResponse> requestCreatePostIt(
             PostItsRequest postitsRequest, @ValidUUID String id, @Parameter(hidden = true) @LoginToken UUID userId);
