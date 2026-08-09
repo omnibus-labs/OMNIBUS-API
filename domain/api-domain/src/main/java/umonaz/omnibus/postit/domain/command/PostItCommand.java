@@ -21,9 +21,9 @@ public record PostItCommand(
         if (Objects.isNull(hiddenRangeParams)) {
             hiddenRangeParams = Collections.emptyList();
         }
-        if (Objects.isNull(visibleToPublic)) {
-            visibleToPublic = Boolean.TRUE;
-        }
+        // visibleToPublic 의 null 은 "요청에 없음"을 뜻하므로 그대로 둔다.
+        // 수정 시 null 은 기존 값 유지로 해석되고(PostItMapper 의 NullValuePropertyMappingStrategy.IGNORE),
+        // 생성 시 기본값(true)은 toEntity() 에서 적용한다.
     }
 
     public PostIt toEntity() {
@@ -34,7 +34,7 @@ public record PostItCommand(
                 .hiddenRanges(hiddenRangeParams.stream()
                         .map(HiddenRangeParam::toEntity)
                         .toList())
-                .visibleToPublic(visibleToPublic)
+                .visibleToPublic(Objects.requireNonNullElse(visibleToPublic, Boolean.TRUE))
                 .build();
     }
 }

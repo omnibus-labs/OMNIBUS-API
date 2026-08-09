@@ -19,7 +19,9 @@ public interface PostItMapper {
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "ownerDoor", ignore = true)
     @Mapping(target = "authorUser", ignore = true)
-    @Mapping(target = "visibleToPublic", ignore = true)
+    // visibleToPublic 은 ignore 하지 않는다.
+    // 요청에 없으면 null 이고, nullValuePropertyMappingStrategy=IGNORE 가 기존 값을 유지한다.
+    // 값이 오면 반영하되, 공개 -> 비공개 전환은 EditPostItUseCase 가 권한을 먼저 검증한다.
     void patchMap(@MappingTarget PostIt postIt, PostItCommand postitsCommand);
 
     Position map(PositionParam positionParam);
