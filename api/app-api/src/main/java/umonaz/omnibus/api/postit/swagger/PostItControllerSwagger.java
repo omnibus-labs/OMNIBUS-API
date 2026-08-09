@@ -23,8 +23,9 @@ public interface PostItControllerSwagger {
 
     @Operation(
             description = "피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임. "
-                    + "visibleToPublic(boolean, 생략 시 true)로 공개 범위를 지정한다. "
-                    + "false(문 주인에게만 공개)는 인연이면 무료, 비인연이면 유료 권한 보유 시에만 허용된다. "
+                    + "visibleToPublic(boolean, 생략 시 true)은 의도한 공개 범위를 기록하는 값으로, 저장되고 응답에 그대로 반환된다. "
+                    + "false(문 주인에게만 공개)로 생성하려면 인연이면 무료, 비인연이면 유료 권한이 필요하다. "
+                    + "주의: 현재 조회 API는 이 값을 필터 조건으로 사용하지 않으므로, false로 만든 포스트잇도 문 조회 시 모두 반환된다. "
                     + "hiddenRanges는 생성 시 optional(미전송·빈 배열 허용).",
             summary = "포스트잇 생성")
     @ApiResponses({
