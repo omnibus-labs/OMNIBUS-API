@@ -69,7 +69,11 @@ public class PostIt extends BasicTime {
     private Status status = Status.ACTIVE;
 
     /**
-     * 공개 범위 (true = 전체 공개, false = 문 주인에게만 공개)
+     * 작성자가 의도한 공개 범위 (true = 전체 공개, false = 문 주인에게만 공개).
+     *
+     * <p>현재는 생성 시 권한 검증({@code RegisterPostItUseCase})과 값 저장까지만 구현되어 있다.
+     * 조회 쿼리는 이 값을 필터 조건으로 사용하지 않으므로, false 인 포스트잇도 문 조회 시 모두 반환된다.
+     * 실제 노출 제한은 조회 경로에 필터가 추가되어야 적용된다.
      */
     @Setter
     @Column(name = "visible_to_public", nullable = false, columnDefinition = "BOOLEAN DEFAULT TRUE")
