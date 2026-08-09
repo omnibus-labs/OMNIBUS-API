@@ -24,6 +24,7 @@ import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.exception.OwnerOnlyVisibilityNotAllowedException;
 import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementChecker;
 import umonaz.omnibus.postit.port.out.PostItSaver;
+import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.domain.model.vo.PrimarySetting;
@@ -52,8 +53,10 @@ class RegisterPostItUseCaseTest {
 
     @BeforeEach
     void setUp() {
-        registerPostItUseCase =
-                new RegisterPostItUseCase(postitSaver, userLoader, relationLoader, ownerOnlyEntitlementChecker);
+        registerPostItUseCase = new RegisterPostItUseCase(
+                postitSaver,
+                userLoader,
+                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker));
         authorId = UUID.randomUUID();
         ownerId = UUID.randomUUID();
     }

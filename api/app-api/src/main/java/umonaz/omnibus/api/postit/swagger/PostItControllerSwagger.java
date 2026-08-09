@@ -118,7 +118,19 @@ public interface PostItControllerSwagger {
     ApiEntity<String> requestArchivePostIt(
             @ValidUUID String postitId, @Parameter(hidden = true) @LoginUser Users loginUser);
 
-    @Operation(description = "내 문(My Door)에 붙어있는 특정 포스트잇 패치", summary = "사용자 ID로 포스트잇 패치")
+    @Operation(
+            description = "자신이 작성한 포스트잇 수정. 전달한 필드만 반영되고, 생략한 필드는 기존 값이 유지된다.<br><br>"
+                    + "visibleToPublic 으로 공개 범위도 변경할 수 있다. "
+                    + "생략하면 기존 공개 범위가 그대로 유지되므로, 다른 필드만 고칠 때 비공개 설정이 풀리지 않는다.<br>"
+                    + "전체 공개 → 「문 주인에게만 공개」로 바꾸는 경우에는 생성과 동일하게 인연이면 무료, "
+                    + "비인연이면 유료 권한이 필요하다(미충족 시 postIt-005). "
+                    + "이미 「문 주인에게만 공개」인 포스트잇에 같은 값을 다시 보내는 것은 권한을 다시 확인하지 않는다.",
+            summary = "사용자 ID로 포스트잇 패치")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "수정 성공"),
+        @ApiResponse(responseCode = "400", description = "포스트잇을 찾을 수 없음 또는 잘못된 요청"),
+        @ApiResponse(responseCode = "403", description = "비인연·유료 권한 없이 「문 주인에게만 공개」로 변경 요청(postIt-005)")
+    })
     ApiEntity<PostItResponse> requestPatchPostIt(
             PostItsRequest postitsRequest,
             @ValidUUID String id,
