@@ -35,7 +35,7 @@ public final class PostItResponse {
     /** 포스트잇 색상 이름 */
     private final String color;
 
-    /** 작성자가 의도한 공개 범위 (true = 전체 공개, false = 문 주인에게만 공개). 조회 필터에는 아직 반영되지 않는다. */
+    /** 공개 범위 (true = 전체 공개, false = 문 주인에게만 공개). false면 문 주인과 작성자에게만 조회된다. */
     private final Boolean visibleToPublic;
 
     /** 문 위에서의 상대 좌표 */

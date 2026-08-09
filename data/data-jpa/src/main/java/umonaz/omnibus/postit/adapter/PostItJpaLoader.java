@@ -16,8 +16,10 @@ public class PostItJpaLoader implements PostItLoader {
     private final PostItRepository postitRepository;
 
     @Override
-    public PostIt loadById(UUID postitId) {
-        return postitRepository.findById(postitId).orElseThrow(() -> new PostItNotFoundException("해당 포스트잇은 없습니다."));
+    public PostIt loadVisibleById(final UUID postItId, final UUID viewerUserId) {
+        return postitRepository
+                .findVisibleById(postItId, viewerUserId)
+                .orElseThrow(() -> new PostItNotFoundException("해당 포스트잇은 없습니다."));
     }
 
     @Override
@@ -35,7 +37,7 @@ public class PostItJpaLoader implements PostItLoader {
     }
 
     @Override
-    public List<PostIt> loadByDoorId(UUID doorId) {
-        return postitRepository.findByOwnerDoor_Id(doorId);
+    public List<PostIt> loadVisibleByDoorId(final UUID doorId, final UUID viewerUserId) {
+        return postitRepository.findVisibleByOwnerDoorId(doorId, viewerUserId);
     }
 }

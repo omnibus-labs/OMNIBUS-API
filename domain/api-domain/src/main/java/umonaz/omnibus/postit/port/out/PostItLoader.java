@@ -6,11 +6,22 @@ import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
 public interface PostItLoader {
 
-    public PostIt loadById(final UUID postitId);
-
     public PostIt loadByIdAndDoorId(final UUID postitId, final UUID doorId);
 
     public PostIt loadByIdAndAuthorDoorId(final UUID postItId, final UUID userId);
 
-    public List<PostIt> loadByDoorId(final UUID userId);
+    /**
+     * 조회자에게 보이는 포스트잇 단건 조회.
+     *
+     * <p>「문 주인에게만 공개」인 포스트잇은 문 주인과 작성자에게만 보이며, 그 외에는 없는 것으로 취급한다.
+     * 공개 범위를 무시하는 단건 조회는 제공하지 않는다. 조회자 없이 읽으면 비공개 포스트잇이 그대로 새어나가기 때문이다.
+     */
+    public PostIt loadVisibleById(final UUID postItId, final UUID viewerUserId);
+
+    /**
+     * 조회자에게 보이는 특정 문의 포스트잇 목록 조회.
+     *
+     * <p>「문 주인에게만 공개」인 포스트잇은 문 주인과 작성자에게만 포함된다.
+     */
+    public List<PostIt> loadVisibleByDoorId(final UUID doorId, final UUID viewerUserId);
 }

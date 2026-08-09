@@ -23,9 +23,9 @@ public interface PostItControllerSwagger {
 
     @Operation(
             description = "피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임. "
-                    + "visibleToPublic(boolean, 생략 시 true)은 의도한 공개 범위를 기록하는 값으로, 저장되고 응답에 그대로 반환된다. "
+                    + "visibleToPublic(boolean, 생략 시 true)으로 공개 범위를 지정한다. "
                     + "false(문 주인에게만 공개)로 생성하려면 인연이면 무료, 비인연이면 유료 권한이 필요하다. "
-                    + "주의: 현재 조회 API는 이 값을 필터 조건으로 사용하지 않으므로, false로 만든 포스트잇도 문 조회 시 모두 반환된다. "
+                    + "false로 생성된 포스트잇은 이후 조회 API에서 문 주인과 작성자에게만 반환된다. "
                     + "hiddenRanges는 생성 시 optional(미전송·빈 배열 허용).",
             summary = "포스트잇 생성")
     @ApiResponses({
@@ -65,11 +65,17 @@ public interface PostItControllerSwagger {
     ApiEntity<PostItResponse> requestCreatePostIt(
             PostItsRequest postitsRequest, @ValidUUID String id, @Parameter(hidden = true) @LoginToken UUID userId);
 
-    @Operation(description = "사용자의 문 포스트잇 조회", summary = "사용자 문 ID로 포스트잇 조회")
-    ApiEntity<PostItResponseDetail> requestFindPostItForUser(@ValidUUID String id);
+    @Operation(
+            description = "사용자의 문 포스트잇 조회. "
+                    + "「문 주인에게만 공개」(visibleToPublic=false)인 포스트잇은 문 주인과 작성자에게만 포함되며, 그 외 조회자에게는 목록에서 제외된다.",
+            summary = "사용자 문 ID로 포스트잇 조회")
+    ApiEntity<PostItResponseDetail> requestFindPostItForUser(
+            @ValidUUID String id, @Parameter(hidden = true) @LoginToken UUID userId);
 
     @Operation(
-            description = "특정 포스트잇 단건 조회. hiddenRanges(마스킹 구간), position(좌표), doorOwnerId, createdAt 포함",
+            description = "특정 포스트잇 단건 조회. hiddenRanges(마스킹 구간), position(좌표), doorOwnerId, createdAt 포함. "
+                    + "「문 주인에게만 공개」(visibleToPublic=false)인 포스트잇은 문 주인과 작성자만 조회할 수 있고, "
+                    + "그 외 조회자에게는 존재 여부를 감추기 위해 미존재(postIt-001)와 동일하게 응답한다.",
             summary = "포스트잇 ID로 포스트잇 단건 조회")
     @ApiResponses({
         @ApiResponse(
@@ -103,9 +109,10 @@ public interface PostItControllerSwagger {
                       "error": null
                     }
                     """))),
-        @ApiResponse(responseCode = "400", description = "포스트잇을 찾을 수 없음 또는 유효하지 않은 UUID")
+        @ApiResponse(responseCode = "400", description = "포스트잇을 찾을 수 없음, 조회 권한 없음(비공개 포스트잇), 또는 유효하지 않은 UUID")
     })
-    ApiEntity<PostItResponse> requestFindPostIt(@ValidUUID String id);
+    ApiEntity<PostItResponse> requestFindPostIt(
+            @ValidUUID String id, @Parameter(hidden = true) @LoginToken UUID userId);
 
     @Operation(description = "내 문(My Door)에 붙어있는 포스트잇 보관", summary = "현재 사용자 포스트잇 아이디로 포스트잇 보관")
     ApiEntity<String> requestArchivePostIt(
