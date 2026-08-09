@@ -41,14 +41,15 @@ public class PostItController implements PostItControllerSwagger {
     @Override
     @RequestMapping(value = "/by-user/{doorId}", method = RequestMethod.GET)
     public ApiEntity<PostItResponseDetail> requestFindPostItForUser(
-            @ValidUUID @PathVariable(value = "doorId") String id) {
-        return ApiEntity.ok(PostItResponseDetail.of(postitService.findPostItsByDoorId(id)));
+            @ValidUUID @PathVariable(value = "doorId") String id, @LoginToken UUID loginUserId) {
+        return ApiEntity.ok(PostItResponseDetail.of(postitService.findPostItsByDoorId(id, loginUserId)));
     }
 
     @Override
     @RequestMapping(value = "/{postItId}", method = RequestMethod.GET)
-    public ApiEntity<PostItResponse> requestFindPostIt(@ValidUUID @PathVariable(value = "postItId") String id) {
-        return ApiEntity.ok(PostItResponse.of(postitService.findPostIt(id)));
+    public ApiEntity<PostItResponse> requestFindPostIt(
+            @ValidUUID @PathVariable(value = "postItId") String id, @LoginToken UUID loginUserId) {
+        return ApiEntity.ok(PostItResponse.of(postitService.findPostIt(id, loginUserId)));
     }
 
     @Override

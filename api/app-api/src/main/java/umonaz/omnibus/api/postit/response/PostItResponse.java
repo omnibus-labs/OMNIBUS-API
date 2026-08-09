@@ -35,6 +35,9 @@ public final class PostItResponse {
     /** 포스트잇 색상 이름 */
     private final String color;
 
+    /** 공개 범위 (true = 전체 공개, false = 문 주인에게만 공개). false면 문 주인과 작성자에게만 조회된다. */
+    private final Boolean visibleToPublic;
+
     /** 문 위에서의 상대 좌표 */
     @JsonProperty("position")
     private final PositionResponse position;
@@ -57,6 +60,7 @@ public final class PostItResponse {
                                 : postIt.getAuthorUser().getImage().getFullURI())
                 .content(postIt.getMessage())
                 .color(postIt.getColor().getValue())
+                .visibleToPublic(postIt.getVisibleToPublic())
                 .position(Objects.nonNull(postIt.getPosition()) ? PositionResponse.of(postIt.getPosition()) : null)
                 .hiddenRanges(postIt.getHiddenRanges().stream()
                         .map(HiddenRangeForPostItResponse::of)

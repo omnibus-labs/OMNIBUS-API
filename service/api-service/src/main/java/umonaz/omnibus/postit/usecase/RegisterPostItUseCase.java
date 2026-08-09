@@ -14,6 +14,7 @@ import umonaz.omnibus.postit.exception.AttachOwnDoorForBiddenException;
 import umonaz.omnibus.postit.exception.AttachTargetDoorNotFoundException;
 import umonaz.omnibus.postit.port.in.RegisterPostItService;
 import umonaz.omnibus.postit.port.out.PostItSaver;
+import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.out.UserLoader;
@@ -24,6 +25,7 @@ public class RegisterPostItUseCase implements RegisterPostItService {
 
     private final PostItSaver postitSaver;
     private final UserLoader userLoader;
+    private final OwnerOnlyVisibilityValidator ownerOnlyVisibilityValidator;
 
     @Override
     @Transactional
@@ -44,6 +46,9 @@ public class RegisterPostItUseCase implements RegisterPostItService {
         if (Objects.isNull(ownerUser.getDoor())) {
             throw new AttachTargetDoorNotFoundException();
         }
+
+        ownerOnlyVisibilityValidator.validate(
+                postitCommand.visibleToPublic(), authorUser, authorUserId, ownerUserId);
 
         PostIt postIt = postitCommand.toEntity();
 

@@ -7,9 +7,9 @@ import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
 public interface PostItService {
 
-    public PostIt findPostIt(final String postitId);
+    public PostIt findPostIt(final String postitId, final UUID viewerUserId);
 
-    public List<PostIt> findPostItsByDoorId(final String userId);
+    public List<PostIt> findPostItsByDoorId(final String doorId, final UUID viewerUserId);
 
     public PostIt createPostIt(final String authorUserId, final String ownerUserId, final PostItCommand postitsCommand);
 

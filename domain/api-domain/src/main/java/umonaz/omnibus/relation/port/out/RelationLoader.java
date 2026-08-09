@@ -24,4 +24,10 @@ public interface RelationLoader {
     public Relation loadById(UUID relationId);
 
     public List<Relation> loadByUserIdAndRelationUserId(UUID userId, UUID relationUserId);
+
+    /**
+     * 두 사용자가 인연(양방향 수락 완료)인지 여부.
+     * 양방향 중 어느 방향이든 ACCEPTED 상태의 관계가 존재하면 true.
+     */
+    public boolean existsAcceptedBetween(UUID userId, UUID relationUserId);
 }

@@ -23,6 +23,13 @@ public record RelationPatchRequest(
         return relation == null || !relation.isBlank();
     }
 
+    // expired는 서버(만료 배치)만 사용하는 내부 상태이므로 외부 요청으로는 지정할 수 없다.
+    @JsonIgnore
+    @AssertTrue(message = "status는 accepted 또는 rejected만 지원합니다.", groups = Patch.class)
+    public boolean isStatusPatchable() {
+        return status == null || Status.ACCEPTED.equals(status) || Status.REJECTED.equals(status);
+    }
+
     // 지원하지 않는 관계명은 RelationName.of()가 RELATION-006(400)으로 거른다.
     public RelationPatchCommand toCommand() {
         return RelationPatchCommand.builder()

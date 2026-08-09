@@ -7,6 +7,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -208,6 +209,17 @@ class RelationControllerTest {
             verify(relationService).patchRelation(eq(relationId.toString()), eq(loginUserId), captor.capture());
             assertThat(captor.getValue().status()).isEqualTo(Status.ACCEPTED);
             assertThat(captor.getValue().relationName()).isNull();
+        }
+
+        @Test
+        @DisplayName("내부 상태인 expired를 status로 지정하면 400 반환")
+        void patchStatus_expired_returns400() throws Exception {
+            mockMvc.perform(patch("/api/relation/{relationId}", UUID.randomUUID())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"status\": \"expired\"}"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(relationService);
         }
     }
 
