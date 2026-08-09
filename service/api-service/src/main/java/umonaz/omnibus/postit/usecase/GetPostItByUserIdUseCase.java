@@ -17,7 +17,7 @@ public class GetPostItByUserIdUseCase implements GetPostItByUserIdService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<PostIt> execute(UUID userId) {
-        return postitLoader.loadByDoorId(userId);
+    public List<PostIt> execute(final UUID doorId, final UUID viewerUserId) {
+        return postitLoader.loadVisibleByDoorId(doorId, viewerUserId);
     }
 }

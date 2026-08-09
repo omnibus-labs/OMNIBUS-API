@@ -28,8 +28,8 @@ public class RegisterRelationUseCase implements RegisterRelationService {
         // 존재하지 않는 유저 에 대한 예외처리
         Map<UUID, Users> validateUserMap = registerRelationValidator.validateUser(ownerId, authorId);
 
-        // 이미 관계가 등록된 유저에 대한 예외처리
-        registerRelationValidator.validateDuplicate(ownerId, authorId);
+        // 이미 진행중인 관계 / 재요청 횟수 초과에 대한 예외처리
+        registerRelationValidator.validateRequestable(ownerId, authorId);
 
         Relation relation = relationCommand.toEntity();
 

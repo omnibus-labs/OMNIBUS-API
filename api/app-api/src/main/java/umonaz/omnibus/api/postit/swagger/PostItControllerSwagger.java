@@ -21,7 +21,13 @@ import umonaz.omnibus.validator.ValidUUID;
 @Tag(name = "postIt", description = "포스트잇 API")
 public interface PostItControllerSwagger {
 
-    @Operation(description = "피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임", summary = "포스트잇 생성")
+    @Operation(
+            description = "피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임. "
+                    + "visibleToPublic(boolean, 생략 시 true)으로 공개 범위를 지정한다. "
+                    + "false(문 주인에게만 공개)로 생성하려면 인연이면 무료, 비인연이면 유료 권한이 필요하다. "
+                    + "false로 생성된 포스트잇은 이후 조회 API에서 문 주인과 작성자에게만 반환된다. "
+                    + "hiddenRanges는 생성 시 optional(미전송·빈 배열 허용).",
+            summary = "포스트잇 생성")
     @ApiResponses({
         @ApiResponse(
                 responseCode = "200",
@@ -42,6 +48,7 @@ public interface PostItControllerSwagger {
                         "senderUserProfileImageUrl": "https://...",
                         "content": "안녕하세요!",
                         "color": "PINK",
+                        "visibleToPublic": true,
                         "position": { "dx": 0.3, "dy": 0.5 },
                         "hiddenRanges": [{ "start": 0, "end": 3 }],
                         "createdAt": "2026-07-04T13:00:00"
@@ -50,17 +57,25 @@ public interface PostItControllerSwagger {
                       "error": null
                     }
                     """))),
-        @ApiResponse(responseCode = "400", description = "잘못된 요청"),
-        @ApiResponse(responseCode = "403", description = "자신의 문에 포스트잇 붙이기 금지")
+        @ApiResponse(responseCode = "400", description = "잘못된 요청 (postIt-003/004)"),
+        @ApiResponse(
+                responseCode = "403",
+                description = "자신의 문에 포스트잇 붙이기 금지(postIt-002), " + "또는 비인연·유료 권한 없이 「문 주인에게만 공개」 요청(postIt-005)")
     })
     ApiEntity<PostItResponse> requestCreatePostIt(
             PostItsRequest postitsRequest, @ValidUUID String id, @Parameter(hidden = true) @LoginToken UUID userId);
 
-    @Operation(description = "사용자의 문 포스트잇 조회", summary = "사용자 문 ID로 포스트잇 조회")
-    ApiEntity<PostItResponseDetail> requestFindPostItForUser(@ValidUUID String id);
+    @Operation(
+            description = "사용자의 문 포스트잇 조회. "
+                    + "「문 주인에게만 공개」(visibleToPublic=false)인 포스트잇은 문 주인과 작성자에게만 포함되며, 그 외 조회자에게는 목록에서 제외된다.",
+            summary = "사용자 문 ID로 포스트잇 조회")
+    ApiEntity<PostItResponseDetail> requestFindPostItForUser(
+            @ValidUUID String id, @Parameter(hidden = true) @LoginToken UUID userId);
 
     @Operation(
-            description = "특정 포스트잇 단건 조회. hiddenRanges(마스킹 구간), position(좌표), doorOwnerId, createdAt 포함",
+            description = "특정 포스트잇 단건 조회. hiddenRanges(마스킹 구간), position(좌표), doorOwnerId, createdAt 포함. "
+                    + "「문 주인에게만 공개」(visibleToPublic=false)인 포스트잇은 문 주인과 작성자만 조회할 수 있고, "
+                    + "그 외 조회자에게는 존재 여부를 감추기 위해 미존재(postIt-001)와 동일하게 응답한다.",
             summary = "포스트잇 ID로 포스트잇 단건 조회")
     @ApiResponses({
         @ApiResponse(
@@ -94,15 +109,28 @@ public interface PostItControllerSwagger {
                       "error": null
                     }
                     """))),
-        @ApiResponse(responseCode = "400", description = "포스트잇을 찾을 수 없음 또는 유효하지 않은 UUID")
+        @ApiResponse(responseCode = "400", description = "포스트잇을 찾을 수 없음, 조회 권한 없음(비공개 포스트잇), 또는 유효하지 않은 UUID")
     })
-    ApiEntity<PostItResponse> requestFindPostIt(@ValidUUID String id);
+    ApiEntity<PostItResponse> requestFindPostIt(
+            @ValidUUID String id, @Parameter(hidden = true) @LoginToken UUID userId);
 
     @Operation(description = "내 문(My Door)에 붙어있는 포스트잇 보관", summary = "현재 사용자 포스트잇 아이디로 포스트잇 보관")
     ApiEntity<String> requestArchivePostIt(
             @ValidUUID String postitId, @Parameter(hidden = true) @LoginUser Users loginUser);
 
-    @Operation(description = "내 문(My Door)에 붙어있는 특정 포스트잇 패치", summary = "사용자 ID로 포스트잇 패치")
+    @Operation(
+            description = "자신이 작성한 포스트잇 수정. 전달한 필드만 반영되고, 생략한 필드는 기존 값이 유지된다.<br><br>"
+                    + "visibleToPublic 으로 공개 범위도 변경할 수 있다. "
+                    + "생략하면 기존 공개 범위가 그대로 유지되므로, 다른 필드만 고칠 때 비공개 설정이 풀리지 않는다.<br>"
+                    + "전체 공개 → 「문 주인에게만 공개」로 바꾸는 경우에는 생성과 동일하게 인연이면 무료, "
+                    + "비인연이면 유료 권한이 필요하다(미충족 시 postIt-005). "
+                    + "이미 「문 주인에게만 공개」인 포스트잇에 같은 값을 다시 보내는 것은 권한을 다시 확인하지 않는다.",
+            summary = "사용자 ID로 포스트잇 패치")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "수정 성공"),
+        @ApiResponse(responseCode = "400", description = "포스트잇을 찾을 수 없음 또는 잘못된 요청"),
+        @ApiResponse(responseCode = "403", description = "비인연·유료 권한 없이 「문 주인에게만 공개」로 변경 요청(postIt-005)")
+    })
     ApiEntity<PostItResponse> requestPatchPostIt(
             PostItsRequest postitsRequest,
             @ValidUUID String id,

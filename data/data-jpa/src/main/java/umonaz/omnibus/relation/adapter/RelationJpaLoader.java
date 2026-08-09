@@ -13,6 +13,7 @@ import static umonaz.omnibus.users.domain.model.entity.QUsers.*;
 import static umonaz.omnibus.users.projection.QUsersAlias.*;
 
 import com.querydsl.core.group.GroupBy;
+import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import java.util.List;
 import java.util.UUID;
@@ -23,6 +24,7 @@ import org.springframework.data.domain.Pageable;
 import umonaz.omnibus.data.annotation.Loader;
 import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.relation.domain.model.constant.Status;
+import umonaz.omnibus.relation.domain.policy.RelationRequestPolicy;
 import umonaz.omnibus.relation.domain.projection.relation.RelationDetailReponse;
 import umonaz.omnibus.relation.domain.projection.relation.RelationRequesterReponse;
 import umonaz.omnibus.relation.domain.projection.relation.RelationTargetUserResponse;
@@ -36,6 +38,7 @@ public class RelationJpaLoader implements RelationLoader {
 
     private final RelationRepository relationRepository;
     private final JPAQueryFactory jpaQueryFactory;
+    private final RelationRequestPolicy relationRequestPolicy;
 
     @Override
     public Relation loadById(UUID relationId) {
@@ -45,6 +48,11 @@ public class RelationJpaLoader implements RelationLoader {
     @Override
     public List<Relation> loadByUserIdAndRelationUserId(UUID userId, UUID relationUserId) {
         return relationRepository.findByUserIdAndRelationUserId(userId, relationUserId);
+    }
+
+    @Override
+    public boolean existsAcceptedBetween(UUID userId, UUID relationUserId) {
+        return relationRepository.existsBetweenByStatus(Status.ACCEPTED, userId, relationUserId);
     }
 
     @Override
@@ -73,11 +81,7 @@ public class RelationJpaLoader implements RelationLoader {
                 jpaQueryFactory
                         .select(relation.count())
                         .from(relation)
-                        .where(relation.user
-                                .id
-                                .eq(userId)
-                                .and(relation.status.eq(Status.PENDING))
-                                .and(relation.dismissed.isFalse()))
+                        .where(sentPendingCondition(userId))
                         .fetchOne());
     }
 
@@ -94,7 +98,7 @@ public class RelationJpaLoader implements RelationLoader {
                 jpaQueryFactory
                         .select(relation.count())
                         .from(relation)
-                        .where(relation.relationUser.id.eq(userId).and(relation.status.eq(Status.PENDING)))
+                        .where(receivedPendingCondition(userId))
                         .fetchOne());
     }
 
@@ -121,7 +125,7 @@ public class RelationJpaLoader implements RelationLoader {
                 jpaQueryFactory
                         .select(relation.count())
                         .from(relation)
-                        .where(relation.relationUser.id.eq(userId).and(relation.status.ne(Status.PENDING)))
+                        .where(concludedCondition(userId))
                         .fetchOne());
     }
 
@@ -129,7 +133,7 @@ public class RelationJpaLoader implements RelationLoader {
         return jpaQueryFactory
                 .select(relation.id)
                 .from(relation)
-                .where(relation.relationUser.id.eq(userId).and(relation.status.ne(Status.PENDING)))
+                .where(concludedCondition(userId))
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();
@@ -139,11 +143,7 @@ public class RelationJpaLoader implements RelationLoader {
         return jpaQueryFactory
                 .select(relation.id)
                 .from(relation)
-                .where(relation.user
-                        .id
-                        .eq(userId)
-                        .and(relation.status.eq(Status.PENDING))
-                        .and(relation.dismissed.isFalse()))
+                .where(sentPendingCondition(userId))
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();
@@ -153,9 +153,47 @@ public class RelationJpaLoader implements RelationLoader {
         return jpaQueryFactory
                 .select(relation.id)
                 .from(relation)
-                .where(relation.relationUser.id.eq(userId).and(relation.status.eq(Status.PENDING)))
+                .where(receivedPendingCondition(userId))
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();
+    }
+
+    /**
+     * 보낸 요청 목록: 대기중인 요청만 노출한다.
+     * 거절(rejected)/만료(expired)/수락(accepted)된 요청은 모두 동일하게 제외되므로, 발신자는 사라진 사유를 구분할 수 없다.
+     */
+    private BooleanExpression sentPendingCondition(final UUID userId) {
+        return relation.user
+                .id
+                .eq(userId)
+                .and(relation.status.eq(Status.PENDING))
+                .and(relation.dismissed.isFalse())
+                .and(notOverdue());
+    }
+
+    /**
+     * 받은 요청 목록: 보관 기간이 지난 요청은 만료 배치 실행 전이라도 노출하지 않는다.
+     */
+    private BooleanExpression receivedPendingCondition(final UUID userId) {
+        return relation.relationUser
+                .id
+                .eq(userId)
+                .and(relation.status.eq(Status.PENDING))
+                .and(notOverdue());
+    }
+
+    /**
+     * 친구 목록: 수락된 관계만 노출한다. (거절/만료된 요청이 친구로 보이지 않도록 한다.)
+     */
+    private BooleanExpression concludedCondition(final UUID userId) {
+        return relation.relationUser.id.eq(userId).and(relation.status.eq(Status.ACCEPTED));
+    }
+
+    /**
+     * 만료 배치가 아직 실행되지 않아 status 가 pending 으로 남아 있는 요청도 조회 시점에 동일하게 제외한다.
+     */
+    private BooleanExpression notOverdue() {
+        return relation.createdAt.goe(relationRequestPolicy.expirationThreshold());
     }
 }

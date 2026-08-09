@@ -163,6 +163,7 @@ interface ErrorCode
 | `postIt-002` | `ATTACH_OWN_DOOR_FORBIDDEN` | 자신의 문에 포스트잇을 붙일 수 없습니다. | 403 |
 | `postIt-003` | `ATTACH_TARGET_DOOR_NOT_FOUND` | 포스트잇을 붙일 대상 문을 찾을 수 없습니다. | 400 |
 | `postIt-004` | `POSTIT_INVALID_REQUEST` | 잘못된 요청입니다. | 400 |
+| `postIt-005` | `OWNER_ONLY_NOT_ENTITLED` | 「문 주인에게만 공개」는 인연이거나 별도 구매가 필요합니다. | 403 |
 
 ---
 
@@ -189,6 +190,10 @@ interface ErrorCode
 | `RELATION-004` | `RELATION_DELETE_FAILED` | 요청을 지우는 도중 오류가 발생했어요. | 500 |
 | `RELATION-005` | `RELATION_INVALID_REQUEST` | 잘못된 요청입니다. | 400 |
 | `RELATION-006` | `RELATION_NOT_SUPPORTED` | 해당 값은 지원하지 않습니다! | 400 |
+| `RELATION-007` | `REQUEST_LIMIT_EXCEEDED` | 지금은 이 사용자에게 친구 요청을 보낼 수 없어요. | 429 |
+
+> `RELATION-007`은 동일 상대에게 보낼 수 있는 누적 요청 횟수(기본 3회)를 초과했을 때 반환됩니다.
+> 거절/만료 여부를 추론할 수 없도록 종료 사유를 밝히지 않는 중립적인 문구를 사용하며, 사유별로 다른 코드·메시지를 추가해서는 안 됩니다.
 
 ---
 

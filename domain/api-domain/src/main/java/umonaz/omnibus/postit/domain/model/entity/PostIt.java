@@ -69,6 +69,17 @@ public class PostIt extends BasicTime {
     private Status status = Status.ACTIVE;
 
     /**
+     * 공개 범위 (true = 전체 공개, false = 문 주인에게만 공개).
+     *
+     * <p>생성 시에는 {@code RegisterPostItUseCase} 가 false 요청에 대해 인연 여부·유료 권한을 검증한다.
+     * 조회 시에는 {@code PostItRepository} 의 조회자 기준 필터가 false 인 포스트잇을 문 주인과 작성자에게만 노출한다.
+     */
+    @Setter
+    @Column(name = "visible_to_public", nullable = false, columnDefinition = "BOOLEAN DEFAULT TRUE")
+    @Builder.Default
+    private Boolean visibleToPublic = true;
+
+    /**
      * 상대 좌표
      */
     @Embedded

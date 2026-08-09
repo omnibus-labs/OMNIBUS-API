@@ -49,8 +49,8 @@ public class PostItFacade implements PostItService {
      * @return List<PostIts>
      */
     @Override
-    public List<PostIt> findPostItsByDoorId(String doorId) {
-        return getPostItByUserIdService.execute(UUID.fromString(doorId));
+    public List<PostIt> findPostItsByDoorId(final String doorId, final UUID viewerUserId) {
+        return getPostItByUserIdService.execute(UUID.fromString(doorId), viewerUserId);
     }
 
     /**
@@ -60,8 +60,8 @@ public class PostItFacade implements PostItService {
      * @return PostIts
      */
     @Override
-    public PostIt findPostIt(final String postitId) {
-        return getPostItService.execute(UUID.fromString(postitId));
+    public PostIt findPostIt(final String postitId, final UUID viewerUserId) {
+        return getPostItService.execute(UUID.fromString(postitId), viewerUserId);
     }
 
     /**

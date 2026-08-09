@@ -18,13 +18,24 @@ import umonaz.omnibus.validator.ValidUUID;
 @Tag(name = "relations", description = "친구(관계) API")
 public interface RelationControllerSwagger {
 
-    @Operation(description = "다른 사용자들이 나에게 보낸, 아직 처리되지 않은(pending) 친구 요청 목록을 조회합니다.", summary = "받은 친구 요청 목록 조회")
+    @Operation(
+            description = "다른 사용자들이 나에게 보낸, 아직 처리되지 않은(pending) 친구 요청 목록을 조회합니다. "
+                    + "보관 기간(기본 30일)이 지난 요청은 만료 처리되어 목록에서 제외되며, 만료된 요청은 수락/거절할 수 없습니다.",
+            summary = "받은 친구 요청 목록 조회")
     public ApiEntity<RelationRequestsResponse> requestFindRelationsByReceived(
             @Parameter(description = "요청할 페이지 번호입니다.") @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
             @Parameter(description = "한 페이지에 표시할 노드의 개수입니다.") @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize,
             @Parameter(hidden = true) @LoginToken UUID userId);
 
-    @Operation(description = "내가 다른 사용자에게 보낸, 아직 처리되지 않은(pending) 친구 요청 목록을 조회합니다.", summary = "보낸 친구 요청 목록 조회")
+    @Operation(
+            description = "내가 다른 사용자에게 보낸, 아직 처리되지 않은(pending) 친구 요청 목록을 조회합니다.<br><br>"
+                    + "<b>응답 정책</b><br>"
+                    + "대기중(pending) 상태의 요청만 반환합니다. 수락 / 거절 / 숨김 / 만료로 종료된 요청은 모두 동일하게 목록에서 제외되며, "
+                    + "API는 이 네 가지를 구분하여 노출하지 않습니다. 즉 요청을 보낸 사용자는 항목이 사라진 사유(특히 상대방의 거절 여부)를 알 수 없습니다.<br>"
+                    + "응답이 없는 요청도 보관 기간(기본 30일)이 지나면 만료되어 동일한 방식으로 사라지므로, "
+                    + "'목록에 오래 남아있음 = 미응답, 갑자기 사라짐 = 거절' 과 같은 역추론이 불가능합니다.<br>"
+                    + "거절 시 발신자에게 전송되는 알림도 존재하지 않으며, 응답의 상태 enum에 rejected / expired 값은 노출되지 않습니다.",
+            summary = "보낸 친구 요청 목록 조회")
     public ApiEntity<RelationTargetUsersResponse> requestFindRelationsBySent(
             @Parameter(description = "요청할 페이지 번호입니다.") @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
             @Parameter(description = "한 페이지에 표시할 노드의 개수입니다.") @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize,
@@ -36,7 +47,12 @@ public interface RelationControllerSwagger {
             @Parameter(description = "한 페이지에 표시할 노드의 개수입니다.") @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize,
             @Parameter(hidden = true) @LoginToken UUID userId);
 
-    @Operation(description = "다른 사용자에게 친구를 요청합니다.", summary = "친구  요청")
+    @Operation(
+            description = "다른 사용자에게 친구를 요청합니다.<br><br>"
+                    + "진행중(대기/수락)인 관계가 있으면 RELATION-002로 차단됩니다. "
+                    + "거절 또는 만료로 종료된 상대에게는 다시 요청할 수 있으며, 동일 상대에게 보낼 수 있는 요청은 누적 3회로 제한됩니다. "
+                    + "제한 초과 시 종료 사유(거절/만료)를 구분하지 않는 동일한 응답(RELATION-007)을 반환합니다.",
+            summary = "친구  요청")
     public ApiEntity<RelationResponse> requestCreateRelation(
             RelationRequest relationRequest, @Parameter(hidden = true) @LoginToken UUID userId);
 
@@ -55,7 +71,9 @@ public interface RelationControllerSwagger {
     @Operation(
             description = "받은 친구 요청을 수락(status: accepted) 또는 거절(status: rejected)하거나,"
                     + " 상대와의 관계명(relation: friend, colleague, family 중 하나)을 수정합니다."
-                    + " status와 relation 중 전달된 필드만 반영됩니다.",
+                    + " status와 relation 중 전달된 필드만 반영됩니다."
+                    + " status에는 accepted / rejected만 지정할 수 있고, expired는 만료 배치가 사용하는 내부 상태이므로 요청으로 지정할 수 없습니다."
+                    + " 거절하더라도 발신자에게 알림이 전송되지 않으며, 발신자의 보낸 요청 목록에서는 수락/만료와 동일하게 제외될 뿐 거절 사실은 노출되지 않습니다.",
             summary = "친구 수락/거절 및 관계명 수정")
     public ApiEntity<RelationResponse> requestPatchRelation(
             @ValidUUID final String relationId,
