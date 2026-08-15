@@ -19,4 +19,7 @@ dependencies {
     implementation project(":service:auth-service")
     implementation project(":domain:auth-domain")
     implementation project(":domain:api-domain")
+    implementation project(":core:auth-core")
+
+    testImplementation project(":core:api-core")
 }

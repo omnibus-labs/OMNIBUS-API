@@ -109,4 +109,14 @@ public class UserCredentialService {
 
         return tokenSaver.execute(newToken);
     }
+
+    /**
+     * 로그아웃 — 사용자의 refresh token 을 Redis 에서 삭제한다.
+     *
+     * <p>Token 은 userId 당 1건이므로 이 삭제가 곧 전 기기 로그아웃이다. 이미 토큰이 없으면 조용히 통과한다(멱등).
+     * HTTP 세션 무효화는 요청 컨텍스트를 가진 컨트롤러에서 수행한다.
+     */
+    public void logout(final UUID userId) {
+        tokenLoader.loadByUserId(userId).ifPresent(token -> tokenDeleter.deleteById(token.getId()));
+    }
 }
