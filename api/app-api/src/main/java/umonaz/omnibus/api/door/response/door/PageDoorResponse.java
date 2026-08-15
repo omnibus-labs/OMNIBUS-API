@@ -18,7 +18,7 @@ public final class PageDoorResponse {
 
     public static PageDoorResponse of(final Page<Door> resultPage) {
         return PageDoorResponse.builder()
-                .nodes(resultPage.stream().map(DoorResponse::of).toList())
+                .nodes(resultPage.stream().map(DoorResponse::ofUniverse).toList())
                 .pagination(Pagination.of(resultPage))
                 .build();
     }
