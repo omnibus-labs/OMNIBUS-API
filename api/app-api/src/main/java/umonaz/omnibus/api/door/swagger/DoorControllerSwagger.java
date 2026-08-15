@@ -18,7 +18,11 @@ public interface DoorControllerSwagger {
     @Operation(description = "문을 조회합니다.", summary = "유저 ID로 문 조회")
     public ApiEntity<DoorResponse> requestFindDoorForUser(@ValidUUID String userId);
 
-    @Operation(description = "모든 문을 페이징 조회합니다.", summary = "문 페이징 조회")
+    @Operation(
+            description = "모든 문을 페이징 조회합니다. 목록 응답의 currentHandle 은 id 와 imageUrl 만 포함합니다. "
+                    + "손잡이는 종류마다 위치·크기가 고정이므로 position/size 는 GET /api/doors/decoration 카탈로그에서 "
+                    + "currentHandle.id 로 조회해 주세요. signs 는 문마다 위치가 다르므로 기존대로 position 을 포함합니다.",
+            summary = "문 페이징 조회")
     public ApiEntity<PageDoorResponse> requestFindDoors(
             @Parameter(description = "요청할 페이지 번호입니다.") Integer page,
             @Parameter(description = "한 페이지에 표시할 노드의 개수(문의 개수)입니다.") Integer size,

@@ -100,6 +100,36 @@ public final class DoorResponse {
     }
 
     public static DoorResponse of(final Door door) {
+        return baseBuilder(door)
+                .currentHandle(
+                        Objects.nonNull(door.getCurrentDoorDecoration())
+                                        && Objects.nonNull(
+                                                door.getCurrentDoorDecoration().getCurrentHandleSettings())
+                                ? CurrentHandleResponse.of(
+                                        door.getCurrentDoorDecoration().getHandle(),
+                                        door.getCurrentDoorDecoration().getCurrentHandleSettings())
+                                : null)
+                .build();
+    }
+
+    /**
+     * Universe(우주맵) 목록용 변환 — currentHandle 에서 layout(position/size) 을 제외한다.
+     *
+     * <p>손잡이는 종류마다 위치·크기가 고정이라 노드마다 동일한 layout 이 중복 전달된다. 클라이언트가 {@code GET /api/doors/decoration} 카탈로그에서 lookup
+     * 하도록 id 와 imageUrl 만 내려준다.
+     */
+    public static DoorResponse ofUniverse(final Door door) {
+        return baseBuilder(door)
+                .currentHandle(
+                        Objects.nonNull(door.getCurrentDoorDecoration())
+                                ? CurrentHandleResponse.ofSlim(
+                                        door.getCurrentDoorDecoration().getHandle())
+                                : null)
+                .build();
+    }
+
+    /** of() 와 ofUniverse() 의 공통 필드. currentHandle 만 호출부에서 지정한다. */
+    private static DoorResponseBuilder baseBuilder(final Door door) {
         return DoorResponse.builder()
                 .doorId(door.getId())
                 .userId(door.getUser().getId().toString())
@@ -115,21 +145,12 @@ public final class DoorResponse {
                                         door.getCurrentDoorDecoration().getPaint(),
                                         door.getCurrentDoorDecoration().getCurrentPaintSettings())
                                 : null)
-                .currentHandle(
-                        Objects.nonNull(door.getCurrentDoorDecoration())
-                                        && Objects.nonNull(
-                                                door.getCurrentDoorDecoration().getCurrentHandleSettings())
-                                ? CurrentHandleResponse.of(
-                                        door.getCurrentDoorDecoration().getHandle(),
-                                        door.getCurrentDoorDecoration().getCurrentHandleSettings())
-                                : null)
                 .currentSigns(
                         Objects.nonNull(door.getCurrentDoorDecoration())
                                         && Objects.nonNull(
                                                 door.getCurrentDoorDecoration().getSigns())
                                 ? CurrentSignResponse.of(
                                         door.getCurrentDoorDecoration().getSigns())
-                                : Collections.emptyList())
-                .build();
+                                : Collections.emptyList());
     }
 }
