@@ -10,6 +10,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -37,7 +39,9 @@ import umonaz.omnibus.consent.domain.command.OnboardConsentCommand;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.room.rdb.entity.Room;
 import umonaz.omnibus.support.LoginTokenResolver;
+import umonaz.omnibus.users.domain.command.UserSettingsPatchCommand;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.domain.model.vo.Setting;
 import umonaz.omnibus.users.exception.ConsentRequiredException;
 import umonaz.omnibus.users.exception.UserNotInvalidException;
 import umonaz.omnibus.users.facade.UserFacade;
@@ -219,6 +223,146 @@ class UserControllerTest {
             mockMvc.perform(post("/api/users/me/onboard")
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(VALID_BODY))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/users/me/settings — 설정 조회")
+    class FindMySettings {
+
+        @Test
+        @DisplayName("설정과 저장 용량을 반환한다")
+        void findMySettings_returns200() throws Exception {
+            Setting setting = Setting.builder()
+                    .allowPhoneSearch(true)
+                    .marketingConsent(false)
+                    .adConsent(true)
+                    .receiveNonRelationObituary(false)
+                    .build();
+            setting.getNotificationSetting().setNewPostit(true);
+            given(userFacade.findUserSetting(loginUserId))
+                    .willReturn(Users.builder()
+                            .id(loginUserId)
+                            .setting(setting)
+                            .usedStorage(1024L)
+                            .build());
+
+            mockMvc.perform(get("/api/users/me/settings"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.allowPhoneSearch").value(true))
+                    .andExpect(jsonPath("$.data.marketingConsent").value(false))
+                    .andExpect(jsonPath("$.data.adConsent").value(true))
+                    .andExpect(jsonPath("$.data.receiveNonRelationObituary").value(false))
+                    .andExpect(jsonPath("$.data.notificationSettings.newPostit").value(true))
+                    .andExpect(jsonPath("$.data.notificationSettings.eventNoti").value(false))
+                    .andExpect(jsonPath("$.data.usedStorage").value(1024))
+                    .andExpect(jsonPath("$.data.totalStorage").value(524288000));
+        }
+
+        @Test
+        @DisplayName("설정이 없는 기존 사용자도 기본값으로 응답한다")
+        void findMySettings_nullSetting_returnsDefaults() throws Exception {
+            given(userFacade.findUserSetting(loginUserId))
+                    .willReturn(Users.builder().id(loginUserId).build());
+
+            mockMvc.perform(get("/api/users/me/settings"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.allowPhoneSearch").value(false))
+                    .andExpect(jsonPath("$.data.notificationSettings.inyeonRequest")
+                            .value(false))
+                    .andExpect(jsonPath("$.data.usedStorage").value(0))
+                    .andExpect(jsonPath("$.data.totalStorage").value(524288000));
+        }
+
+        @Test
+        @DisplayName("미인증 상태에서 조회 시 400 반환")
+        void findMySettings_unauthenticated_returns400() throws Exception {
+            SecurityContextHolder.clearContext();
+
+            mockMvc.perform(get("/api/users/me/settings"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
+        }
+    }
+
+    @Nested
+    @DisplayName("PATCH /api/users/me/settings — 설정 부분 수정")
+    class PatchMySettings {
+
+        @Test
+        @DisplayName("전달한 필드만 Command 에 담기고 갱신된 전체 설정을 반환한다")
+        void patchMySettings_returns200() throws Exception {
+            Setting updated = Setting.builder().allowPhoneSearch(true).build();
+            given(userFacade.patchUserSetting(eq(loginUserId), any(UserSettingsPatchCommand.class)))
+                    .willReturn(Users.builder().id(loginUserId).setting(updated).build());
+
+            mockMvc.perform(patch("/api/users/me/settings")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"allowPhoneSearch\": true}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.allowPhoneSearch").value(true));
+
+            ArgumentCaptor<UserSettingsPatchCommand> captor = ArgumentCaptor.forClass(UserSettingsPatchCommand.class);
+            verify(userFacade).patchUserSetting(eq(loginUserId), captor.capture());
+            assertThat(captor.getValue().allowPhoneSearch()).isTrue();
+            assertThat(captor.getValue().marketingConsent()).isNull();
+            assertThat(captor.getValue().notificationSetting()).isNull();
+        }
+
+        @Test
+        @DisplayName("알림 일부만 보내면 해당 항목만 Command 에 담긴다")
+        void patchMySettings_partialNotifications() throws Exception {
+            given(userFacade.patchUserSetting(eq(loginUserId), any(UserSettingsPatchCommand.class)))
+                    .willReturn(Users.builder()
+                            .id(loginUserId)
+                            .setting(Setting.createDefault())
+                            .build());
+
+            mockMvc.perform(patch("/api/users/me/settings")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"notificationSettings\": {\"newPostit\": true}}"))
+                    .andExpect(status().isOk());
+
+            ArgumentCaptor<UserSettingsPatchCommand> captor = ArgumentCaptor.forClass(UserSettingsPatchCommand.class);
+            verify(userFacade).patchUserSetting(eq(loginUserId), captor.capture());
+            assertThat(captor.getValue().notificationSetting().newPostit()).isTrue();
+            assertThat(captor.getValue().notificationSetting().newDoodle()).isNull();
+        }
+
+        @Test
+        @DisplayName("수정할 필드가 하나도 없으면 400 반환")
+        void patchMySettings_emptyBody_returns400() throws Exception {
+            mockMvc.perform(patch("/api/users/me/settings")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(userFacade);
+        }
+
+        @Test
+        @DisplayName("알림 객체만 있고 내부가 비어 있어도 400 반환")
+        void patchMySettings_emptyNotifications_returns400() throws Exception {
+            mockMvc.perform(patch("/api/users/me/settings")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"notificationSettings\": {}}"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(userFacade);
+        }
+
+        @Test
+        @DisplayName("미인증 상태에서 수정 시 400 반환")
+        void patchMySettings_unauthenticated_returns400() throws Exception {
+            SecurityContextHolder.clearContext();
+
+            mockMvc.perform(patch("/api/users/me/settings")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"allowPhoneSearch\": true}"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
         }
