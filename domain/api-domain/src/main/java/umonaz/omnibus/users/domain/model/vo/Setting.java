@@ -28,11 +28,24 @@ public class Setting {
     @Builder.Default
     private Boolean marketingConsent = false;
 
-    /** 알림 설정 객체 */
+    /** 광고 수신 동의 여부 */
+    @Column(name = "ad_consent", columnDefinition = "BOOLEAN DEFAULT FALSE")
+    @Builder.Default
+    private Boolean adConsent = false;
+
+    /** 비인연 부고 수신 여부 */
     @Column(name = "receive_non_relation_obituary", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
     private Boolean receiveNonRelationObituary = false;
 
+    /** 알림 설정 객체 */
     @Embedded
-    private NotificationSetting notificationSetting;
+    @Builder.Default
+    private NotificationSetting notificationSetting =
+            NotificationSetting.builder().build();
+
+    /** 가입 시점의 기본 설정. 알림 8종은 전부 false(opt-in) 이다. */
+    public static Setting createDefault() {
+        return Setting.builder().build();
+    }
 }
