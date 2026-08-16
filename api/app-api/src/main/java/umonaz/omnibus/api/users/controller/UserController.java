@@ -17,9 +17,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import umonaz.omnibus.api.users.request.DeleteUserRequest;
+import umonaz.omnibus.api.users.request.OnboardRequest;
 import umonaz.omnibus.api.users.response.OnboardResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
+import umonaz.omnibus.api.users.support.ConsentContexts;
 import umonaz.omnibus.api.users.swagger.UserControllerSwagger;
+import umonaz.omnibus.common.CrudGroup.Create;
 import umonaz.omnibus.common.CrudGroup.Delete;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
@@ -63,8 +66,14 @@ public class UserController implements UserControllerSwagger {
 
     @Override
     @RequestMapping(value = "/me/onboard", method = RequestMethod.POST)
-    public ApiEntity<OnboardResponse> requestEnrollUser(@LoginToken UUID loginUserId) {
-        return ApiEntity.ok(OnboardResponse.of(userService.enrollUser(loginUserId)));
+    public ApiEntity<OnboardResponse> requestEnrollUser(
+            @LoginToken UUID loginUserId,
+            // body 누락은 required=true 로 두면 HttpMessageNotReadableException -> 500 이 된다.
+            // 동의 없는 가입 시도는 400 이어야 하므로 null 을 받아 UseCase 의 필수 동의 검증(USER-010)으로 넘긴다.
+            @RequestBody(required = false) @Validated(Create.class) OnboardRequest onboardRequest,
+            HttpServletRequest request) {
+        return ApiEntity.ok(OnboardResponse.of(userService.enrollUser(
+                loginUserId, onboardRequest == null ? null : onboardRequest.toCommand(ConsentContexts.from(request)))));
     }
 
     @Override

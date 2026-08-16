@@ -2,6 +2,7 @@ package umonaz.omnibus.users.adapter;
 
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.consent.repository.UserConsentHistoryRepository;
 import umonaz.omnibus.data.annotation.Deleter;
 import umonaz.omnibus.doodle.repository.DoodleRepository;
 import umonaz.omnibus.postit.repository.PostItRepository;
@@ -21,6 +22,7 @@ public class UserJpaDeleter implements UserDeleter {
     private final PostItRepository postItRepository;
     private final DoodleRepository doodleRepository;
     private final RelationRepository relationRepository;
+    private final UserConsentHistoryRepository userConsentHistoryRepository;
     private final UserRepository userRepository;
 
     @Override
@@ -40,6 +42,9 @@ public class UserJpaDeleter implements UserDeleter {
 
         // 타 유저가 이 유저를 대상으로 맺은 관계 — Users.relation cascade 범위 밖
         relationRepository.deleteAllByRelationUserId(userId);
+
+        // 동의 증적 — users 와 FK 로 묶여 있지 않으므로 개인정보 파기 원칙에 따라 명시적으로 지운다
+        userConsentHistoryRepository.deleteAllByUserId(userId);
 
         // 유저 삭제 → CascadeType.ALL: door(postits/doodles/CDD), room, image, own relations
         userRepository.delete(user);

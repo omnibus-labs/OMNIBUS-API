@@ -10,6 +10,7 @@ import jakarta.validation.constraints.Min;
 import java.util.List;
 import java.util.UUID;
 import umonaz.omnibus.api.users.request.DeleteUserRequest;
+import umonaz.omnibus.api.users.request.OnboardRequest;
 import umonaz.omnibus.api.users.response.OnboardResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
 import umonaz.omnibus.response.ApiEntity;
@@ -32,13 +33,23 @@ public interface UserControllerSwagger {
             @Min(value = 1, message = "최솟값이 1입니다.") Integer pageSize);
 
     @Operation(
-            description = "NICE 본인인증 후 최초 1회 도어(Door)와 방(Room)을 생성합니다. 이미 온보딩된 사용자가 재요청하면 기존 도어/방 정보를 그대로 반환합니다.",
-            summary = "회원가입 온보딩 (도어/방 생성)")
+            description = "NICE 본인인증 후 최초 1회 도어(Door)와 방(Room)을 생성합니다. "
+                    + "회원가입 화면의 동의 4종을 함께 전송해야 하며, 필수 2종(termsAccepted, privacyAccepted)이 true 가 아니거나 "
+                    + "대응 버전(termsVersion, privacyVersion)이 비어 있으면 400 으로 거부합니다. "
+                    + "선택 2종(marketingConsent, adConsent)은 동의 여부와 무관하게 값 자체가 필수입니다. "
+                    + "최초 온보딩 시 동의 이력 4건을 저장하고 선택 동의는 사용자 설정에도 반영합니다. "
+                    + "이미 온보딩된 사용자가 재요청하면 동의 검증은 동일하게 수행하되 이력·설정은 갱신하지 않고 기존 도어/방 정보를 그대로 반환합니다. "
+                    + "동의 변경은 PATCH /api/users/me/settings 를 사용해 주세요.",
+            summary = "회원가입 온보딩 (동의 저장 + 도어/방 생성)")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "온보딩 완료 또는 이미 온보딩된 상태"),
-        @ApiResponse(responseCode = "400", description = "미인증 또는 존재하지 않는 사용자")
+        @ApiResponse(responseCode = "400", description = "필수 동의 미충족, 버전 누락, 선택 동의 값 누락, 또는 존재하지 않는 사용자"),
+        @ApiResponse(responseCode = "401", description = "인증 필요")
     })
-    public ApiEntity<OnboardResponse> requestEnrollUser(@Parameter(hidden = true) @LoginToken UUID loginUserId);
+    public ApiEntity<OnboardResponse> requestEnrollUser(
+            @Parameter(hidden = true) @LoginToken UUID loginUserId,
+            OnboardRequest onboardRequest,
+            @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(
             description = "현재 로그인한 사용자의 계정과 모든 데이터를 영구 삭제합니다. 탈퇴 사유(reasonCode)는 필수이며, "

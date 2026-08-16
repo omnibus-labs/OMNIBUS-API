@@ -3,19 +3,29 @@ package umonaz.omnibus.users.usecase;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import umonaz.omnibus.consent.domain.command.OnboardConsentCommand;
+import umonaz.omnibus.consent.domain.model.constant.ConsentType;
+import umonaz.omnibus.consent.domain.model.entity.ConsentContext;
+import umonaz.omnibus.consent.domain.model.entity.UserConsentHistory;
+import umonaz.omnibus.consent.port.out.UserConsentHistorySaver;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.domain.model.vo.Setting;
+import umonaz.omnibus.users.exception.ConsentRequiredException;
 import umonaz.omnibus.users.exception.UserNotInvalidException;
 import umonaz.omnibus.users.port.out.UserLoader;
 import umonaz.omnibus.users.port.out.UserSaver;
@@ -30,11 +40,26 @@ class EnrollUserUseCaseTest {
     @Mock
     private UserSaver userSaver;
 
+    @Mock
+    private UserConsentHistorySaver userConsentHistorySaver;
+
     @InjectMocks
     private EnrollUserUseCase enrollUserUseCase;
 
+    private static OnboardConsentCommand consent(final Boolean marketing, final Boolean ad) {
+        return OnboardConsentCommand.builder()
+                .termsAccepted(true)
+                .privacyAccepted(true)
+                .termsVersion("2026-09-02")
+                .privacyVersion("2026-09-02")
+                .marketingConsent(marketing)
+                .adConsent(ad)
+                .context(new ConsentContext("127.0.0.1", "omnibus-app/1.0"))
+                .build();
+    }
+
     @Nested
-    @DisplayName("enroll — 온보딩 (도어/방 생성)")
+    @DisplayName("enroll — 온보딩 (동의 저장 + 도어/방 생성)")
     class Enroll {
 
         @Test
@@ -45,11 +70,12 @@ class EnrollUserUseCaseTest {
             Users savedUser = Users.builder()
                     .id(userId)
                     .door(Door.builder().id(UUID.randomUUID()).build())
+                    .setting(Setting.createDefault())
                     .build();
             given(userLoader.loadById(userId)).willReturn(user);
             given(userSaver.execute(any(Users.class))).willReturn(savedUser);
 
-            Users result = enrollUserUseCase.enroll(userId);
+            Users result = enrollUserUseCase.enroll(userId, consent(false, false));
 
             then(userLoader).should().loadById(userId);
             then(userSaver).should().execute(user);
@@ -57,17 +83,135 @@ class EnrollUserUseCaseTest {
         }
 
         @Test
-        @DisplayName("이미 도어가 있는 사용자는 저장 없이 기존 사용자를 반환한다")
+        @DisplayName("최초 온보딩 시 동의 이력 4건을 저장한다")
+        void enroll_newUser_savesFourConsentHistories() {
+            UUID userId = UUID.randomUUID();
+            Users user = Users.builder().id(userId).build();
+            given(userLoader.loadById(userId)).willReturn(user);
+            given(userSaver.execute(any(Users.class))).willReturn(user);
+
+            enrollUserUseCase.enroll(userId, consent(true, false));
+
+            @SuppressWarnings("unchecked")
+            ArgumentCaptor<List<UserConsentHistory>> captor = ArgumentCaptor.forClass(List.class);
+            then(userConsentHistorySaver).should().execute(captor.capture());
+
+            List<UserConsentHistory> histories = captor.getValue();
+            assertThat(histories).hasSize(4);
+            assertThat(histories)
+                    .extracting(UserConsentHistory::getConsentType)
+                    .containsExactlyInAnyOrder(
+                            ConsentType.TERMS, ConsentType.PRIVACY, ConsentType.MARKETING, ConsentType.AD);
+            assertThat(histories).allSatisfy(history -> {
+                assertThat(history.getUserId()).isEqualTo(userId);
+                assertThat(history.getConsentedAt()).isNotNull();
+                assertThat(history.getIpAddress()).isEqualTo("127.0.0.1");
+                assertThat(history.getUserAgent()).isEqualTo("omnibus-app/1.0");
+            });
+        }
+
+        @Test
+        @DisplayName("선택 동의는 사용자 설정에도 반영한다")
+        void enroll_newUser_appliesOptionalConsentToSetting() {
+            UUID userId = UUID.randomUUID();
+            Users user = Users.builder().id(userId).build();
+            given(userLoader.loadById(userId)).willReturn(user);
+            given(userSaver.execute(any(Users.class))).willReturn(user);
+
+            enrollUserUseCase.enroll(userId, consent(true, false));
+
+            assertThat(user.getSetting().getMarketingConsent()).isTrue();
+            assertThat(user.getSetting().getAdConsent()).isFalse();
+        }
+
+        @Test
+        @DisplayName("알림 8종의 기본값은 전부 false 다")
+        void enroll_newUser_notificationDefaultsAreAllFalse() {
+            UUID userId = UUID.randomUUID();
+            Users user = Users.builder().id(userId).build();
+            given(userLoader.loadById(userId)).willReturn(user);
+            given(userSaver.execute(any(Users.class))).willReturn(user);
+
+            enrollUserUseCase.enroll(userId, consent(true, true));
+
+            var notification = user.getSetting().getNotificationSetting();
+            assertThat(notification.getInyeonRequest()).isFalse();
+            assertThat(notification.getInyeonAcceptance()).isFalse();
+            assertThat(notification.getNewPostit()).isFalse();
+            assertThat(notification.getNewDoodle()).isFalse();
+            assertThat(notification.getFlyerDeleted()).isFalse();
+            assertThat(notification.getObiAppNoti()).isFalse();
+            assertThat(notification.getObiSmsNoti()).isFalse();
+            assertThat(notification.getEventNoti()).isFalse();
+        }
+
+        @Test
+        @DisplayName("이미 도어가 있는 사용자는 저장 없이 기존 사용자를 반환하고 이력도 남기지 않는다")
         void enroll_alreadyOnboarded_returnsWithoutSaving() {
             UUID userId = UUID.randomUUID();
             Door existingDoor = Door.builder().id(UUID.randomUUID()).build();
             Users user = Users.builder().id(userId).door(existingDoor).build();
             given(userLoader.loadById(userId)).willReturn(user);
 
-            Users result = enrollUserUseCase.enroll(userId);
+            Users result = enrollUserUseCase.enroll(userId, consent(true, true));
 
             then(userSaver).shouldHaveNoInteractions();
+            then(userConsentHistorySaver).shouldHaveNoInteractions();
             assertThat(result.getDoor()).isEqualTo(existingDoor);
+        }
+
+        @Test
+        @DisplayName("필수 동의가 없으면 ConsentRequiredException 을 던지고 사용자 조회조차 하지 않는다")
+        void enroll_missingRequiredConsent_throws() {
+            UUID userId = UUID.randomUUID();
+            OnboardConsentCommand rejected = OnboardConsentCommand.builder()
+                    .termsAccepted(false)
+                    .privacyAccepted(true)
+                    .termsVersion("2026-09-02")
+                    .privacyVersion("2026-09-02")
+                    .marketingConsent(false)
+                    .adConsent(false)
+                    .build();
+
+            assertThatThrownBy(() -> enrollUserUseCase.enroll(userId, rejected))
+                    .isInstanceOf(ConsentRequiredException.class);
+
+            then(userLoader).shouldHaveNoInteractions();
+            then(userSaver).shouldHaveNoInteractions();
+            then(userConsentHistorySaver).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("약관 버전이 비어 있으면 ConsentRequiredException 을 던진다")
+        void enroll_blankVersion_throws() {
+            UUID userId = UUID.randomUUID();
+            OnboardConsentCommand blankVersion = OnboardConsentCommand.builder()
+                    .termsAccepted(true)
+                    .privacyAccepted(true)
+                    .termsVersion("  ")
+                    .privacyVersion("2026-09-02")
+                    .marketingConsent(false)
+                    .adConsent(false)
+                    .build();
+
+            assertThatThrownBy(() -> enrollUserUseCase.enroll(userId, blankVersion))
+                    .isInstanceOf(ConsentRequiredException.class);
+        }
+
+        @Test
+        @DisplayName("선택 동의 값이 null 이면 ConsentRequiredException 을 던진다")
+        void enroll_nullOptionalConsent_throws() {
+            UUID userId = UUID.randomUUID();
+
+            assertThatThrownBy(() -> enrollUserUseCase.enroll(userId, consent(null, false)))
+                    .isInstanceOf(ConsentRequiredException.class);
+        }
+
+        @Test
+        @DisplayName("동의 자체가 없으면 ConsentRequiredException 을 던진다")
+        void enroll_nullConsent_throws() {
+            assertThatThrownBy(() -> enrollUserUseCase.enroll(UUID.randomUUID(), null))
+                    .isInstanceOf(ConsentRequiredException.class);
         }
 
         @Test
@@ -76,9 +220,11 @@ class EnrollUserUseCaseTest {
             UUID userId = UUID.randomUUID();
             given(userLoader.loadById(userId)).willThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."));
 
-            assertThatThrownBy(() -> enrollUserUseCase.enroll(userId)).isInstanceOf(UserNotInvalidException.class);
+            assertThatThrownBy(() -> enrollUserUseCase.enroll(userId, consent(false, false)))
+                    .isInstanceOf(UserNotInvalidException.class);
 
             then(userSaver).shouldHaveNoInteractions();
+            then(userConsentHistorySaver).should(org.mockito.Mockito.never()).execute(anyList());
         }
     }
 }

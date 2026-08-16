@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.Function;
 import org.springframework.data.domain.Pageable;
+import umonaz.omnibus.consent.domain.command.OnboardConsentCommand;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
 public interface UserService {
@@ -22,7 +23,7 @@ public interface UserService {
 
     public Users updateUser(final Users user);
 
-    public Users enrollUser(UUID userId);
+    public Users enrollUser(UUID userId, OnboardConsentCommand consent);
 
     public void withdrawUser(UUID userId);
 }
