@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import umonaz.omnibus.auth.domain.Token;
 import umonaz.omnibus.auth.port.TokenDeleter;
 import umonaz.omnibus.auth.port.TokenLoader;
+import umonaz.omnibus.consent.domain.command.OnboardConsentCommand;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.in.DeleteUserService;
 import umonaz.omnibus.users.port.in.EditUserService;
@@ -65,8 +66,8 @@ public class UserFacade implements UserService {
     }
 
     @Override
-    public Users enrollUser(UUID userId) {
-        return enrollUserService.enroll(userId);
+    public Users enrollUser(UUID userId, OnboardConsentCommand consent) {
+        return enrollUserService.enroll(userId, consent);
     }
 
     @Override

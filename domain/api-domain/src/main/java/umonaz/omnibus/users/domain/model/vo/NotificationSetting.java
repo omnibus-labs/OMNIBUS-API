@@ -25,9 +25,10 @@ public class NotificationSetting {
     @Builder.Default
     private Boolean inyeonAcceptance = false;
 
+    /** 새 포스트잇 알림. 컬럼명은 기존 데이터 호환을 위해 new_memo 를 유지한다. */
     @Column(name = "new_memo", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
-    private Boolean newMemo = false;
+    private Boolean newPostit = false;
 
     @Column(name = "new_doodle", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
@@ -47,5 +48,5 @@ public class NotificationSetting {
 
     @Column(name = "event_noti", columnDefinition = "BOOLEAN DEFAULT FALSE")
     @Builder.Default
-    private Boolean event_noti = false;
+    private Boolean eventNoti = false;
 }

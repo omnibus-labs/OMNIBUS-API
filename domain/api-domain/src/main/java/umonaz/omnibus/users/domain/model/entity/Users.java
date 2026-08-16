@@ -27,6 +27,7 @@ import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
@@ -40,6 +41,7 @@ import umonaz.omnibus.users.domain.converter.VerificationAgencyConverter;
 import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.Role;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
+import umonaz.omnibus.users.domain.model.vo.NotificationSetting;
 import umonaz.omnibus.users.domain.model.vo.PrimarySetting;
 import umonaz.omnibus.users.domain.model.vo.Setting;
 
@@ -158,8 +160,25 @@ public class Users extends BasicTime {
     private PrimarySetting primarySetting;
 
     /** 사용자 설정*/
+    @Setter
     @Embedded
     private Setting setting;
+
+    /**
+     * 설정 embeddable 을 보장한다.
+     *
+     * <p>가입 로직이 setting 을 채우지 않던 시절의 사용자는 전 컬럼이 NULL 이라 Hibernate 가 이 필드를 null 로 매핑한다. 백필 마이그레이션으로 대부분
+     * 해소되지만, 조회·수정 경로가 null 을 만나도 깨지지 않도록 방어한다.
+     */
+    public Setting requireSetting() {
+        if (this.setting == null) {
+            this.setting = Setting.createDefault();
+        }
+        if (this.setting.getNotificationSetting() == null) {
+            this.setting.setNotificationSetting(NotificationSetting.builder().build());
+        }
+        return this.setting;
+    }
 
     public Users setRelationShip(final Door door) {
         this.door = door;
