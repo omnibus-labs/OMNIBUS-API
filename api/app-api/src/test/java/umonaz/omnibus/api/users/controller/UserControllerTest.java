@@ -1,11 +1,14 @@
 package umonaz.omnibus.api.users.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.doNothing;
 import static org.mockito.BDDMockito.doThrow;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -13,11 +16,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.mockito.ArgumentCaptor;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -25,10 +33,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
+import umonaz.omnibus.consent.domain.command.OnboardConsentCommand;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.room.rdb.entity.Room;
 import umonaz.omnibus.support.LoginTokenResolver;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.exception.ConsentRequiredException;
 import umonaz.omnibus.users.exception.UserNotInvalidException;
 import umonaz.omnibus.users.facade.UserFacade;
 
@@ -63,8 +73,20 @@ class UserControllerTest {
     @DisplayName("POST /api/users/me/onboard — 온보딩")
     class EnrollUser {
 
+        private static final String VALID_BODY =
+                """
+                {
+                  "termsAccepted": true,
+                  "privacyAccepted": true,
+                  "termsVersion": "2026-09-02",
+                  "privacyVersion": "2026-09-02",
+                  "marketingConsent": false,
+                  "adConsent": false
+                }
+                """;
+
         @Test
-        @DisplayName("신규 사용자 온보딩 성공 시 200과 doorId/roomId 반환")
+        @DisplayName("정상 동의 body로 온보딩 성공 시 200과 doorId/roomId 반환")
         void enrollUser_success_returns200() throws Exception {
             UUID doorId = UUID.randomUUID();
             UUID roomId = UUID.randomUUID();
@@ -72,24 +94,118 @@ class UserControllerTest {
             Room room = Room.builder().id(roomId).build();
             Users enrolledUser =
                     Users.builder().id(loginUserId).door(door).room(room).build();
-            given(userFacade.enrollUser(loginUserId)).willReturn(enrolledUser);
+            given(userFacade.enrollUser(eq(loginUserId), any(OnboardConsentCommand.class)))
+                    .willReturn(enrolledUser);
 
-            mockMvc.perform(post("/api/users/me/onboard"))
+            mockMvc.perform(post("/api/users/me/onboard")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(VALID_BODY))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true))
                     .andExpect(jsonPath("$.data.userId").value(loginUserId.toString()))
                     .andExpect(jsonPath("$.data.doorId").value(doorId.toString()))
                     .andExpect(jsonPath("$.data.roomId").value(roomId.toString()));
 
-            verify(userFacade).enrollUser(loginUserId);
+            ArgumentCaptor<OnboardConsentCommand> captor = ArgumentCaptor.forClass(OnboardConsentCommand.class);
+            verify(userFacade).enrollUser(eq(loginUserId), captor.capture());
+            assertThat(captor.getValue().termsVersion()).isEqualTo("2026-09-02");
+            assertThat(captor.getValue().marketingConsent()).isFalse();
+        }
+
+        @Test
+        @DisplayName("요청 환경(IP·User-Agent)이 동의 이력용 컨텍스트에 담긴다")
+        void enrollUser_capturesConsentContext() throws Exception {
+            given(userFacade.enrollUser(eq(loginUserId), any(OnboardConsentCommand.class)))
+                    .willReturn(Users.builder()
+                            .id(loginUserId)
+                            .door(Door.builder().id(UUID.randomUUID()).build())
+                            .room(Room.builder().id(UUID.randomUUID()).build())
+                            .build());
+
+            mockMvc.perform(post("/api/users/me/onboard")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .header("X-Forwarded-For", "203.0.113.7, 10.0.0.1")
+                            .header("User-Agent", "omnibus-app/1.0")
+                            .content(VALID_BODY))
+                    .andExpect(status().isOk());
+
+            ArgumentCaptor<OnboardConsentCommand> captor = ArgumentCaptor.forClass(OnboardConsentCommand.class);
+            verify(userFacade).enrollUser(eq(loginUserId), captor.capture());
+            assertThat(captor.getValue().context().ipAddress()).isEqualTo("203.0.113.7");
+            assertThat(captor.getValue().context().userAgent()).isEqualTo("omnibus-app/1.0");
+        }
+
+        @Test
+        @DisplayName("body 자체가 없으면 400과 USER-010 반환")
+        void enrollUser_missingBody_returns400() throws Exception {
+            given(userFacade.enrollUser(eq(loginUserId), any())).willThrow(new ConsentRequiredException());
+
+            mockMvc.perform(post("/api/users/me/onboard"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.error.errorCode").value("USER-010"));
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @MethodSource("umonaz.omnibus.api.users.controller.UserControllerTest$EnrollUser#invalidConsentBodies")
+        @DisplayName("동의 검증 실패 시 400 반환")
+        void enrollUser_invalidConsent_returns400(final String caseName, final String body) throws Exception {
+            mockMvc.perform(post("/api/users/me/onboard")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(userFacade);
+        }
+
+        static Stream<Arguments> invalidConsentBodies() {
+            return Stream.of(
+                    Arguments.of(
+                            "이용약관 미동의", body("false", "true", "\"2026-09-02\"", "\"2026-09-02\"", "false", "false")),
+                    Arguments.of(
+                            "개인정보 미동의", body("true", "false", "\"2026-09-02\"", "\"2026-09-02\"", "false", "false")),
+                    Arguments.of(
+                            "이용약관 동의 null", body("null", "true", "\"2026-09-02\"", "\"2026-09-02\"", "false", "false")),
+                    Arguments.of(
+                            "개인정보 동의 null", body("true", "null", "\"2026-09-02\"", "\"2026-09-02\"", "false", "false")),
+                    Arguments.of("약관 버전 누락", body("true", "true", "null", "\"2026-09-02\"", "false", "false")),
+                    Arguments.of("약관 버전 blank", body("true", "true", "\"  \"", "\"2026-09-02\"", "false", "false")),
+                    Arguments.of("개인정보 버전 누락", body("true", "true", "\"2026-09-02\"", "null", "false", "false")),
+                    Arguments.of(
+                            "마케팅 동의 null", body("true", "true", "\"2026-09-02\"", "\"2026-09-02\"", "null", "false")),
+                    Arguments.of(
+                            "광고 동의 null", body("true", "true", "\"2026-09-02\"", "\"2026-09-02\"", "false", "null")));
+        }
+
+        private static String body(
+                final String terms,
+                final String privacy,
+                final String termsVersion,
+                final String privacyVersion,
+                final String marketing,
+                final String ad) {
+            return """
+                    {
+                      "termsAccepted": %s,
+                      "privacyAccepted": %s,
+                      "termsVersion": %s,
+                      "privacyVersion": %s,
+                      "marketingConsent": %s,
+                      "adConsent": %s
+                    }
+                    """
+                    .formatted(terms, privacy, termsVersion, privacyVersion, marketing, ad);
         }
 
         @Test
         @DisplayName("존재하지 않는 사용자 온보딩 시 400 반환")
         void enrollUser_userNotFound_returns400() throws Exception {
-            given(userFacade.enrollUser(any(UUID.class))).willThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."));
+            given(userFacade.enrollUser(any(UUID.class), any(OnboardConsentCommand.class)))
+                    .willThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."));
 
-            mockMvc.perform(post("/api/users/me/onboard"))
+            mockMvc.perform(post("/api/users/me/onboard")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(VALID_BODY))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.success").value(false))
                     .andExpect(jsonPath("$.error.errorCode").value("USER-001"));
@@ -100,7 +216,9 @@ class UserControllerTest {
         void enrollUser_unauthenticated_returns400() throws Exception {
             SecurityContextHolder.clearContext();
 
-            mockMvc.perform(post("/api/users/me/onboard"))
+            mockMvc.perform(post("/api/users/me/onboard")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(VALID_BODY))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
         }
