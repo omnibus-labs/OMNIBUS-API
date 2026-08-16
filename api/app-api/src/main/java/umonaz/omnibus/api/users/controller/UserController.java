@@ -18,12 +18,15 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import umonaz.omnibus.api.users.request.DeleteUserRequest;
 import umonaz.omnibus.api.users.request.OnboardRequest;
+import umonaz.omnibus.api.users.request.UserSettingsPatchRequest;
 import umonaz.omnibus.api.users.response.OnboardResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
+import umonaz.omnibus.api.users.response.UserSettingsResponse;
 import umonaz.omnibus.api.users.support.ConsentContexts;
 import umonaz.omnibus.api.users.swagger.UserControllerSwagger;
 import umonaz.omnibus.common.CrudGroup.Create;
 import umonaz.omnibus.common.CrudGroup.Delete;
+import umonaz.omnibus.common.CrudGroup.Patch;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.users.facade.UserFacade;
@@ -74,6 +77,22 @@ public class UserController implements UserControllerSwagger {
             HttpServletRequest request) {
         return ApiEntity.ok(OnboardResponse.of(userService.enrollUser(
                 loginUserId, onboardRequest == null ? null : onboardRequest.toCommand(ConsentContexts.from(request)))));
+    }
+
+    @Override
+    @RequestMapping(value = "/me/settings", method = RequestMethod.GET)
+    public ApiEntity<UserSettingsResponse> requestFindMySettings(@LoginToken UUID loginUserId) {
+        return ApiEntity.ok(UserSettingsResponse.of(userService.findUserSetting(loginUserId)));
+    }
+
+    @Override
+    @RequestMapping(value = "/me/settings", method = RequestMethod.PATCH)
+    public ApiEntity<UserSettingsResponse> requestPatchMySettings(
+            @LoginToken UUID loginUserId,
+            @RequestBody @Validated(Patch.class) UserSettingsPatchRequest userSettingsPatchRequest,
+            HttpServletRequest request) {
+        return ApiEntity.ok(UserSettingsResponse.of(userService.patchUserSetting(
+                loginUserId, userSettingsPatchRequest.toCommand(ConsentContexts.from(request)))));
     }
 
     @Override

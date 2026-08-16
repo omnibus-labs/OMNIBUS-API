@@ -11,11 +11,14 @@ import umonaz.omnibus.auth.domain.Token;
 import umonaz.omnibus.auth.port.TokenDeleter;
 import umonaz.omnibus.auth.port.TokenLoader;
 import umonaz.omnibus.consent.domain.command.OnboardConsentCommand;
+import umonaz.omnibus.users.domain.command.UserSettingsPatchCommand;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.in.DeleteUserService;
 import umonaz.omnibus.users.port.in.EditUserService;
+import umonaz.omnibus.users.port.in.EditUserSettingService;
 import umonaz.omnibus.users.port.in.EnrollUserService;
 import umonaz.omnibus.users.port.in.GetUserService;
+import umonaz.omnibus.users.port.in.GetUserSettingService;
 import umonaz.omnibus.users.service.UserService;
 
 @Service
@@ -26,6 +29,8 @@ public class UserFacade implements UserService {
     private final EditUserService editUserService;
     private final EnrollUserService enrollUserService;
     private final DeleteUserService deleteUserService;
+    private final GetUserSettingService getUserSettingService;
+    private final EditUserSettingService editUserSettingService;
     private final TokenLoader tokenLoader;
     private final TokenDeleter tokenDeleter;
 
@@ -76,5 +81,15 @@ public class UserFacade implements UserService {
         Optional<Token> token = tokenLoader.loadByUserId(userId);
         deleteUserService.withdraw(userId);
         token.ifPresent(t -> tokenDeleter.deleteById(t.getId()));
+    }
+
+    @Override
+    public Users findUserSetting(UUID userId) {
+        return getUserSettingService.execute(userId);
+    }
+
+    @Override
+    public Users patchUserSetting(UUID userId, UserSettingsPatchCommand command) {
+        return editUserSettingService.patch(userId, command);
     }
 }

@@ -11,8 +11,10 @@ import java.util.List;
 import java.util.UUID;
 import umonaz.omnibus.api.users.request.DeleteUserRequest;
 import umonaz.omnibus.api.users.request.OnboardRequest;
+import umonaz.omnibus.api.users.request.UserSettingsPatchRequest;
 import umonaz.omnibus.api.users.response.OnboardResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
+import umonaz.omnibus.api.users.response.UserSettingsResponse;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.validator.ValidUUID;
@@ -49,6 +51,34 @@ public interface UserControllerSwagger {
     public ApiEntity<OnboardResponse> requestEnrollUser(
             @Parameter(hidden = true) @LoginToken UUID loginUserId,
             OnboardRequest onboardRequest,
+            @Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(
+            description = "현재 로그인한 사용자의 설정을 조회합니다. 연락처 검색 허용, 마케팅·광고 동의, 비인연 부고 수신, 알림 8종, 저장 용량을 반환합니다. "
+                    + "저장 용량 정산 기능이 아직 없어 usedStorage 는 0, totalStorage 는 기본값 524288000(500MB)로 응답합니다.",
+            summary = "내 설정 조회")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "조회 성공"),
+        @ApiResponse(responseCode = "400", description = "존재하지 않는 사용자"),
+        @ApiResponse(responseCode = "401", description = "인증 필요")
+    })
+    public ApiEntity<UserSettingsResponse> requestFindMySettings(
+            @Parameter(hidden = true) @LoginToken UUID loginUserId);
+
+    @Operation(
+            description = "현재 로그인한 사용자의 설정을 부분 수정합니다. 전달한 필드만 반영되고 나머지는 기존 값이 유지되며, "
+                    + "notificationSettings 도 전달한 알림만 변경됩니다. 수정할 필드가 하나도 없으면 400 입니다. "
+                    + "marketingConsent / adConsent 는 값이 실제로 바뀔 때만 동의 이력이 기록됩니다. "
+                    + "응답은 GET /api/users/me/settings 와 동일한 형태의 갱신된 전체 설정입니다.",
+            summary = "내 설정 부분 수정")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "수정 성공, 갱신된 전체 설정 반환"),
+        @ApiResponse(responseCode = "400", description = "수정할 필드 없음 또는 존재하지 않는 사용자"),
+        @ApiResponse(responseCode = "401", description = "인증 필요")
+    })
+    public ApiEntity<UserSettingsResponse> requestPatchMySettings(
+            @Parameter(hidden = true) @LoginToken UUID loginUserId,
+            UserSettingsPatchRequest userSettingsPatchRequest,
             @Parameter(hidden = true) HttpServletRequest request);
 
     @Operation(
