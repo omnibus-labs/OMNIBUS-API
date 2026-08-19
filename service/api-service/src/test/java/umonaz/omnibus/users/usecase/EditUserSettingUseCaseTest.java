@@ -59,9 +59,7 @@ class EditUserSettingUseCaseTest {
 
             editUserSettingUseCase.patch(
                     user.getId(),
-                    UserSettingsPatchCommand.builder()
-                            .allowPhoneSearch(true)
-                            .build());
+                    UserSettingsPatchCommand.builder().allowPhoneSearch(true).build());
 
             assertThat(user.getSetting().getAllowPhoneSearch()).isTrue();
             assertThat(user.getSetting().getMarketingConsent()).isTrue();
@@ -92,10 +90,8 @@ class EditUserSettingUseCaseTest {
         @Test
         @DisplayName("마케팅·광고 동의가 바뀌면 동의 이력을 남긴다")
         void patch_consentChanged_recordsHistory() {
-            Users user = userWith(Setting.builder()
-                    .marketingConsent(false)
-                    .adConsent(false)
-                    .build());
+            Users user = userWith(
+                    Setting.builder().marketingConsent(false).adConsent(false).build());
             given(userLoader.loadById(user.getId())).willReturn(user);
 
             editUserSettingUseCase.patch(
@@ -122,10 +118,8 @@ class EditUserSettingUseCaseTest {
         @Test
         @DisplayName("같은 값을 다시 보내면 동의 이력을 남기지 않는다")
         void patch_consentUnchanged_doesNotRecordHistory() {
-            Users user = userWith(Setting.builder()
-                    .marketingConsent(true)
-                    .adConsent(false)
-                    .build());
+            Users user = userWith(
+                    Setting.builder().marketingConsent(true).adConsent(false).build());
             given(userLoader.loadById(user.getId())).willReturn(user);
 
             editUserSettingUseCase.patch(
@@ -146,9 +140,7 @@ class EditUserSettingUseCaseTest {
 
             editUserSettingUseCase.patch(
                     user.getId(),
-                    UserSettingsPatchCommand.builder()
-                            .allowPhoneSearch(true)
-                            .build());
+                    UserSettingsPatchCommand.builder().allowPhoneSearch(true).build());
 
             then(userConsentHistorySaver).should(never()).execute(anyList());
         }
@@ -161,9 +153,7 @@ class EditUserSettingUseCaseTest {
 
             editUserSettingUseCase.patch(
                     user.getId(),
-                    UserSettingsPatchCommand.builder()
-                            .allowPhoneSearch(true)
-                            .build());
+                    UserSettingsPatchCommand.builder().allowPhoneSearch(true).build());
 
             assertThat(user.getSetting()).isNotNull();
             assertThat(user.getSetting().getAllowPhoneSearch()).isTrue();

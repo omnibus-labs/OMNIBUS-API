@@ -169,10 +169,8 @@ class EditRelationUseCaseTest {
         void patch_expiredStatus_throwsInvalidRequest() {
             UUID relationId = UUID.randomUUID();
             UUID userId = UUID.randomUUID();
-            Relation relation = Relation.builder()
-                    .id(relationId)
-                    .status(Status.EXPIRED)
-                    .build();
+            Relation relation =
+                    Relation.builder().id(relationId).status(Status.EXPIRED).build();
             RelationPatchCommand command =
                     RelationPatchCommand.builder().status(Status.ACCEPTED).build();
             given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
@@ -189,10 +187,8 @@ class EditRelationUseCaseTest {
         void patch_overduePending_throwsInvalidRequest() {
             UUID relationId = UUID.randomUUID();
             UUID userId = UUID.randomUUID();
-            Relation relation = Relation.builder()
-                    .id(relationId)
-                    .status(Status.PENDING)
-                    .build();
+            Relation relation =
+                    Relation.builder().id(relationId).status(Status.PENDING).build();
             relation.setCreatedAt(Timestamp.from(Instant.now().minus(31, ChronoUnit.DAYS)));
             RelationPatchCommand command =
                     RelationPatchCommand.builder().status(Status.ACCEPTED).build();
@@ -210,12 +206,11 @@ class EditRelationUseCaseTest {
         void patch_expiredButRelationNameOnly_isAllowed() {
             UUID relationId = UUID.randomUUID();
             UUID userId = UUID.randomUUID();
-            Relation relation = Relation.builder()
-                    .id(relationId)
-                    .status(Status.EXPIRED)
+            Relation relation =
+                    Relation.builder().id(relationId).status(Status.EXPIRED).build();
+            RelationPatchCommand command = RelationPatchCommand.builder()
+                    .relationName(RelationName.FRIEND)
                     .build();
-            RelationPatchCommand command =
-                    RelationPatchCommand.builder().relationName(RelationName.FRIEND).build();
             given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
             given(relationSaver.execute(relation)).willReturn(relation);
 
