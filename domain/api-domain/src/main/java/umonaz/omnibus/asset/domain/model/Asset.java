@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -52,7 +53,20 @@ public class Asset extends BasicTime {
     @Convert(converter = AssetTypeConverter.class)
     private AssetType assetType;
 
+    /** 업로드한 사용자. 시드로 넣은 서비스 공용 리소스는 소유자가 없어 null 이다. */
+    @Column(name = "uploader_id")
+    private UUID uploaderId;
+
     public void assignFullURI(final String fullURI) {
         this.fullURI = fullURI;
+    }
+
+    /** 해당 사용자가 업로드한 에셋인지. 소유자가 없는 공용 에셋은 항상 false. */
+    public boolean isUploadedBy(final UUID userId) {
+        return Objects.nonNull(this.uploaderId) && this.uploaderId.equals(userId);
+    }
+
+    public boolean isImage() {
+        return Objects.nonNull(this.contentType) && this.contentType.startsWith("image/");
     }
 }
