@@ -14,6 +14,7 @@ import umonaz.omnibus.consent.domain.command.OnboardConsentCommand;
 import umonaz.omnibus.users.domain.command.UserSettingsPatchCommand;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.in.DeleteUserService;
+import umonaz.omnibus.users.port.in.EditMyProfileService;
 import umonaz.omnibus.users.port.in.EditUserService;
 import umonaz.omnibus.users.port.in.EditUserSettingService;
 import umonaz.omnibus.users.port.in.EnrollUserService;
@@ -31,6 +32,7 @@ public class UserFacade implements UserService {
     private final DeleteUserService deleteUserService;
     private final GetUserSettingService getUserSettingService;
     private final EditUserSettingService editUserSettingService;
+    private final EditMyProfileService editMyProfileService;
     private final TokenLoader tokenLoader;
     private final TokenDeleter tokenDeleter;
 
@@ -86,6 +88,11 @@ public class UserFacade implements UserService {
     @Override
     public Users findMyProfile(UUID userId) {
         return getUserService.executeForProfile(userId);
+    }
+
+    @Override
+    public Users patchMyProfileImage(UUID userId, UUID profileImageAssetId) {
+        return editMyProfileService.patchProfileImage(userId, profileImageAssetId);
     }
 
     @Override
