@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.context.SecurityContext;
@@ -38,6 +39,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
 import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.asset.exception.AssetNotImageException;
+import umonaz.omnibus.asset.exception.AssetNotOwnedException;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 import umonaz.omnibus.consent.domain.command.OnboardConsentCommand;
 import umonaz.omnibus.door.domain.model.Door;
@@ -329,6 +332,188 @@ class UserControllerTest {
             SecurityContextHolder.clearContext();
 
             mockMvc.perform(get("/api/users/me"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
+
+            verifyNoInteractions(userFacade);
+        }
+    }
+
+    @Nested
+    @DisplayName("PATCH /api/users/me — 프로필 이미지 변경·해제")
+    class PatchMyProfile {
+
+        private void givenPatchReturns(final Asset image) {
+            given(userFacade.patchMyProfileImage(eq(loginUserId), any()))
+                    .willReturn(Users.builder()
+                            .id(loginUserId)
+                            .name("홍길동")
+                            .userCode("M200123")
+                            .phoneNumber("01012345678")
+                            .image(image)
+                            .build());
+        }
+
+        @Test
+        @DisplayName("assetId 를 보내면 해당 에셋으로 교체하고 갱신된 프로필을 반환한다")
+        void patch_withAssetId_returns200() throws Exception {
+            UUID assetId = UUID.randomUUID();
+            givenPatchReturns(Asset.builder()
+                    .id(assetId)
+                    .contentType("image/png")
+                    .fullURI("https://cdn.example.com/api/asset/abc123")
+                    .uploaderId(loginUserId)
+                    .build());
+
+            mockMvc.perform(patch("/api/users/me")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(
+                                    """
+                            {"profileImageAssetId": "%s"}
+                            """
+                                            .formatted(assetId)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.profileImageUrl").value("https://cdn.example.com/api/asset/abc123"));
+
+            ArgumentCaptor<UUID> captor = ArgumentCaptor.forClass(UUID.class);
+            verify(userFacade).patchMyProfileImage(eq(loginUserId), captor.capture());
+            assertThat(captor.getValue()).isEqualTo(assetId);
+        }
+
+        @Test
+        @DisplayName("removeProfileImage 가 true 면 해제 요청으로 null 을 전달한다")
+        void patch_remove_passesNull() throws Exception {
+            givenPatchReturns(null);
+
+            mockMvc.perform(
+                            patch("/api/users/me")
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content(
+                                            """
+                            {"removeProfileImage": true}
+                            """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.profileImageUrl").value(nullValue()));
+
+            verify(userFacade).patchMyProfileImage(loginUserId, null);
+        }
+
+        @Test
+        @DisplayName("수정 항목이 없으면 400 을 반환하고 파사드를 호출하지 않는다")
+        void patch_emptyBody_returns400() throws Exception {
+            mockMvc.perform(patch("/api/users/me")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(userFacade);
+        }
+
+        @Test
+        @DisplayName("설정과 해제를 동시에 지정하면 400 을 반환한다")
+        void patch_bothActions_returns400() throws Exception {
+            mockMvc.perform(patch("/api/users/me")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(
+                                    """
+                            {"profileImageAssetId": "%s", "removeProfileImage": true}
+                            """
+                                            .formatted(UUID.randomUUID())))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(userFacade);
+        }
+
+        @Test
+        @DisplayName("removeProfileImage 가 false 면 수정 항목 미지정으로 400 을 반환한다")
+        void patch_removeFalseOnly_returns400() throws Exception {
+            mockMvc.perform(
+                            patch("/api/users/me")
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content(
+                                            """
+                            {"removeProfileImage": false}
+                            """))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(userFacade);
+        }
+
+        @ParameterizedTest(name = "{0} 을 보내면 400")
+        @ValueSource(strings = {"name", "phoneNumber", "userCode", "id"})
+        @DisplayName("수정할 수 없는 필드를 보내면 400 을 반환한다")
+        void patch_disallowedField_returns400(final String field) throws Exception {
+            mockMvc.perform(patch("/api/users/me")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(
+                                    """
+                            {"profileImageAssetId": "%s", "%s": "홍길동"}
+                            """
+                                            .formatted(UUID.randomUUID(), field)))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(userFacade);
+        }
+
+        @Test
+        @DisplayName("UUID 형식이 아닌 assetId 는 400 을 반환한다")
+        void patch_malformedAssetId_returns400() throws Exception {
+            mockMvc.perform(
+                            patch("/api/users/me")
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content(
+                                            """
+                            {"profileImageAssetId": "not-a-uuid"}
+                            """))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(userFacade);
+        }
+
+        @Test
+        @DisplayName("본인이 업로드하지 않은 에셋이면 403 을 반환한다")
+        void patch_notOwnedAsset_returns403() throws Exception {
+            given(userFacade.patchMyProfileImage(eq(loginUserId), any())).willThrow(new AssetNotOwnedException());
+
+            mockMvc.perform(patch("/api/users/me")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(
+                                    """
+                            {"profileImageAssetId": "%s"}
+                            """
+                                            .formatted(UUID.randomUUID())))
+                    .andExpect(status().isForbidden())
+                    .andExpect(jsonPath("$.error.errorCode").value("ASSET-003"));
+        }
+
+        @Test
+        @DisplayName("이미지가 아닌 에셋이면 400 을 반환한다")
+        void patch_notImageAsset_returns400() throws Exception {
+            given(userFacade.patchMyProfileImage(eq(loginUserId), any())).willThrow(new AssetNotImageException());
+
+            mockMvc.perform(patch("/api/users/me")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(
+                                    """
+                            {"profileImageAssetId": "%s"}
+                            """
+                                            .formatted(UUID.randomUUID())))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.errorCode").value("ASSET-004"));
+        }
+
+        @Test
+        @DisplayName("미인증 상태에서 수정 시 400 반환")
+        void patch_unauthenticated_returns400() throws Exception {
+            SecurityContextHolder.clearContext();
+
+            mockMvc.perform(
+                            patch("/api/users/me")
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content(
+                                            """
+                            {"removeProfileImage": true}
+                            """))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
 

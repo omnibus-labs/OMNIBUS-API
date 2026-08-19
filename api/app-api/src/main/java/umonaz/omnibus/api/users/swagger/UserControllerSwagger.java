@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.UUID;
 import umonaz.omnibus.api.users.request.DeleteUserRequest;
 import umonaz.omnibus.api.users.request.OnboardRequest;
+import umonaz.omnibus.api.users.request.UserMePatchRequest;
 import umonaz.omnibus.api.users.request.UserSettingsPatchRequest;
 import umonaz.omnibus.api.users.response.OnboardResponse;
 import umonaz.omnibus.api.users.response.UserMeResponse;
@@ -66,6 +67,24 @@ public interface UserControllerSwagger {
         @ApiResponse(responseCode = "401", description = "인증 필요")
     })
     public ApiEntity<UserMeResponse> requestFindMyProfile(@Parameter(hidden = true) @LoginToken UUID loginUserId);
+
+    @Operation(
+            description = "현재 로그인한 사용자의 프로필 이미지를 변경하거나 해제합니다. "
+                    + "먼저 POST /api/asset/upload 로 이미지를 올린 뒤 응답의 id 를 profileImageAssetId 로 보내주세요. "
+                    + "해제하려면 removeProfileImage 를 true 로 보냅니다. 두 필드 중 정확히 하나만 지정해야 합니다. "
+                    + "이름(name)과 연락처(phoneNumber)는 이 API 로 수정할 수 없습니다. "
+                    + "NICE 본인인증으로 검증된 값이라 NICE 재인증으로만 갱신되며, 전송하면 400 으로 거부합니다.",
+            summary = "내 프로필 이미지 변경·해제")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "변경 완료. 갱신된 프로필을 반환합니다."),
+        @ApiResponse(
+                responseCode = "400",
+                description = "수정 항목 미지정 또는 중복 지정, 허용하지 않는 필드 전송, 잘못된 UUID, 존재하지 않는 에셋, 이미지가 아닌 에셋"),
+        @ApiResponse(responseCode = "401", description = "인증 필요"),
+        @ApiResponse(responseCode = "403", description = "본인이 업로드하지 않은 에셋")
+    })
+    public ApiEntity<UserMeResponse> requestPatchMyProfile(
+            @Parameter(hidden = true) @LoginToken UUID loginUserId, UserMePatchRequest userMePatchRequest);
 
     @Operation(
             description = "현재 로그인한 사용자의 설정을 조회합니다. 연락처 검색 허용, 마케팅·광고 동의, 비인연 부고 수신, 알림 8종, 저장 용량을 반환합니다. "

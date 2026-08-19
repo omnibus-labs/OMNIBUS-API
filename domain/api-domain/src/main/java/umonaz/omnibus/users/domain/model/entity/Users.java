@@ -180,6 +180,15 @@ public class Users extends BasicTime {
         return this.setting;
     }
 
+    /**
+     * 프로필 이미지를 교체한다. {@code null} 이면 해제.
+     *
+     * <p>교체해도 이전 Asset 행은 남는다(orphanRemoval 없음). 고아 에셋 정리는 스토리지 정산 기능이 생길 때 배치로 함께 다룬다.
+     */
+    public void changeImage(final Asset image) {
+        this.image = image;
+    }
+
     public Users setRelationShip(final Door door) {
         this.door = door;
         door.setUser(this);
