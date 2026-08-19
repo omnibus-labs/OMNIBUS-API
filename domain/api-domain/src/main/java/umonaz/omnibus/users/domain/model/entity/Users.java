@@ -20,6 +20,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -187,6 +188,29 @@ public class Users extends BasicTime {
      */
     public void changeImage(final Asset image) {
         this.image = image;
+    }
+
+    /**
+     * NICE 재인증으로 검증된 식별정보를 반영한다.
+     *
+     * <p>이름과 연락처는 본인인증으로 검증된 공인 정보라 사용자가 직접 수정할 수 없다. 번호 변경이나 개명 후 재인증했을 때 DB 가 옛 값에 머무르지 않도록 이
+     * 경로에서만 갱신한다.
+     *
+     * <p>NICE 응답에 값이 없으면 기존 값을 지우지 않고 유지한다.
+     *
+     * @return 실제로 바뀐 값이 있으면 true
+     */
+    public boolean syncVerifiedIdentity(final String verifiedName, final String verifiedPhoneNumber) {
+        boolean changed = false;
+        if (Objects.nonNull(verifiedName) && !verifiedName.equals(this.name)) {
+            this.name = verifiedName;
+            changed = true;
+        }
+        if (Objects.nonNull(verifiedPhoneNumber) && !verifiedPhoneNumber.equals(this.phoneNumber)) {
+            this.phoneNumber = verifiedPhoneNumber;
+            changed = true;
+        }
+        return changed;
     }
 
     public Users setRelationShip(final Door door) {
