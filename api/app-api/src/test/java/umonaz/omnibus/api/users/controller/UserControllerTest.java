@@ -1,6 +1,9 @@
 package umonaz.omnibus.api.users.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.doNothing;
@@ -34,6 +37,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
+import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 import umonaz.omnibus.consent.domain.command.OnboardConsentCommand;
 import umonaz.omnibus.door.domain.model.Door;
@@ -225,6 +229,110 @@ class UserControllerTest {
                             .content(VALID_BODY))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/users/me — 본인 프로필 조회")
+    class FindMyProfile {
+
+        @Test
+        @DisplayName("마스킹 없이 이름·고유번호·연락처·프로필 이미지를 반환한다")
+        void findMyProfile_returns200() throws Exception {
+            Asset image = Asset.builder()
+                    .id(UUID.randomUUID())
+                    .contentType("image/png")
+                    .fullURI("https://cdn.example.com/api/asset/abc123")
+                    .uploaderId(loginUserId)
+                    .build();
+            given(userFacade.findMyProfile(loginUserId))
+                    .willReturn(Users.builder()
+                            .id(loginUserId)
+                            .name("홍길동")
+                            .userCode("M200123")
+                            .phoneNumber("01012345678")
+                            .image(image)
+                            .build());
+
+            mockMvc.perform(get("/api/users/me"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.id").value(loginUserId.toString()))
+                    .andExpect(jsonPath("$.data.name").value("홍길동"))
+                    .andExpect(jsonPath("$.data.userCode").value("M200123"))
+                    .andExpect(jsonPath("$.data.phoneNumber").value("01012345678"))
+                    .andExpect(jsonPath("$.data.profileImageUrl").value("https://cdn.example.com/api/asset/abc123"));
+        }
+
+        @Test
+        @DisplayName("프로필 이미지가 없으면 profileImageUrl 은 null 이다")
+        void findMyProfile_noImage_returnsNullUrl() throws Exception {
+            given(userFacade.findMyProfile(loginUserId))
+                    .willReturn(Users.builder()
+                            .id(loginUserId)
+                            .name("홍길동")
+                            .userCode("M200123")
+                            .phoneNumber("01012345678")
+                            .build());
+
+            mockMvc.perform(get("/api/users/me"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.profileImageUrl").value(nullValue()));
+        }
+
+        @Test
+        @DisplayName("타인 조회(GET /api/users/{userId}) 와 달리 마스킹하지 않는다")
+        void findMyProfile_isNotMasked() throws Exception {
+            given(userFacade.findMyProfile(loginUserId))
+                    .willReturn(Users.builder()
+                            .id(loginUserId)
+                            .name("홍길동")
+                            .userCode("M200123")
+                            .phoneNumber("01012345678")
+                            .build());
+
+            mockMvc.perform(get("/api/users/me"))
+                    .andExpect(jsonPath("$.data.name").value(not(containsString("정보 보호를 위해"))))
+                    .andExpect(jsonPath("$.data.phoneNumber").value(not(containsString("정보 보호를 위해"))));
+        }
+
+        @Test
+        @DisplayName("설정 API 의 필드는 포함하지 않는다")
+        void findMyProfile_hasNoSettingsFields() throws Exception {
+            given(userFacade.findMyProfile(loginUserId))
+                    .willReturn(Users.builder()
+                            .id(loginUserId)
+                            .name("홍길동")
+                            .userCode("M200123")
+                            .phoneNumber("01012345678")
+                            .build());
+
+            mockMvc.perform(get("/api/users/me"))
+                    .andExpect(jsonPath("$.data.usedStorage").doesNotExist())
+                    .andExpect(jsonPath("$.data.allowPhoneSearch").doesNotExist())
+                    .andExpect(jsonPath("$.data.notificationSettings").doesNotExist())
+                    .andExpect(jsonPath("$.data.birthdate").doesNotExist())
+                    .andExpect(jsonPath("$.data.gender").doesNotExist());
+        }
+
+        @Test
+        @DisplayName("존재하지 않는 사용자면 400 을 반환한다")
+        void findMyProfile_unknownUser_returns400() throws Exception {
+            given(userFacade.findMyProfile(loginUserId)).willThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."));
+
+            mockMvc.perform(get("/api/users/me")).andExpect(status().isBadRequest());
+        }
+
+        @Test
+        @DisplayName("미인증 상태에서 조회 시 400 반환")
+        void findMyProfile_unauthenticated_returns400() throws Exception {
+            SecurityContextHolder.clearContext();
+
+            mockMvc.perform(get("/api/users/me"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
+
+            verifyNoInteractions(userFacade);
         }
     }
 
