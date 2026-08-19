@@ -13,6 +13,7 @@ import umonaz.omnibus.api.users.request.DeleteUserRequest;
 import umonaz.omnibus.api.users.request.OnboardRequest;
 import umonaz.omnibus.api.users.request.UserSettingsPatchRequest;
 import umonaz.omnibus.api.users.response.OnboardResponse;
+import umonaz.omnibus.api.users.response.UserMeResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
 import umonaz.omnibus.api.users.response.UserSettingsResponse;
 import umonaz.omnibus.response.ApiEntity;
@@ -52,6 +53,19 @@ public interface UserControllerSwagger {
             @Parameter(hidden = true) @LoginToken UUID loginUserId,
             OnboardRequest onboardRequest,
             @Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(
+            description = "현재 로그인한 사용자의 프로필을 조회합니다. 이름, 고유번호, 연락처, 프로필 이미지 URL 을 반환합니다. "
+                    + "이름과 연락처는 마스킹하지 않은 실제 값이며, NICE 본인인증으로 검증된 값입니다. "
+                    + "프로필 이미지를 설정하지 않았으면 profileImageUrl 은 null 입니다. "
+                    + "알림·마케팅·저장 용량은 GET /api/users/me/settings 를 사용해 주세요.",
+            summary = "내 프로필 조회")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "조회 성공"),
+        @ApiResponse(responseCode = "400", description = "존재하지 않는 사용자"),
+        @ApiResponse(responseCode = "401", description = "인증 필요")
+    })
+    public ApiEntity<UserMeResponse> requestFindMyProfile(@Parameter(hidden = true) @LoginToken UUID loginUserId);
 
     @Operation(
             description = "현재 로그인한 사용자의 설정을 조회합니다. 연락처 검색 허용, 마케팅·광고 동의, 비인연 부고 수신, 알림 8종, 저장 용량을 반환합니다. "
