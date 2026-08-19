@@ -47,8 +47,7 @@ public class RegisterPostItUseCase implements RegisterPostItService {
             throw new AttachTargetDoorNotFoundException();
         }
 
-        ownerOnlyVisibilityValidator.validate(
-                postitCommand.visibleToPublic(), authorUser, authorUserId, ownerUserId);
+        ownerOnlyVisibilityValidator.validate(postitCommand.visibleToPublic(), authorUser, authorUserId, ownerUserId);
 
         PostIt postIt = postitCommand.toEntity();
 

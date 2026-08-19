@@ -21,8 +21,7 @@ public interface AssetControllerSwagger {
             description = "리소스(이미지)를 암호화하여 업로드합니다. 업로드한 사용자가 에셋에 기록되며, "
                     + "프로필 이미지(PATCH /api/users/me)로 연결할 수 있는 것은 본인이 업로드한 에셋뿐입니다.",
             summary = "파일 암호화 업로드")
-    ApiEntity<AssetsResponse> requestUploadFile(
-            @Parameter(hidden = true) UUID loginUserId, MultipartFile file);
+    ApiEntity<AssetsResponse> requestUploadFile(@Parameter(hidden = true) UUID loginUserId, MultipartFile file);
 
     @Operation(description = "이미지를 불러옵니다", summary = "이미지 조회")
     ResponseEntity<StreamingResponseBody> requestLoadImage(final String path);
