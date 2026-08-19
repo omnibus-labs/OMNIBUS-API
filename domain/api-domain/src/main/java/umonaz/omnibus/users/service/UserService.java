@@ -28,6 +28,8 @@ public interface UserService {
 
     public void withdrawUser(UUID userId);
 
+    public Users findMyProfile(UUID userId);
+
     public Users findUserSetting(UUID userId);
 
     public Users patchUserSetting(UUID userId, UserSettingsPatchCommand command);

@@ -84,6 +84,11 @@ public class UserFacade implements UserService {
     }
 
     @Override
+    public Users findMyProfile(UUID userId) {
+        return getUserService.executeForProfile(userId);
+    }
+
+    @Override
     public Users findUserSetting(UUID userId) {
         return getUserSettingService.execute(userId);
     }
