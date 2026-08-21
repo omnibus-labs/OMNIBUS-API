@@ -1,0 +1,219 @@
+# 시드가 심을 리소스 명세.
+#
+# 이미지는 두 갈래로 처리된다.
+#   1. resources 아래 폴더에 있는 모든 이미지 -> asset 행으로 자동 등록된다. 여기에 적을 필요 없다.
+#   2. 이 파일에 적힌 이미지 -> 그 위에 도메인 엔티티(문 장식 / 인테리어)까지 만들어진다.
+#
+# 새 리소스를 추가하려면 이미지를 해당 폴더에 넣고 여기에 항목을 추가한 뒤 시드를 다시 돌리면 된다.
+# 이미 들어간 행은 key 에서 유도한 기본키가 같아 그대로 두고, 새 항목만 들어간다.
+#
+# key   : 행의 기본키를 유도하는 이름. 한 번 정하면 바꾸지 않는다. 바꾸면 새 행으로 들어간다.
+# image : 파일 이름. 폴더 경로는 적지 않는다.
+# isPaid / price 는 생략하면 무료(false / 0)다.
+
+paints:
+    - key: 퍼플_도어
+      image: door_purple.png
+      name: 퍼플 도어
+      handleColorName: purple
+      gradient:
+          begin: { dx: -1.0, dy: -1.0 }
+          end: { dx: 1.0, dy: 1.0 }
+          stops: ["0.0", "0.524038", "0.956731"]
+          colors: ["#FFFFFFFF", "#FFE7EAFE", "#FFD9F3F2"]
+
+    - key: 그린_도어
+      image: door_green.png
+      name: 그린 도어
+      handleColorName: green
+      gradient:
+          begin: { dx: -1.0, dy: -1.0 }
+          end: { dx: 1.0, dy: 1.0 }
+          stops: ["0.0", "0.490385", "1.0"]
+          colors: ["#FFF9FFFE", "#FFC9F7EB", "#FF7ADCC4"]
+
+    - key: 우드_도어
+      image: door_wood.png
+      name: 우드 도어
+      handleColorName: wood
+      gradient:
+          begin: { dx: -1.0, dy: -1.0 }
+          end: { dx: 1.0, dy: 1.0 }
+          stops: ["0.0", "1.0"]
+          colors: ["#FFFFC789", "#FFE9AA64"]
+
+handles:
+    - key: 클래식_손잡이
+      image: handle_0.png
+      name: 클래식 손잡이
+      position: { dx: 0.1, dy: 0.508 }
+      size: { width: 0.2187 }
+      uiProperties: { bottomSheetPadding: 12.0 }
+      variants:
+          - { slot: green, image: handle_0_green.png }
+          - { slot: purple, image: handle_0_purple.png }
+          - { slot: wood, image: handle_0_wood.png }
+
+    - key: 모던바_손잡이
+      image: handle_1.png
+      name: 모던바 손잡이
+      position: { dx: 0.1, dy: 0.512 }
+      size: { width: 0.1983 }
+      uiProperties: { bottomSheetPadding: 8.0 }
+      variants:
+          - { slot: green, image: handle_1_green.png }
+          - { slot: purple, image: handle_1_purple.png }
+          - { slot: wood, image: handle_1_wood.png }
+
+    - key: 작은_손잡이
+      image: handle_2.png
+      name: 작은 손잡이
+      position: { dx: 0.095, dy: 0.51 }
+      size: { width: 0.0933 }
+      uiProperties: { bottomSheetPadding: 20.0 }
+      variants:
+          - { slot: green, image: handle_2_green.png }
+          - { slot: purple, image: handle_2_purple.png }
+          - { slot: wood, image: handle_2_wood.png }
+
+    - key: 장식_손잡이
+      image: handle_3.png
+      name: 장식 손잡이
+      position: { dx: 0.1, dy: 0.428 }
+      size: { width: 0.2128 }
+      uiProperties: { bottomSheetPadding: 15.0 }
+      variants:
+          - { slot: green, image: handle_3_green.png }
+          - { slot: purple, image: handle_3_purple.png }
+          - { slot: wood, image: handle_3_wood.png }
+
+signs:
+    - key: SIGN_0
+      image: sign_0.png
+      name: 표지판 A
+      width: 0.2685
+      aspectRatio: 2.3149032419703443
+      position: { dx: 0.15, dy: 0.36 }
+
+    - key: SIGN_1
+      image: sign_1.png
+      name: 표지판 B
+      width: 0.1043
+      aspectRatio: 0.7154
+      position: { dx: 0.15, dy: 0.36 }
+
+    - key: SIGN_2
+      image: sign_2.png
+      name: 표지판 C
+      width: 0.3425
+      aspectRatio: 0.6710243407672205
+      position: { dx: 0.15, dy: 0.36 }
+
+walls:
+    - key: WALL_0
+      image: wall_0.png
+      name: string
+      aspectRatio: 0.0
+      uiProperties: {}
+      gradient:
+          begin: { dx: 0.0, dy: 0.0 }
+          end: { dx: 0.0, dy: 1.0 }
+          stops: ["0.0", "1.0"]
+          colors: ["#XXXXXX", "#XXXXXX"]
+
+floors:
+    - key: FLOOR_0
+      image: floor_0.png
+      name: 베이지 체크
+      aspectRatio: null
+      pattern: { patternType: 0, themeIndex: 0 }
+
+props:
+    - key: Address_Book
+      image: book_0.png
+      name: Address Book
+      width: 0.0857
+      aspectRatio: 1.3792
+      position: { dx: 0.5, dy: 0.5 }
+      layerOrder: 2
+
+    - key: DESK_CHAIR
+      image: desk_chair_0.png
+      name: Desk & Chair
+      width: 0.394
+      aspectRatio: 1.0548
+      position: { dx: 0.5, dy: 0.5 }
+      layerOrder: 1
+      variant:
+          key: DESK_CHAIR_INTERIOR_VARIANT
+          type: color
+          defaultOption: DEFAULT
+          options:
+              - { name: BROWN, image: desk_chair_brown.png }
+              - { name: BEIGE, image: desk_chair_beige.png }
+              - { name: DEFAULT, image: desk_chair_0.png }
+              - { name: WHITE, image: desk_chair_white.png }
+
+    - key: BOOK_SHELF
+      image: book_shelf_0.png
+      name: Book Shelf
+      width: 0.2159
+      aspectRatio: 2.2087
+      position: { dx: 0.5, dy: 0.5 }
+      layerOrder: 1
+      variant:
+          key: BOOK_SHELF_INTERIOR_VARIANT
+          type: color
+          defaultOption: DEFAULT
+          options:
+              - { name: DEFAULT, image: book_shelf_0.png }
+              - { name: BEIGE, image: book_shelf_beige.png }
+              - { name: BROWN, image: book_shelf_brown.png }
+              - { name: WHITE, image: book_shelf_white.png }
+
+    - key: RUG
+      image: rug_0.png
+      name: Rug
+      width: 0.5129
+      aspectRatio: 1.6542
+      position: { dx: 0.5, dy: 0.8 }
+      layerOrder: 0
+      variant:
+          key: RUG_INTERIOR_VARIANT
+          type: color
+          defaultOption: DEFAULT
+          options:
+              - { name: DEFAULT, image: rug_0.png }
+              - { name: BROWN, image: rug_brown.png }
+
+    - key: FLOOR_LAMP
+      image: floor_lamp_0.png
+      name: Floor Lamp
+      width: 0.1484
+      aspectRatio: 0.3633
+      position: { dx: 0.75, dy: 0.55 }
+      layerOrder: 1
+      variant:
+          key: FLOOR_LAMP_INTERIOR_VARIANT
+          type: color
+          defaultOption: DEFAULT
+          options:
+              - { name: DEFAULT, image: floor_lamp_0.png }
+              - { name: BEIGE, image: floor_lamp_beige.png }
+              - { name: WHITE, image: floor_lamp_white.png }
+
+    - key: WALL_CLOCK
+      image: clock_0.png
+      name: Wall Clock
+      width: 0.0801
+      aspectRatio: 0.8
+      position: { dx: 0.86, dy: 0.18 }
+      layerOrder: 2
+      variant:
+          key: CLOCK_INTERIOR_VARIANT
+          type: color
+          defaultOption: DEFAULT
+          options:
+              - { name: DEFAULT, image: clock_0.png }
+              - { name: MINT, image: clock_mint.png }
+
