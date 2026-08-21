@@ -1,0 +1,106 @@
+package umonaz.omnibus.seed.spec;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.ClassPathResource;
+import umonaz.omnibus.seed.common.SeedException;
+
+class ResourceSpecLoaderTest {
+
+    private final ResourceSpecLoader loader = new ResourceSpecLoader(new ClassPathResource("seed/resources.yml"));
+
+    @Test
+    @DisplayName("실제 명세 파일이 빠짐없이 로딩된다")
+    void load_realSpec_bindsEveryKind() {
+        ResourceSpec spec = loader.load();
+
+        assertThat(spec.paints()).hasSize(3);
+        assertThat(spec.handles()).hasSize(4);
+        assertThat(spec.signs()).hasSize(3);
+        assertThat(spec.walls()).hasSize(1);
+        assertThat(spec.floors()).hasSize(1);
+        assertThat(spec.props()).hasSize(6);
+    }
+
+    @Test
+    @DisplayName("손잡이마다 변형 3개가 붙는다")
+    void load_realSpec_handlesHaveVariants() {
+        ResourceSpec spec = loader.load();
+
+        assertThat(spec.handles())
+                .allSatisfy(handle -> assertThat(handle.variants()).hasSize(3));
+    }
+
+    @Test
+    @DisplayName("변형 없는 소품과 있는 소품이 구분된다")
+    void load_realSpec_propVariantIsOptional() {
+        ResourceSpec spec = loader.load();
+
+        assertThat(spec.props())
+                .filteredOn(prop -> prop.variant() == null)
+                .extracting(ResourceSpec.PropSpec::key)
+                .containsExactly("Address_Book");
+    }
+
+    @Test
+    @DisplayName("isPaid / price 를 생략하면 무료로 본다")
+    void priced_omitted_isFree() {
+        ResourceSpec spec = loader.load();
+        ResourceSpec.PaintSpec paint = spec.paints().getFirst();
+
+        assertThat(paint.paid()).isFalse();
+        assertThat(paint.priceOrZero()).isZero();
+    }
+
+    @Test
+    @DisplayName("명세가 참조하는 이미지를 전부 모은다 — 손잡이 변형과 소품 옵션 이미지까지")
+    void referencedImages_includesNestedImages() {
+        Set<String> images = ResourceSpecLoader.referencedImages(loader.load());
+
+        assertThat(images)
+                .contains("door_purple.png", "handle_0.png", "handle_0_green.png", "clock_mint.png", "rug_brown.png");
+    }
+
+    @Test
+    @DisplayName("모르는 필드가 있으면 로딩에서 실패한다 — 오타를 조용히 넘기지 않는다")
+    void load_unknownField_throws() {
+        ResourceSpecLoader broken = new ResourceSpecLoader(
+                yaml(
+                        """
+                paints:
+                    - key: TEST
+                      image: a.png
+                      name: 테스트
+                      widht: 1.0
+                """));
+
+        assertThatThrownBy(broken::load).isInstanceOf(SeedException.class);
+    }
+
+    @Test
+    @DisplayName("key 가 겹치면 실패한다 — 기본키가 겹쳐 한쪽이 조용히 사라지는 것을 막는다")
+    void load_duplicateKey_throws() {
+        ResourceSpecLoader broken = new ResourceSpecLoader(
+                yaml(
+                        """
+                signs:
+                    - key: SAME
+                      image: sign_0.png
+                      name: A
+                    - key: SAME
+                      image: sign_1.png
+                      name: B
+                """));
+
+        assertThatThrownBy(broken::load).isInstanceOf(SeedException.class).hasMessageContaining("SAME");
+    }
+
+    private static ByteArrayResource yaml(final String content) {
+        return new ByteArrayResource(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+}
