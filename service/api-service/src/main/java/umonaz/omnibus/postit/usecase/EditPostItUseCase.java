@@ -56,7 +56,8 @@ public class EditPostItUseCase implements EditPostItService {
     }
 
     private UUID doorOwnerId(final PostIt postIt) {
-        return Objects.isNull(postIt.getOwnerDoor()) || Objects.isNull(postIt.getOwnerDoor().getUser())
+        return Objects.isNull(postIt.getOwnerDoor())
+                        || Objects.isNull(postIt.getOwnerDoor().getUser())
                 ? null
                 : postIt.getOwnerDoor().getUser().getId();
     }

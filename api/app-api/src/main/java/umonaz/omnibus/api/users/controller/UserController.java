@@ -18,8 +18,10 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import umonaz.omnibus.api.users.request.DeleteUserRequest;
 import umonaz.omnibus.api.users.request.OnboardRequest;
+import umonaz.omnibus.api.users.request.UserMePatchRequest;
 import umonaz.omnibus.api.users.request.UserSettingsPatchRequest;
 import umonaz.omnibus.api.users.response.OnboardResponse;
+import umonaz.omnibus.api.users.response.UserMeResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
 import umonaz.omnibus.api.users.response.UserSettingsResponse;
 import umonaz.omnibus.api.users.support.ConsentContexts;
@@ -77,6 +79,20 @@ public class UserController implements UserControllerSwagger {
             HttpServletRequest request) {
         return ApiEntity.ok(OnboardResponse.of(userService.enrollUser(
                 loginUserId, onboardRequest == null ? null : onboardRequest.toCommand(ConsentContexts.from(request)))));
+    }
+
+    @Override
+    @RequestMapping(value = "/me", method = RequestMethod.GET)
+    public ApiEntity<UserMeResponse> requestFindMyProfile(@LoginToken UUID loginUserId) {
+        return ApiEntity.ok(UserMeResponse.ofMy(userService.findMyProfile(loginUserId)));
+    }
+
+    @Override
+    @RequestMapping(value = "/me", method = RequestMethod.PATCH)
+    public ApiEntity<UserMeResponse> requestPatchMyProfile(
+            @LoginToken UUID loginUserId, @RequestBody @Validated(Patch.class) UserMePatchRequest userMePatchRequest) {
+        return ApiEntity.ok(
+                UserMeResponse.ofMy(userService.patchMyProfileImage(loginUserId, userMePatchRequest.toAssetId())));
     }
 
     @Override

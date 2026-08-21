@@ -54,9 +54,7 @@ class RegisterPostItUseCaseTest {
     @BeforeEach
     void setUp() {
         registerPostItUseCase = new RegisterPostItUseCase(
-                postitSaver,
-                userLoader,
-                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker));
+                postitSaver, userLoader, new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker));
         authorId = UUID.randomUUID();
         ownerId = UUID.randomUUID();
     }

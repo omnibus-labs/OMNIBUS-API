@@ -175,9 +175,8 @@ class RegisterRelationValidatorTest {
         @DisplayName("거절/만료된 요청은 인원 수에 포함하지 않는다")
         void terminatedRelations_areNotCounted() {
             Users owner = Users.builder().id(ownerId).build();
-            IntStream.range(0, 60)
-                    .forEach(index -> owner.getRelation()
-                            .add(relation(ownerId, UUID.randomUUID(), Status.REJECTED, index + 1)));
+            IntStream.range(0, 60).forEach(index -> owner.getRelation()
+                    .add(relation(ownerId, UUID.randomUUID(), Status.REJECTED, index + 1)));
 
             assertThatCode(() -> registerRelationValidator.validateMaxLimitNotExceeded(owner))
                     .doesNotThrowAnyException();
@@ -187,9 +186,8 @@ class RegisterRelationValidatorTest {
         @DisplayName("진행중인 관계가 제한을 넘으면 LimitExceededRelationException 발생")
         void activeRelations_throwLimitExceeded() {
             Users owner = Users.builder().id(ownerId).build();
-            IntStream.range(0, 60)
-                    .forEach(index -> owner.getRelation()
-                            .add(relation(ownerId, UUID.randomUUID(), Status.ACCEPTED, index + 1)));
+            IntStream.range(0, 60).forEach(index -> owner.getRelation()
+                    .add(relation(ownerId, UUID.randomUUID(), Status.ACCEPTED, index + 1)));
 
             assertThatThrownBy(() -> registerRelationValidator.validateMaxLimitNotExceeded(owner))
                     .isInstanceOf(LimitExceededRelationException.class);
