@@ -11,8 +11,10 @@ import java.util.List;
 import java.util.UUID;
 import umonaz.omnibus.api.users.request.DeleteUserRequest;
 import umonaz.omnibus.api.users.request.OnboardRequest;
+import umonaz.omnibus.api.users.request.UserMePatchRequest;
 import umonaz.omnibus.api.users.request.UserSettingsPatchRequest;
 import umonaz.omnibus.api.users.response.OnboardResponse;
+import umonaz.omnibus.api.users.response.UserMeResponse;
 import umonaz.omnibus.api.users.response.UserResponse;
 import umonaz.omnibus.api.users.response.UserSettingsResponse;
 import umonaz.omnibus.response.ApiEntity;
@@ -52,6 +54,37 @@ public interface UserControllerSwagger {
             @Parameter(hidden = true) @LoginToken UUID loginUserId,
             OnboardRequest onboardRequest,
             @Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(
+            description = "현재 로그인한 사용자의 프로필을 조회합니다. 이름, 고유번호, 연락처, 프로필 이미지 URL 을 반환합니다. "
+                    + "이름과 연락처는 마스킹하지 않은 실제 값이며, NICE 본인인증으로 검증된 값입니다. "
+                    + "프로필 이미지를 설정하지 않았으면 profileImageUrl 은 null 입니다. "
+                    + "알림·마케팅·저장 용량은 GET /api/users/me/settings 를 사용해 주세요.",
+            summary = "내 프로필 조회")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "조회 성공"),
+        @ApiResponse(responseCode = "400", description = "존재하지 않는 사용자"),
+        @ApiResponse(responseCode = "401", description = "인증 필요")
+    })
+    public ApiEntity<UserMeResponse> requestFindMyProfile(@Parameter(hidden = true) @LoginToken UUID loginUserId);
+
+    @Operation(
+            description = "현재 로그인한 사용자의 프로필 이미지를 변경하거나 해제합니다. "
+                    + "먼저 POST /api/asset/upload 로 이미지를 올린 뒤 응답의 id 를 profileImageAssetId 로 보내주세요. "
+                    + "해제하려면 removeProfileImage 를 true 로 보냅니다. 두 필드 중 정확히 하나만 지정해야 합니다. "
+                    + "이름(name)과 연락처(phoneNumber)는 이 API 로 수정할 수 없습니다. "
+                    + "NICE 본인인증으로 검증된 값이라 NICE 재인증으로만 갱신되며, 전송하면 400 으로 거부합니다.",
+            summary = "내 프로필 이미지 변경·해제")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "변경 완료. 갱신된 프로필을 반환합니다."),
+        @ApiResponse(
+                responseCode = "400",
+                description = "수정 항목 미지정 또는 중복 지정, 허용하지 않는 필드 전송, 잘못된 UUID, 존재하지 않는 에셋, 이미지가 아닌 에셋"),
+        @ApiResponse(responseCode = "401", description = "인증 필요"),
+        @ApiResponse(responseCode = "403", description = "본인이 업로드하지 않은 에셋")
+    })
+    public ApiEntity<UserMeResponse> requestPatchMyProfile(
+            @Parameter(hidden = true) @LoginToken UUID loginUserId, UserMePatchRequest userMePatchRequest);
 
     @Operation(
             description = "현재 로그인한 사용자의 설정을 조회합니다. 연락처 검색 허용, 마케팅·광고 동의, 비인연 부고 수신, 알림 8종, 저장 용량을 반환합니다. "

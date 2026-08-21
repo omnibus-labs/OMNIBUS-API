@@ -58,6 +58,10 @@ public final class DoorResponse {
                 .userId(door.getUser().getId().toString())
                 .userName(door.getUser().getName())
                 .userCode(door.getUser().getUserCode())
+                .profileImageUrl(
+                        Objects.isNull(door.getUser().getImage())
+                                ? null
+                                : door.getUser().getImage().getFullURI())
                 .isInyeon(door.getIsInyeon())
                 .eraserCount(door.getEraserCount())
                 .currentPaint(

@@ -84,6 +84,46 @@ class DoorResponseTest {
         }
     }
 
+    @Nested
+    @DisplayName("ofMy — 내 도어")
+    class OfMy {
+
+        @Test
+        @DisplayName("프로필 이미지 URL을 내려준다")
+        void ofMy_프로필_이미지_URL_매핑() {
+            Door door = door_기본();
+            Asset profile = mock(Asset.class);
+            when(profile.getFullURI()).thenReturn("https://cdn.example.com/api/asset/abc123");
+            when(door.getUser().getImage()).thenReturn(profile);
+
+            DoorResponse result = DoorResponse.ofMy(door);
+
+            assertThat(result.getProfileImageUrl()).isEqualTo("https://cdn.example.com/api/asset/abc123");
+        }
+
+        @Test
+        @DisplayName("프로필 이미지가 없으면 null이다")
+        void ofMy_프로필_이미지_없으면_null() {
+            Door door = door_기본();
+
+            DoorResponse result = DoorResponse.ofMy(door);
+
+            assertThat(result.getProfileImageUrl()).isNull();
+        }
+
+        @Test
+        @DisplayName("GET /api/users/me 와 같은 값을 내려준다")
+        void ofMy_프로필_API와_동일한_값() {
+            Door door = door_기본();
+            Asset profile = mock(Asset.class);
+            when(profile.getFullURI()).thenReturn("https://cdn.example.com/api/asset/abc123");
+            when(door.getUser().getImage()).thenReturn(profile);
+
+            assertThat(DoorResponse.ofMy(door).getProfileImageUrl())
+                    .isEqualTo(door.getUser().getImage().getFullURI());
+        }
+    }
+
     private Door door_생성(UUID handleId, String imageUrl) {
         Asset image = mock(Asset.class);
         when(image.getFullURI()).thenReturn(imageUrl);

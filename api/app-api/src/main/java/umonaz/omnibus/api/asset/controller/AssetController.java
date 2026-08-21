@@ -1,6 +1,7 @@
 package umonaz.omnibus.api.asset.controller;
 
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.CacheControl;
@@ -20,6 +21,7 @@ import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.service.AssetService;
 import umonaz.omnibus.file.MultipartImageFile;
 import umonaz.omnibus.response.ApiEntity;
+import umonaz.omnibus.support.LoginToken;
 
 @RestController
 @RequestMapping(value = "/api/asset")
@@ -58,10 +60,12 @@ public class AssetController implements AssetControllerSwagger {
 
     @Override
     @RequestMapping(value = "/upload", method = RequestMethod.POST, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ApiEntity<AssetsResponse> requestUploadFile(@RequestPart("file") MultipartFile file) {
+    public ApiEntity<AssetsResponse> requestUploadFile(
+            @LoginToken UUID loginUserId, @RequestPart("file") MultipartFile file) {
         return ApiEntity.ok(AssetsResponse.of(assetService.createAsset(AssetCommand.builder()
                 .file(MultipartImageFile.of(file))
                 .prefixPath(IMAGE_PREFIX)
+                .uploaderId(loginUserId)
                 .build())));
     }
 }
