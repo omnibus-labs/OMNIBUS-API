@@ -48,7 +48,7 @@ handles:
       name: 클래식 손잡이
       position: { dx: 0.1, dy: 0.508 }
       size: { width: 0.2187 }
-      uiProperties: { bottomSheetPadding: 12.0 }
+      uiProperties: { bottomSheetPadding: 12.0  }
       variants:
           - { slot: green, image: handle_0_green.png }
           - { slot: purple, image: handle_0_purple.png }
@@ -59,7 +59,7 @@ handles:
       name: 모던바 손잡이
       position: { dx: 0.1, dy: 0.512 }
       size: { width: 0.1983 }
-      uiProperties: { bottomSheetPadding: 8.0 }
+      uiProperties: { bottomSheetPadding: 8.0  }
       variants:
           - { slot: green, image: handle_1_green.png }
           - { slot: purple, image: handle_1_purple.png }
@@ -70,7 +70,7 @@ handles:
       name: 작은 손잡이
       position: { dx: 0.095, dy: 0.51 }
       size: { width: 0.0933 }
-      uiProperties: { bottomSheetPadding: 20.0 }
+      uiProperties: { bottomSheetPadding: 20.0  }
       variants:
           - { slot: green, image: handle_2_green.png }
           - { slot: purple, image: handle_2_purple.png }
@@ -81,7 +81,7 @@ handles:
       name: 장식 손잡이
       position: { dx: 0.1, dy: 0.428 }
       size: { width: 0.2128 }
-      uiProperties: { bottomSheetPadding: 15.0 }
+      uiProperties: { bottomSheetPadding: 15.0  }
       variants:
           - { slot: green, image: handle_3_green.png }
           - { slot: purple, image: handle_3_purple.png }
@@ -110,23 +110,63 @@ signs:
       position: { dx: 0.15, dy: 0.36 }
 
 walls:
+    # themeIndex 는 앱의 wallIndex 와 1:1 이다. Wall 응답에 전용 필드가 없어 uiProperties 로 내려간다.
+    # image 는 방 전체 배경이다. 바텀시트 썸네일은 앱이 gradient 로 직접 그리므로 썸네일용 이미지를 두지 않는다.
+    # key 는 바꾸지 않는다. WALL_0 은 이미 사용자 방이 참조하고 있는 행이라 이름만 베이지로 바로잡는다.
     - key: WALL_0
-      image: wall_0.png
-      name: string
-      aspectRatio: 0.0
-      uiProperties: {}
+      image: room_background.png
+      name: 베이지
+      aspectRatio: 0.8516
+      uiProperties: { themeIndex: 0 }
       gradient:
           begin: { dx: 0.0, dy: 0.0 }
           end: { dx: 0.0, dy: 1.0 }
           stops: ["0.0", "1.0"]
-          colors: ["#XXXXXX", "#XXXXXX"]
+          colors: ["#FAF8EC", "#A8A69A"]
+
+    - key: WALL_BLUE
+      image: room_background_blue.png
+      name: 블루
+      aspectRatio: 0.8516
+      uiProperties: { themeIndex: 1 }
+      gradient:
+          begin: { dx: 0.0, dy: 0.0 }
+          end: { dx: 0.0, dy: 1.0 }
+          stops: ["0.0", "1.0"]
+          colors: ["#DBE2FF", "#9CABEF"]
+
+    - key: WALL_ORANGE
+      image: room_background_orange.png
+      name: 오렌지
+      aspectRatio: 0.8516
+      uiProperties: { themeIndex: 2 }
+      gradient:
+          begin: { dx: 0.0, dy: 0.0 }
+          end: { dx: 0.0, dy: 1.0 }
+          stops: ["0.0", "1.0"]
+          colors: ["#FFD8B5", "#FF9F4B"]
 
 floors:
+    # 바닥은 이미지를 갈아끼우지 않는다. 앱이 floorPatternIndex 로 패턴을 직접 그리고,
+    # 색은 사용자가 고른 벽 테마(PATCH settings.themeIndex)를 따른다.
+    # image 는 asset 외래키가 NOT NULL 이라 자리를 채우는 용도다. 앱은 쓰지 않는다.
+    - key: FLOOR_NONE
+      image: floor_0.png
+      name: 무늬 없음
+      floorType: none
+      pattern: { floorPatternIndex: 0, patternType: "none" }
+
     - key: FLOOR_0
       image: floor_0.png
-      name: 베이지 체크
-      aspectRatio: null
-      pattern: { patternType: 0, themeIndex: 0 }
+      name: 체크
+      floorType: check
+      pattern: { floorPatternIndex: 1, patternType: "check" }
+
+    - key: FLOOR_STRIPE
+      image: floor_0.png
+      name: 줄무늬
+      floorType: stripe
+      pattern: { floorPatternIndex: 2, patternType: "stripe" }
 
 props:
     - key: Address_Book

@@ -81,7 +81,7 @@ class DatabaseProvisionerTest {
         // 손잡이 4개 x 변형 3개
         assertThat(inserted).containsEntry("handle_variant", 12);
         // 방벽 1 + 방바닥 1 + 소품 6
-        assertThat(inserted).containsEntry("interior", 8);
+        assertThat(inserted).containsEntry("interior", 12);
         // 변형을 가진 소품 5개
         assertThat(inserted).containsEntry("interior_variant", 5);
         // 4 + 4 + 2 + 3 + 2
@@ -131,6 +131,38 @@ class DatabaseProvisionerTest {
 
         assertThat(count("asset")).isEqualTo((long) before.get("asset") + 1);
         assertThat(count("door_decoration")).isEqualTo((long) before.get("door_decoration") + 1);
+    }
+
+    @Test
+    @DisplayName("명세를 고치면 이미 들어간 행이 새 값으로 덮인다 — 행이 늘지 않는다")
+    void execute_existingRowIsUpdatedToMatchSpec() {
+        databaseProvisioner.execute(spec, resources);
+
+        // 예전 시드가 남긴 낡은 벽 행을 흉내낸다. 이름도 색도 틀렸고 이미지도 다른 갈래를 가리킨다.
+        jdbcTemplate.update(
+                """
+                UPDATE interior SET name = 'string', colors = '["#XXXXXX","#XXXXXX"]',
+                       image_id = (SELECT asset_id FROM asset WHERE file_name LIKE '%sign_0.png')
+                WHERE name = '베이지'
+                """);
+        Map<Object, Object> before = rowCounts();
+
+        Map<String, Integer> rerun = databaseProvisioner.execute(spec, resources);
+
+        assertThat(rerun.values()).allMatch(count -> count == 0);
+        assertThat(rowCounts()).isEqualTo(before);
+
+        assertThat(readList(
+                        jdbcTemplate.queryForObject("SELECT colors FROM interior WHERE name = ?", String.class, "베이지")))
+                .containsExactly("#FAF8EC", "#A8A69A");
+        assertThat(jdbcTemplate.queryForObject(
+                        """
+                        SELECT a.file_name FROM interior i JOIN asset a ON i.image_id = a.asset_id
+                        WHERE i.name = ?
+                        """,
+                        String.class,
+                        "베이지"))
+                .endsWith("room_background.png");
     }
 
     @Test

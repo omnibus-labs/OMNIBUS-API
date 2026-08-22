@@ -22,8 +22,8 @@ class ResourceSpecLoaderTest {
         assertThat(spec.paints()).hasSize(3);
         assertThat(spec.handles()).hasSize(4);
         assertThat(spec.signs()).hasSize(3);
-        assertThat(spec.walls()).hasSize(1);
-        assertThat(spec.floors()).hasSize(1);
+        assertThat(spec.walls()).hasSize(3);
+        assertThat(spec.floors()).hasSize(3);
         assertThat(spec.props()).hasSize(6);
     }
 

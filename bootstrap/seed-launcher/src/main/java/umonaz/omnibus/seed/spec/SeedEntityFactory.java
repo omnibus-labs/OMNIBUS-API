@@ -14,6 +14,7 @@ import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.decoration.domain.model.Paint;
 import umonaz.omnibus.decoration.domain.model.Sign;
 import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
+import umonaz.omnibus.interior.rdb.core.constant.FloorType;
 import umonaz.omnibus.interior.rdb.entity.Floor;
 import umonaz.omnibus.interior.rdb.entity.Interior;
 import umonaz.omnibus.interior.rdb.entity.Prop;
@@ -153,6 +154,7 @@ public class SeedEntityFactory {
         Floor floor = Floor.builder()
                 .id(SeedId.of(SeedId.INTERIOR, spec.key()))
                 .name(spec.name())
+                .floorType(FloorType.of(spec.floorType()))
                 .aspectRatio(spec.aspectRatio())
                 .pattern(Objects.requireNonNullElseGet(spec.pattern(), Map::of))
                 .isPaid(spec.paid())

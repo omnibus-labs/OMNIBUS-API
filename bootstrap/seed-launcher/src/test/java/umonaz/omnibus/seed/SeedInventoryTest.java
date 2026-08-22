@@ -124,16 +124,16 @@ class SeedInventoryTest {
     }
 
     @Test
-    @DisplayName("인테리어 8개가 예전 WallTemplate / FloorTemplate / PropTemplate 그대로다")
+    @DisplayName("인테리어 12개 — 예전 소품 6종은 그대로, 벽·바닥은 3종씩으로 늘었다")
     void create_buildsEveryInteriorTheOldTemplatesHad() {
-        assertThat(names(entities.interiors(), Wall.class)).containsExactly("string");
-        assertThat(names(entities.interiors(), Floor.class)).containsExactly("베이지 체크");
+        assertThat(names(entities.interiors(), Wall.class)).containsExactlyInAnyOrder("베이지", "블루", "오렌지");
+        assertThat(names(entities.interiors(), Floor.class)).containsExactlyInAnyOrder("무늬 없음", "체크", "줄무늬");
 
         assertThat(names(entities.interiors(), Prop.class))
                 .containsExactlyInAnyOrder(
                         "Address Book", "Desk & Chair", "Book Shelf", "Rug", "Floor Lamp", "Wall Clock");
 
-        assertThat(entities.interiors()).hasSize(8);
+        assertThat(entities.interiors()).hasSize(12);
     }
 
     @Test
@@ -160,10 +160,9 @@ class SeedInventoryTest {
     }
 
     @Test
-    @DisplayName("엔티티가 붙지 않는 이미지도 asset 으로는 전부 등록된다 — 방 배경과 lamp_0")
+    @DisplayName("엔티티가 붙지 않는 이미지도 asset 으로는 전부 등록된다 — wall_0 과 lamp_0")
     void scan_registersImagesWithoutDomainEntities() {
-        List<String> withoutEntity =
-                List.of("room_background.png", "room_background_blue.png", "room_background_orange.png", "lamp_0.png");
+        List<String> withoutEntity = List.of("wall_0.png", "lamp_0.png");
 
         assertThat(ResourceSpecLoader.referencedImages(spec)).doesNotContainAnyElementsOf(withoutEntity);
         assertThat(resources).extracting(SeedResource::fileName).containsAll(withoutEntity);
