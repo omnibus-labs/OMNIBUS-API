@@ -85,10 +85,12 @@ public record ResourceSpec(
             Integer price)
             implements Priced {}
 
+    /** floorType 은 FloorType 상수 이름(none / check / stripe)이다. 앱의 floorPatternIndex 와 1:1 로 맞춘다. */
     public record FloorSpec(
             String key,
             String image,
             String name,
+            String floorType,
             Double aspectRatio,
             Map<String, Object> pattern,
             Boolean isPaid,

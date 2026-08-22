@@ -48,7 +48,7 @@ public final class FloorInsertRowMapper implements AbstractInsertRowMapper {
                 .floorType(
                         source.getFloorType() == null
                                 ? null
-                                : source.getFloorType().name())
+                                : source.getFloorType().getType())
                 .pattern(objectMapper.writeValueAsString(source.getPattern()))
                 .aspectRatio(source.getAspectRatio())
                 .createdAt(source.getCreatedAt())

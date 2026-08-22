@@ -71,10 +71,10 @@ class SeedEntityFactoryTest {
     @Test
     @DisplayName("방벽과 방바닥이 인테리어로 만들어진다")
     void create_wallAndFloor() {
-        assertThat(interiorNamed("string")).isInstanceOf(Wall.class);
+        assertThat(interiorNamed("베이지")).isInstanceOf(Wall.class);
 
-        Floor floor = (Floor) interiorNamed("베이지 체크");
-        assertThat(floor.getPattern()).containsEntry("patternType", 0);
+        Floor floor = (Floor) interiorNamed("체크");
+        assertThat(floor.getPattern()).containsEntry("patternType", "check");
     }
 
     @Test
