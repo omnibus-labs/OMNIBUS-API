@@ -191,6 +191,83 @@ class DatabaseProvisionerTest {
         assertThat(linkedVariants).isEqualTo(3L);
     }
 
+    @Test
+    @DisplayName("명세에서 이미지를 바꾸면 그 행이 새 이미지로 갈아끼워진다")
+    void execute_specImageChanged_swapsTheLinkedAsset() {
+        databaseProvisioner.execute(spec, resources);
+
+        assertThat(imageOf("베이지")).endsWith("room_background.png");
+        Map<Object, Object> before = rowCounts();
+
+        Map<String, Integer> rerun = databaseProvisioner.execute(withBeigeWallPointingAt("wall_0.png"), resources);
+
+        assertThat(rerun.values()).allMatch(count -> count == 0);
+        assertThat(rowCounts()).isEqualTo(before);
+        assertThat(imageOf("베이지")).endsWith("wall_0.png");
+    }
+
+    @Test
+    @DisplayName("명세에서 이름과 가격을 바꾸면 그대로 덮인다")
+    void execute_specValuesChanged_overwriteTheRow() {
+        databaseProvisioner.execute(spec, resources);
+
+        ResourceSpec.WallSpec beige = beigeWall();
+        ResourceSpec renamed = replaceBeigeWall(new ResourceSpec.WallSpec(
+                beige.key(),
+                beige.image(),
+                "베이지 리뉴얼",
+                beige.aspectRatio(),
+                beige.gradient(),
+                beige.uiProperties(),
+                true,
+                500));
+
+        databaseProvisioner.execute(renamed, resources);
+
+        assertThat(jdbcTemplate.queryForObject("SELECT COUNT(*) FROM interior WHERE name = ?", Long.class, "베이지"))
+                .isZero();
+        assertThat(jdbcTemplate.queryForObject("SELECT price FROM interior WHERE name = ?", Integer.class, "베이지 리뉴얼"))
+                .isEqualTo(500);
+    }
+
+    private ResourceSpec withBeigeWallPointingAt(final String image) {
+        ResourceSpec.WallSpec beige = beigeWall();
+        return replaceBeigeWall(new ResourceSpec.WallSpec(
+                beige.key(),
+                image,
+                beige.name(),
+                beige.aspectRatio(),
+                beige.gradient(),
+                beige.uiProperties(),
+                beige.isPaid(),
+                beige.price()));
+    }
+
+    private ResourceSpec.WallSpec beigeWall() {
+        return spec.walls().stream()
+                .filter(wall -> "베이지".equals(wall.name()))
+                .findFirst()
+                .orElseThrow();
+    }
+
+    private ResourceSpec replaceBeigeWall(final ResourceSpec.WallSpec replacement) {
+        List<ResourceSpec.WallSpec> walls = spec.walls().stream()
+                .map(wall -> "베이지".equals(wall.name()) ? replacement : wall)
+                .toList();
+
+        return new ResourceSpec(spec.paints(), spec.handles(), spec.signs(), walls, spec.floors(), spec.props());
+    }
+
+    private String imageOf(final String interiorName) {
+        return jdbcTemplate.queryForObject(
+                """
+                SELECT a.file_name FROM interior i JOIN asset a ON i.image_id = a.asset_id
+                WHERE i.name = ?
+                """,
+                String.class,
+                interiorName);
+    }
+
     private List<String> readList(final Object json) {
         try {
             return objectMapper.readValue(
