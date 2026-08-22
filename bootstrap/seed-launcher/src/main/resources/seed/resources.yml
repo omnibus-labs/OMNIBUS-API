@@ -43,12 +43,14 @@ paints:
           colors: ["#FFFFC789", "#FFE9AA64"]
 
 handles:
+    # sortOrder 는 꾸미기 탭에 늘어놓는 순서다. 배열 순서는 조회 결과 순서라 보장되지 않으니
+    # 앱은 이 값으로 정렬한다. 손잡이 응답에서 자유롭게 쓸 수 있는 자리가 uiProperties 뿐이라 여기 넣는다.
     - key: 클래식_손잡이
       image: handle_0.png
       name: 클래식 손잡이
       position: { dx: 0.1, dy: 0.508 }
       size: { width: 0.2187 }
-      uiProperties: { bottomSheetPadding: 12.0  }
+      uiProperties: { bottomSheetPadding: 12.0 , sortOrder: 0.0 }
       variants:
           - { slot: green, image: handle_0_green.png }
           - { slot: purple, image: handle_0_purple.png }
@@ -59,7 +61,7 @@ handles:
       name: 모던바 손잡이
       position: { dx: 0.1, dy: 0.512 }
       size: { width: 0.1983 }
-      uiProperties: { bottomSheetPadding: 8.0  }
+      uiProperties: { bottomSheetPadding: 8.0 , sortOrder: 1.0 }
       variants:
           - { slot: green, image: handle_1_green.png }
           - { slot: purple, image: handle_1_purple.png }
@@ -70,7 +72,7 @@ handles:
       name: 작은 손잡이
       position: { dx: 0.095, dy: 0.51 }
       size: { width: 0.0933 }
-      uiProperties: { bottomSheetPadding: 20.0  }
+      uiProperties: { bottomSheetPadding: 20.0 , sortOrder: 2.0 }
       variants:
           - { slot: green, image: handle_2_green.png }
           - { slot: purple, image: handle_2_purple.png }
@@ -81,7 +83,7 @@ handles:
       name: 장식 손잡이
       position: { dx: 0.1, dy: 0.428 }
       size: { width: 0.2128 }
-      uiProperties: { bottomSheetPadding: 15.0  }
+      uiProperties: { bottomSheetPadding: 15.0 , sortOrder: 3.0 }
       variants:
           - { slot: green, image: handle_3_green.png }
           - { slot: purple, image: handle_3_purple.png }
