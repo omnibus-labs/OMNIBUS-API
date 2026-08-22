@@ -9,11 +9,14 @@ bootJar {
 
 dependencies {
 
-    implementation "me.tongfei:progressbar:0.10.0"
+    // 리소스 명세(seed/resources.yml) 를 record 로 바인딩한다.
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml'
+
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
     implementation project(":client:s3-client")
     implementation project(":data:data-jpa")
     implementation project(":domain:api-domain")
-      
+
+    testImplementation 'com.h2database:h2'
 }

@@ -7,7 +7,7 @@ import lombok.Getter;
  */
 @Getter
 public enum RequiredBucketName {
-    PAINT("us1", RequiredFolderName.PAINT, "문 장식 리소스를 저장하는 버킷"),
+    PAINT("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.PAINT, "문 장식 리소스를 저장하는 버킷"),
     HANDLE("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.HANDLE, "문 손잡이 장식 리소스를 저장하는 버킷"),
     SIGN("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.SIGN, "간판 장식 리소스를 저장하는 버킷"),
 

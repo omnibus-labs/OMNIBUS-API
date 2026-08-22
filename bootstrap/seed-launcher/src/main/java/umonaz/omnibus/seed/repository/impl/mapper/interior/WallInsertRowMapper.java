@@ -2,14 +2,13 @@ package umonaz.omnibus.seed.repository.impl.mapper.interior;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.nio.ByteBuffer;
 import java.sql.Timestamp;
-import java.util.UUID;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.interior.rdb.entity.Wall;
 import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
+import umonaz.omnibus.seed.util.UuidToBytesConverter;
 
 /**
  * InteriorInsertQuery 기준으로 생성
@@ -51,9 +50,9 @@ public final class WallInsertRowMapper implements AbstractInsertRowMapper {
 
     public static WallInsertRowMapper convert(Wall source, ObjectMapper objectMapper) throws JsonProcessingException {
         return WallInsertRowMapper.builder()
-                .id(convertBytes(UUID.randomUUID()))
+                .id(UuidToBytesConverter.generate(source.getId()))
                 .name(source.getName())
-                .imageId(convertBytes(source.getImage().getId()))
+                .imageId(UuidToBytesConverter.generate(source.getImage().getId()))
                 .isPaid(source.getIsPaid())
                 .price(source.getPrice())
                 .aspectRatio(source.getAspectRatio())
@@ -67,12 +66,5 @@ public final class WallInsertRowMapper implements AbstractInsertRowMapper {
                 .createdAt(source.getCreatedAt())
                 .updatedAt(source.getUpdatedAt())
                 .build();
-    }
-
-    private static byte[] convertBytes(UUID uuid) {
-        return ByteBuffer.wrap(new byte[16])
-                .putLong(uuid.getMostSignificantBits())
-                .putLong(uuid.getLeastSignificantBits())
-                .array();
     }
 }

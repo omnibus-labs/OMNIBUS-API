@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.UUID;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -51,7 +50,7 @@ public final class PropInsertRowMapper implements AbstractInsertRowMapper {
     public static PropInsertRowMapper convert(final byte[] variantId, ObjectMapper objecMapper, final Prop source)
             throws JsonProcessingException {
         return PropInsertRowMapper.builder()
-                .id(UuidToBytesConverter.generate(UUID.randomUUID()))
+                .id(UuidToBytesConverter.generate(source.getId()))
                 .name(source.getName())
                 .imageId(UuidToBytesConverter.generate(source.getImage().getId()))
                 .isPaid(source.getIsPaid())
