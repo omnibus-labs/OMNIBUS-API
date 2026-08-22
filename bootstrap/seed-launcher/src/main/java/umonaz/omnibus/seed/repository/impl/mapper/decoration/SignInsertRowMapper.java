@@ -1,13 +1,12 @@
 package umonaz.omnibus.seed.repository.impl.mapper.decoration;
 
-import java.nio.ByteBuffer;
 import java.sql.Timestamp;
-import java.util.UUID;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.decoration.domain.model.Sign;
 import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
+import umonaz.omnibus.seed.util.UuidToBytesConverter;
 
 /**
  *  DoorDecorationInsertQuery 기준으로 생성
@@ -41,9 +40,9 @@ public final class SignInsertRowMapper implements AbstractInsertRowMapper {
 
     public static SignInsertRowMapper convert(final Sign sign) {
         return SignInsertRowMapper.builder()
-                .id(convertBytes(UUID.randomUUID()))
+                .id(UuidToBytesConverter.generate(sign.getId()))
                 .name(sign.getName())
-                .imageId(convertBytes(sign.getImage().getId()))
+                .imageId(UuidToBytesConverter.generate(sign.getImage().getId()))
                 .isPaid(sign.getIsPaid())
                 .price(sign.getPrice())
                 .width(sign.getWidth())
@@ -53,12 +52,5 @@ public final class SignInsertRowMapper implements AbstractInsertRowMapper {
                 .createdAt(new Timestamp(System.currentTimeMillis()))
                 .updatedAt(new Timestamp(System.currentTimeMillis()))
                 .build();
-    }
-
-    private static byte[] convertBytes(UUID uuid) {
-        return ByteBuffer.wrap(new byte[16])
-                .putLong(uuid.getMostSignificantBits())
-                .putLong(uuid.getLeastSignificantBits())
-                .array();
     }
 }
