@@ -97,7 +97,9 @@ public record ResourceSpec(
             Integer price)
             implements Priced {}
 
-    public record OptionSpec(String name, String image, Boolean isPaid, Integer price) implements Priced {}
+    /** swatchColor 는 팔레트에 찍는 색이다. 생략하면 앱이 이미지에서 색을 뽑아 쓴다. */
+    public record OptionSpec(String name, String image, String swatchColor, Boolean isPaid, Integer price)
+            implements Priced {}
 
     public record VariantSpec(String key, String type, String defaultOption, List<OptionSpec> options) {}
 

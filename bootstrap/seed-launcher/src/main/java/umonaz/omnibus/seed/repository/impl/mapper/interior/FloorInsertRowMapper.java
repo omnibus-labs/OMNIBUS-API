@@ -28,6 +28,8 @@ public final class FloorInsertRowMapper implements AbstractInsertRowMapper {
 
     private final Integer price;
 
+    private final Integer displayOrder;
+
     private final String floorType;
 
     private final String pattern;
@@ -45,6 +47,7 @@ public final class FloorInsertRowMapper implements AbstractInsertRowMapper {
                 .imageId(UuidToBytesConverter.generate(source.getImage().getId()))
                 .isPaid(source.getIsPaid())
                 .price(source.getPrice())
+                .displayOrder(source.getDisplayOrder())
                 .floorType(
                         source.getFloorType() == null
                                 ? null
