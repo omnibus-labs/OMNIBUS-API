@@ -18,6 +18,10 @@ public final class InteriorVariantOptionInsertRowMapper implements AbstractInser
 
     private final String name;
 
+    private final String swatchColor;
+
+    private final Integer sortOrder;
+
     private final Boolean isPaid;
 
     private final Integer price;
@@ -27,6 +31,8 @@ public final class InteriorVariantOptionInsertRowMapper implements AbstractInser
                 .imageId(UuidToBytesConverter.generate(option.getImage().getId()))
                 .variantId(variantId)
                 .name(option.getName())
+                .swatchColor(option.getSwatchColor())
+                .sortOrder(option.getSortOrder())
                 .isPaid(option.getIsPaid())
                 .price(option.getPrice())
                 .build();

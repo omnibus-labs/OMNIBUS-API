@@ -58,6 +58,10 @@ public abstract class Interior extends BasicTime {
     @Column(name = "price")
     private Integer price;
 
+    /** 꾸미기 탭에 늘어놓는 순서. 조회 순서는 보장되지 않아 목록 조회가 이 값으로 정렬한다. */
+    @Column(name = "display_order")
+    private Integer displayOrder;
+
     public Interior assignImage(final Asset image) {
         this.image = image;
         return this;

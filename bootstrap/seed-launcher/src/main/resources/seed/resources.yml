@@ -171,6 +171,9 @@ floors:
       pattern: { floorPatternIndex: 2, patternType: "stripe" }
 
 props:
+    # 적어 놓은 순서가 곧 소품 탭 순서다(display_order). 벽·바닥도 같다.
+    # swatchColor 는 색상 팔레트에 찍는 색이다. 없으면 앱이 소품 이미지를 원형으로 크롭해 쓰는데,
+    # 그림에서 잘라낸 조각이라 색 구분이 안 된다. options 순서가 곧 앱의 colorIndex 다.
     - key: Address_Book
       image: book_0.png
       name: Address Book
@@ -178,6 +181,12 @@ props:
       aspectRatio: 1.3792
       position: { dx: 0.5, dy: 0.5 }
       layerOrder: 2
+      variant:
+          key: BOOK_INTERIOR_VARIANT
+          type: color
+          defaultOption: DEFAULT
+          options:
+              - { name: DEFAULT, image: book_0.png, swatchColor: "#EF4546" }
 
     - key: DESK_CHAIR
       image: desk_chair_0.png
@@ -191,16 +200,17 @@ props:
           type: color
           defaultOption: DEFAULT
           options:
-              - { name: BROWN, image: desk_chair_brown.png }
-              - { name: BEIGE, image: desk_chair_beige.png }
-              - { name: DEFAULT, image: desk_chair_0.png }
-              - { name: WHITE, image: desk_chair_white.png }
+              - { name: BROWN, image: desk_chair_brown.png, swatchColor: "#CE9B63" }
+              - { name: DEFAULT, image: desk_chair_0.png, swatchColor: "#363636" }
+              - { name: WHITE, image: desk_chair_white.png, swatchColor: "#FAFAFA" }
+              - { name: BEIGE, image: desk_chair_beige.png, swatchColor: "#FFF1DA" }
 
+    # aspectRatio 는 가로 / 세로다. 2.2087 로 잘못 들어가 있어 앱에서 로컬 에셋보다 작게 그려졌다.
     - key: BOOK_SHELF
       image: book_shelf_0.png
       name: Book Shelf
       width: 0.2159
-      aspectRatio: 2.2087
+      aspectRatio: 0.7833
       position: { dx: 0.5, dy: 0.5 }
       layerOrder: 1
       variant:
@@ -208,10 +218,10 @@ props:
           type: color
           defaultOption: DEFAULT
           options:
-              - { name: DEFAULT, image: book_shelf_0.png }
-              - { name: BEIGE, image: book_shelf_beige.png }
-              - { name: BROWN, image: book_shelf_brown.png }
-              - { name: WHITE, image: book_shelf_white.png }
+              - { name: BROWN, image: book_shelf_brown.png, swatchColor: "#CE9B63" }
+              - { name: DEFAULT, image: book_shelf_0.png, swatchColor: "#363636" }
+              - { name: WHITE, image: book_shelf_white.png, swatchColor: "#FAFAFA" }
+              - { name: BEIGE, image: book_shelf_beige.png, swatchColor: "#FFF1DA" }
 
     - key: RUG
       image: rug_0.png
@@ -225,8 +235,8 @@ props:
           type: color
           defaultOption: DEFAULT
           options:
-              - { name: DEFAULT, image: rug_0.png }
-              - { name: BROWN, image: rug_brown.png }
+              - { name: DEFAULT, image: rug_0.png, swatchColor: "#FFF1DA" }
+              - { name: BROWN, image: rug_brown.png, swatchColor: "#4B2E29" }
 
     - key: FLOOR_LAMP
       image: floor_lamp_0.png
@@ -240,9 +250,24 @@ props:
           type: color
           defaultOption: DEFAULT
           options:
-              - { name: DEFAULT, image: floor_lamp_0.png }
-              - { name: BEIGE, image: floor_lamp_beige.png }
-              - { name: WHITE, image: floor_lamp_white.png }
+              - { name: DEFAULT, image: floor_lamp_0.png, swatchColor: "#363636" }
+              - { name: WHITE, image: floor_lamp_white.png, swatchColor: "#FAFAFA" }
+              - { name: BEIGE, image: floor_lamp_beige.png, swatchColor: "#FFF1DA" }
+
+    # lamp_0.png 는 폴더에 있었지만 명세에 없어 소품 탭에 나오지 않았다.
+    - key: LAMP
+      image: lamp_0.png
+      name: Lamp
+      width: 0.0903
+      aspectRatio: 0.8544
+      position: { dx: 0.5, dy: 0.5 }
+      layerOrder: 4
+      variant:
+          key: LAMP_INTERIOR_VARIANT
+          type: color
+          defaultOption: DEFAULT
+          options:
+              - { name: DEFAULT, image: lamp_0.png, swatchColor: "#7F8C8D" }
 
     - key: WALL_CLOCK
       image: clock_0.png
@@ -256,6 +281,5 @@ props:
           type: color
           defaultOption: DEFAULT
           options:
-              - { name: DEFAULT, image: clock_0.png }
-              - { name: MINT, image: clock_mint.png }
-
+              - { name: MINT, image: clock_mint.png, swatchColor: "#CEE5D0" }
+              - { name: DEFAULT, image: clock_0.png, swatchColor: "#363636" }
