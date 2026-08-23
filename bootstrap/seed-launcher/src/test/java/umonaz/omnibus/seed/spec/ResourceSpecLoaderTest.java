@@ -24,7 +24,7 @@ class ResourceSpecLoaderTest {
         assertThat(spec.signs()).hasSize(3);
         assertThat(spec.walls()).hasSize(3);
         assertThat(spec.floors()).hasSize(3);
-        assertThat(spec.props()).hasSize(6);
+        assertThat(spec.props()).hasSize(7);
     }
 
     @Test
@@ -37,14 +37,15 @@ class ResourceSpecLoaderTest {
     }
 
     @Test
-    @DisplayName("변형 없는 소품과 있는 소품이 구분된다")
-    void load_realSpec_propVariantIsOptional() {
+    @DisplayName("소품마다 색상 변형이 붙는다 — 단색인 소품도 옵션 하나짜리 변형을 가진다")
+    void load_realSpec_everyPropCarriesAColorVariant() {
         ResourceSpec spec = loader.load();
 
-        assertThat(spec.props())
-                .filteredOn(prop -> prop.variant() == null)
-                .extracting(ResourceSpec.PropSpec::key)
-                .containsExactly("Address_Book");
+        assertThat(spec.props()).allSatisfy(prop -> {
+            assertThat(prop.variant()).isNotNull();
+            assertThat(prop.variant().options()).isNotEmpty().allSatisfy(option -> assertThat(option.swatchColor())
+                    .startsWith("#"));
+        });
     }
 
     @Test

@@ -124,20 +124,20 @@ class SeedInventoryTest {
     }
 
     @Test
-    @DisplayName("인테리어 12개 — 예전 소품 6종은 그대로, 벽·바닥은 3종씩으로 늘었다")
+    @DisplayName("인테리어 13개 — 예전 소품 6종에 lamp 가 붙었고, 벽·바닥은 3종씩이다")
     void create_buildsEveryInteriorTheOldTemplatesHad() {
         assertThat(names(entities.interiors(), Wall.class)).containsExactlyInAnyOrder("베이지", "블루", "오렌지");
         assertThat(names(entities.interiors(), Floor.class)).containsExactlyInAnyOrder("무늬 없음", "체크", "줄무늬");
 
         assertThat(names(entities.interiors(), Prop.class))
                 .containsExactlyInAnyOrder(
-                        "Address Book", "Desk & Chair", "Book Shelf", "Rug", "Floor Lamp", "Wall Clock");
+                        "Address Book", "Desk & Chair", "Book Shelf", "Rug", "Floor Lamp", "Lamp", "Wall Clock");
 
-        assertThat(entities.interiors()).hasSize(12);
+        assertThat(entities.interiors()).hasSize(13);
     }
 
     @Test
-    @DisplayName("소품 변형 5개와 옵션 15개가 예전 InteriorVariantTemplate 그대로다")
+    @DisplayName("소품 변형 7개와 옵션 17개 — 단색인 book / lamp 도 옵션 1개짜리 변형을 가진다")
     void create_keepsEveryInteriorVariantAndOption() {
         Map<String, List<String>> optionsByProp = entities.interiors().stream()
                 .filter(Prop.class::isInstance)
@@ -149,20 +149,23 @@ class SeedInventoryTest {
                         .toList()));
 
         assertThat(optionsByProp)
-                .containsOnlyKeys("Desk & Chair", "Book Shelf", "Rug", "Floor Lamp", "Wall Clock")
+                .containsOnlyKeys(
+                        "Address Book", "Desk & Chair", "Book Shelf", "Rug", "Floor Lamp", "Lamp", "Wall Clock")
+                .containsEntry("Address Book", List.of("DEFAULT"))
+                .containsEntry("Lamp", List.of("DEFAULT"))
                 .containsEntry("Desk & Chair", List.of("BEIGE", "BROWN", "DEFAULT", "WHITE"))
                 .containsEntry("Book Shelf", List.of("BEIGE", "BROWN", "DEFAULT", "WHITE"))
                 .containsEntry("Rug", List.of("BROWN", "DEFAULT"))
                 .containsEntry("Floor Lamp", List.of("BEIGE", "DEFAULT", "WHITE"))
                 .containsEntry("Wall Clock", List.of("DEFAULT", "MINT"));
 
-        assertThat(optionsByProp.values().stream().mapToInt(List::size).sum()).isEqualTo(15);
+        assertThat(optionsByProp.values().stream().mapToInt(List::size).sum()).isEqualTo(17);
     }
 
     @Test
-    @DisplayName("엔티티가 붙지 않는 이미지도 asset 으로는 전부 등록된다 — wall_0 과 lamp_0")
+    @DisplayName("엔티티가 붙지 않는 이미지도 asset 으로는 전부 등록된다 — 이제 wall_0 뿐이다")
     void scan_registersImagesWithoutDomainEntities() {
-        List<String> withoutEntity = List.of("wall_0.png", "lamp_0.png");
+        List<String> withoutEntity = List.of("wall_0.png");
 
         assertThat(ResourceSpecLoader.referencedImages(spec)).doesNotContainAnyElementsOf(withoutEntity);
         assertThat(resources).extracting(SeedResource::fileName).containsAll(withoutEntity);

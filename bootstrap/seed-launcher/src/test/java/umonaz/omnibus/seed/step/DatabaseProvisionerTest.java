@@ -80,12 +80,12 @@ class DatabaseProvisionerTest {
         assertThat(inserted).containsEntry("door_decoration", 10);
         // 손잡이 4개 x 변형 3개
         assertThat(inserted).containsEntry("handle_variant", 12);
-        // 방벽 1 + 방바닥 1 + 소품 6
-        assertThat(inserted).containsEntry("interior", 12);
-        // 변형을 가진 소품 5개
-        assertThat(inserted).containsEntry("interior_variant", 5);
-        // 4 + 4 + 2 + 3 + 2
-        assertThat(inserted).containsEntry("interior_variant_option", 15);
+        // 방벽 3 + 방바닥 3 + 소품 7
+        assertThat(inserted).containsEntry("interior", 13);
+        // 소품마다 색상 변형 하나
+        assertThat(inserted).containsEntry("interior_variant", 7);
+        // 1 + 4 + 4 + 2 + 3 + 1 + 2
+        assertThat(inserted).containsEntry("interior_variant_option", 17);
     }
 
     @Test
@@ -192,6 +192,38 @@ class DatabaseProvisionerTest {
     }
 
     @Test
+    @DisplayName("꾸미기 탭 순서가 명세에 적은 순서 그대로 저장된다")
+    void execute_persistsTheTabOrderFromTheSpec() {
+        databaseProvisioner.execute(spec, resources);
+
+        assertThat(namesInDisplayOrder("wall")).containsExactly("베이지", "블루", "오렌지");
+        assertThat(namesInDisplayOrder("floor")).containsExactly("무늬 없음", "체크", "줄무늬");
+        assertThat(namesInDisplayOrder("prop"))
+                .containsExactly(
+                        "Address Book", "Desk & Chair", "Book Shelf", "Rug", "Floor Lamp", "Lamp", "Wall Clock");
+    }
+
+    @Test
+    @DisplayName("색상칩과 팔레트 순서가 저장된다 — 앱이 이미지를 크롭하지 않아도 된다")
+    void execute_persistsSwatchColorsInPlanningOrder() {
+        databaseProvisioner.execute(spec, resources);
+
+        assertThat(swatchesOf("Book Shelf")).containsExactly("#CE9B63", "#363636", "#FAFAFA", "#FFF1DA");
+        assertThat(swatchesOf("Wall Clock")).containsExactly("#CEE5D0", "#363636");
+        assertThat(swatchesOf("Lamp")).containsExactly("#7F8C8D");
+    }
+
+    @Test
+    @DisplayName("book_shelf 크기가 앱 로컬 에셋과 같은 값으로 저장된다")
+    void execute_persistsCorrectedBookShelfAspectRatio() {
+        databaseProvisioner.execute(spec, resources);
+
+        assertThat(jdbcTemplate.queryForObject(
+                        "SELECT prop_aspect_ratio FROM interior WHERE name = ?", Double.class, "Book Shelf"))
+                .isEqualTo(0.7833);
+    }
+
+    @Test
     @DisplayName("명세에서 이미지를 바꾸면 그 행이 새 이미지로 갈아끼워진다")
     void execute_specImageChanged_swapsTheLinkedAsset() {
         databaseProvisioner.execute(spec, resources);
@@ -275,6 +307,24 @@ class DatabaseProvisionerTest {
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    private List<String> namesInDisplayOrder(final String interiorType) {
+        return jdbcTemplate.queryForList(
+                "SELECT name FROM interior WHERE INTERIOR_TYPE = ? ORDER BY display_order", String.class, interiorType);
+    }
+
+    private List<String> swatchesOf(final String propName) {
+        return jdbcTemplate.queryForList(
+                """
+                SELECT o.option_swatch_color
+                FROM interior_variant_option o
+                JOIN interior i ON i.interior_variant_id = o.interior_variant_id
+                WHERE i.name = ?
+                ORDER BY o.option_sort_order
+                """,
+                String.class,
+                propName);
     }
 
     private Map<Object, Object> rowCounts() {
