@@ -2,6 +2,7 @@ package umonaz.omnibus.seed;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -105,6 +106,22 @@ class WallFloorCatalogTest {
     void floors_dropNumericPatternType() {
         assertThat(floors()).allSatisfy(floor -> assertThat(floor.getPattern().get("patternType"))
                 .isInstanceOf(String.class));
+    }
+
+    @Test
+    @DisplayName("벽 탭이 베이지 -> 블루 -> 오렌지 순으로 늘어선다")
+    void walls_carryTheTabOrderPlanningAskedFor() {
+        assertThat(walls().sorted(Comparator.comparing(Interior::getDisplayOrder))
+                        .map(Interior::getName))
+                .containsExactly("베이지", "블루", "오렌지");
+    }
+
+    @Test
+    @DisplayName("바닥 탭이 무늬 없음 -> 체크 -> 줄무늬 순으로 늘어선다")
+    void floors_carryTheTabOrderPlanningAskedFor() {
+        assertThat(floors().sorted(Comparator.comparing(Interior::getDisplayOrder))
+                        .map(Interior::getName))
+                .containsExactly("무늬 없음", "체크", "줄무늬");
     }
 
     @Test
