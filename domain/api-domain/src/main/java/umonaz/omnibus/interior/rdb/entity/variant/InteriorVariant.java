@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
@@ -47,8 +48,10 @@ public class InteriorVariant extends BasicTime {
     @Column(name = "variant_default_option_name")
     private String defaultOptionName;
 
+    /** 앱이 배열 위치(colorIndex)로 색을 고르므로 순서를 데이터베이스에서 못 박는다. */
     @Builder.Default
     @OneToMany(mappedBy = "variant", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("sortOrder ASC")
     @BatchSize(size = 10)
     private List<Option> options = new ArrayList<Option>();
 }
