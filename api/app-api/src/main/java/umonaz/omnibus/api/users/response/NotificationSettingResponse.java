@@ -11,28 +11,28 @@ import umonaz.omnibus.users.domain.model.vo.NotificationSetting;
 @Builder
 public final class NotificationSettingResponse {
 
-    @Schema(description = "인연 요청 알림", example = "false")
+    @Schema(description = "인연 요청 알림", example = "true")
     private final Boolean inyeonRequest;
 
-    @Schema(description = "인연 수락 알림", example = "false")
+    @Schema(description = "인연 수락 알림", example = "true")
     private final Boolean inyeonAcceptance;
 
-    @Schema(description = "새 포스트잇 알림", example = "false")
+    @Schema(description = "새 포스트잇 알림", example = "true")
     private final Boolean newPostit;
 
-    @Schema(description = "새 낙서 알림", example = "false")
+    @Schema(description = "새 낙서 알림", example = "true")
     private final Boolean newDoodle;
 
-    @Schema(description = "전단지 삭제 알림", example = "false")
+    @Schema(description = "전단지 삭제 알림", example = "true")
     private final Boolean flyerDeleted;
 
-    @Schema(description = "부고 앱 푸시 알림", example = "false")
+    @Schema(description = "부고 앱 푸시 알림", example = "true")
     private final Boolean obiAppNoti;
 
-    @Schema(description = "부고 SMS 알림", example = "false")
+    @Schema(description = "부고 SMS 알림", example = "true")
     private final Boolean obiSmsNoti;
 
-    @Schema(description = "이벤트 알림", example = "false")
+    @Schema(description = "이벤트 알림", example = "true")
     private final Boolean eventNoti;
 
     public static NotificationSettingResponse of(final NotificationSetting notificationSetting) {
