@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
 public interface UserRepository extends JpaRepository<Users, UUID> {
@@ -72,4 +73,22 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
     List<Users> findByIdIn(Collection<UUID> id);
 
     Optional<Users> findByCiHash(String ciHash);
+
+    /**
+     * prefix 가 같은 확정 고유번호 목록.
+     *
+     * <p>엔티티가 아니라 문자열만 뽑는다. 최대 9999건이라 영속성 컨텍스트에 사용자 전체를 올릴 이유가 없다.
+     *
+     * <p>{@code uk_users_userCode} 가 user_code 의 유니크 인덱스라 앞자리 일치 LIKE 는 범위 스캔으로 처리된다.
+     *
+     * <p>prefix 는 도메인에서 {@code ^[A-Za-z]{2,10}$} 검증을 마친 값이라 LIKE 와일드카드가 섞여 들어올 수 없다.
+     */
+    @Query(
+            value =
+                    """
+            select u.userCode
+            from Users u
+            where u.userCode like concat(:prefix, '-%')
+            """)
+    List<String> findUserCodesByPrefix(@Param("prefix") String prefix);
 }

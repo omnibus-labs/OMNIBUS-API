@@ -213,6 +213,23 @@ public class Users extends BasicTime {
         return changed;
     }
 
+    /**
+     * 회원가입 고유번호를 확정한다.
+     *
+     * <p>가입 중 1회만 부여되며 이후 불변이다. 연락처·검색이 이 값으로 사용자를 찾으므로 확정 후 바뀌면 상대방이 갖고 있는 번호가 끊긴다. 변경이 필요해지면
+     * 별도 API 와 이력 정책을 두어야 한다.
+     *
+     * <p>이미 확정된 사용자를 덮어쓰지 않도록 호출부(ConfirmUserCodeUseCase)가 먼저 확인한다.
+     */
+    public void assignUserCode(final String userCode) {
+        this.userCode = userCode;
+    }
+
+    /** 고유번호 미확정 상태인지. 회원가입 고유번호 화면 대상 여부를 가른다. */
+    public boolean hasNoUserCode() {
+        return Objects.isNull(this.userCode) || this.userCode.isBlank();
+    }
+
     public Users setRelationShip(final Door door) {
         this.door = door;
         door.setUser(this);

@@ -25,7 +25,10 @@ public final class UserMeResponse {
     @Schema(description = "NICE 본인인증 기준 실명", example = "홍길동")
     private final String name;
 
-    @Schema(description = "고유번호", example = "M200123")
+    @Schema(
+            description = "회원가입 고유번호. POST /account/sign-up/user-code/confirm 으로 확정하기 전에는 null",
+            example = "APPLE-0042",
+            nullable = true)
     private final String userCode;
 
     /** 하이픈 없는 DB 원본. 표시 형식은 앱이 정한다. */
