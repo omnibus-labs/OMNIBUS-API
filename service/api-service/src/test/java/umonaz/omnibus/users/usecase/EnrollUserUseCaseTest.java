@@ -125,24 +125,83 @@ class EnrollUserUseCaseTest {
         }
 
         @Test
-        @DisplayName("알림 8종의 기본값은 전부 false 다")
-        void enroll_newUser_notificationDefaultsAreAllFalse() {
+        @DisplayName("마케팅에 동의하면 가입 시 켠 알림 8종이 그대로 유지된다")
+        void enroll_newUser_keepsNotificationSettingFromEnrollment() {
             UUID userId = UUID.randomUUID();
-            Users user = Users.builder().id(userId).build();
+            Users user = Users.builder()
+                    .id(userId)
+                    .setting(Setting.createForEnrollment())
+                    .build();
             given(userLoader.loadById(userId)).willReturn(user);
             given(userSaver.execute(any(Users.class))).willReturn(user);
 
             enrollUserUseCase.enroll(userId, consent(true, true));
 
             var notification = user.getSetting().getNotificationSetting();
+            assertThat(notification.getInyeonRequest()).isTrue();
+            assertThat(notification.getInyeonAcceptance()).isTrue();
+            assertThat(notification.getNewPostit()).isTrue();
+            assertThat(notification.getNewDoodle()).isTrue();
+            assertThat(notification.getFlyerDeleted()).isTrue();
+            assertThat(notification.getObiAppNoti()).isTrue();
+            assertThat(notification.getObiSmsNoti()).isTrue();
+            assertThat(notification.getEventNoti()).isTrue();
+        }
+
+        @Test
+        @DisplayName("설정이 NULL 인 기존 사용자가 온보딩해도 알림은 켜지지 않는다")
+        void enroll_legacyUserWithNullSetting_keepsNotificationsOff() {
+            UUID userId = UUID.randomUUID();
+            Users user = Users.builder().id(userId).build();
+            given(userLoader.loadById(userId)).willReturn(user);
+            given(userSaver.execute(any(Users.class))).willReturn(user);
+
+            enrollUserUseCase.enroll(userId, consent(false, false));
+
+            var notification = user.getSetting().getNotificationSetting();
             assertThat(notification.getInyeonRequest()).isFalse();
-            assertThat(notification.getInyeonAcceptance()).isFalse();
-            assertThat(notification.getNewPostit()).isFalse();
-            assertThat(notification.getNewDoodle()).isFalse();
-            assertThat(notification.getFlyerDeleted()).isFalse();
-            assertThat(notification.getObiAppNoti()).isFalse();
             assertThat(notification.getObiSmsNoti()).isFalse();
             assertThat(notification.getEventNoti()).isFalse();
+        }
+
+        @Test
+        @DisplayName("마케팅 동의를 거부하면 이벤트 알림만 꺼지고 나머지 7종은 유지된다")
+        void enroll_marketingConsentDenied_turnsOffOnlyEventNoti() {
+            UUID userId = UUID.randomUUID();
+            Users user = Users.builder()
+                    .id(userId)
+                    .setting(Setting.createForEnrollment())
+                    .build();
+            given(userLoader.loadById(userId)).willReturn(user);
+            given(userSaver.execute(any(Users.class))).willReturn(user);
+
+            enrollUserUseCase.enroll(userId, consent(false, false));
+
+            var notification = user.getSetting().getNotificationSetting();
+            assertThat(notification.getEventNoti()).isFalse();
+            assertThat(notification.getInyeonRequest()).isTrue();
+            assertThat(notification.getInyeonAcceptance()).isTrue();
+            assertThat(notification.getNewPostit()).isTrue();
+            assertThat(notification.getNewDoodle()).isTrue();
+            assertThat(notification.getFlyerDeleted()).isTrue();
+            assertThat(notification.getObiAppNoti()).isTrue();
+            assertThat(notification.getObiSmsNoti()).isTrue();
+        }
+
+        @Test
+        @DisplayName("광고 수신만 동의하고 마케팅을 거부해도 이벤트 알림은 꺼진다")
+        void enroll_adConsentOnly_stillTurnsOffEventNoti() {
+            UUID userId = UUID.randomUUID();
+            Users user = Users.builder()
+                    .id(userId)
+                    .setting(Setting.createForEnrollment())
+                    .build();
+            given(userLoader.loadById(userId)).willReturn(user);
+            given(userSaver.execute(any(Users.class))).willReturn(user);
+
+            enrollUserUseCase.enroll(userId, consent(false, true));
+
+            assertThat(user.getSetting().getNotificationSetting().getEventNoti()).isFalse();
         }
 
         @Test
