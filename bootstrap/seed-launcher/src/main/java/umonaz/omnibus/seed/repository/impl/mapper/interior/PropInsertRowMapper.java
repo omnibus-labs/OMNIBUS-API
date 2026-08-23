@@ -29,6 +29,8 @@ public final class PropInsertRowMapper implements AbstractInsertRowMapper {
 
     private final Integer price;
 
+    private final Integer displayOrder;
+
     private final byte[] variantId;
 
     private final Double width;
@@ -55,6 +57,7 @@ public final class PropInsertRowMapper implements AbstractInsertRowMapper {
                 .imageId(UuidToBytesConverter.generate(source.getImage().getId()))
                 .isPaid(source.getIsPaid())
                 .price(source.getPrice())
+                .displayOrder(source.getDisplayOrder())
                 .variantId(variantId)
                 .propDx(source.getPosition().getDx())
                 .width(source.getWidth())

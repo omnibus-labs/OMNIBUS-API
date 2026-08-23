@@ -41,6 +41,14 @@ public class Option {
     @Column(name = "option_name")
     private String name;
 
+    /** 팔레트에 찍는 색. 비어 있으면 앱이 이미지에서 색을 뽑아 쓴다. */
+    @Column(name = "option_swatch_color")
+    private String swatchColor;
+
+    /** 팔레트에 늘어놓는 순서. 앱은 이 자리(colorIndex)로 색을 고른다. */
+    @Column(name = "option_sort_order")
+    private Integer sortOrder;
+
     @Column(name = "option_is_paid", columnDefinition = "BOOLEAN DEFAULT FALSE")
     private Boolean isPaid;
 

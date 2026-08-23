@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.ObjIntConsumer;
 import org.springframework.stereotype.Component;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.decoration.domain.model.DoorDecoration;
@@ -44,9 +45,10 @@ public class SeedEntityFactory {
         nullSafe(spec.handles()).forEach(handle -> decorations.add(toHandle(handle, assets)));
         nullSafe(spec.signs()).forEach(sign -> decorations.add(toSign(sign, assets)));
 
-        nullSafe(spec.walls()).forEach(wall -> interiors.add(toWall(wall, assets)));
-        nullSafe(spec.floors()).forEach(floor -> interiors.add(toFloor(floor, assets)));
-        nullSafe(spec.props()).forEach(prop -> interiors.add(toProp(prop, assets)));
+        // 명세에 적은 순서가 곧 꾸미기 탭 순서다. 순서를 적는 필드를 따로 두면 명세와 어긋날 자리가 생긴다.
+        forEachOrdered(spec.walls(), (wall, order) -> interiors.add(toWall(wall, assets, order)));
+        forEachOrdered(spec.floors(), (floor, order) -> interiors.add(toFloor(floor, assets, order)));
+        forEachOrdered(spec.props(), (prop, order) -> interiors.add(toProp(prop, assets, order)));
 
         return new SeedEntities(decorations, interiors);
     }
@@ -123,13 +125,14 @@ public class SeedEntityFactory {
         return sign;
     }
 
-    private static Wall toWall(final ResourceSpec.WallSpec spec, final Map<String, Asset> assets) {
+    private static Wall toWall(final ResourceSpec.WallSpec spec, final Map<String, Asset> assets, final int order) {
         Timestamp now = Timestamp.from(Instant.now());
 
         Wall wall = Wall.builder()
                 .id(SeedId.of(SeedId.INTERIOR, spec.key()))
                 .name(spec.name())
                 .aspectRatio(spec.aspectRatio())
+                .displayOrder(order)
                 .uiProperties(Objects.requireNonNullElseGet(spec.uiProperties(), Map::of))
                 .gradient(umonaz.omnibus.interior.rdb.core.vo.Gradient.builder()
                         .begin(interiorPosition(spec.gradient().begin()))
@@ -148,7 +151,7 @@ public class SeedEntityFactory {
         return wall;
     }
 
-    private static Floor toFloor(final ResourceSpec.FloorSpec spec, final Map<String, Asset> assets) {
+    private static Floor toFloor(final ResourceSpec.FloorSpec spec, final Map<String, Asset> assets, final int order) {
         Timestamp now = Timestamp.from(Instant.now());
 
         Floor floor = Floor.builder()
@@ -156,6 +159,7 @@ public class SeedEntityFactory {
                 .name(spec.name())
                 .floorType(FloorType.of(spec.floorType()))
                 .aspectRatio(spec.aspectRatio())
+                .displayOrder(order)
                 .pattern(Objects.requireNonNullElseGet(spec.pattern(), Map::of))
                 .isPaid(spec.paid())
                 .price(spec.priceOrZero())
@@ -168,7 +172,7 @@ public class SeedEntityFactory {
         return floor;
     }
 
-    private static Prop toProp(final ResourceSpec.PropSpec spec, final Map<String, Asset> assets) {
+    private static Prop toProp(final ResourceSpec.PropSpec spec, final Map<String, Asset> assets, final int order) {
         Timestamp now = Timestamp.from(Instant.now());
 
         Prop prop = Prop.builder()
@@ -176,6 +180,7 @@ public class SeedEntityFactory {
                 .name(spec.name())
                 .width(spec.width())
                 .aspectRatio(spec.aspectRatio())
+                .displayOrder(order)
                 .position(interiorPosition(spec.position()))
                 .uiProperties(Objects.requireNonNullElse(spec.uiProperties(), DEFAULT_PROP_UI_PROPERTIES))
                 .layerOrder(spec.layerOrder())
@@ -207,8 +212,10 @@ public class SeedEntityFactory {
         variant.setCreatedAt(now);
         variant.setUpdatedAt(now);
 
-        nullSafe(spec.options()).forEach(option -> Option.builder()
+        forEachOrdered(spec.options(), (option, order) -> Option.builder()
                 .name(option.name())
+                .swatchColor(option.swatchColor())
+                .sortOrder(order)
                 .isPaid(option.paid())
                 .price(option.priceOrZero())
                 .build()
@@ -245,6 +252,15 @@ public class SeedEntityFactory {
 
     private static <T> List<T> nullSafe(final List<T> items) {
         return Objects.isNull(items) ? List.of() : items;
+    }
+
+    /** 명세에 적힌 자리를 그대로 순서로 넘긴다. */
+    private static <T> void forEachOrdered(final List<T> specs, final ObjIntConsumer<T> consumer) {
+        List<T> items = nullSafe(specs);
+
+        for (int order = 0; order < items.size(); order++) {
+            consumer.accept(items.get(order), order);
+        }
     }
 
     /** 저장 순서가 다른 두 갈래라 나눠서 돌려준다. */

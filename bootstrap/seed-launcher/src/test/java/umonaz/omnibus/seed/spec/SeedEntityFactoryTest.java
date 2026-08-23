@@ -78,8 +78,8 @@ class SeedEntityFactoryTest {
     }
 
     @Test
-    @DisplayName("변형 있는 소품은 옵션이 붙고, 변형 없는 소품은 variant 가 비어 있다")
-    void create_prop_variantIsOptional() {
+    @DisplayName("소품마다 색상 변형이 붙는다 — 단색인 소품은 옵션 하나짜리다")
+    void create_prop_carriesItsColorVariant() {
         Prop deskChair = (Prop) interiorNamed("Desk & Chair");
         assertThat(deskChair.getVariant()).isNotNull();
         assertThat(deskChair.getVariant().getOptions()).hasSize(4);
@@ -87,7 +87,10 @@ class SeedEntityFactoryTest {
                 .isEqualTo(SeedId.of(SeedId.INTERIOR_VARIANT, "DESK_CHAIR_INTERIOR_VARIANT"));
 
         Prop addressBook = (Prop) interiorNamed("Address Book");
-        assertThat(addressBook.getVariant()).isNull();
+        assertThat(addressBook.getVariant()).isNotNull();
+        assertThat(addressBook.getVariant().getOptions())
+                .singleElement()
+                .satisfies(option -> assertThat(option.getSwatchColor()).isEqualTo("#EF4546"));
     }
 
     @Test
