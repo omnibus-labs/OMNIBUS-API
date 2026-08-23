@@ -11,6 +11,8 @@ dependencies {
     implementation project(":domain:account-domain:account-domain-blocking")
     implementation project(":domain:account-domain:account-domain-core")
     implementation project(":domain:auth-domain")
+    // 고유번호 hold 포트/모델(umonaz.omnibus.usercode)
+    implementation project(":domain:api-domain")
     implementation project(":data:common-data")
       
 }
