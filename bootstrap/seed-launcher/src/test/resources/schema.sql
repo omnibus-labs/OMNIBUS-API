@@ -69,6 +69,7 @@ CREATE TABLE IF NOT EXISTS interior (
     image_id BINARY(16),
     is_paid BOOLEAN DEFAULT FALSE,
     price INT,
+    display_order INT NOT NULL DEFAULT 0,
     wall_aspect_ratio DOUBLE,
     begin_x DOUBLE,
     begin_y DOUBLE,
@@ -96,6 +97,8 @@ CREATE TABLE IF NOT EXISTS interior_variant_option (
     image_id BINARY(16) NOT NULL,
     interior_variant_id BINARY(16) NOT NULL,
     option_name VARCHAR(255),
+    option_swatch_color VARCHAR(9),
+    option_sort_order INT NOT NULL DEFAULT 0,
     option_is_paid BOOLEAN DEFAULT FALSE,
     option_price INT,
     PRIMARY KEY (image_id, interior_variant_id)
