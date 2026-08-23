@@ -28,6 +28,8 @@ public final class WallInsertRowMapper implements AbstractInsertRowMapper {
 
     private final Integer price;
 
+    private final Integer displayOrder;
+
     private final Double aspectRatio;
 
     private final Double beginX;
@@ -55,6 +57,7 @@ public final class WallInsertRowMapper implements AbstractInsertRowMapper {
                 .imageId(UuidToBytesConverter.generate(source.getImage().getId()))
                 .isPaid(source.getIsPaid())
                 .price(source.getPrice())
+                .displayOrder(source.getDisplayOrder())
                 .aspectRatio(source.getAspectRatio())
                 .beginX(source.getGradient().getBegin().getDx())
                 .beginY(source.getGradient().getBegin().getDy())

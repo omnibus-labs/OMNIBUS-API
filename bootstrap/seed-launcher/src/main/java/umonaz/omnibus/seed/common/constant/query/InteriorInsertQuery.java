@@ -32,13 +32,14 @@ public enum InteriorInsertQuery {
     PROP_QUERY(
             """
         INSERT INTO
-        interior (interior_id, INTERIOR_TYPE, name, image_id, is_paid, price ,interior_variant_id, prop_width, prop_dx, prop_dy, prop_aspect_ratio, prop_ui_properties, prop_layer_order, CREATED_AT, UPDATED_AT )
-        VALUES (:id, 'prop', :name, :imageId, :isPaid, :price, :variantId, :width, :propDx, :propDy, :propAspectRatio, :propUiProperties, :layerOrder, :createdAt, :updatedAt )
+        interior (interior_id, INTERIOR_TYPE, name, image_id, is_paid, price, display_order, interior_variant_id, prop_width, prop_dx, prop_dy, prop_aspect_ratio, prop_ui_properties, prop_layer_order, CREATED_AT, UPDATED_AT )
+        VALUES (:id, 'prop', :name, :imageId, :isPaid, :price, :displayOrder, :variantId, :width, :propDx, :propDy, :propAspectRatio, :propUiProperties, :layerOrder, :createdAt, :updatedAt )
         ON DUPLICATE KEY UPDATE
             name = VALUES(name),
             image_id = VALUES(image_id),
             is_paid = VALUES(is_paid),
             price = VALUES(price),
+            display_order = VALUES(display_order),
             interior_variant_id = VALUES(interior_variant_id),
             prop_width = VALUES(prop_width),
             prop_dx = VALUES(prop_dx),
@@ -54,9 +55,12 @@ public enum InteriorInsertQuery {
     INTERIOR_VARIANT_OPTION_QUERY(
             """
         INSERT INTO
-        interior_variant_option (interior_variant_id, image_id, option_name, option_is_paid, option_price)
-        VALUES (:variantId, :imageId, :name, :isPaid, :price)
+        interior_variant_option (interior_variant_id, image_id, option_name, option_swatch_color, option_sort_order, option_is_paid, option_price)
+        VALUES (:variantId, :imageId, :name, :swatchColor, :sortOrder, :isPaid, :price)
         ON DUPLICATE KEY UPDATE
+            option_name = VALUES(option_name),
+            option_swatch_color = VALUES(option_swatch_color),
+            option_sort_order = VALUES(option_sort_order),
             option_is_paid = VALUES(option_is_paid),
             option_price = VALUES(option_price)
         """,
@@ -65,13 +69,14 @@ public enum InteriorInsertQuery {
 
     WALL_QUERY(
             """
-        INSERT INTO interior (interior_id, interior_type, name, image_id, is_paid, price, wall_aspect_ratio, begin_x, begin_y, end_x, end_y, stops, colors, wall_ui_properties, created_at, updated_at)
-        VALUES (:id, 'wall', :name, :imageId, :isPaid, :price, :aspectRatio, :beginX, :beginY, :endX, :endY, :stops, :colors, :uiProperties, :createdAt, :updatedAt)
+        INSERT INTO interior (interior_id, interior_type, name, image_id, is_paid, price, display_order, wall_aspect_ratio, begin_x, begin_y, end_x, end_y, stops, colors, wall_ui_properties, created_at, updated_at)
+        VALUES (:id, 'wall', :name, :imageId, :isPaid, :price, :displayOrder, :aspectRatio, :beginX, :beginY, :endX, :endY, :stops, :colors, :uiProperties, :createdAt, :updatedAt)
         ON DUPLICATE KEY UPDATE
             name = VALUES(name),
             image_id = VALUES(image_id),
             is_paid = VALUES(is_paid),
             price = VALUES(price),
+            display_order = VALUES(display_order),
             wall_aspect_ratio = VALUES(wall_aspect_ratio),
             begin_x = VALUES(begin_x),
             begin_y = VALUES(begin_y),
@@ -87,13 +92,14 @@ public enum InteriorInsertQuery {
 
     FLOOR_QUERY(
             """
-        INSERT INTO interior (interior_id, interior_type, name, image_id, is_paid, price, floor_type, floor_pattern, floor_aspect_ratio, created_at, updated_at)
-        VALUES (:id, 'floor', :name, :imageId, :isPaid, :price, :floorType, :pattern, :aspectRatio, :createdAt, :updatedAt)
+        INSERT INTO interior (interior_id, interior_type, name, image_id, is_paid, price, display_order, floor_type, floor_pattern, floor_aspect_ratio, created_at, updated_at)
+        VALUES (:id, 'floor', :name, :imageId, :isPaid, :price, :displayOrder, :floorType, :pattern, :aspectRatio, :createdAt, :updatedAt)
         ON DUPLICATE KEY UPDATE
             name = VALUES(name),
             image_id = VALUES(image_id),
             is_paid = VALUES(is_paid),
             price = VALUES(price),
+            display_order = VALUES(display_order),
             floor_type = VALUES(floor_type),
             floor_pattern = VALUES(floor_pattern),
             floor_aspect_ratio = VALUES(floor_aspect_ratio),
