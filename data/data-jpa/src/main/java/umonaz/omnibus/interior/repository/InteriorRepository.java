@@ -19,6 +19,7 @@ public interface InteriorRepository extends JpaRepository<Interior, UUID> {
             left join fetch variant.options option
             left join fetch option.image optionImage
             where i.id in (:ids)
+            order by i.displayOrder
             """)
     List<Interior> findByIdIn(Collection<UUID> ids);
 
@@ -32,6 +33,7 @@ public interface InteriorRepository extends JpaRepository<Interior, UUID> {
             left join fetch treat( i as Prop ).variant variant
             left join fetch variant.options option
             left join fetch option.image optionImage
+            order by i.displayOrder
             """)
     List<Interior> findAll();
 

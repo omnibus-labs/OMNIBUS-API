@@ -61,11 +61,11 @@ public class AssetController implements AssetControllerSwagger {
     @Override
     @RequestMapping(value = "/upload", method = RequestMethod.POST, consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ApiEntity<AssetsResponse> requestUploadFile(
-            @RequestPart("file") MultipartFile file, @LoginToken UUID loginUserId) {
+            @LoginToken UUID loginUserId, @RequestPart("file") MultipartFile file) {
         return ApiEntity.ok(AssetsResponse.of(assetService.createAsset(AssetCommand.builder()
                 .file(MultipartImageFile.of(file))
                 .prefixPath(IMAGE_PREFIX)
-                .ownerId(loginUserId)
+                .uploaderId(loginUserId)
                 .build())));
     }
 }

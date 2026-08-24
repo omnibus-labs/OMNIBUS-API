@@ -84,7 +84,7 @@ Door 목록 조회 시 이름, 소유자로 필터링할 수 있는 검색 조�
 - [x] N+1 쿼리 없음 확인
 EOF
 )" \
-  --base master \
+  --base main \
   --draft
 ```
 
@@ -124,8 +124,8 @@ EOF
 ## 머지 전 체크리스트
 
 ```bash
-# 1. 최신 master 와 충돌 없음
-git fetch origin && git rebase origin/master
+# 1. 최신 main 와 충돌 없음
+git fetch origin && git rebase origin/main
 
 # 2. 테스트 통과
 ./gradlew test

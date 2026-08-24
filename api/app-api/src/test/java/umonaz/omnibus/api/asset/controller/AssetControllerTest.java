@@ -1,9 +1,11 @@
 package umonaz.omnibus.api.asset.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -17,8 +19,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.mockito.ArgumentMatchers;
-import org.mockito.Mockito;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,16 +27,16 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
 import umonaz.omnibus.asset.domain.command.AssetCommand;
 import umonaz.omnibus.asset.domain.model.Asset;
-import umonaz.omnibus.asset.domain.model.constant.AssetType;
 import umonaz.omnibus.asset.service.AssetService;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
+import umonaz.omnibus.file.MultipartImageFile;
 import umonaz.omnibus.support.LoginTokenResolver;
 import umonaz.omnibus.users.exception.StorageQuotaExceededException;
 
 @DisplayName("AssetController")
 class AssetControllerTest {
 
-    private static final String IMAGE_PREFIX = "http://localhost/api/asset/";
+    private static final String IMAGE_PREFIX = "https://cdn.example.com/api/asset/";
 
     private MockMvc mockMvc;
     private AssetService assetService;
@@ -51,8 +51,9 @@ class AssetControllerTest {
                 .build();
 
         loginUserId = UUID.randomUUID();
+        NiceAuthenticationToken auth = NiceAuthenticationToken.of(List.of(), loginUserId, "token");
         SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(NiceAuthenticationToken.of(List.of(), loginUserId, "token"));
+        context.setAuthentication(auth);
         SecurityContextHolder.setContext(context);
     }
 
@@ -61,44 +62,64 @@ class AssetControllerTest {
         SecurityContextHolder.clearContext();
     }
 
-    private MockMultipartFile imageOf(final byte[] content) {
-        return new MockMultipartFile("file", "sample.png", "image/png", content);
+    private static MockMultipartFile imageFile() {
+        return new MockMultipartFile("file", "profile.png", "image/png", "fake-image-bytes".getBytes());
+    }
+
+    private static Asset uploadedAsset(final UUID uploaderId) {
+        return Asset.builder()
+                .id(UUID.randomUUID())
+                .contentType("image/png")
+                .fullURI(IMAGE_PREFIX.concat("encrypted-name"))
+                .uploaderId(uploaderId)
+                .build();
     }
 
     @Nested
-    @DisplayName("POST /api/asset/upload — 업로드")
+    @DisplayName("POST /api/asset/upload — 파일 업로드")
     class UploadFile {
 
         @Test
-        @DisplayName("업로더로 로그인한 사용자를 넘긴다")
-        void upload_passesLoginUserAsOwner() throws Exception {
-            given(assetService.createAsset(ArgumentMatchers.any(AssetCommand.class)))
-                    .willReturn(Asset.builder()
-                            .id(UUID.randomUUID())
-                            .contentType("image/png")
-                            .assetType(AssetType.SERVICE)
-                            .fullURI(IMAGE_PREFIX.concat("encrypted"))
-                            .build());
+        @DisplayName("업로드하면 로그인 사용자가 업로더로 기록된다")
+        void upload_recordsLoginUserAsUploader() throws Exception {
+            given(assetService.createAsset(any(AssetCommand.class))).willReturn(uploadedAsset(loginUserId));
 
-            mockMvc.perform(multipart("/api/asset/upload").file(imageOf(new byte[] {1, 2, 3})))
+            mockMvc.perform(multipart("/api/asset/upload").file(imageFile()))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true))
                     .andExpect(jsonPath("$.data.contentType").value("image/png"));
 
-            ArgumentCaptor<AssetCommand> command = ArgumentCaptor.forClass(AssetCommand.class);
-            Mockito.verify(assetService).createAsset(command.capture());
-            assertThat(command.getValue().ownerId()).isEqualTo(loginUserId);
-            assertThat(command.getValue().file().getSize()).isEqualTo(3L);
+            ArgumentCaptor<AssetCommand> captor = ArgumentCaptor.forClass(AssetCommand.class);
+            verify(assetService).createAsset(captor.capture());
+            assertThat(captor.getValue().uploaderId()).isEqualTo(loginUserId);
         }
 
         @Test
-        @DisplayName("한도를 넘기면 413 과 함께 남은 용량을 내려준다")
+        @DisplayName("업로더가 그대로 Asset 엔티티에 실린다")
+        void assetCommand_carriesUploaderToEntity() {
+            AssetCommand command = AssetCommand.builder()
+                    .file(MultipartImageFile.of(imageFile()))
+                    .prefixPath(IMAGE_PREFIX)
+                    .uploaderId(loginUserId)
+                    .build();
+
+            Asset asset = command.toEntity();
+
+            assertThat(asset.getUploaderId()).isEqualTo(loginUserId);
+            assertThat(asset.isUploadedBy(loginUserId)).isTrue();
+            assertThat(asset.isUploadedBy(UUID.randomUUID())).isFalse();
+            assertThat(asset.isImage()).isTrue();
+            assertThat(asset.getFileSize()).isEqualTo("fake-image-bytes".length());
+        }
+
+        @Test
+        @DisplayName("저장 용량 한도를 넘기면 413 과 함께 남은 용량을 내려준다")
         void upload_quotaExceeded_returns413WithStorageDetail() throws Exception {
             willThrow(new StorageQuotaExceededException(520_000_000L, 524_288_000L, 8_388_608L))
                     .given(assetService)
-                    .createAsset(ArgumentMatchers.any(AssetCommand.class));
+                    .createAsset(any(AssetCommand.class));
 
-            mockMvc.perform(multipart("/api/asset/upload").file(imageOf(new byte[] {1})))
+            mockMvc.perform(multipart("/api/asset/upload").file(imageFile()))
                     .andExpect(status().isPayloadTooLarge())
                     .andExpect(jsonPath("$.success").value(false))
                     .andExpect(jsonPath("$.error.errorCode").value("USER-STORAGE-001"))
@@ -110,11 +131,33 @@ class AssetControllerTest {
         }
 
         @Test
-        @DisplayName("미인증 상태면 업로드를 시도하지 않는다")
+        @DisplayName("소유자가 없는 공용 에셋은 누구의 것도 아니다")
+        void publicAsset_isOwnedByNobody() {
+            Asset publicAsset = uploadedAsset(null);
+
+            assertThat(publicAsset.isUploadedBy(loginUserId)).isFalse();
+            assertThat(publicAsset.isUploadedBy(null)).isFalse();
+        }
+
+        @Test
+        @DisplayName("이미지가 아닌 contentType 은 isImage 가 false")
+        void nonImageContentType_isNotImage() {
+            Asset pdf = Asset.builder()
+                    .id(UUID.randomUUID())
+                    .contentType("application/pdf")
+                    .uploaderId(loginUserId)
+                    .build();
+
+            assertThat(pdf.isImage()).isFalse();
+            assertThat(Asset.builder().id(UUID.randomUUID()).build().isImage()).isFalse();
+        }
+
+        @Test
+        @DisplayName("미인증 상태에서 업로드 시 400 반환")
         void upload_unauthenticated_returns400() throws Exception {
             SecurityContextHolder.clearContext();
 
-            mockMvc.perform(multipart("/api/asset/upload").file(imageOf(new byte[] {1})))
+            mockMvc.perform(multipart("/api/asset/upload").file(imageFile()))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
 

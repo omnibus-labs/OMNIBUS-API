@@ -20,6 +20,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -197,6 +198,55 @@ public class Users extends BasicTime {
             this.setting.setNotificationSetting(NotificationSetting.builder().build());
         }
         return this.setting;
+    }
+
+    /**
+     * 프로필 이미지를 교체한다. {@code null} 이면 해제.
+     *
+     * <p>교체해도 이전 Asset 행은 남는다(orphanRemoval 없음). 고아 에셋 정리는 스토리지 정산 기능이 생길 때 배치로 함께 다룬다.
+     */
+    public void changeImage(final Asset image) {
+        this.image = image;
+    }
+
+    /**
+     * NICE 재인증으로 검증된 식별정보를 반영한다.
+     *
+     * <p>이름과 연락처는 본인인증으로 검증된 공인 정보라 사용자가 직접 수정할 수 없다. 번호 변경이나 개명 후 재인증했을 때 DB 가 옛 값에 머무르지 않도록 이
+     * 경로에서만 갱신한다.
+     *
+     * <p>NICE 응답에 값이 없으면 기존 값을 지우지 않고 유지한다.
+     *
+     * @return 실제로 바뀐 값이 있으면 true
+     */
+    public boolean syncVerifiedIdentity(final String verifiedName, final String verifiedPhoneNumber) {
+        boolean changed = false;
+        if (Objects.nonNull(verifiedName) && !verifiedName.equals(this.name)) {
+            this.name = verifiedName;
+            changed = true;
+        }
+        if (Objects.nonNull(verifiedPhoneNumber) && !verifiedPhoneNumber.equals(this.phoneNumber)) {
+            this.phoneNumber = verifiedPhoneNumber;
+            changed = true;
+        }
+        return changed;
+    }
+
+    /**
+     * 회원가입 고유번호를 확정한다.
+     *
+     * <p>가입 중 1회만 부여되며 이후 불변이다. 연락처·검색이 이 값으로 사용자를 찾으므로 확정 후 바뀌면 상대방이 갖고 있는 번호가 끊긴다. 변경이 필요해지면
+     * 별도 API 와 이력 정책을 두어야 한다.
+     *
+     * <p>이미 확정된 사용자를 덮어쓰지 않도록 호출부(ConfirmUserCodeUseCase)가 먼저 확인한다.
+     */
+    public void assignUserCode(final String userCode) {
+        this.userCode = userCode;
+    }
+
+    /** 고유번호 미확정 상태인지. 회원가입 고유번호 화면 대상 여부를 가른다. */
+    public boolean hasNoUserCode() {
+        return Objects.isNull(this.userCode) || this.userCode.isBlank();
     }
 
     public Users setRelationShip(final Door door) {

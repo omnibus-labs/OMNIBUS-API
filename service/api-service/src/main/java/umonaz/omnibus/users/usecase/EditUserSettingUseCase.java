@@ -44,6 +44,6 @@ public class EditUserSettingUseCase implements EditUserSettingService {
         }
 
         // 응답이 조회 API 와 같은 값을 내도록 사용 용량을 집계해 채운다. 쓰기 트랜잭션이라 컬럼에도 반영된다.
-        return user.applyUsedStorage(assetLoader.sumFileSizeByOwnerId(userId));
+        return user.applyUsedStorage(assetLoader.sumFileSizeByUploaderId(userId));
     }
 }
