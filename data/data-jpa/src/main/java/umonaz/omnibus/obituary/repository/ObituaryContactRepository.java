@@ -7,51 +7,42 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import umonaz.omnibus.obituary.rdb.entity.ObituaryContact;
-import umonaz.omnibus.users.domain.model.entity.Users;
 
 /**
- * ObituaryContact 엔티티 Repository
- * 부고 연락처 관련 데이터베이스 접근을 담당
+ * 부고 연락처(설정 &gt; 주소록) Repository.
+ *
+ * <p>모든 조회는 소유자 기준이다. 주소록은 남에게 보이지 않는 목록이라 소유자 없이 읽는 경로를 두지 않는다.
  */
 @Repository
 public interface ObituaryContactRepository extends JpaRepository<ObituaryContact, UUID> {
 
     /**
-     * 소유자별 부고 연락처 목록 조회
+     * 내 주소록 전체. 최근 등록 순.
      *
-     * @param ownerUser 소유자 사용자
-     * @return 부고 연락처 목록
+     * <p>목록 화면이 회원 항목의 고유번호를 함께 그리므로 대상 사용자까지 한 번에 읽는다. 지연 로딩으로 두면 항목 수만큼 추가 쿼리가 나가고,
+     * {@code open-in-view: false} 라 응답을 만들 때는 이미 세션이 닫혀 있다.
+     *
+     * <p>페이지네이션은 두지 않았다. 주소록은 설정 화면에서 통째로 훑는 수십 건 규모다.
      */
-    @Query("SELECT oc FROM ObituaryContact oc " + "LEFT JOIN FETCH oc.targetUser tu "
-            + "WHERE oc.ownerUser = :ownerUser "
-            + "ORDER BY oc.createdAt DESC")
-    List<ObituaryContact> findByOwnerUserOrderByCreatedAtDesc(@Param("ownerUser") Users ownerUser);
+    @Query(
+            value =
+                    """
+            select obituaryContact
+            from ObituaryContact obituaryContact
+            left join fetch obituaryContact.targetUser
+            where obituaryContact.ownerUser.id = :ownerUserId
+            order by obituaryContact.createdAt desc
+            """)
+    List<ObituaryContact> findAllByOwnerId(@Param("ownerUserId") UUID ownerUserId);
 
     /**
-     * 소유자와 대상 사용자로 부고 연락처 조회
-     * 중복 방지용
+     * 내 주소록 인원 수.
      *
-     * @param ownerUser 소유자 사용자
-     * @param targetUser 대상 사용자
-     * @return 부고 연락처 (있는 경우)
+     * <p>방 장식처럼 개수만 쓰는 화면이 목록 전체를 끌어오지 않도록 따로 둔다.
      */
-    List<ObituaryContact> findByOwnerUserAndTargetUser(Users ownerUser, Users targetUser);
+    long countByOwnerUserId(UUID ownerUserId);
 
-    /**
-     * 소유자와 전화번호로 부고 연락처 조회
-     * 중복 방지용
-     *
-     * @param ownerUser 소유자 사용자
-     * @param phoneNumber 전화번호
-     * @return 부고 연락처 (있는 경우)
-     */
-    List<ObituaryContact> findByOwnerUserAndPhoneNumber(Users ownerUser, String phoneNumber);
+    boolean existsByOwnerUserIdAndPhoneNumber(UUID ownerUserId, String phoneNumber);
 
-    /**
-     * 소유자별 부고 연락처 개수 조회
-     *
-     * @param ownerUser 소유자 사용자
-     * @return 부고 연락처 개수
-     */
-    int countByOwnerUser(Users ownerUser);
+    boolean existsByOwnerUserIdAndTargetUserId(UUID ownerUserId, UUID targetUserId);
 }
