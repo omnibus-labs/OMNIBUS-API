@@ -17,11 +17,16 @@ import umonaz.omnibus.interior.rdb.entity.Floor;
 import umonaz.omnibus.interior.rdb.entity.Prop;
 import umonaz.omnibus.interior.rdb.entity.Wall;
 import umonaz.omnibus.interior.usecase.GetInteriorUseCase;
+import umonaz.omnibus.relation.port.out.RelationLoader;
+import umonaz.omnibus.room.projection.RoomEntry;
 import umonaz.omnibus.room.rdb.command.RoomCommand;
+import umonaz.omnibus.room.rdb.core.constant.VisitPermission;
 import umonaz.omnibus.room.rdb.entity.Room;
 import umonaz.omnibus.room.rdb.entity.current.CurrentInterior;
 import umonaz.omnibus.room.rdb.entity.current.CurrentProp;
+import umonaz.omnibus.room.repository.RoomRepository;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.exception.UserNotFoundException;
 import umonaz.omnibus.users.repository.UserRepository;
 import umonaz.omnibus.users.usecase.GetUserForRoomUseCase;
 
@@ -33,8 +38,12 @@ public class RoomFacade {
     private final GetUserForRoomUseCase getUserUseCase;
     private final GetInteriorUseCase getInteriorUseCase;
 
+    // port
+    private final RelationLoader relationLoader;
+
     // repository
     private final UserRepository userRepository;
+    private final RoomRepository roomRepository;
 
     // 유저 정보를 찾아서 개인 방을 조회
     // 방이 존재하지 않으면 새로 생성
@@ -43,6 +52,31 @@ public class RoomFacade {
         Users user = getUserUseCase.execute(userId);
 
         return getOrHandle(user.getRoom(), () -> createRoom(user));
+    }
+
+    /**
+     * 뷰어가 대상 사용자의 방에 들어갈 수 있는지 판단한다.
+     *
+     * <p>피드의 도어 목록은 캐시·페이지네이션으로 스냅샷이 낡을 수 있어, 문 손잡이를 누른 시점에 서버가 다시 판단한다. 목록을 받아 둔 뒤 상대가 권한을
+     * 좁혔더라도 이 조회가 최신 값을 본다.
+     *
+     * <p>방을 아직 만들지 않은 사용자는 컬럼 DEFAULT 와 같은 「모두 개방」으로 본다. 조회 경로라 대신 방을 만들어 주지 않는다.
+     *
+     * <p>인연 조회는 「인연에게만」일 때만 한다. 나머지 두 설정은 결과가 인연 여부와 무관해, 매 탭마다 relation 을 뒤질 이유가 없다.
+     */
+    @Transactional(readOnly = true)
+    public RoomEntry checkEntry(final UUID targetUserId, final UUID viewerUserId) {
+        if (!userRepository.existsById(targetUserId)) {
+            throw new UserNotFoundException();
+        }
+
+        final VisitPermission visitPermission =
+                roomRepository.findVisitPermissionByUserId(targetUserId).orElse(VisitPermission.OPEN_TO_ALL);
+
+        final boolean inyeon = visitPermission == VisitPermission.INYEON_ONLY
+                && relationLoader.existsAcceptedBetween(viewerUserId, targetUserId);
+
+        return RoomEntry.of(visitPermission, visitPermission.allows(targetUserId, viewerUserId, inyeon));
     }
 
     @Transactional
@@ -106,7 +140,8 @@ public class RoomFacade {
 
                     // 값 초기화
                     currentInterior.setRelationShip(currentProps);
-                });
+                })
+                .when(RoomCommand::existsVisitPermission, (rq) -> room.changeVisitPermission(rq.visitPermission()));
         return room;
     }
 

@@ -5,6 +5,7 @@ import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -43,6 +44,27 @@ public class GlobalExceptionAdvice {
                                 "totalStorage", ex.getTotalStorage(),
                                 "requiredBytes", ex.getRequiredBytes(),
                                 "availableBytes", ex.getAvailableBytes()))));
+    }
+
+    /**
+     * 요청 본문 파싱 실패 처리.
+     *
+     * <p>enum 의 {@code @JsonCreator} 가 도메인 예외를 던져도 Jackson 이
+     * {@code HttpMessageNotReadableException} 으로 감싸 버려, 핸들러가 없던 동안은 값 하나가 잘못된 요청이 500 으로 나갔다.
+     * 원인 사슬에 비즈니스 예외가 있으면 그 에러 코드를 그대로 살려 클라이언트가 사유를 구분할 수 있게 한다.
+     *
+     * <p>깨진 JSON 처럼 도메인 예외가 없는 경우는 잘못된 요청이므로 400 으로 통일한다.
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiEntity<?>> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex) {
+        for (Throwable cause = ex.getCause(); cause != null; cause = cause.getCause()) {
+            if (cause instanceof BusinessException businessException) {
+                return handleBusinessException(businessException);
+            }
+        }
+
+        log.warn("[HttpMessageNotReadable] {}", ex.getMessage());
+        return ResponseEntity.badRequest().body(ApiEntity.fail(ErrorDto.of("요청 본문을 읽을 수 없습니다.", "MALFORMED_REQUEST")));
     }
 
     // 기본 비즈니스 예외 처리
