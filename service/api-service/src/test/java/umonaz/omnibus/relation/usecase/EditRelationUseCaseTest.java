@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 
 import java.sql.Timestamp;
@@ -25,11 +26,13 @@ import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.relation.domain.model.constant.RelationName;
 import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.relation.domain.policy.RelationRequestPolicy;
+import umonaz.omnibus.relation.exception.LimitExceededRelationException;
 import umonaz.omnibus.relation.exception.RelationInvalidRequestException;
 import umonaz.omnibus.relation.exception.RelationNotFoundException;
 import umonaz.omnibus.relation.mapper.RelationMapper;
 import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.relation.port.out.RelationWriterPort;
+import umonaz.omnibus.relation.validator.RegisterRelationValidator;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.out.UserLoader;
 
@@ -51,6 +54,9 @@ class EditRelationUseCaseTest {
 
     @Mock
     private RelationRequestPolicy relationRequestPolicy;
+
+    @Mock
+    private RegisterRelationValidator registerRelationValidator;
 
     @InjectMocks
     private EditRelationUseCase editRelationUseCase;
@@ -78,6 +84,7 @@ class EditRelationUseCaseTest {
             Relation result = editRelationUseCase.patch(relationId, userId, command);
 
             then(userLoader).shouldHaveNoInteractions();
+            then(registerRelationValidator).shouldHaveNoInteractions();
             then(relationMapper).should().patchMap(relation, command);
             then(relationSaver).should(times(1)).execute(relation);
             assertThat(result).isEqualTo(relation);
@@ -136,6 +143,60 @@ class EditRelationUseCaseTest {
             assertThat(reverseRelation.getStatus()).isEqualTo(Status.ACCEPTED);
             assertThat(reverseRelation.getRelationName()).isEqualTo(RelationName.COLLEAGUE);
             then(relationMapper).should().patchMap(relation, command);
+        }
+
+        @Test
+        @DisplayName("수락자가 인연 정원을 채웠으면 LimitExceededRelationException 발생 후 역방향 관계를 생성하지 않는다")
+        void patch_accepterAtLimit_throwsLimitExceeded() {
+            UUID relationId = UUID.randomUUID();
+            UUID requesterId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Users requester = Users.builder().id(requesterId).build();
+            Users me = Users.builder().id(userId).build();
+            Relation relation = Relation.builder()
+                    .id(relationId)
+                    .user(requester)
+                    .relationUser(me)
+                    .status(Status.PENDING)
+                    .build();
+            RelationPatchCommand command =
+                    RelationPatchCommand.builder().status(Status.ACCEPTED).build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+            given(userLoader.loadByIds(List.of(requesterId, userId))).willReturn(List.of(requester, me));
+            given(registerRelationValidator.validateMaxLimitNotExceeded(me))
+                    .willThrow(new LimitExceededRelationException());
+
+            assertThatThrownBy(() -> editRelationUseCase.patch(relationId, userId, command))
+                    .isInstanceOf(LimitExceededRelationException.class);
+
+            then(relationSaver).shouldHaveNoInteractions();
+            then(relationMapper).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("수락 시 정원 검증 대상은 요청자가 아니라 수락자다")
+        void patch_accept_validatesAccepterOnly() {
+            UUID relationId = UUID.randomUUID();
+            UUID requesterId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Users requester = Users.builder().id(requesterId).build();
+            Users me = Users.builder().id(userId).build();
+            Relation relation = Relation.builder()
+                    .id(relationId)
+                    .user(requester)
+                    .relationUser(me)
+                    .status(Status.PENDING)
+                    .build();
+            RelationPatchCommand command =
+                    RelationPatchCommand.builder().status(Status.ACCEPTED).build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+            given(userLoader.loadByIds(List.of(requesterId, userId))).willReturn(List.of(requester, me));
+            given(relationSaver.execute(any(Relation.class))).willReturn(relation);
+
+            editRelationUseCase.patch(relationId, userId, command);
+
+            then(registerRelationValidator).should().validateMaxLimitNotExceeded(me);
+            then(registerRelationValidator).should(never()).validateMaxLimitNotExceeded(requester);
         }
 
         @Test

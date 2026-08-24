@@ -33,6 +33,7 @@ class RegisterRelationValidatorTest {
 
     private static final int REQUEST_TTL_DAYS = 30;
     private static final int MAX_REQUEST_COUNT = 3;
+    private static final int MAX_RELATION_LIMIT = 50;
 
     @Mock
     private RelationLoader relationLoader;
@@ -191,6 +192,52 @@ class RegisterRelationValidatorTest {
 
             assertThatThrownBy(() -> registerRelationValidator.validateMaxLimitNotExceeded(owner))
                     .isInstanceOf(LimitExceededRelationException.class);
+        }
+
+        @Test
+        @DisplayName("정원 직전(49명)이면 한 자리가 남아 있으므로 통과한다")
+        void justBelowLimit_passes() {
+            Users owner = ownerWithActiveRelations(MAX_RELATION_LIMIT - 1);
+
+            assertThatCode(() -> registerRelationValidator.validateMaxLimitNotExceeded(owner))
+                    .doesNotThrowAnyException();
+        }
+
+        @Test
+        @DisplayName("정원(50명)에 도달하면 초과 전이라도 LimitExceededRelationException 발생")
+        void atLimit_throwsLimitExceeded() {
+            Users owner = ownerWithActiveRelations(MAX_RELATION_LIMIT);
+
+            assertThatThrownBy(() -> registerRelationValidator.validateMaxLimitNotExceeded(owner))
+                    .isInstanceOf(LimitExceededRelationException.class);
+        }
+
+        @Test
+        @DisplayName("보관 기간이 남은 대기중 요청도 정원에 포함한다")
+        void validPendingRequests_areCounted() {
+            Users owner = Users.builder().id(ownerId).build();
+            IntStream.range(0, MAX_RELATION_LIMIT)
+                    .forEach(index -> owner.getRelation().add(relation(ownerId, UUID.randomUUID(), Status.PENDING, 1)));
+
+            assertThatThrownBy(() -> registerRelationValidator.validateMaxLimitNotExceeded(owner))
+                    .isInstanceOf(LimitExceededRelationException.class);
+        }
+
+        @Test
+        @DisplayName("보관 기간이 지난 대기중 요청은 자리를 반납한 것으로 보아 정원에서 제외한다")
+        void overduePendingRequests_areNotCounted() {
+            Users owner = ownerWithActiveRelations(MAX_RELATION_LIMIT - 1);
+            owner.getRelation().add(relation(ownerId, UUID.randomUUID(), Status.PENDING, REQUEST_TTL_DAYS + 1));
+
+            assertThatCode(() -> registerRelationValidator.validateMaxLimitNotExceeded(owner))
+                    .doesNotThrowAnyException();
+        }
+
+        private Users ownerWithActiveRelations(final int count) {
+            Users owner = Users.builder().id(ownerId).build();
+            IntStream.range(0, count).forEach(index -> owner.getRelation()
+                    .add(relation(ownerId, UUID.randomUUID(), Status.ACCEPTED, index + 1)));
+            return owner;
         }
     }
 }
