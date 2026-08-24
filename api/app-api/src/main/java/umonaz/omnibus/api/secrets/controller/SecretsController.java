@@ -19,8 +19,10 @@ import umonaz.omnibus.secrets.facade.SecretsFacade;
 import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.support.LoginUser;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.validator.ValidUUID;
 
 @RestController
+@Validated
 @RequiredArgsConstructor
 @RequestMapping(value = "/api/secrets")
 public class SecretsController implements SecretsControllerSwagger {
@@ -45,7 +47,7 @@ public class SecretsController implements SecretsControllerSwagger {
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.PATCH)
     public ApiEntity<SecretsResponse> requestPatchSecret(
-            @PathVariable(value = "id") final String id,
+            @PathVariable(value = "id") @ValidUUID final String id,
             @Validated(Patch.class) @RequestBody SecretsRequest secretRequest,
             @LoginToken UUID userId) {
         return ApiEntity.ok(SecretsResponse.of(secretFacade.patchSecrets(id, secretRequest.toCommand(), userId)));
@@ -53,7 +55,8 @@ public class SecretsController implements SecretsControllerSwagger {
 
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
-    public ApiEntity<String> requestDeleteSecret(@PathVariable(value = "id") final String id, @LoginToken UUID userId) {
+    public ApiEntity<String> requestDeleteSecret(
+            @PathVariable(value = "id") @ValidUUID final String id, @LoginToken UUID userId) {
         secretFacade.deleteSecrets(id, userId);
         return ApiEntity.ok("삭제를 완료하였습니다.");
     }
