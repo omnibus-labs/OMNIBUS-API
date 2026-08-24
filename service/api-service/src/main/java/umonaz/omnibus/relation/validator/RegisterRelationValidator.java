@@ -51,13 +51,22 @@ public class RegisterRelationValidator {
         }
     }
 
-    // 친구 최대 등록 인원 초과에 대한 예외처리 (종료된 요청은 인원 수에 포함하지 않는다)
+    /**
+     * 인연을 하나 더 맺을 자리가 남아 있는지 검증한다. (최대 {@value #MAX_RELATION_LIMIT}명)
+     *
+     * <p>정원에 포함하는 것은 사용자가 보유한 <b>진행중인 관계</b>, 즉 수락 완료(ACCEPTED)된 인연과 아직 보관 기간이 남은
+     * 대기중(PENDING) 요청이다. 대기중 요청을 세지 않으면 정원이 남은 상태에서 요청만 대량으로 쌓아 둔 뒤 상대방들이
+     * 순차적으로 수락하는 것만으로 정원을 넘길 수 있으므로, 신청 시점에 자리를 선점하는 방식으로 계산한다.
+     * 거절(REJECTED)·만료(EXPIRED)된 관계는 자리를 반납한 것으로 보아 제외한다.
+     *
+     * <p>이미 정원을 채운 사용자는 관계가 하나 더 늘어나는 요청을 수행할 수 없으므로, 초과가 아니라 도달한 시점부터 차단한다.
+     */
     @Transactional(readOnly = true)
     public Users validateMaxLimitNotExceeded(Users ownerUser) {
         final long activeCount =
                 ownerUser.getRelation().stream().filter(this::isActive).count();
 
-        if (activeCount > MAX_RELATION_LIMIT) {
+        if (activeCount >= MAX_RELATION_LIMIT) {
             throw new LimitExceededRelationException();
         }
 
