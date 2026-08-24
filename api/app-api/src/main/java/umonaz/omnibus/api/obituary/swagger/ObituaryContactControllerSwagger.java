@@ -10,6 +10,7 @@ import umonaz.omnibus.api.obituary.response.ObituaryContactCountResponse;
 import umonaz.omnibus.api.obituary.response.ObituaryContactResponse;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Tag(name = "obituary-contacts", description = "부고 연락처(설정 > 주소록) API")
 public interface ObituaryContactControllerSwagger {
@@ -45,5 +46,5 @@ public interface ObituaryContactControllerSwagger {
                     + " 남이 등록한 항목은 OBITUARY-CONTACT-006(403) 이다.",
             summary = "부고 연락처 삭제")
     public ApiEntity<Void> requestDeleteObituaryContact(
-            String contactId, @Parameter(hidden = true) @LoginToken UUID loginUserId);
+            @ValidUUID String contactId, @Parameter(hidden = true) @LoginToken UUID loginUserId);
 }

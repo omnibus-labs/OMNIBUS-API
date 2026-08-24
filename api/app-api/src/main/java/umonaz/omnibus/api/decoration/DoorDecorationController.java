@@ -16,12 +16,14 @@ import umonaz.omnibus.api.door.response.decoration.nested.DoorDecorationResponse
 import umonaz.omnibus.api.door.swagger.DoorDecorationControllerSwagger;
 import umonaz.omnibus.decoration.service.DoorDecorationService;
 import umonaz.omnibus.response.ApiEntity;
+import umonaz.omnibus.validator.ValidUUID;
 
 /**
  * 문 관련 API 컨트롤러
  * 문 상세 정보 조회 등을 담당
  */
 @RestController
+@Validated
 @RequiredArgsConstructor
 @RequestMapping("/api/doors/decoration")
 public class DoorDecorationController implements DoorDecorationControllerSwagger {
@@ -38,7 +40,8 @@ public class DoorDecorationController implements DoorDecorationControllerSwagger
 
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.GET)
-    public ApiEntity<DoorDecorationResponse> requestFindDoorDecoration(@PathVariable(value = "id") String id) {
+    public ApiEntity<DoorDecorationResponse> requestFindDoorDecoration(
+            @PathVariable(value = "id") @ValidUUID String id) {
         return ApiEntity.ok(DoorDecorationResponse.of(decorationService.findDoorDecoration(id)));
     }
 
@@ -53,7 +56,7 @@ public class DoorDecorationController implements DoorDecorationControllerSwagger
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.PATCH)
     public ApiEntity<DoorDecorationResponse> requestPatchDoorDecoration(
-            @PathVariable(value = "id") String id,
+            @PathVariable(value = "id") @ValidUUID String id,
             @RequestBody @Validated(Patch.class) DoorDecorationPatchRequest decorationRequest) {
         return ApiEntity.ok(
                 DoorDecorationResponse.of(decorationService.patchDoorDecoration(id, decorationRequest.toCommand())));
@@ -61,7 +64,7 @@ public class DoorDecorationController implements DoorDecorationControllerSwagger
 
     @Override
     @RequestMapping(value = "/{id}", method = RequestMethod.DELETE)
-    public ApiEntity<String> requestDeleteDoorDecoration(@PathVariable(value = "id") String id) {
+    public ApiEntity<String> requestDeleteDoorDecoration(@PathVariable(value = "id") @ValidUUID String id) {
         decorationService.deleteDoorDecoration(id);
         return ApiEntity.ok("해당 엔티티를 삭제했습니다");
     }
