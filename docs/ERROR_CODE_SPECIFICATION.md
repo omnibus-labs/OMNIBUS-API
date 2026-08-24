@@ -3,8 +3,8 @@
 | 항목 | 내용 |
 |---|---|
 | 문서 번호 | OMNIBUS-SPEC-ERR-001 |
-| 버전 | v1.2 |
-| 작성일 | 2026-08-24 |
+| 버전 | v1.3 |
+| 작성일 | 2026-08-29 |
 | 상태 | ACTIVE |
 
 ---
@@ -28,6 +28,7 @@ interface ErrorCode
 
 | 버전 | 날짜 | 변경 내용 |
 |---|---|---|
+| v1.3 | 2026-08-29 | `KnockErrorCode`(노크·방문 허가) 추가 |
 | v1.2 | 2026-08-24 | `ObituaryContactErrorCode`(부고 연락처) 추가 |
 | v1.1 | 2026-05-08 | `RelationErrorCode` prefix 오류 수정 (`DOODLE` → `RELATION`), `DoorDecorationErrorCode` prefix 오류 수정 (`DOOR` → `DECORATION`), `TimeLineErrorCode` prefix 오류 수정 (`SECRET` → `TIMELINE`) |
 | v1.0 | 2026-05-08 | 최초 작성 |
@@ -53,6 +54,7 @@ interface ErrorCode
 | `TIMELINE` | 인생 연혁 | `TimeLineErrorCode` |
 | `ASSET` | 에셋(이미지) | `AssetErrorCode` |
 | `OBITUARY-CONTACT` | 부고 연락처(주소록) | `ObituaryContactErrorCode` |
+| `KNOCK` | 노크·방문 허가 | `KnockErrorCode` |
 | `ASSET-WORKER` | 에셋 워커 | `AssetWorkerErrorCode` |
 
 ---
@@ -277,3 +279,38 @@ interface ErrorCode
 > `OBITUARY-CONTACT-005`는 같은 소유자가 같은 전화번호 또는 같은 회원을 다시 등록할 때 반환됩니다.
 > 애플리케이션 검사와 별개로 `uk_obituary_contacts_owner_phone`,
 > `uk_obituary_contacts_owner_target` 유니크 키가 동시 요청 경합까지 막습니다.
+---
+
+### KNOCK — 노크·방문 허가 (피드 > 문 두드리기)
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.knock.KnockErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `KNOCK-001` | `SELF_KNOCK` | 자기 자신에게는 노크할 수 없습니다. | 400 |
+| `KNOCK-002` | `KNOCK_NOT_FOUND` | 노크 알림을 찾을 수 없습니다. | 404 |
+| `KNOCK-003` | `KNOCK_EXPIRED` | 응답 가능 시간이 지난 노크입니다. | 410 |
+| `KNOCK-004` | `ALREADY_GRANTED` | 이미 방문을 허가한 노크입니다. | 409 |
+| `KNOCK-005` | `NOT_OWNED` | 본인의 노크 알림이 아닙니다. | 403 |
+| `KNOCK-006` | `PAYMENT_ALREADY_USED` | 이미 사용된 결제 정보입니다. | 409 |
+
+> 「오늘 무료 노크를 다 썼다」는 에러가 아닙니다. `POST /api/knocks` 가 200 과 함께
+> `requiresPayment: true` 를 내려주고 `knockNotificationId` 를 비웁니다. 앱이 결제 화면으로 넘어가는
+> 정상 흐름이라, 에러 처리 경로에서 결제를 띄우게 만들지 않습니다.
+> (요청 문서의 「402 또는 422 로 통일」 항목에 대한 회신입니다. 두 코드 모두 쓰지 않습니다.)
+>
+> 노크할 대상이 없는 경우는 전용 코드 대신 `USER-003` 을 반환합니다.
+> 사유가 다른 사용자 조회 API 와 같아 코드를 나눌 이유가 없습니다.
+>
+> `KNOCK-005` 는 허가와 삭제 양쪽에서 씁니다. 노크 알림은 노크한 사람과 문 주인 둘만 다룰 수 있고,
+> 그 밖의 사용자는 어느 쪽 동작도 할 수 없어 사유가 하나입니다.
+>
+> `grantBy` 는 권한(`KNOCK-005`) → 만료(`KNOCK-003`) → 중복(`KNOCK-004`) 순으로 검사합니다.
+> 권한을 먼저 보지 않으면 남의 알림 ID 를 넣어 본 사람에게 그 알림의 만료·허가 여부가 새어 나갑니다.
+>
+> 차단은 에러 코드를 두지 않습니다. 문 주인이 차단한 사람의 노크도 정상 응답을 받고,
+> 해당 노크는 문 주인의 목록 조회 시점에 걸러집니다. 차단 사실을 노크한 쪽에 알리지 않기 위해서입니다.
+>
+> `KNOCK-006` 은 다른 사용자나 다른 대상에게 이미 쓴 `paymentId` 로 노크할 때 반환됩니다.
+> 같은 사용자가 같은 대상에게 같은 `paymentId` 로 다시 요청하는 것은 재시도로 보고
+> 먼저 만든 노크를 그대로 돌려줍니다(멱등). `uk_knocks_payment` 유니크 키가 동시 요청 경합까지 막습니다.
