@@ -3,8 +3,8 @@
 | 항목 | 내용 |
 |---|---|
 | 문서 번호 | OMNIBUS-SPEC-ERR-001 |
-| 버전 | v1.1 |
-| 작성일 | 2026-05-08 |
+| 버전 | v1.2 |
+| 작성일 | 2026-08-24 |
 | 상태 | ACTIVE |
 
 ---
@@ -28,6 +28,7 @@ interface ErrorCode
 
 | 버전 | 날짜 | 변경 내용 |
 |---|---|---|
+| v1.2 | 2026-08-24 | `ObituaryContactErrorCode`(부고 연락처) 추가 |
 | v1.1 | 2026-05-08 | `RelationErrorCode` prefix 오류 수정 (`DOODLE` → `RELATION`), `DoorDecorationErrorCode` prefix 오류 수정 (`DOOR` → `DECORATION`), `TimeLineErrorCode` prefix 오류 수정 (`SECRET` → `TIMELINE`) |
 | v1.0 | 2026-05-08 | 최초 작성 |
 
@@ -51,6 +52,7 @@ interface ErrorCode
 | `SECRET` | 비밀 | `SecretErrorCode` |
 | `TIMELINE` | 인생 연혁 | `TimeLineErrorCode` |
 | `ASSET` | 에셋(이미지) | `AssetErrorCode` |
+| `OBITUARY-CONTACT` | 부고 연락처(주소록) | `ObituaryContactErrorCode` |
 | `ASSET-WORKER` | 에셋 워커 | `AssetWorkerErrorCode` |
 
 ---
@@ -246,3 +248,27 @@ interface ErrorCode
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
 | `ASSET-WORKER-001` | `ASSET_WORKER_ERROR` | 이미지 처리 중 오류가 발생했습니다. | 500 |
+
+---
+
+### OBITUARY-CONTACT — 부고 연락처 (설정 > 주소록)
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.obituary.ObituaryContactErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `OBITUARY-CONTACT-004` | `CONTACT_NOT_FOUND` | 등록된 부고 연락처가 아닙니다. | 404 |
+| `OBITUARY-CONTACT-005` | `DUPLICATE_CONTACT` | 이미 주소록에 등록된 분입니다. | 409 |
+| `OBITUARY-CONTACT-006` | `NOT_OWNED` | 본인이 등록한 부고 연락처만 삭제할 수 있습니다. | 403 |
+| `OBITUARY-CONTACT-007` | `SELF_CONTACT` | 본인은 주소록에 추가할 수 없습니다. | 400 |
+
+> `001`~`003`은 비워 둡니다. 이름 누락, `phoneNumber`·`userCode` 동시/미전송, 전화번호 형식 오류는
+> 요청 형태만 보고 판정할 수 있어 요청 DTO 의 Bean Validation 이 컨트롤러에 닿기 전에 400 으로 막습니다.
+> 도메인이 같은 규칙을 다시 검사하지 않으므로 전용 코드도 두지 않습니다.
+>
+> `userCode` 에 해당하는 회원이 없는 경우는 전용 코드 대신 `USER-003` 을 반환합니다.
+> 사유가 다른 사용자 조회 API 와 같아 코드를 나눌 이유가 없습니다.
+>
+> `OBITUARY-CONTACT-005`는 같은 소유자가 같은 전화번호 또는 같은 회원을 다시 등록할 때 반환됩니다.
+> 애플리케이션 검사와 별개로 `uk_obituary_contacts_owner_phone`,
+> `uk_obituary_contacts_owner_target` 유니크 키가 동시 요청 경합까지 막습니다.
