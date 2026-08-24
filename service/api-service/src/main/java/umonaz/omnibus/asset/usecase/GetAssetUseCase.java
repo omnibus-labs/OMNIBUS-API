@@ -39,4 +39,10 @@ public class GetAssetUseCase implements GetAssetService {
     public Asset execute(String encryptFileName) {
         return assetLoader.loadByEncryptFileName(encryptFileName);
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public long sumUsedStorage(final UUID ownerId) {
+        return assetLoader.sumFileSizeByOwnerId(ownerId);
+    }
 }

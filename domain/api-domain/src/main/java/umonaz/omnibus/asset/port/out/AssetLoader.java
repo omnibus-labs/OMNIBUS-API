@@ -14,4 +14,7 @@ public interface AssetLoader {
     public Asset loadByEncryptFileName(final String encryptFileName);
 
     public List<Asset> loadByIds(final Collection<UUID> ids);
+
+    /** 소유자가 올린 자산의 바이트 합계. 자산이 없으면 0 이다. */
+    public long sumFileSizeByOwnerId(final UUID ownerId);
 }

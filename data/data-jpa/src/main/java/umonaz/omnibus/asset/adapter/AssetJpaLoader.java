@@ -36,4 +36,9 @@ public class AssetJpaLoader implements AssetLoader {
     public List<Asset> loadByIds(Collection<UUID> ids) {
         return assetRepository.findByIdIn(ids);
     }
+
+    @Override
+    public long sumFileSizeByOwnerId(UUID ownerId) {
+        return assetRepository.sumFileSizeByOwnerId(ownerId);
+    }
 }
