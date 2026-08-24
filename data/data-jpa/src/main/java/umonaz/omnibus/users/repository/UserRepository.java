@@ -25,7 +25,30 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             """)
     Optional<Users> findWithDoorById(UUID id);
 
-    Page<Users> findAllByIdNot(UUID id, Pageable pageable);
+    /**
+     * 피드에 노출할 후보. 본인과, 차단으로 얽힌 사용자를 뺀다.
+     *
+     * <p>차단 행은 「blocker 가 blocked 를 차단했다」는 한 방향 사실이지만 피드에서는 양방향으로 가린다. 차단한 쪽에서만 지우면 차단당한 쪽 피드에는
+     * 상대 문이 그대로 떠서 방문·노크 같은 접촉이 살아 있고, 차단이 막으려던 것이 남는다. 어느 쪽이 눌렀는지와 무관하게 둘은 서로 보이지 않는다.
+     *
+     * <p>「나를 차단한 사람」을 알려 주는 것과는 다르다. 목록·응답 어디에도 차단 사실을 내보내지 않고 피드 후보에서만 빠진다.
+     *
+     * <p>uk_user_blocks_pair(blocker, blocked) 와 idx_user_blocks_blocked 가 두 방향 조회를 모두 인덱스로 받는다.
+     */
+    @Query(
+            value =
+                    """
+            select u
+            from Users u
+            where u.id <> :userId
+              and not exists (
+                  select userBlock
+                  from UserBlock userBlock
+                  where (userBlock.blocker.id = :userId and userBlock.blocked.id = u.id)
+                     or (userBlock.blocker.id = u.id and userBlock.blocked.id = :userId)
+              )
+            """)
+    Page<Users> findFeedCandidates(@Param("userId") UUID userId, Pageable pageable);
 
     @Query(
             value =

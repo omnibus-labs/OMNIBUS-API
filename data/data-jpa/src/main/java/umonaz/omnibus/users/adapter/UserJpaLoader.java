@@ -57,6 +57,6 @@ public class UserJpaLoader implements UserLoader {
 
     @Override
     public Page<Users> loadPageById(final UUID userId, final Pageable pageable) {
-        return userRepository.findAllByIdNot(userId, pageable);
+        return userRepository.findFeedCandidates(userId, pageable);
     }
 }
