@@ -3,6 +3,7 @@ package umonaz.omnibus.api.asset.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -30,6 +31,7 @@ import umonaz.omnibus.asset.service.AssetService;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 import umonaz.omnibus.file.MultipartImageFile;
 import umonaz.omnibus.support.LoginTokenResolver;
+import umonaz.omnibus.users.exception.StorageQuotaExceededException;
 
 @DisplayName("AssetController")
 class AssetControllerTest {
@@ -107,6 +109,25 @@ class AssetControllerTest {
             assertThat(asset.isUploadedBy(loginUserId)).isTrue();
             assertThat(asset.isUploadedBy(UUID.randomUUID())).isFalse();
             assertThat(asset.isImage()).isTrue();
+            assertThat(asset.getFileSize()).isEqualTo("fake-image-bytes".length());
+        }
+
+        @Test
+        @DisplayName("저장 용량 한도를 넘기면 413 과 함께 남은 용량을 내려준다")
+        void upload_quotaExceeded_returns413WithStorageDetail() throws Exception {
+            willThrow(new StorageQuotaExceededException(520_000_000L, 524_288_000L, 8_388_608L))
+                    .given(assetService)
+                    .createAsset(any(AssetCommand.class));
+
+            mockMvc.perform(multipart("/api/asset/upload").file(imageFile()))
+                    .andExpect(status().isPayloadTooLarge())
+                    .andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.error.errorCode").value("USER-STORAGE-001"))
+                    .andExpect(jsonPath("$.error.message").value("저장 용량이 부족합니다."))
+                    .andExpect(jsonPath("$.error.data.usedStorage").value(520000000))
+                    .andExpect(jsonPath("$.error.data.totalStorage").value(524288000))
+                    .andExpect(jsonPath("$.error.data.requiredBytes").value(8388608))
+                    .andExpect(jsonPath("$.error.data.availableBytes").value(4288000));
         }
 
         @Test

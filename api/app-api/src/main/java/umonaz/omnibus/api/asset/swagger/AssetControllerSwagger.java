@@ -19,7 +19,8 @@ public interface AssetControllerSwagger {
 
     @Operation(
             description = "리소스(이미지)를 암호화하여 업로드합니다. 업로드한 사용자가 에셋에 기록되며, "
-                    + "프로필 이미지(PATCH /api/users/me)로 연결할 수 있는 것은 본인이 업로드한 에셋뿐입니다.",
+                    + "프로필 이미지(PATCH /api/users/me)로 연결할 수 있는 것은 본인이 업로드한 에셋뿐입니다. "
+                    + "업로드 전에 저장 용량 한도를 검사하고, 남은 용량이 부족하면 413(USER-STORAGE-001)으로 거절합니다.",
             summary = "파일 암호화 업로드")
     ApiEntity<AssetsResponse> requestUploadFile(@Parameter(hidden = true) UUID loginUserId, MultipartFile file);
 

@@ -15,11 +15,35 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 import umonaz.omnibus.exception.BusinessException;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.response.ErrorDto;
+import umonaz.omnibus.users.exception.StorageQuotaExceededException;
 import umonaz.omnibus.utils.ExceptionMapper;
 
 @RestControllerAdvice
 @Slf4j
 public class GlobalExceptionAdvice {
+
+    /**
+     * 저장 용량 초과 처리.
+     *
+     * <p>앱이 "남은 용량 N MB" 를 안내해야 해서 수치를 함께 내려준다. BusinessException 핸들러보다 구체적이라 이 쪽이 선택된다.
+     */
+    @ExceptionHandler(StorageQuotaExceededException.class)
+    public ResponseEntity<ApiEntity<?>> handleStorageQuotaExceededException(StorageQuotaExceededException ex) {
+        log.warn(
+                "[StorageQuotaExceeded] used={} total={} required={}",
+                ex.getUsedStorage(),
+                ex.getTotalStorage(),
+                ex.getRequiredBytes());
+        return ResponseEntity.status(ex.getErrorCode().httpStatus())
+                .body(ApiEntity.fail(ErrorDto.of(
+                        ex.getMessage(),
+                        ex.getErrorCode().code(),
+                        Map.of(
+                                "usedStorage", ex.getUsedStorage(),
+                                "totalStorage", ex.getTotalStorage(),
+                                "requiredBytes", ex.getRequiredBytes(),
+                                "availableBytes", ex.getAvailableBytes()))));
+    }
 
     // 기본 비즈니스 예외 처리
     @ExceptionHandler(BusinessException.class)

@@ -88,7 +88,7 @@ public interface UserControllerSwagger {
 
     @Operation(
             description = "현재 로그인한 사용자의 설정을 조회합니다. 연락처 검색 허용, 마케팅·광고 동의, 비인연 부고 수신, 알림 8종, 저장 용량을 반환합니다. "
-                    + "저장 용량 정산 기능이 아직 없어 usedStorage 는 0, totalStorage 는 기본값 524288000(500MB)로 응답합니다. "
+                    + "usedStorage 는 업로드한 자산의 합계이며, totalStorage 가 비어 있으면 기본값 524288000(500MB)로 응답합니다. "
                     + "알림 8종은 가입 시 전부 true 로 시작하며(신규 가입자 한정), 그 이전에 가입한 사용자는 기존 값을 그대로 유지합니다.",
             summary = "내 설정 조회")
     @ApiResponses({

@@ -20,6 +20,7 @@ public record AssetCommand(UploadFile file, String prefixPath, UUID uploaderId) 
                 .encryptFileName(file.encryptFileName())
                 .fullURI(prefixPath.concat(file.encryptFileName()))
                 .uploaderId(uploaderId)
+                .fileSize(file.getSize())
                 .build();
     }
 }

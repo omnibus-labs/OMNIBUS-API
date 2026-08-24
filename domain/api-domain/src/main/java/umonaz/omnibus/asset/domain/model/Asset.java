@@ -57,6 +57,10 @@ public class Asset extends BasicTime {
     @Column(name = "uploader_id")
     private UUID uploaderId;
 
+    /** 원본 파일 바이트 수. 저장 용량 합계의 기준이다. 컬럼 추가 이전에 올라온 자산은 NULL 이다. */
+    @Column(name = "file_size")
+    private Long fileSize;
+
     public void assignFullURI(final String fullURI) {
         this.fullURI = fullURI;
     }

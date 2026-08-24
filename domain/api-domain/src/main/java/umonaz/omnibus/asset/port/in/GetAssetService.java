@@ -14,4 +14,7 @@ public interface GetAssetService {
     public Asset execute(final String encryptFileName);
 
     public List<Asset> execute(final Collection<UUID> ids);
+
+    /** 업로더가 사용 중인 저장 용량(byte). */
+    public long sumUsedStorage(final UUID uploaderId);
 }
