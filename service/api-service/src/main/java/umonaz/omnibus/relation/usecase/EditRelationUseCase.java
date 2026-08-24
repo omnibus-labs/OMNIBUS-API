@@ -18,6 +18,7 @@ import umonaz.omnibus.relation.mapper.RelationMapper;
 import umonaz.omnibus.relation.port.in.EditRelationService;
 import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.relation.port.out.RelationWriterPort;
+import umonaz.omnibus.relation.validator.RegisterRelationValidator;
 import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.out.UserLoader;
@@ -34,6 +35,8 @@ public class EditRelationUseCase implements EditRelationService {
     private final RelationMapper relationMapper;
 
     private final RelationRequestPolicy relationRequestPolicy;
+
+    private final RegisterRelationValidator registerRelationValidator;
 
     @Override
     @Transactional
@@ -99,6 +102,10 @@ public class EditRelationUseCase implements EditRelationService {
         Users ownerUser = loadUsers.get(userId);
 
         Users relationUser = loadUsers.get(relationUserId);
+
+        // 인연 인원 제한은 관계가 늘어나는 쪽에만 적용한다. 요청자는 신청 시점에 이미 검증했으므로 여기서는 수락자만 검증한다.
+        // 동시에 들어온 수락 요청까지는 막지 못한다. (정원 경계에서 동시 수락 시 1건 초과 가능)
+        registerRelationValidator.validateMaxLimitNotExceeded(ownerUser);
 
         Relation reverseRelation = Relation.builder()
                 .relationName(relationName)
