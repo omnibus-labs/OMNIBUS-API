@@ -30,9 +30,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
+import umonaz.omnibus.relation.domain.command.RelationCommand;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
-import umonaz.omnibus.relation.domain.model.constant.RelationName;
 import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.relation.exception.RelationInvalidRequestException;
 import umonaz.omnibus.relation.exception.RelationNotFoundException;
@@ -67,7 +67,7 @@ class RelationControllerTest {
         SecurityContextHolder.clearContext();
     }
 
-    private Relation stubRelation(final UUID relationId, final RelationName relationName, final Status status) {
+    private Relation stubRelation(final UUID relationId, final String relationName, final Status status) {
         Relation relation = mock(Relation.class);
         Users requester = Users.builder().id(UUID.randomUUID()).build();
         Users target = Users.builder().id(loginUserId).build();
@@ -88,21 +88,21 @@ class RelationControllerTest {
         @DisplayName("relation 필드로 관계명 수정 시 200과 갱신된 관계명 반환")
         void patchRelationName_success_returns200() throws Exception {
             UUID relationId = UUID.randomUUID();
-            Relation relation = stubRelation(relationId, RelationName.COLLEAGUE, Status.ACCEPTED);
+            Relation relation = stubRelation(relationId, "아빠", Status.ACCEPTED);
             given(relationService.patchRelation(eq(relationId.toString()), eq(loginUserId), any()))
                     .willReturn(relation);
 
             mockMvc.perform(patch("/api/relation/{relationId}", relationId)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"relation\": \"colleague\"}"))
+                            .content("{\"relation\": \"아빠\"}"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.success").value(true))
                     .andExpect(jsonPath("$.data.id").value(relationId.toString()))
-                    .andExpect(jsonPath("$.data.relationName").value(RelationName.COLLEAGUE.getDescription()));
+                    .andExpect(jsonPath("$.data.relation").value("아빠"));
 
             ArgumentCaptor<RelationPatchCommand> captor = ArgumentCaptor.forClass(RelationPatchCommand.class);
             verify(relationService).patchRelation(eq(relationId.toString()), eq(loginUserId), captor.capture());
-            assertThat(captor.getValue().relationName()).isEqualTo(RelationName.COLLEAGUE);
+            assertThat(captor.getValue().relationName()).isEqualTo("아빠");
             assertThat(captor.getValue().status()).isNull();
         }
 
@@ -110,36 +110,18 @@ class RelationControllerTest {
         @DisplayName("관계명 앞뒤 공백은 제거되어 서비스로 전달")
         void patchRelationName_trimsWhitespace() throws Exception {
             UUID relationId = UUID.randomUUID();
-            Relation relation = stubRelation(relationId, RelationName.FRIEND, Status.ACCEPTED);
+            Relation relation = stubRelation(relationId, "옛 동료", Status.ACCEPTED);
             given(relationService.patchRelation(eq(relationId.toString()), eq(loginUserId), any()))
                     .willReturn(relation);
 
             mockMvc.perform(patch("/api/relation/{relationId}", relationId)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"relation\": \" friend \"}"))
+                            .content("{\"relation\": \"  옛 동료  \"}"))
                     .andExpect(status().isOk());
 
             ArgumentCaptor<RelationPatchCommand> captor = ArgumentCaptor.forClass(RelationPatchCommand.class);
             verify(relationService).patchRelation(eq(relationId.toString()), eq(loginUserId), captor.capture());
-            assertThat(captor.getValue().relationName()).isEqualTo(RelationName.FRIEND);
-        }
-
-        @Test
-        @DisplayName("대소문자를 구분하지 않고 관계명을 해석")
-        void patchRelationName_isCaseInsensitive() throws Exception {
-            UUID relationId = UUID.randomUUID();
-            Relation relation = stubRelation(relationId, RelationName.FAMILY, Status.ACCEPTED);
-            given(relationService.patchRelation(eq(relationId.toString()), eq(loginUserId), any()))
-                    .willReturn(relation);
-
-            mockMvc.perform(patch("/api/relation/{relationId}", relationId)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"relation\": \"FAMILY\"}"))
-                    .andExpect(status().isOk());
-
-            ArgumentCaptor<RelationPatchCommand> captor = ArgumentCaptor.forClass(RelationPatchCommand.class);
-            verify(relationService).patchRelation(eq(relationId.toString()), eq(loginUserId), captor.capture());
-            assertThat(captor.getValue().relationName()).isEqualTo(RelationName.FAMILY);
+            assertThat(captor.getValue().relationName()).isEqualTo("옛 동료");
         }
 
         @Test
@@ -149,17 +131,30 @@ class RelationControllerTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"relation\": \"   \"}"))
                     .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(relationService);
         }
 
         @Test
-        @DisplayName("지원하지 않는 관계명 요청 시 400 반환 (RELATION-006)")
-        void patchRelationName_unsupported_returns400() throws Exception {
+        @DisplayName("10자를 넘는 관계명 요청 시 400 반환")
+        void patchRelationName_tooLong_returns400() throws Exception {
             mockMvc.perform(patch("/api/relation/{relationId}", UUID.randomUUID())
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"relation\": \"베프\"}"))
-                    .andExpect(status().isBadRequest())
-                    .andExpect(jsonPath("$.success").value(false))
-                    .andExpect(jsonPath("$.error.errorCode").value("RELATION-006"));
+                            .content("{\"relation\": \"열한글자를넘기는관계명입니다\"}"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(relationService);
+        }
+
+        @Test
+        @DisplayName("HTML/제어문자가 섞인 관계명 요청 시 400 반환")
+        void patchRelationName_forbiddenCharacter_returns400() throws Exception {
+            mockMvc.perform(patch("/api/relation/{relationId}", UUID.randomUUID())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"relation\": \"<b>아빠</b>\"}"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(relationService);
         }
 
         @Test
@@ -194,7 +189,7 @@ class RelationControllerTest {
         @DisplayName("status 필드로 친구 요청 수락 시 200 반환")
         void patchStatus_accept_returns200() throws Exception {
             UUID relationId = UUID.randomUUID();
-            Relation relation = stubRelation(relationId, RelationName.FRIEND, Status.ACCEPTED);
+            Relation relation = stubRelation(relationId, "친구", Status.ACCEPTED);
             given(relationService.patchRelation(eq(relationId.toString()), eq(loginUserId), any()))
                     .willReturn(relation);
 
@@ -217,6 +212,71 @@ class RelationControllerTest {
             mockMvc.perform(patch("/api/relation/{relationId}", UUID.randomUUID())
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"status\": \"expired\"}"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(relationService);
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /api/relation — 인연 신청")
+    class CreateRelation {
+
+        @Test
+        @DisplayName("자유 라벨로 인연을 신청하면 200과 입력한 관계명을 반환")
+        void createRelation_freeLabel_returns200() throws Exception {
+            UUID relationId = UUID.randomUUID();
+            UUID targetId = UUID.randomUUID();
+            Relation relation = stubRelation(relationId, "아빠", Status.PENDING);
+            given(relationService.createRelation(eq(loginUserId), any())).willReturn(relation);
+
+            mockMvc.perform(post("/api/relation")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"relation\": \"아빠\", \"targetId\": \"" + targetId + "\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.relation").value("아빠"));
+
+            ArgumentCaptor<RelationCommand> captor = ArgumentCaptor.forClass(RelationCommand.class);
+            verify(relationService).createRelation(eq(loginUserId), captor.capture());
+            assertThat(captor.getValue().relationName()).isEqualTo("아빠");
+            assertThat(captor.getValue().targetId()).isEqualTo(targetId.toString());
+        }
+
+        @Test
+        @DisplayName("enum 시절 키(relationName)로 보내도 관계명으로 받는다")
+        void createRelation_legacyKey_isAccepted() throws Exception {
+            UUID targetId = UUID.randomUUID();
+            Relation relation = stubRelation(UUID.randomUUID(), "친구", Status.PENDING);
+            given(relationService.createRelation(eq(loginUserId), any())).willReturn(relation);
+
+            mockMvc.perform(post("/api/relation")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"relationName\": \"친구\", \"targetId\": \"" + targetId + "\"}"))
+                    .andExpect(status().isOk());
+
+            ArgumentCaptor<RelationCommand> captor = ArgumentCaptor.forClass(RelationCommand.class);
+            verify(relationService).createRelation(eq(loginUserId), captor.capture());
+            assertThat(captor.getValue().relationName()).isEqualTo("친구");
+        }
+
+        @Test
+        @DisplayName("관계명이 없으면 400 반환")
+        void createRelation_missingRelation_returns400() throws Exception {
+            mockMvc.perform(post("/api/relation")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"targetId\": \"" + UUID.randomUUID() + "\"}"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(relationService);
+        }
+
+        @Test
+        @DisplayName("10자를 넘는 관계명으로 신청하면 400 반환")
+        void createRelation_tooLong_returns400() throws Exception {
+            mockMvc.perform(post("/api/relation")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"relation\": \"열한글자를넘기는관계명입니다\", \"targetId\": \"" + UUID.randomUUID() + "\"}"))
                     .andExpect(status().isBadRequest());
 
             verifyNoInteractions(relationService);
