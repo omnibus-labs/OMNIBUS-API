@@ -7,6 +7,7 @@ import java.util.UUID;
 import umonaz.omnibus.api.room.response.RoomEntryResponse;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Tag(name = "rooms", description = "타인 방 API")
 public interface RoomEntryControllerSwagger {
@@ -18,5 +19,5 @@ public interface RoomEntryControllerSwagger {
                     + "(FORBIDDEN_NOT_INYEON: 인연에게만, FORBIDDEN_PRIVATE: 나만 보기).",
             summary = "타인 방 입장 가능 여부 조회")
     public ApiEntity<RoomEntryResponse> requestCheckRoomEntry(
-            String targetUserId, @Parameter(hidden = true) @LoginToken UUID viewerUserId);
+            @ValidUUID String targetUserId, @Parameter(hidden = true) @LoginToken UUID viewerUserId);
 }
