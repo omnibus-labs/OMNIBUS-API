@@ -1,0 +1,112 @@
+package umonaz.omnibus.api.room.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.http.MediaType;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import umonaz.omnibus.advice.GlobalExceptionAdvice;
+import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
+import umonaz.omnibus.room.facade.RoomFacade;
+import umonaz.omnibus.room.rdb.command.RoomCommand;
+import umonaz.omnibus.room.rdb.core.constant.VisitPermission;
+import umonaz.omnibus.room.rdb.entity.Room;
+import umonaz.omnibus.support.LoginTokenResolver;
+import umonaz.omnibus.users.domain.model.entity.Users;
+
+@DisplayName("MyRoomController")
+class MyRoomControllerTest {
+
+    private MockMvc mockMvc;
+    private RoomFacade roomFacade;
+    private UUID loginUserId;
+
+    @BeforeEach
+    void setUp() {
+        roomFacade = mock(RoomFacade.class);
+        mockMvc = MockMvcBuilders.standaloneSetup(new MyRoomController(roomFacade))
+                .setCustomArgumentResolvers(new LoginTokenResolver())
+                .setControllerAdvice(new GlobalExceptionAdvice())
+                .build();
+
+        loginUserId = UUID.randomUUID();
+        NiceAuthenticationToken auth = NiceAuthenticationToken.of(List.of(), loginUserId, "token");
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(auth);
+        SecurityContextHolder.setContext(context);
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
+    }
+
+    private Room roomWith(final VisitPermission visitPermission) {
+        Room room = Room.builder().id(UUID.randomUUID()).build();
+        room.changeVisitPermission(visitPermission);
+        Users.builder().id(loginUserId).name("홍길동").userCode("A1B2C3").build().setRelationShip(room);
+        return room;
+    }
+
+    @Test
+    @DisplayName("조회 응답에 방문 권한이 실린다")
+    void exposesVisitPermission() throws Exception {
+        given(roomFacade.findMyRoomOrDefault(loginUserId)).willReturn(roomWith(VisitPermission.INYEON_ONLY));
+
+        mockMvc.perform(get("/api/myRoom"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.visitPermission").value("INYEON_ONLY"));
+    }
+
+    @Test
+    @DisplayName("방문 권한만 보낸 요청도 반영된다")
+    void patchesVisitPermissionOnly() throws Exception {
+        given(roomFacade.patchRoom(any(RoomCommand.class), eq(loginUserId)))
+                .willReturn(roomWith(VisitPermission.PRIVATE_ONLY));
+
+        mockMvc.perform(patch("/api/myRoom")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"visitPermission\":\"PRIVATE_ONLY\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.visitPermission").value("PRIVATE_ONLY"));
+
+        ArgumentCaptor<RoomCommand> captor = ArgumentCaptor.forClass(RoomCommand.class);
+        verify(roomFacade).patchRoom(captor.capture(), eq(loginUserId));
+
+        RoomCommand command = captor.getValue();
+        assertThat(command.visitPermission()).isEqualTo(VisitPermission.PRIVATE_ONLY);
+        assertThat(command.existsVisitPermission()).isTrue();
+        // 보내지 않은 꾸미기 필드는 비어 있어야 기존 값이 유지된다.
+        assertThat(command.existsCurrentWall()).isFalse();
+        assertThat(command.existsCurrentFloor()).isFalse();
+        assertThat(command.existsCurrentSign()).isFalse();
+    }
+
+    @Test
+    @DisplayName("정의되지 않은 방문 권한은 400 으로 막는다")
+    void rejectsUnknownVisitPermission() throws Exception {
+        mockMvc.perform(patch("/api/myRoom")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"visitPermission\":\"EVERYONE\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.errorCode").value("ROOM-002"));
+    }
+}

@@ -150,6 +150,7 @@ interface ErrorCode
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
 | `ROOM-001` | `ROOM_NOT_FOUND` | 해당 문을 찾을 수 없습니다. | 400 |
+| `ROOM-002` | `NOT_SUPPORTED_VISIT_PERMISSION` | 지원하지 않는 방문 권한입니다. | 400 |
 
 ---
 
