@@ -23,7 +23,6 @@ import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.relation.domain.converter.StatusConverter;
-import umonaz.omnibus.relation.domain.model.constant.RelationName;
 import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
@@ -36,6 +35,12 @@ import umonaz.omnibus.users.domain.model.entity.Users;
 @Getter
 @Builder
 public class Relation extends BasicTime {
+
+    /** 관계명을 지정하지 않은 관계에 붙는 기본 라벨. 컬럼 기본값(V2026.08.28)과 같은 값이다. */
+    public static final String DEFAULT_RELATION_NAME = "친구";
+
+    /** 사용자가 입력할 수 있는 관계명 길이. 앱의 「관계 수정」 입력 상한과 같다. */
+    public static final int MAX_RELATION_NAME_LENGTH = 10;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -59,11 +64,11 @@ public class Relation extends BasicTime {
     @Setter
     private Status status = Status.PENDING;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "relation_name", nullable = false)
+    // 사용자가 직접 붙이는 자유 라벨("아빠", "옛 동료" 등). 서버는 고정 분류를 두지 않는다.
+    @Column(name = "relation_name", nullable = false, length = MAX_RELATION_NAME_LENGTH)
     @Builder.Default
     @Setter
-    private RelationName relationName = RelationName.FRIEND;
+    private String relationName = DEFAULT_RELATION_NAME;
 
     // 요청을 보낸 사용자(owner)의 '보낸 요청 목록'에서만 숨김 여부. 요청 자체의 상태(status)와는 무관하다.
     @Column(name = "dismissed", nullable = false)
