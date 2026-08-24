@@ -12,10 +12,15 @@ import umonaz.omnibus.support.LoginToken;
 @Tag(name = "myRoom", description = "내 방 API")
 public interface MyRoomControllerSwagger {
 
-    @Operation(description = "현재 로그인한 사용자의 방에 대한 모든 정보를 조회", summary = "현재 로그인한 사용자 방 조회")
+    @Operation(
+            description = "현재 로그인한 사용자의 방에 대한 모든 정보를 조회한다. 방문 권한(visitPermission)이 함께 내려간다.",
+            summary = "현재 로그인한 사용자 방 조회")
     public ApiEntity<RoomResponse> requestFindMyRoom(@Parameter(hidden = true) @LoginToken UUID userId);
 
-    @Operation(description = "현재 로그인한 사용자 방에 대한 모든 정보를 패치", summary = "현재 로그인한 사용자 방 패치")
+    @Operation(
+            description = "현재 로그인한 사용자 방을 부분 수정한다. 보낸 필드만 반영되므로 방문 권한만 바꾸려면 visitPermission 하나만 보내면 된다."
+                    + " visitPermission: OPEN_TO_ALL(모두 개방) / INYEON_ONLY(인연에게만) / PRIVATE_ONLY(나만 보기)",
+            summary = "현재 로그인한 사용자 방 패치")
     public ApiEntity<RoomResponse> requestPatchMyRoom(
             RoomRequest roomRequest, @Parameter(hidden = true) @LoginToken UUID userId);
 }
