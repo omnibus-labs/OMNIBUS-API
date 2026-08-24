@@ -11,6 +11,7 @@ import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.support.LoginUser;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Tag(name = "secrets", description = "비밀 API")
 public interface SecretsControllerSwagger {
@@ -20,12 +21,15 @@ public interface SecretsControllerSwagger {
 
     @Operation(description = "비밀을 패치합니다.", summary = "비밀 패치")
     public ApiEntity<SecretsResponse> requestPatchSecret(
-            final String id, SecretsRequest SecretRequest, @Parameter(hidden = true) @LoginToken UUID userId);
+            @ValidUUID final String id,
+            SecretsRequest SecretRequest,
+            @Parameter(hidden = true) @LoginToken UUID userId);
 
     @Operation(description = "비밀을 생성합니다.", summary = "비밀 생성")
     public ApiEntity<SecretsResponse> requestCreateSecret(
             SecretsRequest SecretRequest, @Parameter(hidden = true) @LoginUser Users user);
 
     @Operation(description = "비밀을 삭제합니다.", summary = "비밀 삭제")
-    public ApiEntity<String> requestDeleteSecret(final String id, @Parameter(hidden = true) @LoginToken UUID userId);
+    public ApiEntity<String> requestDeleteSecret(
+            @ValidUUID final String id, @Parameter(hidden = true) @LoginToken UUID userId);
 }
