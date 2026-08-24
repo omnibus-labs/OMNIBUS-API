@@ -20,7 +20,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import umonaz.omnibus.relation.domain.command.RelationCommand;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
-import umonaz.omnibus.relation.domain.model.constant.RelationName;
 import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.relation.domain.policy.RelationRequestPolicy;
 import umonaz.omnibus.relation.exception.LimitExceededRelationException;
@@ -135,7 +134,7 @@ class RelationLimitFlowTest {
 
     private RelationCommand registerCommand() {
         return RelationCommand.builder()
-                .relationName(RelationName.FRIEND)
+                .relationName("친구")
                 .targetId(accepterId.toString())
                 .build();
     }

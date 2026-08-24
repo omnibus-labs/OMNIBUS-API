@@ -18,6 +18,7 @@ public final class RelationResponse {
 
     private final String targetId;
 
+    @JsonProperty("relation")
     private final String relationName;
 
     private final String status;
@@ -29,7 +30,7 @@ public final class RelationResponse {
                 .relationId(relation.getId().toString())
                 .requesterId(relation.getUser().getId().toString())
                 .targetId(relation.getRelationUser().getId().toString())
-                .relationName(relation.getRelationName().getDescription())
+                .relationName(relation.getRelationName())
                 .status(relation.getStatus().getDescription())
                 .requestedAt(relation.getCreatedAt().toString())
                 .build();

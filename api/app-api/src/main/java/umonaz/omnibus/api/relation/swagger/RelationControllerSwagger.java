@@ -49,6 +49,11 @@ public interface RelationControllerSwagger {
 
     @Operation(
             description = "다른 사용자에게 친구를 요청합니다.<br><br>"
+                    + "<b>관계명</b><br>"
+                    + "relation 은 사용자가 직접 붙이는 자유 라벨입니다(\"아빠\", \"연인\", \"옛 동료\" 등). "
+                    + "서버는 고정 분류를 두지 않으며, 앞뒤 공백을 제거한 뒤 1~10자여야 합니다. "
+                    + "HTML 태그 문자(&lt;, &gt;)와 제어문자는 사용할 수 없습니다. "
+                    + "enum 3종을 받던 시절의 키인 relationName 으로 보내도 동일하게 받지만, 신규 연동은 relation 을 사용해 주세요.<br><br>"
                     + "진행중(대기/수락)인 관계가 있으면 RELATION-002로 차단됩니다. "
                     + "거절 또는 만료로 종료된 상대에게는 다시 요청할 수 있으며, 동일 상대에게 보낼 수 있는 요청은 누적 3회로 제한됩니다. "
                     + "제한 초과 시 종료 사유(거절/만료)를 구분하지 않는 동일한 응답(RELATION-007)을 반환합니다.<br><br>"
@@ -75,7 +80,9 @@ public interface RelationControllerSwagger {
 
     @Operation(
             description = "받은 친구 요청을 수락(status: accepted) 또는 거절(status: rejected)하거나,"
-                    + " 상대와의 관계명(relation: friend, colleague, family 중 하나)을 수정합니다."
+                    + " 상대와의 관계명(relation)을 수정합니다."
+                    + " 관계명은 서버가 분류하지 않는 자유 라벨이며, 앞뒤 공백을 제거한 뒤 1~10자여야 합니다."
+                    + " HTML 태그 문자(&lt;, &gt;)와 제어문자는 사용할 수 없고, 위반 시 400(VALIDATION_ERROR)을 반환합니다."
                     + " status와 relation 중 전달된 필드만 반영됩니다."
                     + " status에는 accepted / rejected만 지정할 수 있고, expired는 만료 배치가 사용하는 내부 상태이므로 요청으로 지정할 수 없습니다."
                     + " 거절하더라도 발신자에게 알림이 전송되지 않으며, 발신자의 보낸 요청 목록에서는 수락/만료와 동일하게 제외될 뿐 거절 사실은 노출되지 않습니다.<br><br>"
