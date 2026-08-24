@@ -7,6 +7,7 @@ import java.util.function.Function;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.room.rdb.core.constant.VisitPermission;
 import umonaz.omnibus.room.rdb.entity.Room;
 
 @Getter
@@ -22,6 +23,9 @@ public final class RoomResponse {
 
     private final String profileImageUrl;
 
+    /** 방문 권한. 이 방에 누가 들어올 수 있는지 결정한다. */
+    private final VisitPermission visitPermission;
+
     private final CurrentWallResponse currentWall;
 
     private final CurrentFloorResponse currentFloor;
@@ -35,6 +39,7 @@ public final class RoomResponse {
                 .userName(room.getUser().getName())
                 .userCode(room.getUser().getUserCode())
                 .profileImageUrl(nullOrHandle(room.getUser().getImage(), (image) -> image.getFullURI()))
+                .visitPermission(room.getVisitPermission())
                 .currentWall(nullOrHandle(
                         room.getCurrentInterior(),
                         (currentInterior) -> nullOrHandle(

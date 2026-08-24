@@ -106,7 +106,8 @@ public class RoomFacade {
 
                     // 값 초기화
                     currentInterior.setRelationShip(currentProps);
-                });
+                })
+                .when(RoomCommand::existsVisitPermission, (rq) -> room.changeVisitPermission(rq.visitPermission()));
         return room;
     }
 
