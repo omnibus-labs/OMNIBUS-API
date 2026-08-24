@@ -201,7 +201,8 @@ class EnrollUserUseCaseTest {
 
             enrollUserUseCase.enroll(userId, consent(false, true));
 
-            assertThat(user.getSetting().getNotificationSetting().getEventNoti()).isFalse();
+            assertThat(user.getSetting().getNotificationSetting().getEventNoti())
+                    .isFalse();
         }
 
         @Test
