@@ -71,6 +71,9 @@ import umonaz.omnibus.users.domain.model.vo.Setting;
 @Builder(toBuilder = true)
 public class Users extends BasicTime {
 
+    /** 저장 용량 기본 한도 500MB. total_storage 가 비어 있는 사용자에게 적용한다. */
+    public static final long DEFAULT_TOTAL_STORAGE = 524_288_000L;
+
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id")
@@ -171,6 +174,22 @@ public class Users extends BasicTime {
      * <p>가입 로직이 setting 을 채우지 않던 시절의 사용자는 전 컬럼이 NULL 이라 Hibernate 가 이 필드를 null 로 매핑한다. 백필 마이그레이션으로 대부분
      * 해소되지만, 조회·수정 경로가 null 을 만나도 깨지지 않도록 방어한다.
      */
+    /** 저장 용량 한도. 값이 없는 사용자는 기본 한도로 본다. */
+    public long totalStorageOrDefault() {
+        return this.totalStroage == null ? DEFAULT_TOTAL_STORAGE : this.totalStroage;
+    }
+
+    /**
+     * 집계한 사용 용량을 반영한다.
+     *
+     * <p>used_storage 는 업로드마다 더하는 카운터가 아니라 asset 합계의 사본이다. 삭제 회수를 따로 구현하지 않아도 합계가 곧 정답이라, 조회 시점에
+     * 덮어써 두면 컬럼이 실제 사용량과 어긋나지 않는다.
+     */
+    public Users applyUsedStorage(final long usedStorage) {
+        this.usedStorage = usedStorage;
+        return this;
+    }
+
     public Setting requireSetting() {
         if (this.setting == null) {
             this.setting = Setting.createDefault();

@@ -16,6 +16,7 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import umonaz.omnibus.asset.port.out.AssetLoader;
 import umonaz.omnibus.consent.domain.model.constant.ConsentType;
 import umonaz.omnibus.consent.domain.model.entity.ConsentContext;
 import umonaz.omnibus.consent.domain.model.entity.UserConsentHistory;
@@ -35,6 +36,9 @@ class EditUserSettingUseCaseTest {
 
     @Mock
     private UserConsentHistorySaver userConsentHistorySaver;
+
+    @Mock
+    private AssetLoader assetLoader;
 
     @InjectMocks
     private EditUserSettingUseCase editUserSettingUseCase;

@@ -13,14 +13,6 @@ import umonaz.omnibus.users.domain.model.vo.Setting;
 @Builder
 public final class UserSettingsResponse {
 
-    /**
-     * 저장 용량 기본값 500MB.
-     *
-     * <p>저장 용량 정산 기능이 아직 없어 users.total_storage / used_storage 가 비어 있다. 앱이 게이지를 그릴 수 있도록 값이 없으면 이 기본값으로
-     * 응답한다.
-     */
-    private static final long DEFAULT_TOTAL_STORAGE = 524_288_000L;
-
     @Schema(description = "연락처(휴대폰 번호) 검색 허용 여부", example = "false")
     private final Boolean allowPhoneSearch;
 
@@ -36,7 +28,7 @@ public final class UserSettingsResponse {
     @Schema(description = "알림 8종 설정")
     private final NotificationSettingResponse notificationSettings;
 
-    @Schema(description = "사용 중인 저장 용량 (byte)", example = "0")
+    @Schema(description = "사용 중인 저장 용량 (byte). 업로드한 자산의 합계다.", example = "367001600")
     private final Long usedStorage;
 
     @Schema(description = "전체 저장 용량 (byte)", example = "524288000")
@@ -51,7 +43,7 @@ public final class UserSettingsResponse {
                 .receiveNonRelationObituary(setting.getReceiveNonRelationObituary())
                 .notificationSettings(NotificationSettingResponse.of(setting.getNotificationSetting()))
                 .usedStorage(Objects.requireNonNullElse(user.getUsedStorage(), 0L))
-                .totalStorage(Objects.requireNonNullElse(user.getTotalStroage(), DEFAULT_TOTAL_STORAGE))
+                .totalStorage(user.totalStorageOrDefault())
                 .build();
     }
 }
