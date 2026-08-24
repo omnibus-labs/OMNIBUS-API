@@ -9,6 +9,7 @@ import umonaz.omnibus.api.userblock.request.UserBlockRequest;
 import umonaz.omnibus.api.userblock.response.BlockedUserResponse;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
+import umonaz.omnibus.validator.ValidUUID;
 
 @Tag(name = "user-blocks", description = "사용자 차단 API")
 public interface UserBlockControllerSwagger {
@@ -33,5 +34,5 @@ public interface UserBlockControllerSwagger {
             description = "차단을 해제한다." + " 차단 관계가 없어도 성공으로 응답한다. 해제의 결과는 「차단되어 있지 않다」이고 그 상태는 이미 만족하기 때문이다.",
             summary = "차단 해제")
     public ApiEntity<Void> requestUnblockUser(
-            String blockedUserId, @Parameter(hidden = true) @LoginToken UUID loginUserId);
+            @ValidUUID String blockedUserId, @Parameter(hidden = true) @LoginToken UUID loginUserId);
 }
