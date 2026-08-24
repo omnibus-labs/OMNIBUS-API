@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -52,21 +53,24 @@ public class Asset extends BasicTime {
     @Convert(converter = AssetTypeConverter.class)
     private AssetType assetType;
 
-    /**
-     * 업로더.
-     *
-     * <p>사용자 저장 용량 합계의 기준이다. 시드된 STATIC_* 자산은 업로더가 없어 NULL 이고, 그래서 어떤 사용자의 용량에도 잡히지 않는다.
-     *
-     * <p>연관관계 대신 식별자만 든다. asset 이 users 를 참조하면 탈퇴 시 삭제 순서 제약이 생긴다.
-     */
-    @Column(name = "owner_id")
-    private UUID ownerId;
+    /** 업로드한 사용자. 시드로 넣은 서비스 공용 리소스는 소유자가 없어 null 이다. */
+    @Column(name = "uploader_id")
+    private UUID uploaderId;
 
-    /** 원본 파일 바이트 수. 컬럼 추가 이전에 올라온 자산은 NULL 이다. */
+    /** 원본 파일 바이트 수. 저장 용량 합계의 기준이다. 컬럼 추가 이전에 올라온 자산은 NULL 이다. */
     @Column(name = "file_size")
     private Long fileSize;
 
     public void assignFullURI(final String fullURI) {
         this.fullURI = fullURI;
+    }
+
+    /** 해당 사용자가 업로드한 에셋인지. 소유자가 없는 공용 에셋은 항상 false. */
+    public boolean isUploadedBy(final UUID userId) {
+        return Objects.nonNull(this.uploaderId) && this.uploaderId.equals(userId);
+    }
+
+    public boolean isImage() {
+        return Objects.nonNull(this.contentType) && this.contentType.startsWith("image/");
     }
 }

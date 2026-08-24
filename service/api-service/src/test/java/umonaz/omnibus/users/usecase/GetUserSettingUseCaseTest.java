@@ -33,7 +33,7 @@ class GetUserSettingUseCaseTest {
         UUID userId = UUID.randomUUID();
         given(userLoader.loadById(userId))
                 .willReturn(Users.builder().id(userId).usedStorage(0L).build());
-        given(assetLoader.sumFileSizeByOwnerId(userId)).willReturn(2_048L);
+        given(assetLoader.sumFileSizeByUploaderId(userId)).willReturn(2_048L);
 
         Users user = getUserSettingUseCase.execute(userId);
 
@@ -45,7 +45,7 @@ class GetUserSettingUseCaseTest {
     void execute_noAsset_returnsZeroAndDefaultSetting() {
         UUID userId = UUID.randomUUID();
         given(userLoader.loadById(userId)).willReturn(Users.builder().id(userId).build());
-        given(assetLoader.sumFileSizeByOwnerId(userId)).willReturn(0L);
+        given(assetLoader.sumFileSizeByUploaderId(userId)).willReturn(0L);
 
         Users user = getUserSettingUseCase.execute(userId);
 

@@ -51,20 +51,22 @@ class AssetFacadeTest {
     @InjectMocks
     private AssetFacade assetFacade;
 
-    private final UUID ownerId = UUID.randomUUID();
+    private final UUID uploaderId = UUID.randomUUID();
 
     private AssetCommand commandOf(final long fileSize) {
         return AssetCommand.builder()
                 .file(new StubUploadFile(fileSize))
                 .prefixPath("http://localhost/api/asset/")
-                .ownerId(ownerId)
+                .uploaderId(uploaderId)
                 .build();
     }
 
-    private void givenOwner(final Long totalStorage) {
-        given(getUserService.execute(ownerId))
-                .willReturn(
-                        Users.builder().id(ownerId).totalStroage(totalStorage).build());
+    private void givenUploader(final Long totalStorage) {
+        given(getUserService.execute(uploaderId))
+                .willReturn(Users.builder()
+                        .id(uploaderId)
+                        .totalStroage(totalStorage)
+                        .build());
     }
 
     @Nested
@@ -72,25 +74,25 @@ class AssetFacadeTest {
     class CreateAsset {
 
         @Test
-        @DisplayName("한도 이내면 소유자와 파일 크기를 기록해 저장한다")
+        @DisplayName("한도 이내면 업로더와 파일 크기를 기록해 저장한다")
         void createAsset_withinQuota_persistsOwnerAndSize() {
-            givenOwner(1_000L);
-            given(getAssetService.sumUsedStorage(ownerId)).willReturn(400L);
+            givenUploader(1_000L);
+            given(getAssetService.sumUsedStorage(uploaderId)).willReturn(400L);
             given(registerAssetService.execute(any(Asset.class))).willAnswer(invocation -> invocation.getArgument(0));
 
             assetFacade.createAsset(commandOf(300L));
 
             ArgumentCaptor<Asset> saved = ArgumentCaptor.forClass(Asset.class);
             then(registerAssetService).should().execute(saved.capture());
-            assertThat(saved.getValue().getOwnerId()).isEqualTo(ownerId);
+            assertThat(saved.getValue().getUploaderId()).isEqualTo(uploaderId);
             assertThat(saved.getValue().getFileSize()).isEqualTo(300L);
         }
 
         @Test
         @DisplayName("합계가 한도를 넘기면 저장도 업로드 이벤트도 없이 거절한다")
         void createAsset_exceedsQuota_rejectsBeforePersisting() {
-            givenOwner(1_000L);
-            given(getAssetService.sumUsedStorage(ownerId)).willReturn(900L);
+            givenUploader(1_000L);
+            given(getAssetService.sumUsedStorage(uploaderId)).willReturn(900L);
 
             assertThatThrownBy(() -> assetFacade.createAsset(commandOf(200L)))
                     .isInstanceOf(StorageQuotaExceededException.class)
@@ -109,8 +111,8 @@ class AssetFacadeTest {
         @Test
         @DisplayName("남은 용량과 파일 크기가 정확히 같으면 통과한다")
         void createAsset_exactlyFillsQuota_passes() {
-            givenOwner(1_000L);
-            given(getAssetService.sumUsedStorage(ownerId)).willReturn(700L);
+            givenUploader(1_000L);
+            given(getAssetService.sumUsedStorage(uploaderId)).willReturn(700L);
             given(registerAssetService.execute(any(Asset.class))).willAnswer(invocation -> invocation.getArgument(0));
 
             assetFacade.createAsset(commandOf(300L));
@@ -121,8 +123,8 @@ class AssetFacadeTest {
         @Test
         @DisplayName("한도가 비어 있는 사용자는 기본 500MB 를 적용한다")
         void createAsset_nullTotalStorage_usesDefault() {
-            givenOwner(null);
-            given(getAssetService.sumUsedStorage(ownerId)).willReturn(Users.DEFAULT_TOTAL_STORAGE);
+            givenUploader(null);
+            given(getAssetService.sumUsedStorage(uploaderId)).willReturn(Users.DEFAULT_TOTAL_STORAGE);
 
             assertThatThrownBy(() -> assetFacade.createAsset(commandOf(1L)))
                     .isInstanceOf(StorageQuotaExceededException.class)

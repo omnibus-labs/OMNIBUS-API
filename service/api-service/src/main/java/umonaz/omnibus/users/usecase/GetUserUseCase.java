@@ -28,6 +28,11 @@ public class GetUserUseCase implements GetUserService {
     }
 
     @Override
+    public Users executeForProfile(UUID userId) {
+        return userLoader.loadWithDoorById(userId);
+    }
+
+    @Override
     public List<Users> execute() {
         return userLoader.load();
     }

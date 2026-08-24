@@ -3,137 +3,100 @@ package umonaz.omnibus.seed.repository.impl;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.stream.Stream;
-import lombok.AccessLevel;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.jdbc.core.namedparam.SqlParameterSource;
-import org.springframework.jdbc.core.namedparam.SqlParameterSourceUtils;
 import org.springframework.stereotype.Repository;
 import umonaz.omnibus.decoration.domain.model.DoorDecoration;
 import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.decoration.domain.model.Paint;
 import umonaz.omnibus.decoration.domain.model.Sign;
-import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
-import umonaz.omnibus.seed.common.constant.progress.ProgressBarColorCode;
+import umonaz.omnibus.seed.common.SeedException;
 import umonaz.omnibus.seed.common.constant.query.DoorDecorationInsertQuery;
-import umonaz.omnibus.seed.repository.ResourceSeedRepository;
+import umonaz.omnibus.seed.repository.SeedBatchInsert;
 import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
 import umonaz.omnibus.seed.repository.impl.mapper.decoration.HandleInsertRowMapper;
 import umonaz.omnibus.seed.repository.impl.mapper.decoration.PaintInsertRowMapper;
 import umonaz.omnibus.seed.repository.impl.mapper.decoration.SignInsertRowMapper;
 import umonaz.omnibus.seed.repository.impl.mapper.variant.HandleVariantInsertRowMapper;
-import umonaz.omnibus.seed.util.ProgressBarProvider;
-import umonaz.omnibus.seed.util.ProgressBarStyleProvider;
 
 @Repository
 @RequiredArgsConstructor
-public class DoorDecorationSeedRepository implements ResourceSeedRepository<DoorDecoration> {
+public class DoorDecorationSeedRepository {
 
     private final NamedParameterJdbcTemplate jdbcTemplate;
 
     private final ObjectMapper objectMapper;
 
-    @Getter
-    @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
-    private enum DecorationType {
-        PAINT(Paint.class.getSimpleName(), Paint.class),
-        HANDLE(Handle.class.getSimpleName(), Handle.class),
-        SIGN(Sign.class.getSimpleName(), Sign.class),
-        HANDLE_VARIANT(HandleVariant.class.getSimpleName(), HandleVariant.class);
+    /**
+     * @return 쿼리별 새로 들어간 행 수
+     */
+    public Map<DoorDecorationInsertQuery, Integer> saveAll(final List<DoorDecoration> decorations) {
+        Map<DoorDecorationInsertQuery, List<AbstractInsertRowMapper>> rows = emptyRows();
 
-        private final String typeName;
-        private final Class<?> typeClass;
-
-        static DecorationType of(Class<?> clazz) {
-            return Stream.of(values())
-                    .filter(decorationType -> decorationType.getTypeClass().equals(clazz))
-                    .findAny()
-                    .orElse(null);
-        }
-    }
-
-    @Override
-    public boolean saveAll(Iterable<DoorDecoration> entities) {
-
-        Map<DecorationType, List<AbstractInsertRowMapper>> map =
-                new LinkedHashMap<DecorationType, List<AbstractInsertRowMapper>>() {
-                    {
-                        put(DecorationType.PAINT, new ArrayList<AbstractInsertRowMapper>());
-                        put(DecorationType.HANDLE, new ArrayList<AbstractInsertRowMapper>());
-                        put(DecorationType.HANDLE_VARIANT, new ArrayList<AbstractInsertRowMapper>());
-                        put(DecorationType.SIGN, new ArrayList<AbstractInsertRowMapper>());
-                    }
-                };
-
-        for (DoorDecoration decoration : entities) {
+        for (DoorDecoration decoration : decorations) {
             switch (decoration) {
-                case Paint paint -> {
-                    try {
-                        map.get(DecorationType.of(Paint.class)).add(PaintInsertRowMapper.convert(paint, objectMapper));
-                    } catch (JsonProcessingException e) {
-                        e.printStackTrace();
-                    }
-                }
+                case Paint paint ->
+                    rows.get(DoorDecorationInsertQuery.PAINT_QUERY).add(toRow(paint));
 
                 case Handle handle -> {
-                    try {
-                        HandleInsertRowMapper handleInsertRowMapper =
-                                HandleInsertRowMapper.convert(handle, objectMapper);
-                        map.get(DecorationType.of(Handle.class)).add(handleInsertRowMapper);
+                    HandleInsertRowMapper row = toRow(handle);
+                    rows.get(DoorDecorationInsertQuery.HANDLE_QUERY).add(row);
 
-                        // HandleVariant 도 함께 저장
-                        map.get(DecorationType.of(HandleVariant.class))
-                                .addAll(HandleVariantInsertRowMapper.convert(
-                                        handleInsertRowMapper.getId(), handle.getVariants()));
-                    } catch (JsonProcessingException e) {
-                        e.printStackTrace();
-                    }
+                    // 손잡이 변형은 손잡이와 같은 배치에서 함께 넣는다.
+                    rows.get(DoorDecorationInsertQuery.HANDLE_VARIANT_QUERY)
+                            .addAll(HandleVariantInsertRowMapper.convert(row.getId(), handle.getVariants()));
                 }
 
-                case Sign sign -> map.get(DecorationType.of(Sign.class)).add(SignInsertRowMapper.convert(sign));
+                case Sign sign -> rows.get(DoorDecorationInsertQuery.SIGN_QUERY).add(SignInsertRowMapper.convert(sign));
 
-                default -> {}
+                default ->
+                    throw new SeedException(
+                            "저장할 줄 모르는 문 장식입니다: " + decoration.getClass().getSimpleName());
             }
         }
 
-        bulkInsert(map);
-
-        return true;
+        return bulkInsert(rows);
     }
 
-    private void bulkInsert(Map<DecorationType, List<AbstractInsertRowMapper>> map) {
-        ProgressBarProvider progressBarProvider = ProgressBarProvider.of(
-                "데이터베이스 반영 (DECORATION DOMAIN)", ProgressBarStyleProvider.commonStyle(ProgressBarColorCode.CYAN));
+    /** 선언 순서대로 넣는다. 손잡이가 손잡이 변형보다 먼저 들어가야 외래키가 걸리지 않는다. */
+    private static Map<DoorDecorationInsertQuery, List<AbstractInsertRowMapper>> emptyRows() {
+        Map<DoorDecorationInsertQuery, List<AbstractInsertRowMapper>> rows =
+                new EnumMap<>(DoorDecorationInsertQuery.class);
 
-        progressBarProvider.execute(map.entrySet(), (entry) -> {
-            final String query =
-                    switch (entry.getKey()) {
-                        case HANDLE:
-                            yield DoorDecorationInsertQuery.HANDLE_QUERY.getQuery();
+        for (DoorDecorationInsertQuery query : DoorDecorationInsertQuery.values()) {
+            rows.put(query, new ArrayList<>());
+        }
 
-                        case HANDLE_VARIANT:
-                            yield DoorDecorationInsertQuery.HANDLE_VARIANT_QUERY.getQuery();
+        return rows;
+    }
 
-                        case PAINT:
-                            yield DoorDecorationInsertQuery.PAINT_QUERY.getQuery();
+    private Map<DoorDecorationInsertQuery, Integer> bulkInsert(
+            final Map<DoorDecorationInsertQuery, List<AbstractInsertRowMapper>> rows) {
 
-                        case SIGN:
-                            yield DoorDecorationInsertQuery.SIGN_QUERY.getQuery();
+        Map<DoorDecorationInsertQuery, Integer> inserted = new EnumMap<>(DoorDecorationInsertQuery.class);
 
-                        default:
-                            yield null;
-                    };
+        rows.forEach((query, batch) ->
+                inserted.put(query, SeedBatchInsert.execute(jdbcTemplate, query.getTable(), query.getQuery(), batch)));
 
-            if (Objects.nonNull(query)) {
-                SqlParameterSource[] sqlParameters = SqlParameterSourceUtils.createBatch(entry.getValue());
-                jdbcTemplate.batchUpdate(query, sqlParameters);
-            }
-        });
+        return inserted;
+    }
+
+    private PaintInsertRowMapper toRow(final Paint paint) {
+        try {
+            return PaintInsertRowMapper.convert(paint, objectMapper);
+        } catch (JsonProcessingException e) {
+            throw new SeedException("페인트 직렬화에 실패했습니다: " + paint.getName(), e);
+        }
+    }
+
+    private HandleInsertRowMapper toRow(final Handle handle) {
+        try {
+            return HandleInsertRowMapper.convert(handle, objectMapper);
+        } catch (JsonProcessingException e) {
+            throw new SeedException("손잡이 직렬화에 실패했습니다: " + handle.getName(), e);
+        }
     }
 }

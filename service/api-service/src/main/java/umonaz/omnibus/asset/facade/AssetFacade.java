@@ -52,12 +52,12 @@ public class AssetFacade implements AssetService {
     }
 
     private void verifyStorageQuota(final AssetCommand assetCommmand) {
-        final Users owner = getUserService.execute(assetCommmand.ownerId());
-        final long usedStorage = getAssetService.sumUsedStorage(owner.getId());
+        final Users uploader = getUserService.execute(assetCommmand.uploaderId());
+        final long usedStorage = getAssetService.sumUsedStorage(uploader.getId());
         final long requiredBytes = assetCommmand.file().getSize();
 
-        if (usedStorage + requiredBytes > owner.totalStorageOrDefault()) {
-            throw new StorageQuotaExceededException(usedStorage, owner.totalStorageOrDefault(), requiredBytes);
+        if (usedStorage + requiredBytes > uploader.totalStorageOrDefault()) {
+            throw new StorageQuotaExceededException(usedStorage, uploader.totalStorageOrDefault(), requiredBytes);
         }
     }
 

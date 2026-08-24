@@ -42,7 +42,7 @@ public class GetAssetUseCase implements GetAssetService {
 
     @Override
     @Transactional(readOnly = true)
-    public long sumUsedStorage(final UUID ownerId) {
-        return assetLoader.sumFileSizeByOwnerId(ownerId);
+    public long sumUsedStorage(final UUID uploaderId) {
+        return assetLoader.sumFileSizeByUploaderId(uploaderId);
     }
 }

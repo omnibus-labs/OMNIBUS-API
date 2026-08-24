@@ -30,6 +30,6 @@ public class GetUserSettingUseCase implements GetUserSettingService {
     public Users execute(final UUID userId) {
         final Users user = userLoader.loadById(userId);
         user.requireSetting();
-        return user.applyUsedStorage(assetLoader.sumFileSizeByOwnerId(userId));
+        return user.applyUsedStorage(assetLoader.sumFileSizeByUploaderId(userId));
     }
 }

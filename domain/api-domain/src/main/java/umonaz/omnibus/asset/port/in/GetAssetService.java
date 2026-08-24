@@ -15,6 +15,6 @@ public interface GetAssetService {
 
     public List<Asset> execute(final Collection<UUID> ids);
 
-    /** 소유자가 사용 중인 저장 용량(byte). */
-    public long sumUsedStorage(final UUID ownerId);
+    /** 업로더가 사용 중인 저장 용량(byte). */
+    public long sumUsedStorage(final UUID uploaderId);
 }
