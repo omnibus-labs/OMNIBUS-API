@@ -119,6 +119,18 @@ public interface PostItControllerSwagger {
             @ValidUUID String postitId, @Parameter(hidden = true) @LoginUser Users loginUser);
 
     @Operation(
+            description = "보관함에 있는 포스트잇을 다시 활성 목록으로 되돌린다. 문 주인만 자기 문의 포스트잇을 되돌릴 수 있다.<br><br>"
+                    + "이미 활성 상태인 포스트잇에 다시 요청해도 성공으로 응답한다(보관 API 와 동일). "
+                    + "성공 뒤 GET /api/postIt/by-user/{doorId} 를 다시 부르면 해당 포스트잇이 archived 에서 active 로 옮겨져 있다.",
+            summary = "현재 사용자 포스트잇 아이디로 포스트잇 보관 해제")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "보관 해제 성공"),
+        @ApiResponse(responseCode = "400", description = "내 문에 없는 포스트잇이거나 유효하지 않은 UUID(postIt-001)")
+    })
+    ApiEntity<String> requestUnarchivePostIt(
+            @ValidUUID String postItId, @Parameter(hidden = true) @LoginUser Users loginUser);
+
+    @Operation(
             description = "자신이 작성한 포스트잇 수정. 전달한 필드만 반영되고, 생략한 필드는 기존 값이 유지된다.<br><br>"
                     + "visibleToPublic 으로 공개 범위도 변경할 수 있다. "
                     + "생략하면 기존 공개 범위가 그대로 유지되므로, 다른 필드만 고칠 때 비공개 설정이 풀리지 않는다.<br>"
