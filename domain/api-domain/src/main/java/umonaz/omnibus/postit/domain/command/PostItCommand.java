@@ -26,6 +26,24 @@ public record PostItCommand(
         // 생성 시 기본값(true)은 toEntity() 에서 적용한다.
     }
 
+    /** 요청에 위치가 담겨 있는지. */
+    public boolean hasPosition() {
+        return Objects.nonNull(positionParam);
+    }
+
+    /**
+     * 위치 말고 다른 값이 하나라도 담겨 있는지. 문 주인 요청이 위치만 담았는지 가리는 데 쓴다.
+     *
+     * <p>빈 가림 구간 목록은 「보내지 않음」으로 본다. 요청 DTO 가 생략된 hiddenRanges 를 빈 목록으로
+     * 채우므로, 비어 있음을 「보냈다」로 세면 위치만 보낸 문 주인 요청이 전부 막힌다.
+     */
+    public boolean hasFieldsOtherThanPosition() {
+        return Objects.nonNull(message)
+                || Objects.nonNull(color)
+                || Objects.nonNull(visibleToPublic)
+                || !hiddenRangeParams.isEmpty();
+    }
+
     public PostIt toEntity() {
         return PostIt.builder()
                 .message(message)
