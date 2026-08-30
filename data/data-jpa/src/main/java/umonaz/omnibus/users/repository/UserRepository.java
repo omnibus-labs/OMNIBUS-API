@@ -1,5 +1,6 @@
 package umonaz.omnibus.users.repository;
 
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -8,11 +9,22 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
 public interface UserRepository extends JpaRepository<Users, UUID> {
+
+    /**
+     * 마지막 접속 시각을 갱신한다.
+     *
+     * <p>인증 경로가 요청마다 지나는 길이라 엔티티를 읽지 않고 컬럼 하나만 고친다. 영속성 컨텍스트를 비우는
+     * 것은 같은 트랜잭션에서 뒤이어 읽는 {@code Users} 가 갱신 전 값을 들고 있지 않게 하기 위해서다.
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("update Users u set u.lastLoginAt = :loggedInAt where u.id = :userId")
+    int updateLastLoginAt(@Param("userId") UUID userId, @Param("loggedInAt") LocalDateTime loggedInAt);
 
     @Query(
             value =

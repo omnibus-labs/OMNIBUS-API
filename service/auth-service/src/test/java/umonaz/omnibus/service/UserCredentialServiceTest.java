@@ -1,22 +1,35 @@
 package umonaz.omnibus.service;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
 import umonaz.omnibus.auth.domain.Token;
+import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 import umonaz.omnibus.auth.port.TokenDeleter;
 import umonaz.omnibus.auth.port.TokenLoader;
 import umonaz.omnibus.auth.port.TokenSaver;
+import umonaz.omnibus.users.domain.model.constant.Role;
+import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.port.out.LastLoginRecorder;
 import umonaz.omnibus.users.port.out.UserLoader;
 
 @DisplayName("UserCredentialService")
@@ -24,18 +37,92 @@ class UserCredentialServiceTest {
 
     private TokenLoader tokenLoader;
     private TokenDeleter tokenDeleter;
+    private TokenSaver tokenSaver;
+    private UserLoader userLoader;
+    private LastLoginRecorder lastLoginRecorder;
     private UserCredentialService userCredentialService;
 
     @BeforeEach
     void setUp() {
         tokenLoader = mock(TokenLoader.class);
         tokenDeleter = mock(TokenDeleter.class);
+        tokenSaver = mock(TokenSaver.class);
+        userLoader = mock(UserLoader.class);
+        lastLoginRecorder = mock(LastLoginRecorder.class);
         userCredentialService = new UserCredentialService(
-                mock(UserLoader.class),
+                userLoader,
                 tokenLoader,
-                mock(TokenSaver.class),
+                tokenSaver,
                 tokenDeleter,
-                mock(SecurityContextRepository.class));
+                mock(SecurityContextRepository.class),
+                lastLoginRecorder);
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @Nested
+    @DisplayName("마지막 접속 시각 기록")
+    class LastLogin {
+
+        @Test
+        @DisplayName("로그인에 성공하면 접속 시각을 남긴다 — 전단지 부착 배치의 유일한 기준이다")
+        void issueToken_기록한다() {
+            UUID userId = UUID.randomUUID();
+            givenAuthenticated(userId);
+            given(tokenLoader.loadByUserId(userId)).willReturn(Optional.empty());
+
+            userCredentialService.issueToken(
+                    userId.toString(), "refreshToken", requestWithSession(), new MockHttpServletResponse());
+
+            ArgumentCaptor<LocalDateTime> captor = ArgumentCaptor.forClass(LocalDateTime.class);
+            verify(lastLoginRecorder).record(eq(userId), captor.capture());
+            org.assertj.core.api.Assertions.assertThat(captor.getValue()).isNotNull();
+        }
+
+        @Test
+        @DisplayName("토큰 재발급(자동 로그인)도 접속으로 본다")
+        void reissueToken_기록한다() {
+            UUID userId = UUID.randomUUID();
+            Users user = Users.builder().id(userId).role(Role.USER).build();
+            Token token = Token.builder()
+                    .id(UUID.randomUUID())
+                    .userId(userId)
+                    .refreshToken("refreshToken")
+                    .sessionId("sessionId")
+                    .build();
+            given(tokenLoader.loadByRefreshToken("refreshToken")).willReturn(Optional.of(token));
+            given(userLoader.loadById(userId)).willReturn(user);
+
+            userCredentialService.reissueToken("refreshToken", requestWithSession(), new MockHttpServletResponse());
+
+            verify(lastLoginRecorder).record(eq(userId), any(LocalDateTime.class));
+        }
+
+        @Test
+        @DisplayName("로그아웃은 접속이 아니다 — 자리를 비운 시점이 뒤로 밀리면 안 된다")
+        void logout_기록하지_않는다() {
+            UUID userId = UUID.randomUUID();
+            given(tokenLoader.loadByUserId(userId)).willReturn(Optional.empty());
+
+            userCredentialService.logout(userId);
+
+            verify(lastLoginRecorder, never()).record(any(), any());
+        }
+
+        private void givenAuthenticated(final UUID userId) {
+            SecurityContext context = SecurityContextHolder.createEmptyContext();
+            context.setAuthentication(NiceAuthenticationToken.of(List.of(), userId, "refreshToken"));
+            SecurityContextHolder.setContext(context);
+        }
+
+        private MockHttpServletRequest requestWithSession() {
+            MockHttpServletRequest request = new MockHttpServletRequest();
+            request.getSession(true);
+            return request;
+        }
     }
 
     @Nested
