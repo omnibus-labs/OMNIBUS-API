@@ -199,6 +199,22 @@ class EditPostItPositionTest {
         }
 
         @Test
+        @DisplayName("본문 가림 구간도 고칠 수 있다 — 자기 글이다")
+        void 가림구간_수정_허용() {
+            PostIt stored = storedPostIt();
+            given(postitLoader.loadEditableById(postItId, authorId)).willReturn(stored);
+
+            PostItCommand command = PostItCommand.builder()
+                    .hiddenRangeParams(
+                            List.of(HiddenRangeParam.builder().start(0).end(3).build()))
+                    .build();
+
+            editPostItUseCase.patch(postItId, authorId, command);
+
+            verify(postitMapper).patchMap(stored, command);
+        }
+
+        @Test
         @DisplayName("내용과 위치를 함께 보내도 막는다 — 위치가 섞여 있으면 통째로 거부")
         void 내용과_위치_함께_거부() {
             given(postitLoader.loadEditableById(postItId, authorId)).willReturn(storedPostIt());

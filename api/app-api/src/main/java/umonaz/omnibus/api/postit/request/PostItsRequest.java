@@ -5,7 +5,6 @@ import static umonaz.omnibus.common.CrudGroup.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import lombok.Builder;
@@ -36,10 +35,11 @@ public record PostItsRequest(
         Boolean visibleToPublic) {
 
     public PostItsRequest {
-        if (Objects.isNull(hiddenRanges)) {
-            hiddenRanges = Collections.emptyList();
-        }
-        // visibleToPublic 은 null 을 그대로 둔다.
+        // hiddenRanges 도 null 을 그대로 둔다.
+        // 빈 목록으로 채우면 「보내지 않음」과 「가림을 전부 지움」이 같은 값이 되어, 가리기를 건드리지 않는
+        // 수정 요청이 기존 가림 구간을 통째로 지운다. 생성 시 빈 목록 처리는 PostItCommand.toEntity() 가 한다.
+        //
+        // visibleToPublic 도 마찬가지다.
         // 여기서 true 로 채우면 수정 요청이 이 필드를 생략했는지 알 수 없어져, 비공개 포스트잇이 공개로 뒤집힌다.
         // 생성 시 기본값(true)은 PostItCommand.toEntity() 에서 적용한다.
     }
@@ -56,9 +56,12 @@ public record PostItsRequest(
                 .message(message)
                 .color(color)
                 .positionParam(Objects.isNull(positionRequest) ? null : positionRequest.toField())
-                .hiddenRangeParams(hiddenRanges.stream()
-                        .map(HiddenRangeForPostItRequest::toParam)
-                        .toList())
+                .hiddenRangeParams(
+                        Objects.isNull(hiddenRanges)
+                                ? null
+                                : hiddenRanges.stream()
+                                        .map(HiddenRangeForPostItRequest::toParam)
+                                        .toList())
                 .visibleToPublic(visibleToPublic)
                 .build();
     }

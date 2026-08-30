@@ -69,14 +69,17 @@ class PostItCommandFieldScopeTest {
         }
 
         @Test
-        @DisplayName("빈 가림 구간 목록은 「보내지 않음」으로 본다")
-        void 빈_가림구간은_보내지_않은_것() {
-            // 요청 DTO 가 생략된 hiddenRanges 를 빈 목록으로 채운다.
-            // 이것을 「보냈다」로 세면 위치만 보낸 문 주인 요청이 전부 막힌다.
-            assertThat(command().hiddenRangeParams(List.of()).build().hasFieldsOtherThanPosition())
-                    .isFalse();
+        @DisplayName("가림 구간을 아예 안 보내면(null) false — 위치만 보낸 문 주인 요청이 여기 걸리면 안 된다")
+        void 가림구간_안보냄() {
             assertThat(command().hiddenRangeParams(null).build().hasFieldsOtherThanPosition())
                     .isFalse();
+        }
+
+        @Test
+        @DisplayName("빈 목록은 true — 「가림을 전부 지워 달라」는 요청이고, 그것도 문 주인이 할 수 없는 일이다")
+        void 빈_가림구간은_보낸_것() {
+            assertThat(command().hiddenRangeParams(List.of()).build().hasFieldsOtherThanPosition())
+                    .isTrue();
         }
     }
 
