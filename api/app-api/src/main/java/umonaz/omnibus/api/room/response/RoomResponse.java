@@ -15,6 +15,7 @@ import umonaz.omnibus.room.rdb.entity.Room;
 @Builder
 public final class RoomResponse {
 
+    /** 방 식별자. 아직 방을 만들지 않은 사용자를 조회하면 비어 있다. */
     private final String roomId;
 
     private final String userName;
@@ -35,7 +36,7 @@ public final class RoomResponse {
 
     public static RoomResponse of(final Room room) {
         return RoomResponse.builder()
-                .roomId(room.getId().toString())
+                .roomId(nullOrHandle(room.getId(), (id) -> id.toString()))
                 .userName(room.getUser().getName())
                 .userCode(room.getUser().getUserCode())
                 .profileImageUrl(nullOrHandle(room.getUser().getImage(), (image) -> image.getFullURI()))
