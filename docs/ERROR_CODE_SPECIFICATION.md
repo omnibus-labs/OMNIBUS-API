@@ -3,8 +3,8 @@
 | 항목 | 내용 |
 |---|---|
 | 문서 번호 | OMNIBUS-SPEC-ERR-001 |
-| 버전 | v1.3 |
-| 작성일 | 2026-08-29 |
+| 버전 | v1.4 |
+| 작성일 | 2026-08-30 |
 | 상태 | ACTIVE |
 
 ---
@@ -28,6 +28,7 @@ interface ErrorCode
 
 | 버전 | 날짜 | 변경 내용 |
 |---|---|---|
+| v1.4 | 2026-08-30 | `RoomErrorCode` 에 타인 방 입장 거부 코드(`FORBIDDEN_NOT_INYEON`, `FORBIDDEN_PRIVATE`) 추가 |
 | v1.3 | 2026-08-29 | `KnockErrorCode`(노크·방문 허가) 추가 |
 | v1.2 | 2026-08-24 | `ObituaryContactErrorCode`(부고 연락처) 추가 |
 | v1.1 | 2026-05-08 | `RelationErrorCode` prefix 오류 수정 (`DOODLE` → `RELATION`), `DoorDecorationErrorCode` prefix 오류 수정 (`DOOR` → `DECORATION`), `TimeLineErrorCode` prefix 오류 수정 (`SECRET` → `TIMELINE`) |
@@ -155,6 +156,21 @@ interface ErrorCode
 |---|---|---|---|
 | `ROOM-001` | `ROOM_NOT_FOUND` | 해당 문을 찾을 수 없습니다. | 400 |
 | `ROOM-002` | `NOT_SUPPORTED_VISIT_PERMISSION` | 지원하지 않는 방문 권한입니다. | 400 |
+| `FORBIDDEN_NOT_INYEON` | `FORBIDDEN_NOT_INYEON` | 인연에게만 열려 있는 방입니다. | 403 |
+| `FORBIDDEN_PRIVATE` | `FORBIDDEN_PRIVATE` | 주인만 볼 수 있는 방입니다. | 403 |
+
+> 두 입장 거부 코드만 `ROOM-00N` 형식을 따르지 않습니다. 입장 판정 조회
+> (`GET /api/rooms/{targetUserId}/entry-eligibility`)가 200 과 함께 내려주는 `reasonCode` 와
+> 같은 값이어야 하기 때문입니다. 타인 방 조회(`GET /api/rooms/{targetUserId}`)는 같은 상황에서 403 을
+> 내리는데, 값이 갈리면 앱이 안내 문구 분기를 두 벌 갖게 됩니다.
+> 값은 `VisitPermission` 이 갖는 하나의 상수에서 두 API 모두 뽑아 씁니다.
+>
+> 방문 권한에 막혀도 노크로 받은 방문 허가(`GET /api/knocks/visit-access`)가 살아 있으면 방 데이터를
+> 내려줍니다. 「인연에게만」인 방을 노크로 여는 것이 노크 기능 자체라 두 판단은 OR 입니다.
+>
+> 방을 아직 만들지 않은 사용자를 조회하는 것은 에러가 아닙니다. 입장 판정이 그런 사용자를
+> 「모두 개방」으로 보고 통과시키므로, 타인 방 조회도 404 대신 `roomId` 가 빈 빈 방을 200 으로 내려줍니다.
+> 조회 경로에서 대신 방을 만들어 주지는 않습니다.
 
 ---
 

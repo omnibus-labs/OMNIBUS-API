@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import umonaz.omnibus.api.room.response.RoomEntryResponse;
+import umonaz.omnibus.api.room.response.RoomResponse;
 import umonaz.omnibus.api.room.swagger.RoomEntryControllerSwagger;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.room.facade.RoomFacade;
@@ -27,5 +28,12 @@ public class RoomEntryController implements RoomEntryControllerSwagger {
     public ApiEntity<RoomEntryResponse> requestCheckRoomEntry(
             @PathVariable(value = "targetUserId") @ValidUUID String targetUserId, @LoginToken UUID viewerUserId) {
         return ApiEntity.ok(RoomEntryResponse.of(roomFacade.checkEntry(UUID.fromString(targetUserId), viewerUserId)));
+    }
+
+    @Override
+    @RequestMapping(value = "/{targetUserId}", method = RequestMethod.GET)
+    public ApiEntity<RoomResponse> requestFindRoom(
+            @PathVariable(value = "targetUserId") @ValidUUID String targetUserId, @LoginToken UUID viewerUserId) {
+        return ApiEntity.ok(RoomResponse.of(roomFacade.findVisitableRoom(UUID.fromString(targetUserId), viewerUserId)));
     }
 }

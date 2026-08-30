@@ -1,11 +1,13 @@
 package umonaz.omnibus.room.rdb.core.constant;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Stream;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.room.RoomErrorCode;
 import umonaz.omnibus.room.exception.NotSupportedVisitPermissionException;
 
 /**
@@ -22,17 +24,20 @@ public enum VisitPermission {
     OPEN_TO_ALL("모두 개방", null),
 
     /** 인연에게만 */
-    INYEON_ONLY("인연에게만", "FORBIDDEN_NOT_INYEON"),
+    INYEON_ONLY("인연에게만", RoomErrorCode.FORBIDDEN_NOT_INYEON),
 
     /** 나만 보기 */
-    PRIVATE_ONLY("나만 보기", "FORBIDDEN_PRIVATE");
+    PRIVATE_ONLY("나만 보기", RoomErrorCode.FORBIDDEN_PRIVATE);
 
     private final String description;
 
     /**
-     * 입장이 막혔을 때 클라이언트가 토스트·다이얼로그 문구를 고르는 코드. 막힐 일이 없는 {@link #OPEN_TO_ALL} 은 값이 없다.
+     * 입장을 막을 때 쓰는 에러 코드. 막힐 일이 없는 {@link #OPEN_TO_ALL} 은 값이 없다.
+     *
+     * <p>판정 조회의 {@code reasonCode} 와 방 데이터 조회의 403 {@code errorCode} 를 이 하나에서 뽑아, 두 API 가 같은 상황에
+     * 다른 값을 내려보내지 않게 한다.
      */
-    private final String deniedReasonCode;
+    private final RoomErrorCode deniedErrorCode;
 
     /**
      * 뷰어가 이 권한의 방에 들어갈 수 있는지.
@@ -50,6 +55,11 @@ public enum VisitPermission {
             case INYEON_ONLY -> owner || inyeon;
             case PRIVATE_ONLY -> owner;
         };
+    }
+
+    /** 입장이 막혔을 때 클라이언트가 토스트·다이얼로그 문구를 고르는 코드. 막힐 일이 없는 권한은 값이 없다. */
+    public String getDeniedReasonCode() {
+        return Objects.isNull(this.deniedErrorCode) ? null : this.deniedErrorCode.code();
     }
 
     /**

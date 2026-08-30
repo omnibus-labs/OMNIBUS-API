@@ -17,7 +17,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import umonaz.omnibus.interior.usecase.GetInteriorUseCase;
+import umonaz.omnibus.knock.facade.KnockFacade;
+import umonaz.omnibus.knock.projection.VisitAccess;
 import umonaz.omnibus.relation.port.out.RelationLoader;
+import umonaz.omnibus.room.exception.RoomEntryForbiddenException;
 import umonaz.omnibus.room.projection.RoomEntry;
 import umonaz.omnibus.room.rdb.command.RoomCommand;
 import umonaz.omnibus.room.rdb.core.constant.VisitPermission;
@@ -37,6 +40,9 @@ class RoomFacadeTest {
 
     @Mock
     private GetInteriorUseCase getInteriorUseCase;
+
+    @Mock
+    private KnockFacade knockFacade;
 
     @Mock
     private RelationLoader relationLoader;
@@ -192,6 +198,129 @@ class RoomFacadeTest {
         @DisplayName("새로 만든 방은 모두 개방으로 시작한다")
         void newRoomDefaultsToOpen() {
             assertThat(Room.empty().getVisitPermission()).isEqualTo(VisitPermission.OPEN_TO_ALL);
+        }
+    }
+
+    @Nested
+    @DisplayName("타인 방 조회")
+    class FindVisitableRoom {
+
+        private Users targetWithRoom() {
+            Room room = Room.empty();
+            Users target = Users.builder()
+                    .id(targetUserId)
+                    .name("홍길동")
+                    .userCode("APPLE-0042")
+                    .build();
+            target.setRelationShip(room);
+            return target;
+        }
+
+        private void givenVisitGranted(final boolean granted) {
+            given(knockFacade.checkVisitAccess(viewerUserId, targetUserId))
+                    .willReturn(granted ? new VisitAccess(true, 3600L) : new VisitAccess(false, 0L));
+        }
+
+        @Test
+        @DisplayName("모두 개방이면 방 데이터를 내려준다")
+        void openToAllReturnsRoom() {
+            givenTargetPermission(VisitPermission.OPEN_TO_ALL);
+            Users target = targetWithRoom();
+            given(getUserUseCase.execute(targetUserId)).willReturn(target);
+
+            assertThat(roomFacade.findVisitableRoom(targetUserId, viewerUserId)).isEqualTo(target.getRoom());
+        }
+
+        @Test
+        @DisplayName("권한으로 통과한 뷰어에게는 노크 허가를 조회하지 않는다")
+        void allowedViewerSkipsVisitAccessLookup() {
+            givenTargetPermission(VisitPermission.OPEN_TO_ALL);
+            given(getUserUseCase.execute(targetUserId)).willReturn(targetWithRoom());
+
+            roomFacade.findVisitableRoom(targetUserId, viewerUserId);
+
+            then(knockFacade).should(never()).checkVisitAccess(any(), any());
+        }
+
+        @Test
+        @DisplayName("인연이 아니면 FORBIDDEN_NOT_INYEON 으로 막는다")
+        void inyeonOnlyBlocksStranger() {
+            givenTargetPermission(VisitPermission.INYEON_ONLY);
+            given(relationLoader.existsAcceptedBetween(viewerUserId, targetUserId))
+                    .willReturn(false);
+            givenVisitGranted(false);
+
+            assertThatThrownBy(() -> roomFacade.findVisitableRoom(targetUserId, viewerUserId))
+                    .isInstanceOf(RoomEntryForbiddenException.class)
+                    .extracting(ex ->
+                            ((RoomEntryForbiddenException) ex).getErrorCode().code())
+                    .isEqualTo("FORBIDDEN_NOT_INYEON");
+            then(getUserUseCase).should(never()).execute(any());
+        }
+
+        @Test
+        @DisplayName("나만 보기는 FORBIDDEN_PRIVATE 로 막는다")
+        void privateOnlyBlocksVisitor() {
+            givenTargetPermission(VisitPermission.PRIVATE_ONLY);
+            givenVisitGranted(false);
+
+            assertThatThrownBy(() -> roomFacade.findVisitableRoom(targetUserId, viewerUserId))
+                    .isInstanceOf(RoomEntryForbiddenException.class)
+                    .extracting(ex ->
+                            ((RoomEntryForbiddenException) ex).getErrorCode().code())
+                    .isEqualTo("FORBIDDEN_PRIVATE");
+        }
+
+        @Test
+        @DisplayName("노크로 받은 방문 허가가 살아 있으면 권한에 막혀도 들여보낸다")
+        void visitGrantOverridesPermission() {
+            givenTargetPermission(VisitPermission.INYEON_ONLY);
+            given(relationLoader.existsAcceptedBetween(viewerUserId, targetUserId))
+                    .willReturn(false);
+            givenVisitGranted(true);
+            Users target = targetWithRoom();
+            given(getUserUseCase.execute(targetUserId)).willReturn(target);
+
+            assertThat(roomFacade.findVisitableRoom(targetUserId, viewerUserId)).isEqualTo(target.getRoom());
+        }
+
+        @Test
+        @DisplayName("나만 보기여도 주인 자신은 자기 방을 본다")
+        void privateOnlyAllowsOwner() {
+            given(userRepository.existsById(targetUserId)).willReturn(true);
+            given(roomRepository.findVisitPermissionByUserId(targetUserId))
+                    .willReturn(Optional.of(VisitPermission.PRIVATE_ONLY));
+            Users target = targetWithRoom();
+            given(getUserUseCase.execute(targetUserId)).willReturn(target);
+
+            assertThat(roomFacade.findVisitableRoom(targetUserId, targetUserId)).isEqualTo(target.getRoom());
+        }
+
+        @Test
+        @DisplayName("방이 없는 사용자는 저장하지 않는 빈 방으로 내려준다")
+        void missingRoomFallsBackToEmptyRoom() {
+            given(userRepository.existsById(targetUserId)).willReturn(true);
+            given(roomRepository.findVisitPermissionByUserId(targetUserId)).willReturn(Optional.empty());
+            Users target = Users.builder().id(targetUserId).name("홍길동").build();
+            given(getUserUseCase.execute(targetUserId)).willReturn(target);
+
+            Room room = roomFacade.findVisitableRoom(targetUserId, viewerUserId);
+
+            assertThat(room.getId()).isNull();
+            assertThat(room.getUser()).isEqualTo(target);
+            assertThat(room.getCurrentInterior().getCurrentProps()).isEmpty();
+            then(userRepository).should(never()).save(any());
+        }
+
+        @Test
+        @DisplayName("없는 사용자는 방을 읽지 않고 예외로 막는다")
+        void rejectsUnknownUser() {
+            given(userRepository.existsById(targetUserId)).willReturn(false);
+
+            assertThatThrownBy(() -> roomFacade.findVisitableRoom(targetUserId, viewerUserId))
+                    .isInstanceOf(UserNotFoundException.class);
+            then(getUserUseCase).should(never()).execute(any());
+            then(knockFacade).should(never()).checkVisitAccess(any(), any());
         }
     }
 }
