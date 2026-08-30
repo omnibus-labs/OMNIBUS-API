@@ -16,7 +16,8 @@ public record ResourceSpec(
         List<SignSpec> signs,
         List<WallSpec> walls,
         List<FloorSpec> floors,
-        List<PropSpec> props) {
+        List<PropSpec> props,
+        List<FlyerSpec> flyers) {
 
     /** isPaid / price 를 생략하면 무료로 본다. */
     public interface Priced {
@@ -35,6 +36,22 @@ public record ResourceSpec(
     }
 
     public record PositionSpec(Double dx, Double dy) {}
+
+    /**
+     * 문에 붙는 전단지 이미지 한 종.
+     *
+     * <p>다른 리소스와 달리 이름(name)이 없다. 사용자에게 이름으로 보이는 자리가 없고, 카탈로그에서 고를 수도
+     * 없기 때문이다. 어떤 이미지가 붙을지는 서버가 가중치로 정한다.
+     *
+     * <p>{@code linkUrl} 은 전단지를 눌렀을 때 열 주소다. 테스트용 이미지는 비워 둘 수 있다.
+     * {@code weight} 는 뽑힐 확률이며 생략하면 1(균등)이다.
+     */
+    public record FlyerSpec(String key, String image, String linkUrl, Integer weight) {
+
+        public int weightOrDefault() {
+            return weight == null ? 1 : weight;
+        }
+    }
 
     public record GradientSpec(PositionSpec begin, PositionSpec end, List<String> stops, List<String> colors) {}
 

@@ -9,6 +9,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.seed.common.constant.progress.ProgressBarColorCode;
+import umonaz.omnibus.seed.repository.impl.AdSeedRepository;
 import umonaz.omnibus.seed.repository.impl.AssetProvisioningRepository;
 import umonaz.omnibus.seed.repository.impl.DoorDecorationSeedRepository;
 import umonaz.omnibus.seed.repository.impl.InteriorSeedRepository;
@@ -33,6 +34,8 @@ public class DatabaseProvisioner {
     private final InteriorSeedRepository interiorSeedRepository;
 
     private final DoorDecorationSeedRepository doorDecorationSeedRepository;
+
+    private final AdSeedRepository adSeedRepository;
 
     private final SeedEntityFactory seedEntityFactory;
 
@@ -66,6 +69,15 @@ public class DatabaseProvisioner {
                 entities.decorations().size(),
                 () -> doorDecorationSeedRepository
                         .saveAll(entities.decorations())
+                        .forEach((query, count) -> inserted.merge(query.getTable(), count, Integer::sum)));
+
+        SeedProgress.run(
+                "DB 반영 · 전단지",
+                ProgressBarColorCode.CYAN,
+                "건",
+                entities.adImages().size(),
+                () -> adSeedRepository
+                        .saveAll(entities.adImages())
                         .forEach((query, count) -> inserted.merge(query.getTable(), count, Integer::sum)));
 
         return inserted;

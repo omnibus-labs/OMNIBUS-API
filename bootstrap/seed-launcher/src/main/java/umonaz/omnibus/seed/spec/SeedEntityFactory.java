@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.ObjIntConsumer;
 import org.springframework.stereotype.Component;
+import umonaz.omnibus.ad.domain.model.entity.AdImage;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.decoration.domain.model.DoorDecoration;
 import umonaz.omnibus.decoration.domain.model.Handle;
@@ -40,6 +41,7 @@ public class SeedEntityFactory {
     public SeedEntities create(final ResourceSpec spec, final Map<String, Asset> assets) {
         List<DoorDecoration> decorations = new ArrayList<>();
         List<Interior> interiors = new ArrayList<>();
+        List<AdImage> adImages = new ArrayList<>();
 
         nullSafe(spec.paints()).forEach(paint -> decorations.add(toPaint(paint, assets)));
         nullSafe(spec.handles()).forEach(handle -> decorations.add(toHandle(handle, assets)));
@@ -50,7 +52,33 @@ public class SeedEntityFactory {
         forEachOrdered(spec.floors(), (floor, order) -> interiors.add(toFloor(floor, assets, order)));
         forEachOrdered(spec.props(), (prop, order) -> interiors.add(toProp(prop, assets, order)));
 
-        return new SeedEntities(decorations, interiors);
+        nullSafe(spec.flyers()).forEach(flyer -> adImages.add(toAdImage(flyer, assets)));
+
+        return new SeedEntities(decorations, interiors, adImages);
+    }
+
+    /**
+     * 전단지 이미지 카탈로그 한 행.
+     *
+     * <p>캠페인은 붙이지 않는다. 1차의 전단지는 광고주 없이 운영자가 넣는 테스트용이라 예산·게재 기간이 없다.
+     * 유료 광고가 들어오면 명세에 캠페인을 추가하고 여기서 연결한다.
+     */
+    private static AdImage toAdImage(final ResourceSpec.FlyerSpec spec, final Map<String, Asset> assets) {
+        Timestamp now = Timestamp.from(Instant.now());
+
+        AdImage adImage = AdImage.builder()
+                .id(SeedId.of(SeedId.AD_IMAGE, spec.key()))
+                .image(image(assets, spec.image()))
+                .linkUrl(spec.linkUrl())
+                .weight(spec.weightOrDefault())
+                .active(true)
+                .build();
+
+        // AdImage 는 @SuperBuilder 가 아니라 상위 BasicTime 필드가 빌더에 없다.
+        adImage.setCreatedAt(now);
+        adImage.setUpdatedAt(now);
+
+        return adImage;
     }
 
     private static Paint toPaint(final ResourceSpec.PaintSpec spec, final Map<String, Asset> assets) {
@@ -264,5 +292,5 @@ public class SeedEntityFactory {
     }
 
     /** 저장 순서가 다른 두 갈래라 나눠서 돌려준다. */
-    public record SeedEntities(List<DoorDecoration> decorations, List<Interior> interiors) {}
+    public record SeedEntities(List<DoorDecoration> decorations, List<Interior> interiors, List<AdImage> adImages) {}
 }

@@ -22,6 +22,7 @@ import umonaz.omnibus.seed.resource.SeedResource;
 import umonaz.omnibus.seed.spec.ResourceSpec;
 import umonaz.omnibus.seed.spec.ResourceSpecLoader;
 import umonaz.omnibus.seed.spec.SeedEntityFactory;
+import umonaz.omnibus.seed.util.SeedId;
 
 /**
  * 리팩터링 전 시드가 심던 것이 하나도 빠지지 않았는지 못 박는다.
@@ -78,7 +79,9 @@ class SeedInventoryTest {
             "floor_lamp_white.png",
             "lamp_0.png",
             "rug_0.png",
-            "rug_brown.png");
+            "rug_brown.png",
+            "flyer_0.png",
+            "flyer_1.png");
 
     private final ResourceSpec spec = new ResourceSpecLoader(new ClassPathResource("seed/resources.yml")).load();
 
@@ -160,6 +163,23 @@ class SeedInventoryTest {
                 .containsEntry("Wall Clock", List.of("DEFAULT", "MINT"));
 
         assertThat(optionsByProp.values().stream().mapToInt(List::size).sum()).isEqualTo(17);
+    }
+
+    @Test
+    @DisplayName("전단지 이미지 2종이 카탈로그로 들어간다 — 캠페인 없이, 가중치는 균등이다")
+    void create_buildsFlyerCatalog() {
+        assertThat(entities.adImages()).hasSize(2);
+
+        assertThat(entities.adImages()).allSatisfy(adImage -> {
+            assertThat(adImage.getCampaign()).isNull();
+            assertThat(adImage.getActive()).isTrue();
+            assertThat(adImage.getWeight()).isEqualTo(1);
+        });
+
+        assertThat(entities.adImages())
+                .extracting(adImage -> adImage.getImage().getId())
+                .containsExactlyInAnyOrder(
+                        SeedId.of(SeedId.ASSET, "flyer_0.png"), SeedId.of(SeedId.ASSET, "flyer_1.png"));
     }
 
     @Test

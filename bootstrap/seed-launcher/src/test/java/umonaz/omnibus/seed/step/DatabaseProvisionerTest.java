@@ -15,6 +15,7 @@ import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 import umonaz.omnibus.seed.common.config.ObjectMapperConfig;
+import umonaz.omnibus.seed.repository.impl.AdSeedRepository;
 import umonaz.omnibus.seed.repository.impl.AssetProvisioningRepository;
 import umonaz.omnibus.seed.repository.impl.DoorDecorationSeedRepository;
 import umonaz.omnibus.seed.repository.impl.InteriorSeedRepository;
@@ -49,6 +50,7 @@ import umonaz.omnibus.seed.spec.SeedEntityFactory;
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Import({
     AssetProvisioningRepository.class,
+    AdSeedRepository.class,
     DoorDecorationSeedRepository.class,
     InteriorSeedRepository.class,
     SeedEntityFactory.class,
@@ -111,7 +113,8 @@ class DatabaseProvisionerTest {
                 spec.signs().subList(0, spec.signs().size() - 1),
                 spec.walls(),
                 spec.floors(),
-                spec.props());
+                spec.props(),
+                spec.flyers());
         List<SeedResource> partialResources = resources.stream()
                 .filter(resource -> !resource.fileName().equals(newSign.image()))
                 .toList();
@@ -287,7 +290,8 @@ class DatabaseProvisionerTest {
                 .map(wall -> "베이지".equals(wall.name()) ? replacement : wall)
                 .toList();
 
-        return new ResourceSpec(spec.paints(), spec.handles(), spec.signs(), walls, spec.floors(), spec.props());
+        return new ResourceSpec(
+                spec.paints(), spec.handles(), spec.signs(), walls, spec.floors(), spec.props(), spec.flyers());
     }
 
     private String imageOf(final String interiorName) {
