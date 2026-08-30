@@ -61,6 +61,14 @@ public class PostItController implements PostItControllerSwagger {
     }
 
     @Override
+    @RequestMapping(value = "/unarchive/{postItId}", method = RequestMethod.PATCH)
+    public ApiEntity<String> requestUnarchivePostIt(
+            @ValidUUID @PathVariable(value = "postItId") String postItId, @LoginUser Users loginUser) {
+        postitService.unarchivePostIt(postItId, loginUser.getDoor().getId().toString());
+        return ApiEntity.ok("해당 포스트잇 보관이 해제되었어요.");
+    }
+
+    @Override
     @RequestMapping(value = "/{postItId}", method = RequestMethod.PATCH)
     public ApiEntity<PostItResponse> requestPatchPostIt(
             @Validated(Patch.class) @RequestBody PostItsRequest postitsRequest,
