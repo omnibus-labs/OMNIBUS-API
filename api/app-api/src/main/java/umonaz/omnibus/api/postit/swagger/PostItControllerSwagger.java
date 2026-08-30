@@ -26,7 +26,11 @@ public interface PostItControllerSwagger {
                     + "visibleToPublic(boolean, 생략 시 true)으로 공개 범위를 지정한다. "
                     + "false(문 주인에게만 공개)로 생성하려면 인연이면 무료, 비인연이면 유료 권한이 필요하다. "
                     + "false로 생성된 포스트잇은 이후 조회 API에서 문 주인과 작성자에게만 반환된다. "
-                    + "hiddenRanges는 생성 시 optional(미전송·빈 배열 허용).",
+                    + "hiddenRanges는 생성 시 optional(미전송·빈 배열 허용).<br><br>"
+                    + "positionRequest 의 dx, dy 는 문 영역 기준 상대 좌표이고 <b>포스트잇의 좌상단 모서리</b>를 "
+                    + "가리킨다. 허용 범위는 0.0 ~ 0.95 이며(1.0 이 아니다) 벗어나면 400 이다. "
+                    + "1.0 이면 포스트잇 몸통이 통째로 문 밖에 놓이는데, 붙인 뒤 위치를 옮길 수 있는 사람은 "
+                    + "문 주인뿐이고 화면 밖으로 나가면 그마저도 잡을 수 없어 되돌릴 방법이 없다.",
             summary = "포스트잇 생성")
     @ApiResponses({
         @ApiResponse(
@@ -131,17 +135,38 @@ public interface PostItControllerSwagger {
             @ValidUUID String postItId, @Parameter(hidden = true) @LoginUser Users loginUser);
 
     @Operation(
-            description = "자신이 작성한 포스트잇 수정. 전달한 필드만 반영되고, 생략한 필드는 기존 값이 유지된다.<br><br>"
-                    + "visibleToPublic 으로 공개 범위도 변경할 수 있다. "
+            description = "포스트잇 수정. 전달한 필드만 반영되고, 생략한 필드는 기존 값이 유지된다.<br><br>"
+                    + "<b>호출자에 따라 고칠 수 있는 필드가 다르다.</b><br>"
+                    + "· <b>작성자</b> — message, color, visibleToPublic, hiddenRanges. "
+                    + "positionRequest 를 보내면 postIt-006(403) 이다. "
+                    + "위치는 붙일 때 한 번 정해지고, 그 뒤로는 문 주인만 옮긴다. "
+                    + "남의 문에 붙인 사람이 나중에 자리를 바꾸면 문 주인이 정리해 둔 배치가 흐트러지기 때문이다.<br>"
+                    + "· <b>문 주인</b>(자기 문에 붙은 남의 포스트잇) — positionRequest 만. "
+                    + "My Door 에서 드래그로 옮기는 경로다. 다른 필드를 함께 보내면 postIt-007(403) 이다. "
+                    + "내용·색·공개 범위는 쓴 사람의 것이라 문 주인이 대신 고칠 수 없다.<br>"
+                    + "· <b>그 외</b> — postIt-001. 없는 것으로 취급한다.<br><br>"
+                    + "positionRequest 의 dx, dy 는 문 영역 기준 상대 좌표이며 생성 API 와 같다. "
+                    + "<b>포스트잇의 좌상단 모서리</b>를 가리키므로 허용 범위는 0.0 ~ 0.95 다(1.0 이 아니다). "
+                    + "1.0 이면 포스트잇 몸통이 통째로 문 밖에 놓이는데, 화면 밖으로 나가면 문 주인도 잡아서 "
+                    + "끌 수 없어 되돌릴 방법이 없다. 가장자리에 일부 걸치는 것과 포스트잇끼리 겹치는 것은 그대로 허용한다. "
+                    + "바꿀 값을 하나도 담지 않은 요청은 아무것도 고치지 않고 200 으로 돌아온다.<br><br>"
+                    + "visibleToPublic 으로 공개 범위도 변경할 수 있다(작성자만). "
                     + "생략하면 기존 공개 범위가 그대로 유지되므로, 다른 필드만 고칠 때 비공개 설정이 풀리지 않는다.<br>"
                     + "전체 공개 → 「문 주인에게만 공개」로 바꾸는 경우에는 생성과 동일하게 인연이면 무료, "
                     + "비인연이면 유료 권한이 필요하다(미충족 시 postIt-005). "
-                    + "이미 「문 주인에게만 공개」인 포스트잇에 같은 값을 다시 보내는 것은 권한을 다시 확인하지 않는다.",
-            summary = "사용자 ID로 포스트잇 패치")
+                    + "이미 「문 주인에게만 공개」인 포스트잇에 같은 값을 다시 보내는 것은 권한을 다시 확인하지 않는다.<br><br>"
+                    + "hiddenRanges(본문 가림 구간)는 보낸 목록으로 통째로 바뀐다. "
+                    + "<b>빈 배열은 「가림을 전부 지운다」는 뜻</b>이고, 필드를 생략하면 기존 가림이 그대로 남는다. "
+                    + "가릴 것이 없다는 뜻으로 매번 빈 배열을 보내면 작성자가 지정한 가림이 지워지니, "
+                    + "가리기를 건드리지 않을 때는 필드를 빼야 한다.",
+            summary = "포스트잇 수정 (작성자: 내용·색·공개 범위 / 문 주인: 위치)")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "수정 성공"),
-        @ApiResponse(responseCode = "400", description = "포스트잇을 찾을 수 없음 또는 잘못된 요청"),
-        @ApiResponse(responseCode = "403", description = "비인연·유료 권한 없이 「문 주인에게만 공개」로 변경 요청(postIt-005)")
+        @ApiResponse(responseCode = "400", description = "포스트잇을 찾을 수 없거나 권한 없음, 또는 잘못된 요청(postIt-001)"),
+        @ApiResponse(
+                responseCode = "403",
+                description = "작성자가 위치를 옮기려 함(postIt-006), 문 주인이 위치 외 필드를 보냄(postIt-007), "
+                        + "비인연·유료 권한 없이 「문 주인에게만 공개」로 변경 요청(postIt-005)")
     })
     ApiEntity<PostItResponse> requestPatchPostIt(
             PostItsRequest postitsRequest,
