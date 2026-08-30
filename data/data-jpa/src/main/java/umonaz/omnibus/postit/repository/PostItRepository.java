@@ -6,7 +6,6 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import umonaz.omnibus.door.domain.projection.DoorPosition;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
@@ -72,6 +71,43 @@ public interface PostItRepository extends JpaRepository<PostIt, UUID> {
     public Optional<PostIt> findByIdAndAuthorUser_Id(final UUID postitId, final UUID doorId);
 
     /**
+     * 작성자가 쓴 포스트잇 일괄 삭제(계정 탈퇴 경로).
+     *
+     * <p>벌크 JPQL 이 아니라 파생 삭제 쿼리다. 엔티티를 읽어 하나씩 em.remove() 로 지워야
+     * {@code @ElementCollection} 인 postit_hidden_range 자식 행이 함께 정리된다.
+     * 벌크 삭제는 자식 행을 남겨 FK 제약(MySQL 1451)에 걸린다.
+     *
+     * <p>대상을 메모리로 읽는 대신 정확성을 택했다. 한 사람이 쓴 포스트잇 수는 탈퇴 1 회에
+     * 한 번 읽을 만한 규모다.
+     */
+    void deleteAllByAuthorUser_Id(final UUID authorUserId);
+
+    /**
+     * 삭제 권한이 있는 사용자 기준 단건 조회.
+     *
+     * <p>문 주인(자기 문에 붙은 남의 포스트잇 포함)과 작성자(남의 문에 붙인 자기 포스트잇)만 대상이 된다.
+     * 권한이 없으면 빈 값을 돌려주어 호출부가 "없음"과 동일하게 처리한다(postIt-001).
+     * 별도 403 을 주면 그 ID 의 포스트잇이 존재한다는 사실 자체가 드러난다.
+     *
+     * <p>status 는 걸지 않는다. 보관함(ARCHIVED)에서도 같은 삭제를 쓴다.
+     *
+     * <p>문 주인 판별에 postIt.ownerDoor.user 경로를 쓰지 않는 이유는 {@link #findVisibleById} 와 같다.
+     * 역방향(mappedBy) 경로가 암묵적 INNER JOIN 을 만들어 문에 연결된 사용자가 없으면 결과가 통째로 사라진다.
+     */
+    @EntityGraph(attributePaths = {"hiddenRanges"})
+    @Query(
+            """
+        select postIt
+        from PostIt postIt
+        where postIt.id = :postItId
+          and (postIt.authorUser.id = :requesterUserId
+                or exists (select 1 from Users doorOwner
+                            where doorOwner.door.id = postIt.ownerDoor.id
+                              and doorOwner.id = :requesterUserId))
+        """)
+    public Optional<PostIt> findDeletableById(final UUID postItId, final UUID requesterUserId);
+
+    /**
      * 여러 문에 붙어 있는 포스트잇의 좌표만 읽는다. 전단지 부착 배치의 겹침 회피용이다.
      *
      * <p>엔티티로 읽으면 {@code @EntityGraph} 가 붙은 다른 조회들처럼 본문·작성자·가림 범위까지 끌고 온다.
@@ -89,8 +125,4 @@ public interface PostItRepository extends JpaRepository<PostIt, UUID> {
           and postIt.position.dy is not null
         """)
     public List<DoorPosition> findPositionsByDoorIds(final Collection<UUID> doorIds);
-
-    @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("DELETE FROM PostIt p WHERE p.authorUser.id = :authorUserId")
-    void deleteAllByAuthorUserId(UUID authorUserId);
 }
