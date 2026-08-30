@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
+import umonaz.omnibus.ad.facade.DoorAdFacade;
 import umonaz.omnibus.api.door.request.door.DoorRequest;
 import umonaz.omnibus.api.door.response.door.DoorResponse;
 import umonaz.omnibus.api.door.swagger.MyDoorControllerSwagger;
@@ -23,11 +24,13 @@ public class MyDoorController implements MyDoorControllerSwagger {
 
     private final DoorFacade doorFacade;
 
+    private final DoorAdFacade doorAdFacade;
+
     @Override
     @RequestMapping(method = RequestMethod.GET)
     public ApiEntity<DoorResponse> requestFindMyDoor(@LoginToken UUID loginUserId) {
         Door door = doorFacade.findMyDoorOrDefault(loginUserId.toString());
-        return ApiEntity.ok(DoorResponse.ofMy(door));
+        return ApiEntity.ok(DoorResponse.ofMy(door, doorAdFacade.findActiveAds(door.getId())));
     }
 
     @Override
@@ -35,6 +38,6 @@ public class MyDoorController implements MyDoorControllerSwagger {
     public ApiEntity<DoorResponse> requestPatchMyDoor(
             @Validated(Patch.class) @RequestBody DoorRequest doorRequest, @LoginToken UUID loginUserId) {
         Door door = doorFacade.patchMyDoor(doorRequest.toCommand(), loginUserId.toString());
-        return ApiEntity.ok(DoorResponse.ofMy(door));
+        return ApiEntity.ok(DoorResponse.ofMy(door, doorAdFacade.findActiveAds(door.getId())));
     }
 }
