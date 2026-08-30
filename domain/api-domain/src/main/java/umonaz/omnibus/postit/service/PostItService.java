@@ -16,4 +16,6 @@ public interface PostItService {
     public PostIt patchPostIt(final String postItId, final UUID userId, final PostItCommand postItRequests);
 
     public void archivePostIt(final String postItId, final String doorId);
+
+    public void unarchivePostIt(final String postItId, final String doorId);
 }
