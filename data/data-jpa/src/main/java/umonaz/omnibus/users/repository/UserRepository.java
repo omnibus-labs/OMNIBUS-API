@@ -114,4 +114,55 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             where u.userCode like concat(:prefix, '-%')
             """)
     List<String> findUserCodesByPrefix(@Param("prefix") String prefix);
+
+    /**
+     * 인연 찾기 검색 후보. 이름·고유번호는 부분 일치로, 연락처는 완전 일치로 찾는다.
+     *
+     * <p>연락처만 규칙이 다르다. 이름·고유번호는 상대에게 알려 주려고 있는 값이지만 번호는 그렇지 않아, 뒷자리 일부로도 걸리면 무작위 조합으로 남의 번호를
+     * 훑을 수 있다. 그래서 번호 전체가 일치하고 {@code allow_phone_search} 를 켠 사용자만 이 갈래로 걸린다. 설정을 끈 사용자도 이름·고유번호로는
+     * 그대로 검색된다. 가린 것은 「번호로 찾히는 것」이지 존재 자체가 아니다.
+     *
+     * <p>{@code setting} embeddable 이 통째로 NULL 인 예전 사용자는 {@code = true} 비교가 참이 되지 않아 자동으로 빠진다. 명시적으로
+     * 켠 적이 없으니 꺼진 것으로 보는 편이 맞다.
+     *
+     * <p>대소문자는 양쪽을 {@code lower} 로 맞춰 비교한다. MySQL 의 {@code utf8mb4_0900_ai_ci} 는 이미 대소문자를 가리지 않지만,
+     * 테스트가 도는 H2 는 가린다. 비교 규칙을 DB 콜레이션에 맡기면 같은 코드가 환경마다 다르게 동작한다.
+     *
+     * <p>와일드카드는 {@code !} 로 이스케이프한 패턴을 호출부가 만들어 넘긴다. {@code %} 한 글자를 검색어로 넣으면 전 사용자가 걸리기 때문이다.
+     *
+     * <p>차단은 피드({@link #findFeedCandidates})와 같이 양방향으로 가린다. 검색으로 상대를 찾아 문까지 갈 수 있으면 차단이 막으려던 접촉이
+     * 그대로 남는다.
+     *
+     * <p>문이 없는 사용자는 제외한다. 검색 결과는 곧 「그 문으로 이동한다」라, 이동할 곳이 없는 온보딩 미완료 사용자는 눌러도 갈 데가 없다. 탈퇴자는 행이
+     * 지워지므로 따로 거를 것이 없다.
+     *
+     * <p>이름·고유번호는 앞뒤 와일드카드라 인덱스를 타지 못한다. 상한(20건)으로 응답 크기만 묶어 두었고, 사용자 수가 늘어 스캔이 부담이 되면 검색 전용
+     * 색인(FULLTEXT 또는 외부 검색 엔진)으로 옮겨야 한다.
+     */
+    @Query(
+            value =
+                    """
+            select distinct u
+            from Users u
+            join fetch u.door d
+            left join fetch u.image a
+            where u.id <> :viewerUserId
+              and (
+                  lower(u.name) like :keyword escape '!'
+                  or lower(u.userCode) like :keyword escape '!'
+                  or (u.phoneNumber = :phoneNumber and u.setting.allowPhoneSearch = true)
+              )
+              and not exists (
+                  select userBlock
+                  from UserBlock userBlock
+                  where (userBlock.blocker.id = :viewerUserId and userBlock.blocked.id = u.id)
+                     or (userBlock.blocker.id = u.id and userBlock.blocked.id = :viewerUserId)
+              )
+            order by u.name asc, u.userCode asc
+            """)
+    List<Users> searchUsers(
+            @Param("viewerUserId") UUID viewerUserId,
+            @Param("keyword") String keyword,
+            @Param("phoneNumber") String phoneNumber,
+            Pageable pageable);
 }
