@@ -133,7 +133,8 @@ public interface PostItControllerSwagger {
     @Operation(
             description = "포스트잇 수정. 전달한 필드만 반영되고, 생략한 필드는 기존 값이 유지된다.<br><br>"
                     + "<b>호출자에 따라 고칠 수 있는 필드가 다르다.</b><br>"
-                    + "· <b>작성자</b> — message, color, visibleToPublic. positionRequest 를 보내면 postIt-006(403) 이다. "
+                    + "· <b>작성자</b> — message, color, visibleToPublic, hiddenRanges. "
+                    + "positionRequest 를 보내면 postIt-006(403) 이다. "
                     + "위치는 붙일 때 한 번 정해지고, 그 뒤로는 문 주인만 옮긴다. "
                     + "남의 문에 붙인 사람이 나중에 자리를 바꾸면 문 주인이 정리해 둔 배치가 흐트러지기 때문이다.<br>"
                     + "· <b>문 주인</b>(자기 문에 붙은 남의 포스트잇) — positionRequest 만. "
@@ -147,7 +148,10 @@ public interface PostItControllerSwagger {
                     + "전체 공개 → 「문 주인에게만 공개」로 바꾸는 경우에는 생성과 동일하게 인연이면 무료, "
                     + "비인연이면 유료 권한이 필요하다(미충족 시 postIt-005). "
                     + "이미 「문 주인에게만 공개」인 포스트잇에 같은 값을 다시 보내는 것은 권한을 다시 확인하지 않는다.<br><br>"
-                    + "<b>hiddenRanges 는 이 API 로 바뀌지 않는다.</b> 값을 보내도 무시되며, 이는 이번 변경 이전부터의 동작이다.",
+                    + "hiddenRanges(본문 가림 구간)는 보낸 목록으로 통째로 바뀐다. "
+                    + "<b>빈 배열은 「가림을 전부 지운다」는 뜻</b>이고, 필드를 생략하면 기존 가림이 그대로 남는다. "
+                    + "가릴 것이 없다는 뜻으로 매번 빈 배열을 보내면 작성자가 지정한 가림이 지워지니, "
+                    + "가리기를 건드리지 않을 때는 필드를 빼야 한다.",
             summary = "포스트잇 수정 (작성자: 내용·색·공개 범위 / 문 주인: 위치)")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "수정 성공"),
