@@ -2,6 +2,7 @@ package umonaz.omnibus.api.postit.request;
 
 import static umonaz.omnibus.common.CrudGroup.*;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.util.Collections;
@@ -24,7 +25,10 @@ public record PostItsRequest(
                         message = "값이 포함되어야 합니다.",
                         groups = {Create.class, Update.class})
                 Color color,
-        @NotNull(
+        // @Valid 가 있어야 PositionRequest 안의 제약(필수·0~1 범위)이 함께 검사된다.
+        // 없으면 중첩 객체는 통째로 건너뛰어 dx/dy 가 비어 있거나 문 밖인 값도 그대로 통과한다.
+        @Valid
+                @NotNull(
                         message = "값이 포함되어야 합니다.",
                         groups = {Create.class, Update.class})
                 PositionRequest positionRequest,
@@ -40,11 +44,18 @@ public record PostItsRequest(
         // 생성 시 기본값(true)은 PostItCommand.toEntity() 에서 적용한다.
     }
 
+    /**
+     * 요청을 명령으로 옮긴다.
+     *
+     * <p>positionRequest 가 없으면 위치 없는 명령이 된다. 생성(Create)에서는 @NotNull 이 먼저 걸러 주므로
+     * 여기까지 null 이 오는 것은 수정(Patch) 뿐이고, 수정에서 생략은 「이 필드는 건드리지 않는다」는 뜻이다.
+     * 예전에는 여기서 곧바로 toField() 를 불러, 위치를 뺀 수정 요청이 500 으로 떨어졌다.
+     */
     public PostItCommand toCommand() {
         return PostItCommand.builder()
                 .message(message)
                 .color(color)
-                .positionParam(positionRequest.toField())
+                .positionParam(Objects.isNull(positionRequest) ? null : positionRequest.toField())
                 .hiddenRangeParams(hiddenRanges.stream()
                         .map(HiddenRangeForPostItRequest::toParam)
                         .toList())
