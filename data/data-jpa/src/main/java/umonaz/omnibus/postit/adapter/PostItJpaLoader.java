@@ -40,4 +40,11 @@ public class PostItJpaLoader implements PostItLoader {
     public List<PostIt> loadVisibleByDoorId(final UUID doorId, final UUID viewerUserId) {
         return postitRepository.findVisibleByOwnerDoorId(doorId, viewerUserId);
     }
+
+    @Override
+    public PostIt loadDeletableById(final UUID postItId, final UUID requesterUserId) {
+        return postitRepository
+                .findDeletableById(postItId, requesterUserId)
+                .orElseThrow(() -> new PostItNotFoundException("해당 포스트잇은 없습니다."));
+    }
 }
