@@ -85,4 +85,15 @@ public class PostItFacade implements PostItService {
     public void archivePostIt(String postItId, String doorId) {
         editPostItService.archive(UUID.fromString(postItId), UUID.fromString(doorId));
     }
+
+    /**
+     * 본인 문에 있는 특정 포스트잇의 보관을 해제한다.
+     *
+     * @param doorId
+     * @param postItId
+     */
+    @Override
+    public void unarchivePostIt(String postItId, String doorId) {
+        editPostItService.unarchive(UUID.fromString(postItId), UUID.fromString(doorId));
+    }
 }
