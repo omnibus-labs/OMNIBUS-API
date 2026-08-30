@@ -35,7 +35,8 @@ public class UserJpaDeleter implements UserDeleter {
         timeLineRepository.deleteAll(timeLineRepository.findAllByUserId(userId));
 
         // 타 도어에 붙인 포스트잇/낙서 — authorUser FK가 NOT NULL이므로 유저 삭제 전에 제거
-        postItRepository.deleteAllByAuthorUserId(userId);
+        // 포스트잇도 join-table(postit_hidden_range) 보유 엔티티라 위와 같은 em.remove() 경로로 지운다
+        postItRepository.deleteAllByAuthorUser_Id(userId);
         if (doorId != null) {
             doodleRepository.deleteAllByAuthorUserIdExcludingDoor(userId, doorId);
         }

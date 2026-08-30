@@ -24,4 +24,12 @@ public interface PostItLoader {
      * <p>「문 주인에게만 공개」인 포스트잇은 문 주인과 작성자에게만 포함된다.
      */
     public List<PostIt> loadVisibleByDoorId(final UUID doorId, final UUID viewerUserId);
+
+    /**
+     * 삭제 권한이 있는 사용자 기준 단건 조회.
+     *
+     * <p>문 주인이거나 작성자가 아니면 없는 것으로 취급한다. 권한 검사를 조회 조건에 넣어
+     * 호출부가 별도 검증 없이 미존재(postIt-001)로 끝내게 한다.
+     */
+    public PostIt loadDeletableById(final UUID postItId, final UUID requesterUserId);
 }

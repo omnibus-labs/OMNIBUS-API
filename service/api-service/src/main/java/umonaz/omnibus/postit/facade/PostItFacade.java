@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import umonaz.omnibus.postit.domain.command.PostItCommand;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
+import umonaz.omnibus.postit.port.in.DeletePostItService;
 import umonaz.omnibus.postit.port.in.EditPostItService;
 import umonaz.omnibus.postit.port.in.GetPostItByUserIdService;
 import umonaz.omnibus.postit.port.in.GetPostItService;
@@ -23,6 +24,7 @@ public class PostItFacade implements PostItService {
 
     private final RegisterPostItService registerPostItService;
     private final EditPostItService editPostItService;
+    private final DeletePostItService deletePostItService;
 
     private final GetUserService getUserService;
 
@@ -95,5 +97,19 @@ public class PostItFacade implements PostItService {
     @Override
     public void unarchivePostIt(String postItId, String doorId) {
         editPostItService.unarchive(UUID.fromString(postItId), UUID.fromString(doorId));
+    }
+
+    /**
+     * 문 주인 또는 작성자가 포스트잇을 완전히 삭제한다.
+     *
+     * <p>보관(archive)과 달리 되돌릴 수 없다. 문 주인은 자기 문에 붙은 남의 포스트잇까지,
+     * 작성자는 남의 문에 붙인 자기 포스트잇을 지운다.
+     *
+     * @param postItId(String)
+     * @param loginUserId(UUID)
+     */
+    @Override
+    public void deletePostIt(final String postItId, final UUID loginUserId) {
+        deletePostItService.delete(UUID.fromString(postItId), loginUserId);
     }
 }
