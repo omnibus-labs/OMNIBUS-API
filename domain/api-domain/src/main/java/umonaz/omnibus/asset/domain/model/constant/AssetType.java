@@ -18,6 +18,7 @@ public enum AssetType {
     STATIC_FLOOR(RequiredBucketName.ROOM_FLOOR, AssetCode.STATIC_FLOOR),
     STATIC_ROOM_BACKGROUND(RequiredBucketName.ROOM_BACKGROUND, AssetCode.STATIC_ROOM_BACKGROUND),
     STATIC_ROOM_ITEMS(RequiredBucketName.ROOM_ITEMS, AssetCode.STATIC_ROOM_ITEMS),
+    STATIC_FLYER(RequiredBucketName.FLYER, AssetCode.STATIC_FLYER),
 
     SERVICE(RequiredBucketName.SERVICE, AssetCode.SERVICE);
 

@@ -74,6 +74,7 @@ class ResourceScannerTest {
                 null,
                 null,
                 null,
+                null,
                 null);
 
         assertThatThrownBy(() -> scanner.scan(broken))

@@ -283,3 +283,19 @@ props:
           options:
               - { name: MINT, image: clock_mint.png, swatchColor: "#CEE5D0" }
               - { name: DEFAULT, image: clock_0.png, swatchColor: "#363636" }
+
+# 문에 붙는 전단지(광고지) 이미지.
+#
+# 다른 리소스와 달리 사용자가 고르지 않는다. 문 주인이 12시간 접속하지 않으면 서버가 여기서 한 종을
+# weight 에 비례해 뽑아 붙인다. 값이 전부 같으면 균등 무작위다.
+#
+# linkUrl 은 전단지를 눌렀을 때 열 주소이며, 테스트용이라 비워 둔다(응답에 null 로 나간다).
+# 유료 광고가 들어오면 캠페인(ad_campaign)을 만들고 여기에 연결하는 절이 하나 더 붙는다.
+#
+# flyer_0.png / flyer_1.png 는 아직 임시 자리표시자다. flyer/README.md 참고.
+flyers:
+    - key: 전단지_테스트_1
+      image: flyer_0.png
+
+    - key: 전단지_테스트_2
+      image: flyer_1.png

@@ -1,7 +1,6 @@
 package umonaz.omnibus.api.door.response.door;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
@@ -9,6 +8,8 @@ import java.util.UUID;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.ad.domain.model.entity.DoorAd;
+import umonaz.omnibus.api.ad.response.DoorAdResponse;
 import umonaz.omnibus.api.doodles.response.DoodlesResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentHandleResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentPaintResponse;
@@ -48,12 +49,19 @@ public final class DoorResponse {
     @JsonProperty("doodles")
     private final List<DoodlesResponse> doodlesResponses;
 
+    /**
+     * 문에 붙어 있는 전단지. 붙은 순서대로 내려간다.
+     *
+     * <p>Universe(우주맵) 목록에는 담지 않는다. 목록은 문 하나를 작게 그리는 화면이라 전단지가 보이지 않는데,
+     * 담으면 페이지 하나당 문 수만큼 조회가 늘어난다.
+     */
     @JsonProperty("ads")
     @Builder.Default
-    private final List<?> advertisements = new ArrayList();
+    private final List<DoorAdResponse> advertisements = Collections.emptyList();
 
-    public static DoorResponse ofMy(final Door door) {
+    public static DoorResponse ofMy(final Door door, final List<DoorAd> doorAds) {
         return DoorResponse.builder()
+                .advertisements(toAdResponses(doorAds))
                 .doorId(door.getId())
                 .userId(door.getUser().getId().toString())
                 .userName(door.getUser().getName())
@@ -103,8 +111,9 @@ public final class DoorResponse {
                 .build();
     }
 
-    public static DoorResponse of(final Door door) {
+    public static DoorResponse of(final Door door, final List<DoorAd> doorAds) {
         return baseBuilder(door)
+                .advertisements(toAdResponses(doorAds))
                 .currentHandle(
                         Objects.nonNull(door.getCurrentDoorDecoration())
                                         && Objects.nonNull(
@@ -156,5 +165,11 @@ public final class DoorResponse {
                                 ? CurrentSignResponse.of(
                                         door.getCurrentDoorDecoration().getSigns())
                                 : Collections.emptyList());
+    }
+
+    private static List<DoorAdResponse> toAdResponses(final List<DoorAd> doorAds) {
+        return Objects.isNull(doorAds)
+                ? Collections.emptyList()
+                : doorAds.stream().map(DoorAdResponse::of).toList();
     }
 }

@@ -19,6 +19,8 @@ public final class SeedId {
 
     public static final String INTERIOR_VARIANT = "interior_variant";
 
+    public static final String AD_IMAGE = "ad_image";
+
     private SeedId() {}
 
     public static UUID of(final String table, final String name) {

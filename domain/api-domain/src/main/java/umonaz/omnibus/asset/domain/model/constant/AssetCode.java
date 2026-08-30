@@ -12,6 +12,7 @@ public enum AssetCode {
     STATIC_FLOOR,
     STATIC_ROOM_BACKGROUND,
     STATIC_ROOM_ITEMS,
+    STATIC_FLYER,
     SERVICE;
 
     public static AssetCode of(String code) {
