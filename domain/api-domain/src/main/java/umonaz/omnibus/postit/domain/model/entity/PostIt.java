@@ -100,6 +100,11 @@ public class PostIt extends BasicTime {
         return this;
     }
 
+    public PostIt unarchive() {
+        this.status = Status.ACTIVE;
+        return this;
+    }
+
     public PostIt assignHiddenRanges(final List<HiddenRange> hiddenRanges) {
         this.hiddenRanges = hiddenRanges;
         return this;
