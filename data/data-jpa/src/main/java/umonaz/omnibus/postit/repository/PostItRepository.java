@@ -1,5 +1,6 @@
 package umonaz.omnibus.postit.repository;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -7,6 +8,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
+import umonaz.omnibus.door.domain.projection.DoorPosition;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
 public interface PostItRepository extends JpaRepository<PostIt, UUID> {
@@ -68,6 +70,25 @@ public interface PostItRepository extends JpaRepository<PostIt, UUID> {
 
     @EntityGraph(attributePaths = {"ownerDoor", "authorUser", "ownerDoor.user", "authorUser.image", "hiddenRanges"})
     public Optional<PostIt> findByIdAndAuthorUser_Id(final UUID postitId, final UUID doorId);
+
+    /**
+     * 여러 문에 붙어 있는 포스트잇의 좌표만 읽는다. 전단지 부착 배치의 겹침 회피용이다.
+     *
+     * <p>엔티티로 읽으면 {@code @EntityGraph} 가 붙은 다른 조회들처럼 본문·작성자·가림 범위까지 끌고 온다.
+     * 배치는 문 하나마다 그것을 반복하므로 좌표만 뽑는다.
+     *
+     * <p>좌표가 없는 포스트잇(마이그레이션 이전 데이터)은 자리를 특정할 수 없어 뺀다.
+     */
+    @Query(
+            """
+        select new umonaz.omnibus.door.domain.projection.DoorPosition(
+            postIt.ownerDoor.id, postIt.position.dx, postIt.position.dy)
+        from PostIt postIt
+        where postIt.ownerDoor.id in :doorIds
+          and postIt.position.dx is not null
+          and postIt.position.dy is not null
+        """)
+    public List<DoorPosition> findPositionsByDoorIds(final Collection<UUID> doorIds);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM PostIt p WHERE p.authorUser.id = :authorUserId")
