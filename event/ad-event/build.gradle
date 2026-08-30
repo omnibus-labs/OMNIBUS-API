@@ -1,0 +1,13 @@
+jar{
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+
+
+    implementation project(":event:event-publisher")
+}

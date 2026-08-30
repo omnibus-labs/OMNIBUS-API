@@ -148,6 +148,10 @@ include "event:asset-event"
 
 findProject(':event:asset-event')?.name = 'asset-event'
 
+include "event:ad-event"
+
+findProject(':event:ad-event')?.name = 'ad-event'
+
 //worker modules
 include "worker:asset-worker"
 

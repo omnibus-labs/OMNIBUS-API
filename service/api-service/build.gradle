@@ -24,4 +24,5 @@ dependencies {
     implementation project(":client:s3-client")
     implementation project(":event:event-publisher")
     implementation project(":event:asset-event")
+    implementation project(":event:ad-event")
 }
