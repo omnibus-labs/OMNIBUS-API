@@ -2,6 +2,7 @@ package umonaz.omnibus.service;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
@@ -20,6 +21,7 @@ import umonaz.omnibus.auth.port.TokenDeleter;
 import umonaz.omnibus.auth.port.TokenLoader;
 import umonaz.omnibus.auth.port.TokenSaver;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.users.port.out.LastLoginRecorder;
 import umonaz.omnibus.users.port.out.UserLoader;
 
 @Service
@@ -33,6 +35,7 @@ public class UserCredentialService {
     private final TokenSaver tokenSaver;
     private final TokenDeleter tokenDeleter;
     private final SecurityContextRepository securityContextRepository;
+    private final LastLoginRecorder lastLoginRecorder;
 
     @Transactional
     public Token issueToken(
@@ -48,6 +51,9 @@ public class UserCredentialService {
         }
 
         final UUID uuidUserId = UUID.fromString(userId);
+
+        // 로그인 성공 시점의 접속 기록. 전단지 부착 배치가 12시간 미접속을 판단하는 유일한 기준이다.
+        lastLoginRecorder.record(uuidUserId, LocalDateTime.now());
 
         final Optional<Token> optionalToken = tokenLoader.loadByUserId(uuidUserId);
 
@@ -78,7 +84,7 @@ public class UserCredentialService {
                 .build());
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public Token reissueToken(
             final String refreshToken, final HttpServletRequest request, final HttpServletResponse response) {
         final Optional<Token> token = tokenLoader.loadByRefreshToken(refreshToken);
@@ -106,6 +112,10 @@ public class UserCredentialService {
                 .refreshToken(refreshToken)
                 .sessionId(request.getSession(false).getId())
                 .build();
+
+        // 자동 로그인·앱 기동 시 세션 확인이 모두 이 경로를 탄다. 접속으로 보고 시각을 갱신한다.
+        // 갱신 쿼리가 영속성 컨텍스트를 비우므로 userDetail 을 다 쓴 뒤에 부른다.
+        lastLoginRecorder.record(userDetail.getId(), LocalDateTime.now());
 
         return tokenSaver.execute(newToken);
     }
