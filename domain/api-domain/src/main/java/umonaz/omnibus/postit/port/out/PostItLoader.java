@@ -9,8 +9,6 @@ public interface PostItLoader {
 
     public PostIt loadByIdAndDoorId(final UUID postitId, final UUID doorId);
 
-    public PostIt loadByIdAndAuthorDoorId(final UUID postItId, final UUID userId);
-
     /**
      * 조회자에게 보이는 포스트잇 단건 조회.
      *
@@ -33,6 +31,18 @@ public interface PostItLoader {
      * 호출부가 별도 검증 없이 미존재(postIt-001)로 끝내게 한다.
      */
     public PostIt loadDeletableById(final UUID postItId, final UUID requesterUserId);
+
+    /**
+     * 수정 권한이 있는 사용자 기준 단건 조회.
+     *
+     * <p>문 주인이거나 작성자가 아니면 없는 것으로 취급한다({@link #loadDeletableById} 와 같은 판정이다).
+     * 무엇을 고칠 수 있는지는 역할마다 다르고, 그 판단은 읽어 온 뒤 도메인에서 한다 —
+     * 문 주인은 위치만, 작성자는 위치 말고 나머지다.
+     *
+     * <p>삭제 쪽과 조회를 합치지 않은 것은 함께 읽어야 할 것이 다르기 때문이다. 삭제는 응답을 만들지 않지만
+     * 수정은 수정 결과를 그대로 돌려주므로 작성자·프로필·문까지 한 번에 읽어야 한다.
+     */
+    public PostIt loadEditableById(final UUID postItId, final UUID requesterUserId);
 
     /**
      * 여러 문에 붙어 있는 포스트잇의 좌표만 읽는다.
