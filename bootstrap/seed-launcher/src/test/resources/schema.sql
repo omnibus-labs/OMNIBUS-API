@@ -103,3 +103,17 @@ CREATE TABLE IF NOT EXISTS interior_variant_option (
     option_price INT,
     PRIMARY KEY (image_id, interior_variant_id)
 );
+
+-- 전단지 이미지 카탈로그. 운영 스키마(V2026.08.31)와 컬럼이 같고 H2 문법으로만 옮겼다.
+CREATE TABLE IF NOT EXISTS ad_image (
+    ad_image_id BINARY(16) NOT NULL,
+    ad_campaign_id BINARY(16),
+    image_id BINARY(16) NOT NULL,
+    link_url VARCHAR(500),
+    weight INT NOT NULL DEFAULT 1,
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    CREATED_AT TIMESTAMP NOT NULL,
+    UPDATED_AT TIMESTAMP NOT NULL,
+    DELETED_AT TIMESTAMP,
+    PRIMARY KEY (ad_image_id)
+);

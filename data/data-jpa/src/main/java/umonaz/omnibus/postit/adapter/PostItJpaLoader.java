@@ -1,9 +1,11 @@
 package umonaz.omnibus.postit.adapter;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.data.annotation.Loader;
+import umonaz.omnibus.door.domain.projection.DoorPosition;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.exception.PostItNotFoundException;
 import umonaz.omnibus.postit.port.out.PostItLoader;
@@ -46,5 +48,13 @@ public class PostItJpaLoader implements PostItLoader {
         return postitRepository
                 .findDeletableById(postItId, requesterUserId)
                 .orElseThrow(() -> new PostItNotFoundException("해당 포스트잇은 없습니다."));
+    }
+
+    @Override
+    public List<DoorPosition> loadPositionsByDoorIds(final List<UUID> doorIds) {
+        if (doorIds.isEmpty()) {
+            return Collections.emptyList();
+        }
+        return postitRepository.findPositionsByDoorIds(doorIds);
     }
 }
