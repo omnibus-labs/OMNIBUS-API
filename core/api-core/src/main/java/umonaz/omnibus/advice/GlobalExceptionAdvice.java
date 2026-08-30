@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.ServletRequestBindingException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
@@ -92,6 +93,21 @@ public class GlobalExceptionAdvice {
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ResponseEntity<ApiEntity<?>> handleConstraintViolationException(ConstraintViolationException ex) {
+        return ResponseEntity.badRequest().body(ApiEntity.fail(ErrorDto.of(ex.getMessage(), "VALIDATION_ERROR")));
+    }
+
+    /**
+     * 필수 요청 파라미터·헤더 누락 처리.
+     *
+     * <p>핸들러가 없던 동안은 {@code Exception} 핸들러가 받아 500 으로 나갔다. 값을 빠뜨린 것은 클라이언트가 고칠 수 있는 잘못된 요청인데,
+     * 500 을 받으면 앱은 서버 장애로 보고 재시도하거나 「잠시 후 다시 시도」를 띄운다. 몇 번을 다시 보내도 결과는 같다.
+     *
+     * <p>같은 파라미터의 형식·범위 위반은 {@code @Validated} 가 400 으로 돌려주는데 누락만 500 이면, 검색어를 비워 보낸 요청과 한 글자
+     * 보낸 요청의 상태 코드가 갈린다.
+     */
+    @ExceptionHandler(ServletRequestBindingException.class)
+    public ResponseEntity<ApiEntity<?>> handleServletRequestBindingException(ServletRequestBindingException ex) {
+        log.warn("[ServletRequestBinding] {}", ex.getMessage());
         return ResponseEntity.badRequest().body(ApiEntity.fail(ErrorDto.of(ex.getMessage(), "VALIDATION_ERROR")));
     }
 
