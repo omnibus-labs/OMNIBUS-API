@@ -120,13 +120,7 @@ class PostItDeleteRepositoryTest {
         void deleteRemovesHiddenRangeRows() {
             // 벌크 JPQL 삭제는 @ElementCollection 자식 행을 남겨 FK 제약에 걸린다.
             // 엔티티 삭제(em.remove) 경로여야 부모·자식이 함께 지워진다.
-            PostIt masked = entityManager.persist(PostIt.builder()
-                    .message("가릴 구간이 있는 포스트잇")
-                    .color(Color.PINK)
-                    .ownerDoor(door)
-                    .authorUser(author)
-                    .hiddenRanges(List.of(HiddenRange.builder().start(0).end(3).build()))
-                    .build());
+            PostIt masked = persistMaskedPostIt();
             entityManager.flush();
             entityManager.clear();
 
@@ -153,6 +147,56 @@ class PostItDeleteRepositoryTest {
                     .extracting(PostIt::getId)
                     .containsExactly(archivedPostIt.getId());
         }
+    }
+
+    @Nested
+    @DisplayName("작성자 일괄 삭제(계정 탈퇴 경로)")
+    class DeleteAllByAuthor {
+
+        @Test
+        @DisplayName("작성자의 포스트잇을 일괄 삭제해도 마스킹 구간 행이 남지 않는다")
+        void deleteAllByAuthor_removesHiddenRangeRows() {
+            // 벌크 JPQL 로 되돌리면 자식 행이 남아 탈퇴가 FK 제약(MySQL 1451)에서 통째로 실패한다.
+            PostIt masked = persistMaskedPostIt();
+            entityManager.flush();
+            entityManager.clear();
+
+            postItRepository.deleteAllByAuthorUser_Id(author.getId());
+            entityManager.flush();
+            entityManager.clear();
+
+            assertThat(postItRepository.findById(masked.getId())).isEmpty();
+            assertThat(hiddenRangeRowCount(masked.getId())).isZero();
+        }
+
+        @Test
+        @DisplayName("다른 사람이 쓴 포스트잇은 남는다")
+        void deleteAllByAuthor_keepsOtherAuthorsPostIt() {
+            PostIt byStranger = entityManager.persist(PostIt.builder()
+                    .message("제3자가 쓴 포스트잇")
+                    .color(Color.BLUE)
+                    .ownerDoor(door)
+                    .authorUser(stranger)
+                    .build());
+            entityManager.flush();
+            entityManager.clear();
+
+            postItRepository.deleteAllByAuthorUser_Id(author.getId());
+            entityManager.flush();
+            entityManager.clear();
+
+            assertThat(postItRepository.findById(byStranger.getId())).isPresent();
+        }
+    }
+
+    private PostIt persistMaskedPostIt() {
+        return entityManager.persist(PostIt.builder()
+                .message("가릴 구간이 있는 포스트잇")
+                .color(Color.PINK)
+                .ownerDoor(door)
+                .authorUser(author)
+                .hiddenRanges(List.of(HiddenRange.builder().start(0).end(3).build()))
+                .build());
     }
 
     private long hiddenRangeRowCount(final UUID postItId) {

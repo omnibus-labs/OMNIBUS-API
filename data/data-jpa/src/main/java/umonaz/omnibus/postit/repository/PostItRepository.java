@@ -5,7 +5,6 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
@@ -69,9 +68,17 @@ public interface PostItRepository extends JpaRepository<PostIt, UUID> {
     @EntityGraph(attributePaths = {"ownerDoor", "authorUser", "ownerDoor.user", "authorUser.image", "hiddenRanges"})
     public Optional<PostIt> findByIdAndAuthorUser_Id(final UUID postitId, final UUID doorId);
 
-    @Modifying(clearAutomatically = true, flushAutomatically = true)
-    @Query("DELETE FROM PostIt p WHERE p.authorUser.id = :authorUserId")
-    void deleteAllByAuthorUserId(UUID authorUserId);
+    /**
+     * 작성자가 쓴 포스트잇 일괄 삭제(계정 탈퇴 경로).
+     *
+     * <p>벌크 JPQL 이 아니라 파생 삭제 쿼리다. 엔티티를 읽어 하나씩 em.remove() 로 지워야
+     * {@code @ElementCollection} 인 postit_hidden_range 자식 행이 함께 정리된다.
+     * 벌크 삭제는 자식 행을 남겨 FK 제약(MySQL 1451)에 걸린다.
+     *
+     * <p>대상을 메모리로 읽는 대신 정확성을 택했다. 한 사람이 쓴 포스트잇 수는 탈퇴 1 회에
+     * 한 번 읽을 만한 규모다.
+     */
+    void deleteAllByAuthorUser_Id(final UUID authorUserId);
 
     /**
      * 삭제 권한이 있는 사용자 기준 단건 조회.
