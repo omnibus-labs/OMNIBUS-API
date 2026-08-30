@@ -61,7 +61,8 @@ public class ResourceSpecLoader {
                                 .map(ResourceSpec.PropSpec::variant)
                                 .filter(Objects::nonNull)
                                 .flatMap(variant -> nullSafe(variant.options()).stream())
-                                .map(ResourceSpec.OptionSpec::image))
+                                .map(ResourceSpec.OptionSpec::image),
+                        nullSafe(spec.flyers()).stream().map(ResourceSpec.FlyerSpec::image))
                 .flatMap(Function.identity())
                 .collect(Collectors.toSet());
     }
@@ -74,7 +75,8 @@ public class ResourceSpecLoader {
                         keysOf(spec.signs(), ResourceSpec.SignSpec::key),
                         keysOf(spec.walls(), ResourceSpec.WallSpec::key),
                         keysOf(spec.floors(), ResourceSpec.FloorSpec::key),
-                        keysOf(spec.props(), ResourceSpec.PropSpec::key))
+                        keysOf(spec.props(), ResourceSpec.PropSpec::key),
+                        keysOf(spec.flyers(), ResourceSpec.FlyerSpec::key))
                 .flatMap(List::stream)
                 .toList();
 

@@ -10,6 +10,7 @@ public enum RequiredBucketName {
     PAINT("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.PAINT, "문 장식 리소스를 저장하는 버킷"),
     HANDLE("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.HANDLE, "문 손잡이 장식 리소스를 저장하는 버킷"),
     SIGN("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.SIGN, "간판 장식 리소스를 저장하는 버킷"),
+    FLYER("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.FLYER, "전단지(광고지) 리소스를 저장하는 버킷"),
 
     ROOM_WALL("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.ROOM_WALL, "방벽 리소스를 저장하는 버킷"),
     ROOM_FLOOR("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.ROOM_FLOOR, "방바닥 리소스를 저장하는 버킷"),
