@@ -69,4 +69,12 @@ public class PostItController implements PostItControllerSwagger {
         return ApiEntity.ok(
                 PostItResponse.of(postitService.patchPostIt(postItId, loginUserId, postitsRequest.toCommand())));
     }
+
+    @Override
+    @RequestMapping(value = "/{postItId}", method = RequestMethod.DELETE)
+    public ApiEntity<String> requestDeletePostIt(
+            @ValidUUID @PathVariable(value = "postItId") String postItId, @LoginToken UUID loginUserId) {
+        postitService.deletePostIt(postItId, loginUserId);
+        return ApiEntity.ok("포스트잇을 삭제했어요.");
+    }
 }
