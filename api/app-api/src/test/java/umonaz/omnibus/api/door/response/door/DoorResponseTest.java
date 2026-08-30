@@ -4,11 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import umonaz.omnibus.ad.domain.model.entity.AdImage;
+import umonaz.omnibus.ad.domain.model.entity.DoorAd;
+import umonaz.omnibus.ad.domain.model.vo.AdPosition;
+import umonaz.omnibus.api.ad.response.DoorAdResponse;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
@@ -45,7 +51,7 @@ class DoorResponseTest {
             Door door = door_생성(UUID.randomUUID(), "http://handle.png");
 
             DoorResponse universe = DoorResponse.ofUniverse(door);
-            DoorResponse full = DoorResponse.of(door);
+            DoorResponse full = DoorResponse.of(door, List.of());
 
             assertThat(universe.getDoorId()).isEqualTo(full.getDoorId());
             assertThat(universe.getUserId()).isEqualTo(full.getUserId());
@@ -78,7 +84,7 @@ class DoorResponseTest {
         void of_currentHandle_layout_유지() {
             Door door = door_생성(UUID.randomUUID(), "http://handle.png");
 
-            DoorResponse result = DoorResponse.of(door);
+            DoorResponse result = DoorResponse.of(door, List.of());
 
             assertThat(result.getCurrentHandle().getSettings()).containsAllEntriesOf(HANDLE_LAYOUT);
         }
@@ -96,7 +102,7 @@ class DoorResponseTest {
             when(profile.getFullURI()).thenReturn("https://cdn.example.com/api/asset/abc123");
             when(door.getUser().getImage()).thenReturn(profile);
 
-            DoorResponse result = DoorResponse.ofMy(door);
+            DoorResponse result = DoorResponse.ofMy(door, List.of());
 
             assertThat(result.getProfileImageUrl()).isEqualTo("https://cdn.example.com/api/asset/abc123");
         }
@@ -106,7 +112,7 @@ class DoorResponseTest {
         void ofMy_프로필_이미지_없으면_null() {
             Door door = door_기본();
 
-            DoorResponse result = DoorResponse.ofMy(door);
+            DoorResponse result = DoorResponse.ofMy(door, List.of());
 
             assertThat(result.getProfileImageUrl()).isNull();
         }
@@ -119,8 +125,66 @@ class DoorResponseTest {
             when(profile.getFullURI()).thenReturn("https://cdn.example.com/api/asset/abc123");
             when(door.getUser().getImage()).thenReturn(profile);
 
-            assertThat(DoorResponse.ofMy(door).getProfileImageUrl())
+            assertThat(DoorResponse.ofMy(door, List.of()).getProfileImageUrl())
                     .isEqualTo(door.getUser().getImage().getFullURI());
+        }
+    }
+
+    @Nested
+    @DisplayName("ads — 문에 붙은 전단지")
+    class Ads {
+
+        @Test
+        @DisplayName("내 문과 남의 문 모두 같은 좌표·이미지로 내려준다")
+        void ads_내문과_남의문이_같다() {
+            Door door = door_기본();
+            List<DoorAd> doorAds = List.of(doorAd(0.35, 0.42));
+
+            DoorResponse my = DoorResponse.ofMy(door, doorAds);
+            DoorResponse other = DoorResponse.of(door, doorAds);
+
+            assertThat(my.getAdvertisements()).hasSize(1);
+            assertThat(other.getAdvertisements()).hasSize(1);
+
+            DoorAdResponse ad = my.getAdvertisements().get(0);
+            assertThat(ad.getImageUrl()).isEqualTo("https://cdn.example.com/api/asset/flyer");
+            assertThat(ad.getLinkUrl()).isNull();
+            assertThat(ad.getPosition().getDx()).isEqualTo(0.35);
+            assertThat(ad.getPosition().getDy()).isEqualTo(0.42);
+            assertThat(ad.getAttachedAt()).isNotNull();
+            assertThat(other.getAdvertisements().get(0).getDoorAdId()).isEqualTo(ad.getDoorAdId());
+        }
+
+        @Test
+        @DisplayName("전단지가 없으면 빈 배열이다 — null 을 내리지 않는다")
+        void ads_없으면_빈배열() {
+            Door door = door_기본();
+
+            assertThat(DoorResponse.ofMy(door, List.of()).getAdvertisements()).isEmpty();
+            assertThat(DoorResponse.of(door, null).getAdvertisements()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("Universe 목록에는 전단지를 담지 않는다 — 작게 그리는 화면이라 보이지 않는다")
+        void ads_universe_제외() {
+            Door door = door_생성(UUID.randomUUID(), "http://handle.png");
+
+            assertThat(DoorResponse.ofUniverse(door).getAdvertisements()).isEmpty();
+        }
+
+        private DoorAd doorAd(final double dx, final double dy) {
+            Asset flyerImage = mock(Asset.class);
+            when(flyerImage.getFullURI()).thenReturn("https://cdn.example.com/api/asset/flyer");
+
+            AdImage adImage =
+                    AdImage.builder().id(UUID.randomUUID()).image(flyerImage).build();
+
+            return DoorAd.builder()
+                    .id(UUID.randomUUID())
+                    .adImage(adImage)
+                    .position(AdPosition.of(dx, dy))
+                    .attachedAt(LocalDateTime.of(2026, 8, 30, 8, 0))
+                    .build();
         }
     }
 
