@@ -17,5 +17,7 @@ public interface PostItService {
 
     public void archivePostIt(final String postItId, final String doorId);
 
+    public void unarchivePostIt(final String postItId, final String doorId);
+
     public void deletePostIt(final String postItId, final UUID loginUserId);
 }

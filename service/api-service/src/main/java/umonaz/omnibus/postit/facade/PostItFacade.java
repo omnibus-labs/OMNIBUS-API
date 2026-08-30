@@ -89,6 +89,17 @@ public class PostItFacade implements PostItService {
     }
 
     /**
+     * 본인 문에 있는 특정 포스트잇의 보관을 해제한다.
+     *
+     * @param doorId
+     * @param postItId
+     */
+    @Override
+    public void unarchivePostIt(String postItId, String doorId) {
+        editPostItService.unarchive(UUID.fromString(postItId), UUID.fromString(doorId));
+    }
+
+    /**
      * 문 주인 또는 작성자가 포스트잇을 완전히 삭제한다.
      *
      * <p>보관(archive)과 달리 되돌릴 수 없다. 문 주인은 자기 문에 붙은 남의 포스트잇까지,
