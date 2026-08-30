@@ -3,6 +3,7 @@ package umonaz.omnibus.postit.domain.model.entity;
 import jakarta.persistence.*;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -94,6 +95,30 @@ public class PostIt extends BasicTime {
             schema = "omnibus",
             joinColumns = @JoinColumn(name = "postit_id", referencedColumnName = "postit_id", nullable = false))
     private List<HiddenRange> hiddenRanges = new ArrayList<>();
+
+    /**
+     * 이 포스트잇을 쓴 사람인지.
+     *
+     * <p>수정 요청에서 역할을 가른다. 「문 주인이거나 작성자」로 이미 걸러 읽은 포스트잇이라면, 작성자가
+     * 아니라는 것은 곧 문 주인이라는 뜻이다. 문 주인 판별에 ownerDoor.user 를 타지 않는 이유는
+     * {@code PostItRepository#findVisibleById} 의 설명과 같다 — 역방향(mappedBy) 경로가 문에 연결된
+     * 사용자가 없을 때 결과를 통째로 지운다.
+     */
+    public boolean isAuthoredBy(final UUID userId) {
+        return Objects.nonNull(this.authorUser) && Objects.nonNull(userId) && userId.equals(this.authorUser.getId());
+    }
+
+    /**
+     * 문 위에서의 자리를 옮긴다. 문 주인만 부를 수 있는 변경이다.
+     *
+     * <p>위치만 바꾸고 다른 값은 건드리지 않는다. 일반 수정 경로(PostItMapper.patchMap)를 쓰지 않는 것은
+     * 그쪽이 요청에 담긴 다른 필드까지 함께 반영하기 때문이다. 문 주인 요청에는 위치 말고 아무것도 없어야
+     * 한다는 규칙을 여기서 형태로 못 박는다.
+     */
+    public PostIt moveTo(final Position position) {
+        this.position = position;
+        return this;
+    }
 
     public PostIt archive() {
         this.status = Status.ARCHIVED;
