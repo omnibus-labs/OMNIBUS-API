@@ -9,4 +9,6 @@ public interface EditPostItService {
     public PostIt patch(UUID postItId, UUID userId, PostItCommand postitCommand);
 
     public void archive(final UUID postItId, final UUID userId);
+
+    public void unarchive(final UUID postItId, final UUID doorId);
 }

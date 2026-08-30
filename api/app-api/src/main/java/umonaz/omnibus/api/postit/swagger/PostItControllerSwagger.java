@@ -119,6 +119,18 @@ public interface PostItControllerSwagger {
             @ValidUUID String postitId, @Parameter(hidden = true) @LoginUser Users loginUser);
 
     @Operation(
+            description = "보관함에 있는 포스트잇을 다시 활성 목록으로 되돌린다. 문 주인만 자기 문의 포스트잇을 되돌릴 수 있다.<br><br>"
+                    + "이미 활성 상태인 포스트잇에 다시 요청해도 성공으로 응답한다(보관 API 와 동일). "
+                    + "성공 뒤 GET /api/postIt/by-user/{doorId} 를 다시 부르면 해당 포스트잇이 archived 에서 active 로 옮겨져 있다.",
+            summary = "현재 사용자 포스트잇 아이디로 포스트잇 보관 해제")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "보관 해제 성공"),
+        @ApiResponse(responseCode = "400", description = "내 문에 없는 포스트잇이거나 유효하지 않은 UUID(postIt-001)")
+    })
+    ApiEntity<String> requestUnarchivePostIt(
+            @ValidUUID String postItId, @Parameter(hidden = true) @LoginUser Users loginUser);
+
+    @Operation(
             description = "자신이 작성한 포스트잇 수정. 전달한 필드만 반영되고, 생략한 필드는 기존 값이 유지된다.<br><br>"
                     + "visibleToPublic 으로 공개 범위도 변경할 수 있다. "
                     + "생략하면 기존 공개 범위가 그대로 유지되므로, 다른 필드만 고칠 때 비공개 설정이 풀리지 않는다.<br>"
@@ -135,4 +147,35 @@ public interface PostItControllerSwagger {
             PostItsRequest postitsRequest,
             @ValidUUID String id,
             @Parameter(hidden = true) @LoginToken UUID loginUserId);
+
+    @Operation(
+            description = "포스트잇을 완전히 삭제한다. 보관(PATCH /archive)과 달리 되돌릴 수 없다.<br><br>"
+                    + "문 주인은 자기 문에 붙은 포스트잇을 작성자와 무관하게 지울 수 있고, "
+                    + "작성자는 남의 문에 붙인 자기 포스트잇을 지울 수 있다. 그 외 제3자에게는 미존재(postIt-001)로 응답한다. "
+                    + "존재 여부 자체를 감추기 위해 권한 없음도 같은 코드로 내려간다.<br><br>"
+                    + "보관(archived) 상태인 포스트잇도 같은 경로로 삭제한다. "
+                    + "성공 뒤 GET /api/postIt/by-user/{doorId} 를 다시 부르면 active·archived 어느 쪽에도 남지 않는다.<br><br>"
+                    + "여러 건은 클라이언트가 ID 마다 순차 호출한다(보관 API 와 동일). 일괄 삭제 경로는 두지 않는다.",
+            summary = "포스트잇 ID로 포스트잇 삭제")
+    @ApiResponses({
+        @ApiResponse(
+                responseCode = "200",
+                description = "삭제 성공",
+                content =
+                        @Content(
+                                schema = @Schema(implementation = String.class),
+                                examples =
+                                        @ExampleObject(
+                                                value =
+                                                        """
+                    {
+                      "data": "포스트잇을 삭제했어요.",
+                      "success": true,
+                      "error": null
+                    }
+                    """))),
+        @ApiResponse(responseCode = "400", description = "포스트잇을 찾을 수 없거나 삭제 권한 없음, 또는 유효하지 않은 UUID(postIt-001)")
+    })
+    ApiEntity<String> requestDeletePostIt(
+            @ValidUUID String postItId, @Parameter(hidden = true) @LoginToken UUID loginUserId);
 }

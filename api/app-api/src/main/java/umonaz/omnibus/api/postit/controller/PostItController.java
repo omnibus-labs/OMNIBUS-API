@@ -61,6 +61,14 @@ public class PostItController implements PostItControllerSwagger {
     }
 
     @Override
+    @RequestMapping(value = "/unarchive/{postItId}", method = RequestMethod.PATCH)
+    public ApiEntity<String> requestUnarchivePostIt(
+            @ValidUUID @PathVariable(value = "postItId") String postItId, @LoginUser Users loginUser) {
+        postitService.unarchivePostIt(postItId, loginUser.getDoor().getId().toString());
+        return ApiEntity.ok("해당 포스트잇 보관이 해제되었어요.");
+    }
+
+    @Override
     @RequestMapping(value = "/{postItId}", method = RequestMethod.PATCH)
     public ApiEntity<PostItResponse> requestPatchPostIt(
             @Validated(Patch.class) @RequestBody PostItsRequest postitsRequest,
@@ -68,5 +76,13 @@ public class PostItController implements PostItControllerSwagger {
             @LoginToken UUID loginUserId) {
         return ApiEntity.ok(
                 PostItResponse.of(postitService.patchPostIt(postItId, loginUserId, postitsRequest.toCommand())));
+    }
+
+    @Override
+    @RequestMapping(value = "/{postItId}", method = RequestMethod.DELETE)
+    public ApiEntity<String> requestDeletePostIt(
+            @ValidUUID @PathVariable(value = "postItId") String postItId, @LoginToken UUID loginUserId) {
+        postitService.deletePostIt(postItId, loginUserId);
+        return ApiEntity.ok("포스트잇을 삭제했어요.");
     }
 }

@@ -67,4 +67,10 @@ public class EditPostItUseCase implements EditPostItService {
     public void archive(UUID postitId, UUID doorId) {
         postitLoader.loadByIdAndDoorId(postitId, doorId).archive();
     }
+
+    @Override
+    @Transactional
+    public void unarchive(UUID postitId, UUID doorId) {
+        postitLoader.loadByIdAndDoorId(postitId, doorId).unarchive();
+    }
 }
