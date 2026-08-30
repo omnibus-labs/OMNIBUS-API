@@ -191,7 +191,7 @@ class PostItPatchControllerTest {
     class PositionBounds {
 
         @Test
-        @DisplayName("0.0~1.0 을 벗어난 dx 는 400 — 문 밖으로 나간 포스트잇은 되돌릴 수 없다")
+        @DisplayName("dx 가 상한을 넘으면 400 — 문 밖으로 나간 포스트잇은 되돌릴 수 없다")
         void dx_범위초과_400() throws Exception {
             mockMvc.perform(patch("/api/postIt/{postItId}", postItId)
                             .contentType(MediaType.APPLICATION_JSON)
@@ -213,13 +213,29 @@ class PostItPatchControllerTest {
         }
 
         @Test
-        @DisplayName("경계값 0.0 과 1.0 은 통과한다")
-        void 경계값_허용() throws Exception {
-            given(postitService.patchPostIt(any(), any(), any())).willReturn(storedPostIt(0.0, 1.0));
+        @DisplayName("1.0 은 막는다 — 좌표가 좌상단 모서리라 포스트잇이 통째로 문 밖에 놓인다")
+        void 정확히_1은_400() throws Exception {
+            mockMvc.perform(patch("/api/postIt/{postItId}", postItId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"positionRequest\":{\"dx\":1.0,\"dy\":0.2}}"))
+                    .andExpect(status().isBadRequest());
 
             mockMvc.perform(patch("/api/postIt/{postItId}", postItId)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content("{\"positionRequest\":{\"dx\":0.0,\"dy\":1.0}}"))
+                            .content("{\"positionRequest\":{\"dx\":0.2,\"dy\":1.0}}"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(postitService);
+        }
+
+        @Test
+        @DisplayName("경계값 0.0 과 0.95 는 통과한다 — 가장자리에 일부 걸치는 것은 허용")
+        void 경계값_허용() throws Exception {
+            given(postitService.patchPostIt(any(), any(), any())).willReturn(storedPostIt(0.0, 0.95));
+
+            mockMvc.perform(patch("/api/postIt/{postItId}", postItId)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"positionRequest\":{\"dx\":0.0,\"dy\":0.95}}"))
                     .andExpect(status().isOk());
         }
     }
