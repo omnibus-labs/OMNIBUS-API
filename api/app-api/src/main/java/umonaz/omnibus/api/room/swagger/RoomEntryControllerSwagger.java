@@ -32,8 +32,8 @@ public interface RoomEntryControllerSwagger {
                     + " 입장 판정을 서버가 다시 하므로 entry-eligibility 응답을 믿고 호출해도 되고, 이 API 하나만 호출해도 된다."
                     + " 방문 권한에 막혀도 노크로 받은 방문 허가(GET /api/knocks/visit-access)가 살아 있으면 데이터를 내려준다."
                     + " 막히면 403 이며 errorCode 는 entry-eligibility 의 reasonCode 와 같은 값이다."
-                    + " 아직 방을 만들지 않은 사용자는 404 가 아니라 roomId 가 빈 빈 방을 돌려준다."
-                    + " 입장 판정에서 「모두 개방」으로 보는 사용자라 여기서 404 를 내면 두 API 의 결론이 어긋난다.",
+                    + " 아직 방을 만들지 않은 사용자는 「나만 보기」로 보므로 주인 자신이나 노크 허가를 받은 뷰어만 통과한다."
+                    + " 통과했다면 404 가 아니라 roomId 가 빈 빈 방을 돌려준다. 여기서 404 를 내면 두 API 의 결론이 어긋난다.",
             summary = "타인 방 조회")
     @ApiResponses({
         @ApiResponse(
@@ -52,7 +52,7 @@ public interface RoomEntryControllerSwagger {
                         "userName": "홍길동",
                         "userCode": "APPLE-0042",
                         "profileImageUrl": "https://...",
-                        "visitPermission": "OPEN_TO_ALL",
+                        "visitPermission": "PRIVATE_ONLY",
                         "currentWall": { },
                         "currentFloor": { },
                         "props": [ ]
