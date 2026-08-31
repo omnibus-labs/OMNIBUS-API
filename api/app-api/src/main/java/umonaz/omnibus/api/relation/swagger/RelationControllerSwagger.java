@@ -8,6 +8,7 @@ import java.util.UUID;
 import umonaz.omnibus.api.relation.request.RelationPatchRequest;
 import umonaz.omnibus.api.relation.request.RelationRequest;
 import umonaz.omnibus.api.relation.response.FriendshipsRelationResponse;
+import umonaz.omnibus.api.relation.response.RelationReadResponse;
 import umonaz.omnibus.api.relation.response.RelationRequestsResponse;
 import umonaz.omnibus.api.relation.response.RelationResponse;
 import umonaz.omnibus.api.relation.response.RelationTargetUsersResponse;
@@ -20,7 +21,16 @@ public interface RelationControllerSwagger {
 
     @Operation(
             description = "다른 사용자들이 나에게 보낸, 아직 처리되지 않은(pending) 친구 요청 목록을 조회합니다. "
-                    + "보관 기간(기본 30일)이 지난 요청은 만료 처리되어 목록에서 제외되며, 만료된 요청은 수락/거절할 수 없습니다.",
+                    + "보관 기간(기본 30일)이 지난 요청은 만료 처리되어 목록에서 제외되며, 만료된 요청은 수락/거절할 수 없습니다.<br><br>"
+                    + "<b>확인(읽음) 상태</b><br>"
+                    + "각 항목의 isRead 는 요청을 확인했는지, readAt 은 확인한 시각입니다. "
+                    + "확인 전에는 isRead=false, readAt=null 이며, 확인 상태는 서버에 저장되므로 "
+                    + "앱을 다시 켜거나 다른 기기로 로그인해도 동일하게 내려옵니다.<br><br>"
+                    + "<b>미확인 건수</b><br>"
+                    + "pagination.unreadCount 는 현재 페이지가 아니라 목록 전체에서 아직 확인하지 않은 건수입니다. "
+                    + "알림 뱃지와 요청 탭의 빨간 점은 이 값을 사용하세요. "
+                    + "pagination.totalElements 는 기존과 동일하게 확인 여부를 가리지 않은 전체 대기중 건수이며, 목록 표시용입니다. "
+                    + "수락 / 거절 / 만료된 요청은 목록과 unreadCount 에서 함께 빠지므로, 요청을 처리하면 뱃지도 같이 줄어듭니다.",
             summary = "받은 친구 요청 목록 조회")
     public ApiEntity<RelationRequestsResponse> requestFindRelationsByReceived(
             @Parameter(description = "요청할 페이지 번호입니다.") @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
@@ -73,6 +83,22 @@ public interface RelationControllerSwagger {
             summary = "보낸 친구 요청 숨김")
     public ApiEntity<String> requestDismissSentRelation(
             @Parameter(description = "숨김 처리할 보낸 요청(relation)의 ID입니다.") @ValidUUID final String relationId,
+            @Parameter(hidden = true) @LoginToken final UUID userId);
+
+    @Operation(
+            description = "내가 받은 친구 요청을 확인(읽음) 처리합니다. 앱에서 타일 / 프로필 / 인연 맺기로 요청을 확인한 시점에 호출하세요.<br><br>"
+                    + "요청의 상태(pending)는 그대로 유지되며 확인 시각만 기록됩니다. 수락 / 거절과는 완전히 독립이고, "
+                    + "발신자에게는 어떠한 알림도 전송되지 않아 상대는 확인 여부를 알 수 없습니다.<br><br>"
+                    + "<b>멱등성</b><br>"
+                    + "이미 확인한 요청에 다시 호출해도 200을 반환하며, 최초 확인 시각(readAt)은 덮어쓰지 않습니다.<br><br>"
+                    + "<b>오류</b><br>"
+                    + "요청의 수신자 본인만 호출할 수 있습니다. 수신자가 아니거나 없는 요청이면 RELATION-003(400)을 반환합니다. "
+                    + "이미 수락 / 거절되었거나 보관 기간이 지나 만료된 요청은 확인할 대상이 아니므로 RELATION-005(400)을 반환합니다. "
+                    + "두 경우 모두 목록에서 이미 사라진 요청이므로, 클라이언트는 목록을 다시 조회해 뱃지를 갱신하면 됩니다. "
+                    + "호출이 실패하더라도 요청 상태에는 영향이 없으므로 그대로 재시도할 수 있습니다.",
+            summary = "받은 친구 요청 확인(읽음)")
+    public ApiEntity<RelationReadResponse> requestReadReceivedRelation(
+            @Parameter(description = "확인 처리할 받은 요청(relation)의 ID입니다.") @ValidUUID final String relationId,
             @Parameter(hidden = true) @LoginToken final UUID userId);
 
     @Operation(
