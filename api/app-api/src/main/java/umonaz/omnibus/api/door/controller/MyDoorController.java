@@ -1,5 +1,6 @@
 package umonaz.omnibus.api.door.controller;
 
+import jakarta.validation.Valid;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
@@ -9,7 +10,9 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 import umonaz.omnibus.ad.facade.DoorAdFacade;
 import umonaz.omnibus.api.door.request.door.DoorRequest;
+import umonaz.omnibus.api.door.request.door.EraserUseRequest;
 import umonaz.omnibus.api.door.response.door.DoorResponse;
+import umonaz.omnibus.api.door.response.door.EraserUseResponse;
 import umonaz.omnibus.api.door.swagger.MyDoorControllerSwagger;
 import umonaz.omnibus.common.CrudGroup.Patch;
 import umonaz.omnibus.door.domain.model.Door;
@@ -18,6 +21,7 @@ import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
 
 @RestController
+@Validated
 @RequiredArgsConstructor
 @RequestMapping(value = "/api/mydoor")
 public class MyDoorController implements MyDoorControllerSwagger {
@@ -39,5 +43,13 @@ public class MyDoorController implements MyDoorControllerSwagger {
             @Validated(Patch.class) @RequestBody DoorRequest doorRequest, @LoginToken UUID loginUserId) {
         Door door = doorFacade.patchMyDoor(doorRequest.toCommand(), loginUserId.toString());
         return ApiEntity.ok(DoorResponse.ofMy(door, doorAdFacade.findActiveAds(door.getId())));
+    }
+
+    @Override
+    @RequestMapping(value = "/eraser/use", method = RequestMethod.POST)
+    public ApiEntity<EraserUseResponse> requestUseEraser(
+            @Valid @RequestBody EraserUseRequest eraserUseRequest, @LoginToken UUID loginUserId) {
+        return ApiEntity.ok(
+                EraserUseResponse.of(doorFacade.useEraser(loginUserId.toString(), eraserUseRequest.source())));
     }
 }

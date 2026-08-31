@@ -63,9 +63,23 @@ public class Door extends BasicTime {
     @OneToOne(mappedBy = "door", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private CurrentDoorDecoration currentDoorDecoration;
 
-    @Column(name = "eraser_count", columnDefinition = "INTEGER DEFAULT 3")
+    /**
+     * 계정 하나에 지급하는 무료 지우개 횟수.
+     *
+     * <p>문을 새로 만들 때의 초기값이자 꾸미기 카탈로그가 「무료 N회」로 안내하는 값이다. 두 곳이 갈리면 안내와 실제 지급량이
+     * 어긋나므로 상수 하나만 본다.
+     */
+    public static final int FREE_ERASER_ALLOWANCE = 3;
+
+    /**
+     * 남은 무료 지우개 횟수. 유료 보유분은 세지 않는다.
+     *
+     * <p>차감은 이 필드를 직접 고치지 않고 조건부 UPDATE 한 문장으로 처리한다. 읽고-빼고-저장하면 지우개 모드에 동시에 두 번
+     * 들어갈 때 같은 값을 두 번 읽어 한 번만 깎인다.
+     */
+    @Column(name = "eraser_count", nullable = false, columnDefinition = "INTEGER DEFAULT 3")
     @Builder.Default
-    private Integer eraserCount = 3;
+    private Integer eraserCount = FREE_ERASER_ALLOWANCE;
 
     public Door setRelationShip(final PostIt postIt) {
         this.postits.add(postIt);
