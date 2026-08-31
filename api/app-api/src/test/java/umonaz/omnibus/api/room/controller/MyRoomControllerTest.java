@@ -77,6 +77,18 @@ class MyRoomControllerTest {
     }
 
     @Test
+    @DisplayName("이번 조회로 처음 만들어진 방은 나만 보기로 내려간다")
+    void newRoomExposesPrivateOnly() throws Exception {
+        Room room = Room.empty();
+        Users.builder().id(loginUserId).name("홍길동").userCode("A1B2C3").build().setRelationShip(room);
+        given(roomFacade.findMyRoomOrDefault(loginUserId)).willReturn(room);
+
+        mockMvc.perform(get("/api/myRoom"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.visitPermission").value("PRIVATE_ONLY"));
+    }
+
+    @Test
     @DisplayName("방문 권한만 보낸 요청도 반영된다")
     void patchesVisitPermissionOnly() throws Exception {
         given(roomFacade.patchRoom(any(RoomCommand.class), eq(loginUserId)))
