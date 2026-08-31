@@ -1,6 +1,8 @@
 package umonaz.omnibus.relation.port.out;
 
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -35,4 +37,10 @@ public interface RelationLoader {
      * 양방향 중 어느 방향이든 ACCEPTED 상태의 관계가 존재하면 true.
      */
     public boolean existsAcceptedBetween(UUID userId, UUID relationUserId);
+
+    /**
+     * 후보 사용자들 중 해당 사용자와 인연인 사람들의 id.
+     * 목록 응답이 항목마다 {@link #existsAcceptedBetween} 을 부르지 않도록 한 번에 조회한다.
+     */
+    public Set<UUID> loadAcceptedPartnerIds(UUID userId, Collection<UUID> candidateUserIds);
 }
