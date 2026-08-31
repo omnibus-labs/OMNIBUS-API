@@ -126,12 +126,24 @@ class RoomFacadeTest {
         }
 
         @Test
-        @DisplayName("방을 아직 만들지 않은 사용자는 모두 개방으로 본다")
-        void missingRoomFallsBackToOpen() {
+        @DisplayName("방을 아직 만들지 않은 사용자는 나만 보기로 보고 막는다")
+        void missingRoomFallsBackToPrivate() {
             given(userRepository.existsById(targetUserId)).willReturn(true);
             given(roomRepository.findVisitPermissionByUserId(targetUserId)).willReturn(Optional.empty());
 
-            assertThat(roomFacade.checkEntry(targetUserId, viewerUserId).canEnter())
+            RoomEntry roomEntry = roomFacade.checkEntry(targetUserId, viewerUserId);
+
+            assertThat(roomEntry.canEnter()).isFalse();
+            assertThat(roomEntry.reasonCode()).isEqualTo("FORBIDDEN_PRIVATE");
+        }
+
+        @Test
+        @DisplayName("방을 아직 만들지 않았어도 주인 자신은 들어간다")
+        void missingRoomStillAllowsOwner() {
+            given(userRepository.existsById(targetUserId)).willReturn(true);
+            given(roomRepository.findVisitPermissionByUserId(targetUserId)).willReturn(Optional.empty());
+
+            assertThat(roomFacade.checkEntry(targetUserId, targetUserId).canEnter())
                     .isTrue();
         }
 
@@ -195,9 +207,15 @@ class RoomFacadeTest {
         }
 
         @Test
-        @DisplayName("새로 만든 방은 모두 개방으로 시작한다")
-        void newRoomDefaultsToOpen() {
-            assertThat(Room.empty().getVisitPermission()).isEqualTo(VisitPermission.OPEN_TO_ALL);
+        @DisplayName("새로 만든 방은 나만 보기로 시작한다")
+        void newRoomDefaultsToPrivate() {
+            assertThat(Room.empty().getVisitPermission()).isEqualTo(VisitPermission.PRIVATE_ONLY);
+        }
+
+        @Test
+        @DisplayName("빌더로 만든 방도 나만 보기로 시작한다")
+        void builtRoomDefaultsToPrivate() {
+            assertThat(Room.builder().build().getVisitPermission()).isEqualTo(VisitPermission.PRIVATE_ONLY);
         }
     }
 
@@ -297,14 +315,29 @@ class RoomFacadeTest {
         }
 
         @Test
-        @DisplayName("방이 없는 사용자는 저장하지 않는 빈 방으로 내려준다")
+        @DisplayName("방이 없는 사용자는 나만 보기로 보고 FORBIDDEN_PRIVATE 로 막는다")
+        void missingRoomBlocksVisitor() {
+            given(userRepository.existsById(targetUserId)).willReturn(true);
+            given(roomRepository.findVisitPermissionByUserId(targetUserId)).willReturn(Optional.empty());
+            givenVisitGranted(false);
+
+            assertThatThrownBy(() -> roomFacade.findVisitableRoom(targetUserId, viewerUserId))
+                    .isInstanceOf(RoomEntryForbiddenException.class)
+                    .extracting(ex ->
+                            ((RoomEntryForbiddenException) ex).getErrorCode().code())
+                    .isEqualTo("FORBIDDEN_PRIVATE");
+            then(getUserUseCase).should(never()).execute(any());
+        }
+
+        @Test
+        @DisplayName("방이 없는 주인에게는 저장하지 않는 빈 방으로 내려준다")
         void missingRoomFallsBackToEmptyRoom() {
             given(userRepository.existsById(targetUserId)).willReturn(true);
             given(roomRepository.findVisitPermissionByUserId(targetUserId)).willReturn(Optional.empty());
             Users target = Users.builder().id(targetUserId).name("홍길동").build();
             given(getUserUseCase.execute(targetUserId)).willReturn(target);
 
-            Room room = roomFacade.findVisitableRoom(targetUserId, viewerUserId);
+            Room room = roomFacade.findVisitableRoom(targetUserId, targetUserId);
 
             assertThat(room.getId()).isNull();
             assertThat(room.getUser()).isEqualTo(target);

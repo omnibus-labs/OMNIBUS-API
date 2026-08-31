@@ -65,7 +65,8 @@ public class RoomFacade {
      * <p>피드의 도어 목록은 캐시·페이지네이션으로 스냅샷이 낡을 수 있어, 문 손잡이를 누른 시점에 서버가 다시 판단한다. 목록을 받아 둔 뒤 상대가 권한을
      * 좁혔더라도 이 조회가 최신 값을 본다.
      *
-     * <p>방을 아직 만들지 않은 사용자는 컬럼 DEFAULT 와 같은 「모두 개방」으로 본다. 조회 경로라 대신 방을 만들어 주지 않는다.
+     * <p>방을 아직 만들지 않은 사용자는 컬럼 DEFAULT 와 같은 「나만 보기」로 본다. 방이 없다는 것은 아직 아무것도 열지 않았다는 뜻이라, 열려 있다고
+     * 보는 쪽이 사용자가 하지 않은 선택을 대신 하는 셈이다. 조회 경로라 대신 방을 만들어 주지 않는다.
      */
     @Transactional(readOnly = true)
     public RoomEntry checkEntry(final UUID targetUserId, final UUID viewerUserId) {
@@ -82,8 +83,9 @@ public class RoomFacade {
      * <p>권한에 막혀도 노크로 받은 한시적 허가가 살아 있으면 들여보낸다. 「인연에게만」인 방을 노크로 여는 것이 노크 기능 자체라, 두 판단은 OR 이다.
      * 권한으로 이미 통과한 뷰어에게는 노크를 조회하지 않는다.
      *
-     * <p>방을 아직 만들지 않은 사용자는 빈 방을 돌려준다. {@link #checkEntry} 가 그런 사용자를 「모두 개방」으로 보고 통과시키므로, 여기서
-     * 404 를 내면 판정과 데이터 조회의 결론이 어긋난다. 조회 경로라 대신 방을 만들어 주지는 않아 {@code roomId} 는 비어 있다.
+     * <p>방을 아직 만들지 않은 사용자도 판정을 통과하면 빈 방을 돌려준다. {@link #checkEntry} 가 그런 사용자를 「나만 보기」로 보므로 통과하는 쪽은
+     * 주인 자신이거나 노크 허가를 받은 뷰어이고, 그때 404 를 내면 판정과 데이터 조회의 결론이 어긋난다. 조회 경로라 대신 방을 만들어 주지는 않아
+     * {@code roomId} 는 비어 있다.
      */
     @Transactional(readOnly = true)
     public Room findVisitableRoom(final UUID targetUserId, final UUID viewerUserId) {
@@ -98,13 +100,13 @@ public class RoomFacade {
         return getOrHandle(target.getRoom(), () -> emptyRoomOf(target));
     }
 
-    /** 대상의 방문 권한. 방이 없으면 컬럼 DEFAULT 와 같은 값으로 본다. */
+    /** 대상의 방문 권한. 방이 없으면 컬럼 DEFAULT 와 같은 「나만 보기」로 본다. */
     private VisitPermission findVisitPermission(final UUID targetUserId) {
         if (!userRepository.existsById(targetUserId)) {
             throw new UserNotFoundException();
         }
 
-        return roomRepository.findVisitPermissionByUserId(targetUserId).orElse(VisitPermission.OPEN_TO_ALL);
+        return roomRepository.findVisitPermissionByUserId(targetUserId).orElse(VisitPermission.PRIVATE_ONLY);
     }
 
     /** 인연 조회는 「인연에게만」일 때만 한다. 나머지 두 설정은 결과가 인연 여부와 무관하다. */

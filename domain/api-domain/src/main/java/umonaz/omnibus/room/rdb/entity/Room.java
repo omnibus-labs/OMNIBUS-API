@@ -52,14 +52,17 @@ public class Room extends BasicTime {
     private CurrentInterior currentInterior;
 
     /**
-     * 방문 권한. 값이 없던 시절의 방은 마이그레이션이 「모두 개방」으로 채우므로 기존 동작이 그대로다.
+     * 방문 권한. 새로 만드는 방은 「나만 보기」로 시작해, 사용자가 직접 열기 전에는 타인이 들어오지 못한다.
      *
-     * <p>기본값을 필드 초기화로 두어 {@link #empty()} 로 새로 만드는 방과 빌더로 만드는 방이 같은 값을 갖는다.
+     * <p>기본값을 필드 초기화로 두어 {@link #empty()} 로 새로 만드는 방과 빌더로 만드는 방이 같은 값을 갖는다. 컬럼 DEFAULT 도 같은 값이라
+     * 어느 쪽으로 만들어도 결론이 같다.
+     *
+     * <p>V2026.08.25 가 「모두 개방」으로 채운 기존 방은 그대로 둔다. 사용자가 바꾼 적 없는 설정 때문에 오가던 방문이 끊기지 않아야 한다.
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "visit_permission", nullable = false)
     @Builder.Default
-    private VisitPermission visitPermission = VisitPermission.OPEN_TO_ALL;
+    private VisitPermission visitPermission = VisitPermission.PRIVATE_ONLY;
 
     /** 방문 권한을 교체한다. */
     public void changeVisitPermission(final VisitPermission visitPermission) {
