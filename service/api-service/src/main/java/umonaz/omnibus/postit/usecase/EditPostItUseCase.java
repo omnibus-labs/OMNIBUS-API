@@ -6,6 +6,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.postit.domain.command.PostItCommand;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
+import umonaz.omnibus.postit.exception.PostItOwnerCanEditPositionOnlyException;
+import umonaz.omnibus.postit.exception.PostItPositionEditForbiddenException;
 import umonaz.omnibus.postit.mapper.PostItMapper;
 import umonaz.omnibus.postit.port.in.EditPostItService;
 import umonaz.omnibus.postit.port.out.PostItLoader;
@@ -20,16 +22,60 @@ public class EditPostItUseCase implements EditPostItService {
     private final PostItMapper postitMapper;
     private final OwnerOnlyVisibilityValidator ownerOnlyVisibilityValidator;
 
+    /**
+     * 포스트잇을 수정한다. 요청자가 누구냐에 따라 고칠 수 있는 것이 다르다.
+     *
+     * <ul>
+     *   <li>작성자 — 내용·색·공개 범위. 위치는 못 옮긴다(postIt-006)
+     *   <li>문 주인 — 위치만. 남이 쓴 글을 대신 고칠 수는 없다(postIt-007)
+     *   <li>그 외 — 없는 것으로 취급(postIt-001)
+     * </ul>
+     *
+     * <p>위치를 붙일 때 한 번만 정하게 한 것은, 남의 문에 붙인 사람이 나중에 자리를 바꾸면 문 주인이 정리해
+     * 둔 배치가 그 사람 마음대로 흐트러지기 때문이다. 반대로 문 주인에게 내용까지 열어 주면 남의 말을 대신
+     * 바꿔 쓰는 셈이 된다.
+     */
     @Override
     @Transactional
     public PostIt patch(UUID postItId, UUID userId, PostItCommand postitCommand) {
-        final PostIt loadPostIt = postitLoader.loadByIdAndAuthorDoorId(postItId, userId);
+        final PostIt loadPostIt = postitLoader.loadEditableById(postItId, userId);
 
-        validateVisibilityChange(loadPostIt, postitCommand);
+        if (loadPostIt.isAuthoredBy(userId)) {
+            return patchAsAuthor(loadPostIt, postitCommand);
+        }
+        return patchAsDoorOwner(loadPostIt, postitCommand);
+    }
 
-        postitMapper.patchMap(loadPostIt, postitCommand);
+    /** 작성자 경로 — 위치를 뺀 나머지를 고친다. */
+    private PostIt patchAsAuthor(final PostIt postIt, final PostItCommand command) {
+        if (command.hasPosition()) {
+            throw new PostItPositionEditForbiddenException();
+        }
 
-        return loadPostIt;
+        validateVisibilityChange(postIt, command);
+
+        postitMapper.patchMap(postIt, command);
+
+        return postIt;
+    }
+
+    /**
+     * 문 주인 경로 — 위치만 옮긴다.
+     *
+     * <p>위치가 없는 요청은 바꿀 것이 없다는 뜻이라 그대로 통과시킨다(작성자가 빈 요청을 보낼 때와 같다).
+     * 일반 수정 경로를 타지 않고 {@code moveTo} 로 좌표만 덮는 것은, 요청에 위치 말고 아무것도 없어야
+     * 한다는 규칙을 코드 형태로 못 박기 위해서다.
+     */
+    private PostIt patchAsDoorOwner(final PostIt postIt, final PostItCommand command) {
+        if (command.hasFieldsOtherThanPosition()) {
+            throw new PostItOwnerCanEditPositionOnlyException();
+        }
+
+        if (command.hasPosition()) {
+            postIt.moveTo(command.positionParam().toEntity());
+        }
+
+        return postIt;
     }
 
     /**
