@@ -61,7 +61,6 @@ public class DoorFixture {
                 .user(ownerUser)
                 .postits(postits)
                 .doodles(doodles)
-                .isInyeon(true)
                 .eraserCount(1)
                 .build();
     }
