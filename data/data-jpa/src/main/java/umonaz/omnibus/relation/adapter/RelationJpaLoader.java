@@ -63,6 +63,13 @@ public class RelationJpaLoader implements RelationLoader {
     }
 
     @Override
+    public Relation loadByIdAndParticipantId(UUID relationId, UUID userId) {
+        return relationRepository
+                .findByIdAndParticipantId(relationId, userId)
+                .orElseThrow(RelationNotFoundException::new);
+    }
+
+    @Override
     public Relation loadByIdAndUserId(UUID relationId, UUID userId) {
         return relationRepository.findByIdAndUserId(relationId, userId).orElseThrow(RelationNotFoundException::new);
     }

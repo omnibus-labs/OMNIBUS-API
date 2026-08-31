@@ -38,6 +38,22 @@ public interface RelationRepository extends JpaRepository<Relation, UUID> {
     @EntityGraph(attributePaths = {"relationUser"})
     Optional<Relation> findByIdAndRelationUserId(UUID relationId, UUID relationUserId);
 
+    /**
+     * 관계의 어느 쪽 당사자로든 참여한 사용자에게 해당 행을 돌려준다.
+     * 인연 끊기(established)와 받은 요청 거절(pending)이 같은 DELETE 를 쓰기 때문에 owner/target 을 가리지 않는다.
+     */
+    @Query(
+            value =
+                    """
+        select relation
+        from Relation relation
+        join fetch relation.user
+        join fetch relation.relationUser
+        where relation.id = :relationId
+          and (relation.user.id = :userId or relation.relationUser.id = :userId)
+            """)
+    Optional<Relation> findByIdAndParticipantId(UUID relationId, UUID userId);
+
     Optional<Relation> findByIdAndUserId(UUID relationId, UUID userId);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
@@ -52,6 +68,21 @@ public interface RelationRepository extends JpaRepository<Relation, UUID> {
               )
         """)
     void deleteByIdAndUserId(UUID relationId, UUID userId);
+
+    /**
+     * 두 사용자 사이의 해당 상태 관계를 방향에 상관없이 모두 지우고, 지운 행 수를 반환한다.
+     * 수락된 인연은 방향별 두 행으로 저장되므로 한 행만 지우면 상대방 목록에 그대로 남는다.
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(
+            value =
+                    """
+        delete from Relation relation
+        where relation.status = :status
+          and ((relation.user.id = :userId and relation.relationUser.id = :relationUserId)
+            or (relation.user.id = :relationUserId and relation.relationUser.id = :userId))
+        """)
+    int deleteBetweenByStatus(Status status, UUID userId, UUID relationUserId);
 
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("DELETE FROM Relation r WHERE r.relationUser.id = :targetUserId")
