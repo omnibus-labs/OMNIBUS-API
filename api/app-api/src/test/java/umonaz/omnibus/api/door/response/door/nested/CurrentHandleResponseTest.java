@@ -20,44 +20,7 @@ class CurrentHandleResponseTest {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 
     @Nested
-    @DisplayName("ofSlim — Universe 목록용 경량 변환")
-    class OfSlim {
-
-        @Test
-        @DisplayName("id와 imageUrl만 매핑하고 layout은 담지 않는다")
-        void ofSlim_id와_imageUrl만_매핑() {
-            UUID handleId = UUID.randomUUID();
-            Handle handle = handle_생성(handleId, "http://handle.png");
-
-            CurrentHandleResponse result = CurrentHandleResponse.ofSlim(handle);
-
-            assertThat(result.getId()).isEqualTo(handleId.toString());
-            assertThat(result.getImageUrl()).isEqualTo("http://handle.png");
-            assertThat(result.getSettings()).isEmpty();
-        }
-
-        @Test
-        @DisplayName("handle이 null이면 null을 반환한다")
-        void ofSlim_handle_null이면_null_반환() {
-            assertThat(CurrentHandleResponse.ofSlim(null)).isNull();
-        }
-
-        @Test
-        @DisplayName("직렬화하면 id와 imageUrl 두 필드만 남고 position/size는 사라진다")
-        void ofSlim_직렬화_시_position_size_미포함() throws Exception {
-            Handle handle = handle_생성(UUID.randomUUID(), "http://handle.png");
-
-            String json = objectMapper.writeValueAsString(CurrentHandleResponse.ofSlim(handle));
-
-            assertThat(objectMapper.readTree(json).fieldNames())
-                    .toIterable()
-                    .containsExactlyInAnyOrder("id", "imageUrl");
-            assertThat(json).doesNotContain("position").doesNotContain("size");
-        }
-    }
-
-    @Nested
-    @DisplayName("of — 기존 full 변환 (회귀 방지)")
+    @DisplayName("of — 저장된 layout 변환")
     class Of {
 
         @Test
