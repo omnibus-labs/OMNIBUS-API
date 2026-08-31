@@ -102,19 +102,38 @@ public class DoorFacade {
         return doorService.findDoors();
     }
 
-    public Door createDoor(DoorCommand doorRequest, Users user) {
-        Door door = Door.builder().user(user).build();
+    /**
+     * 문을 새로 만들고 요청받은 꾸미기를 함께 저장한다.
+     *
+     * <p>예전에는 빈 꾸미기만 저장하고 {@code doorRequest} 를 버렸다. 그래서 저장을 한 번도 하지 않은 사용자의 문이
+     * {@code currentHandle: null} / {@code currentPaint: null} 로 내려갔고, 피드·Universe·My Door 가 저마다
+     * 다른 fallback 을 그렸다.
+     *
+     * <p>꾸미기를 문과 같은 저장에 실어 보낸다. 저장한 뒤 다시 패치하면 트랜잭션이 갈려, 카탈로그 조회가 실패했을 때
+     * 꾸미기가 빈 문만 남아 이 버그가 그대로 재현된다.
+     */
+    public Door createDoor(final DoorCommand doorRequest, final Users user) {
+        final Door door = Door.builder().user(user).build();
 
-        CurrentDoorDecoration currentDoorDecoration =
-                CurrentDoorDecoration.builder().door(door).build();
+        final CurrentDoorDecoration currentDoorDecoration =
+                applyDecoration(CurrentDoorDecoration.builder().door(door).build(), doorRequest);
 
         userService.updateUser(user.setRelationShip(door, currentDoorDecoration));
         return user.getDoor();
     }
 
     public Door patchDoor(Door door, DoorCommand doorRequest) {
-        CurrentDoorDecoration currentDoorDecoration = door.getCurrentDoorDecoration();
+        return doorService.updateDoor(
+                door.setRelationShip(applyDecoration(door.getCurrentDoorDecoration(), doorRequest)));
+    }
 
+    /**
+     * 요청에 담긴 항목만 꾸미기에 덮어쓴다. 문 생성과 패치가 같은 규칙을 쓰도록 한곳에 둔다.
+     *
+     * <p>손잡이 layout 은 카탈로그의 position/size 위에 요청값을 얹으므로, id 만 보낸 요청도 좌표가 빈 채로 저장되지 않는다.
+     */
+    private CurrentDoorDecoration applyDecoration(
+            CurrentDoorDecoration currentDoorDecoration, final DoorCommand doorRequest) {
         if (doorRequest.existsCurrentHandle()) {
             Handle handle = doorDecorationService.findDoorDecoration(
                     doorRequest.currentHandleParam().handleId(), Handle.class);
@@ -143,7 +162,7 @@ public class DoorFacade {
                     currentDoorDecoration.toBuilder().signs(currentSigns).build();
         }
 
-        return doorService.updateDoor(door.setRelationShip(currentDoorDecoration));
+        return currentDoorDecoration;
     }
 
     public List<CurrentSign> findCurrentSigns(
