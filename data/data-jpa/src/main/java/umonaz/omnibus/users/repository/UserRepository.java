@@ -120,6 +120,9 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
 
     Optional<Users> findByCiHash(String ciHash);
 
+    /** 프로필 이미지로 이 자산을 쓰는 사용자가 있는지. 자산 회수 전 참조 확인용이다. */
+    boolean existsByImage_Id(final UUID assetId);
+
     /**
      * prefix 가 같은 확정 고유번호 목록.
      *

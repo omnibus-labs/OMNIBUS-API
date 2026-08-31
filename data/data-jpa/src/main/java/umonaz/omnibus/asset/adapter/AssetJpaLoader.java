@@ -9,6 +9,9 @@ import umonaz.omnibus.asset.exception.AssetNotFoundException;
 import umonaz.omnibus.asset.port.out.AssetLoader;
 import umonaz.omnibus.asset.repository.AssetRepository;
 import umonaz.omnibus.data.annotation.Loader;
+import umonaz.omnibus.secrets.repository.SecretsRepository;
+import umonaz.omnibus.timeline.repository.TimeLineRepository;
+import umonaz.omnibus.users.repository.UserRepository;
 
 @Loader
 @RequiredArgsConstructor
@@ -17,6 +20,12 @@ public class AssetJpaLoader implements AssetLoader {
     // repository
     private final AssetRepository assetRepository;
 
+    private final UserRepository userRepository;
+
+    private final TimeLineRepository timeLineRepository;
+
+    private final SecretsRepository secretsRepository;
+
     @Override
     public List<Asset> load() {
         return assetRepository.findAll();
@@ -24,12 +33,14 @@ public class AssetJpaLoader implements AssetLoader {
 
     @Override
     public Asset loadByEncryptFileName(String encryptFileName) {
-        return assetRepository.findByEncryptFileName(encryptFileName).orElseThrow(AssetNotFoundException::new);
+        return assetRepository
+                .findByEncryptFileNameAndDeletedAtIsNull(encryptFileName)
+                .orElseThrow(AssetNotFoundException::new);
     }
 
     @Override
     public Asset loadById(UUID id) {
-        return assetRepository.findById(id).orElseThrow(AssetNotFoundException::new);
+        return assetRepository.findByIdAndDeletedAtIsNull(id).orElseThrow(AssetNotFoundException::new);
     }
 
     @Override
@@ -40,5 +51,20 @@ public class AssetJpaLoader implements AssetLoader {
     @Override
     public long sumFileSizeByUploaderId(UUID uploaderId) {
         return assetRepository.sumFileSizeByUploaderId(uploaderId);
+    }
+
+    /**
+     * 세 참조처를 차례로 확인한다.
+     *
+     * <p>회수 경로에서만 부르는 데다 첫 참조를 만나면 멈추므로, 한 번에 묶는 네이티브 쿼리를 두지 않았다. 각 조회는 FK 인덱스를 그대로 탄다.
+     *
+     * <p>같은 트랜잭션에서 연결을 끊은 직후에 부르는 것을 전제로 한다. 파생 쿼리라 Hibernate 가 실행 전에 변경분을 flush 하므로, 방금 끊은
+     * {@code users.image_id} 는 참조로 잡히지 않는다.
+     */
+    @Override
+    public boolean isReferenced(final UUID assetId) {
+        return userRepository.existsByImage_Id(assetId)
+                || timeLineRepository.existsByImages_Id(assetId)
+                || secretsRepository.existsByImages_Id(assetId);
     }
 }

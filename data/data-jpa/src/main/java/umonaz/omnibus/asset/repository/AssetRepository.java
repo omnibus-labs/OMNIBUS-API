@@ -15,6 +15,17 @@ public interface AssetRepository extends JpaRepository<Asset, UUID> {
 
     Optional<Asset> findByFileName(final String fileName);
 
+    /**
+     * 회수되지 않은 자산 단건.
+     *
+     * <p>회수된 자산은 없는 것으로 본다. 파일은 이미 스토리지에서 지워졌고 사용 용량 합계에도 잡히지 않으므로, 프로필에 다시 연결되거나 이미지로 내려가면
+     * 깨진 URL 이 된다.
+     */
+    Optional<Asset> findByIdAndDeletedAtIsNull(final UUID id);
+
+    /** 회수되지 않은 자산 단건. {@link #findByIdAndDeletedAtIsNull} 과 같은 이유로 회수분을 제외한다. */
+    Optional<Asset> findByEncryptFileNameAndDeletedAtIsNull(final String encryptFileName);
+
     List<Asset> findByIdIn(Collection<UUID> ids);
 
     /**
