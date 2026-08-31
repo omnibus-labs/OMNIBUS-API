@@ -128,9 +128,12 @@ public class EditRelationUseCase implements EditRelationService {
         // 동시에 들어온 수락 요청까지는 막지 못한다. (정원 경계에서 동시 수락 시 1건 초과 가능)
         registerRelationValidator.validateMaxLimitNotExceeded(ownerUser);
 
+        // 역방향 행은 수락자가 보낸 적 없는 요청이므로, 수락자의 '보낸 요청 목록'에서는 처음부터 숨긴다.
+        // 인연 목록과 정원 계산은 dismissed 를 보지 않으므로 영향이 없다.
         Relation reverseRelation = Relation.builder()
                 .relationName(relationName)
                 .status(Status.ACCEPTED)
+                .dismissed(true)
                 .build();
 
         ownerUser.setRelationShip(relationUser, reverseRelation);
