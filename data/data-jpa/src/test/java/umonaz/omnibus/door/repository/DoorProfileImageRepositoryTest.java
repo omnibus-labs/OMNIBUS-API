@@ -89,11 +89,11 @@ class DoorProfileImageRepositoryTest {
 
     @Test
     @DisplayName("문 ID 기준 조회 — 세션이 닫힌 뒤에도 주인의 프로필 이미지를 읽을 수 있다")
-    void findById_initializesOwnerProfileImage() {
+    void findWithDetailsById_initializesOwnerProfileImage() {
         Users user = persistUserWithDoor(profileImage());
         UUID doorId = user.getDoor().getId();
 
-        Door door = detached(doorRepository.findById(doorId).orElseThrow());
+        Door door = detached(doorRepository.findWithDetailsById(doorId).orElseThrow());
 
         assertThat(door.getUser().getImage().getFullURI()).isEqualTo("https://cdn.example.com/api/asset/abc123");
     }

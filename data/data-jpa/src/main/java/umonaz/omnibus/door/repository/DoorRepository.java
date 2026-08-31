@@ -35,7 +35,7 @@ public interface DoorRepository extends JpaRepository<Door, UUID> {
     /**
      * 문 하나의 무료 지우개 잔량만 읽는다.
      *
-     * <p>차감 응답이 내려야 하는 값은 잔량 하나인데 {@link #findById} 는 장식 그래프를 통째로 읽는다. 차감 직후 확정된 값을 확인하는
+     * <p>차감 응답이 내려야 하는 값은 잔량 하나인데 {@link #findWithDetailsById} 는 장식 그래프를 통째로 읽는다. 차감 직후 확정된 값을 확인하는
      * 자리라 컬럼 하나만 가져온다.
      */
     @Query("select door.eraserCount from Door door where door.id = :doorId")
@@ -49,6 +49,12 @@ public interface DoorRepository extends JpaRepository<Door, UUID> {
      * 프로필을 등록하지 않은 사용자는 필드가 null 이라 그냥 지나가고 등록한 사용자만 터지므로, 빠져 있어도 한동안 드러나지 않는다.
      *
      * <p>{@code users.image_id} 가 asset 기본키를 가리키는 단일 참조라 조인 하나가 늘 뿐이고, 이미 함께 읽는 문 장식보다 가볍다.
+     *
+     * <p>이름을 {@code findById} 로 두면 안 된다. {@code findById} 는 {@code SimpleJpaRepository} 가
+     * {@code EntityManager.find(type, id, hints)} 로 처리하는데, 엔티티가 이미 영속성 컨텍스트에 있으면 JPA 규약상 그 인스턴스를
+     * 그대로 돌려주고 그래프는 적용되지 않는다. 저장 직후 다시 읽는 자리(PATCH 응답)가 정확히 그 상황이라, 그래프를 붙여 놓고도
+     * 지연 로딩 상태 그대로 컨트롤러까지 나가 500 이 났다. 파생 쿼리는 JPQL 을 실제로 실행하므로 이미 관리 중인 엔티티라도
+     * 연관이 초기화된다.
      */
     @EntityGraph(
             attributePaths = {
@@ -65,11 +71,10 @@ public interface DoorRepository extends JpaRepository<Door, UUID> {
                 "currentDoorDecoration.signs.sign",
                 "currentDoorDecoration.signs.sign.image"
             })
-    @Override
-    Optional<Door> findById(UUID id);
+    Optional<Door> findWithDetailsById(final UUID id);
 
     /**
-     * 사용자 기준 문 조회. 함께 읽는 범위는 {@link #findById} 와 같다.
+     * 사용자 기준 문 조회. 함께 읽는 범위는 {@link #findWithDetailsById} 와 같다.
      *
      * <p>피드가 문 주인 정보를 이 조회로 가져오므로 프로필 이미지가 빠지면 프로필을 등록한 사용자의 문에서만 500 이 난다.
      * 한쪽 그래프를 고치면 다른 쪽도 함께 봐야 한다.
