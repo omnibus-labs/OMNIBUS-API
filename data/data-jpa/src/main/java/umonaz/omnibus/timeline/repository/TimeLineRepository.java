@@ -25,4 +25,7 @@ public interface TimeLineRepository extends JpaRepository<TimeLine, UUID> {
     Optional<TimeLine> findByIdAndUserId(UUID id, UUID userId);
 
     void deleteByIdAndUserId(UUID id, UUID userId);
+
+    /** 이 자산을 담고 있는 타임라인이 있는지. 자산 회수 전 참조 확인용이다. */
+    boolean existsByImages_Id(final UUID assetId);
 }

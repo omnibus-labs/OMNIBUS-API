@@ -73,7 +73,10 @@ public interface UserControllerSwagger {
                     + "먼저 POST /api/asset/upload 로 이미지를 올린 뒤 응답의 id 를 profileImageAssetId 로 보내주세요. "
                     + "해제하려면 removeProfileImage 를 true 로 보냅니다. 두 필드 중 정확히 하나만 지정해야 합니다. "
                     + "이름(name)과 연락처(phoneNumber)는 이 API 로 수정할 수 없습니다. "
-                    + "NICE 본인인증으로 검증된 값이라 NICE 재인증으로만 갱신되며, 전송하면 400 으로 거부합니다.",
+                    + "NICE 본인인증으로 검증된 값이라 NICE 재인증으로만 갱신되며, 전송하면 400 으로 거부합니다. "
+                    + "해제·교체로 연결이 끊긴 이전 이미지는 다른 곳(타임라인·비밀·다른 프로필)에서 쓰고 있지 않으면 삭제되고 "
+                    + "그만큼 저장 용량이 회수됩니다. 이후 GET /api/users/me/settings 의 usedStorage 가 줄어드니 "
+                    + "성공 후 설정을 다시 조회해 주세요. 다른 곳에서 아직 쓰는 이미지는 프로필 연결만 끊고 남겨 둡니다.",
             summary = "내 프로필 이미지 변경·해제")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "변경 완료. 갱신된 프로필을 반환합니다."),
@@ -88,7 +91,7 @@ public interface UserControllerSwagger {
 
     @Operation(
             description = "현재 로그인한 사용자의 설정을 조회합니다. 연락처 검색 허용, 마케팅·광고 동의, 비인연 부고 수신, 알림 8종, 저장 용량을 반환합니다. "
-                    + "usedStorage 는 업로드한 자산의 합계이며, totalStorage 가 비어 있으면 기본값 524288000(500MB)로 응답합니다. "
+                    + "usedStorage 는 삭제되지 않은 업로드 자산의 합계이며, totalStorage 가 비어 있으면 기본값 524288000(500MB)로 응답합니다. "
                     + "알림 8종은 가입 시 전부 true 로 시작하며(신규 가입자 한정), 그 이전에 가입한 사용자는 기존 값을 그대로 유지합니다.",
             summary = "내 설정 조회")
     @ApiResponses({
