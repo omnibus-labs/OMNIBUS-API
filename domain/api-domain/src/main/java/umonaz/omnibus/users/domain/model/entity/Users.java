@@ -203,7 +203,8 @@ public class Users extends BasicTime {
     /**
      * 프로필 이미지를 교체한다. {@code null} 이면 해제.
      *
-     * <p>교체해도 이전 Asset 행은 남는다(orphanRemoval 없음). 고아 에셋 정리는 스토리지 정산 기능이 생길 때 배치로 함께 다룬다.
+     * <p>연결만 끊을 뿐 이전 Asset 행은 남는다(orphanRemoval 없음). 끊긴 자산의 회수는 호출부가
+     * {@code ReleaseAssetService} 로 처리한다. 여기서 지우면 타임라인·비밀에도 붙어 있는 이미지까지 함께 사라진다.
      */
     public void changeImage(final Asset image) {
         this.image = image;
