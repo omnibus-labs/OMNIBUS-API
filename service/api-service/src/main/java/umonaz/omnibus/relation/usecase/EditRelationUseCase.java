@@ -63,15 +63,19 @@ public class EditRelationUseCase implements EditRelationService {
     /**
      * 보낸 친구 요청을 요청자(발신자) 본인의 '보낸 요청 목록'에서만 숨김 처리한다.
      * 요청 자체는 취소되지 않으며, 상대방의 받은 요청 목록/알림에는 영향이 없다.
+     *
+     * <p>수락된 요청도 목록에 남으므로 함께 숨길 수 있다. 숨겨도 인연은 그대로 유지되며,
+     * 인연을 끊으려면 DELETE /api/relation/{id} 를 사용해야 한다.
+     * 목록에 노출되지 않는 거절/만료된 요청은 숨길 대상이 아니다.
      */
     @Override
     @Transactional
     public Relation dismissSent(UUID relationId, UUID userId) {
         Relation relation = relationLoader.loadByIdAndUserId(relationId, userId);
 
-        if (!Status.PENDING.equals(relation.getStatus())) {
+        if (!Status.PENDING.equals(relation.getStatus()) && !Status.ACCEPTED.equals(relation.getStatus())) {
             throw new RelationInvalidRequestException(
-                    RelationErrorCode.RELATION_INVALID_REQUEST, "대기중(pending)인 보낸 요청만 숨길 수 있습니다.");
+                    RelationErrorCode.RELATION_INVALID_REQUEST, "대기중(pending)이거나 수락된(accepted) 보낸 요청만 숨길 수 있습니다.");
         }
 
         relation.dismiss();
@@ -128,9 +132,12 @@ public class EditRelationUseCase implements EditRelationService {
         // 동시에 들어온 수락 요청까지는 막지 못한다. (정원 경계에서 동시 수락 시 1건 초과 가능)
         registerRelationValidator.validateMaxLimitNotExceeded(ownerUser);
 
+        // 역방향 행은 수락자가 보낸 적 없는 요청이므로, 수락자의 '보낸 요청 목록'에서는 처음부터 숨긴다.
+        // 인연 목록과 정원 계산은 dismissed 를 보지 않으므로 영향이 없다.
         Relation reverseRelation = Relation.builder()
                 .relationName(relationName)
                 .status(Status.ACCEPTED)
+                .dismissed(true)
                 .build();
 
         ownerUser.setRelationShip(relationUser, reverseRelation);

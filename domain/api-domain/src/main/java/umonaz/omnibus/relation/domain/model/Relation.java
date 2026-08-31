@@ -73,6 +73,7 @@ public class Relation extends BasicTime {
     private String relationName = DEFAULT_RELATION_NAME;
 
     // 요청을 보낸 사용자(owner)의 '보낸 요청 목록'에서만 숨김 여부. 요청 자체의 상태(status)와는 무관하다.
+    // 수락 시 생기는 역방향 관계도 owner 가 보낸 요청이 아니므로 생성 시점부터 숨김으로 둔다.
     @Column(name = "dismissed", nullable = false)
     @Builder.Default
     private boolean dismissed = false;

@@ -101,7 +101,7 @@ public class RelationJpaLoader implements RelationLoader {
                 jpaQueryFactory
                         .select(relation.count())
                         .from(relation)
-                        .where(sentPendingCondition(userId))
+                        .where(sentCondition(userId))
                         .fetchOne());
     }
 
@@ -182,7 +182,7 @@ public class RelationJpaLoader implements RelationLoader {
         return jpaQueryFactory
                 .select(relation.id)
                 .from(relation)
-                .where(sentPendingCondition(userId))
+                .where(sentCondition(userId))
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();
@@ -199,16 +199,19 @@ public class RelationJpaLoader implements RelationLoader {
     }
 
     /**
-     * 보낸 요청 목록: 대기중인 요청만 노출한다.
-     * 거절(rejected)/만료(expired)/수락(accepted)된 요청은 모두 동일하게 제외되므로, 발신자는 사라진 사유를 구분할 수 없다.
+     * 보낸 요청 목록: 대기중인 요청과 수락된 요청을 함께 노출한다.
+     * 수락 뒤에도 사용자가 직접 숨기기 전까지 남으므로, 발신자는 자신이 신청한 이력을 계속 확인할 수 있다.
+     * 거절(rejected)/만료(expired)된 요청은 그대로 제외되므로, 발신자는 여전히 사라진 사유를 구분할 수 없다.
+     *
+     * <p>보관 기간은 응답을 기다리는 동안에만 의미가 있으므로 수락된 요청에는 적용하지 않는다.
+     * 수락 시 생기는 역방향 관계는 숨김 상태로 저장되어 수락자의 목록에는 잡히지 않는다.
      */
-    private BooleanExpression sentPendingCondition(final UUID userId) {
+    private BooleanExpression sentCondition(final UUID userId) {
         return relation.user
                 .id
                 .eq(userId)
-                .and(relation.status.eq(Status.PENDING))
                 .and(relation.dismissed.isFalse())
-                .and(notOverdue());
+                .and(relation.status.eq(Status.PENDING).and(notOverdue()).or(relation.status.eq(Status.ACCEPTED)));
     }
 
     /**
