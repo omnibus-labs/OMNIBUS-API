@@ -8,6 +8,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import lombok.Getter;
+import umonaz.omnibus.asset.domain.model.QAsset;
 import umonaz.omnibus.door.domain.model.QCurrentDoorDecoration;
 import umonaz.omnibus.door.domain.model.QCurrentSign;
 import umonaz.omnibus.relation.domain.projection.current.RelationCurrentHandleResponse;
@@ -42,11 +43,15 @@ public final class RelationDecorationResponse {
     }
 
     public static ConstructorExpression<RelationDecorationResponse> of(
-            final QCurrentDoorDecoration qCurrentDoorDecoration, final QCurrentSign qCurrentSign) {
+            final QCurrentDoorDecoration qCurrentDoorDecoration,
+            final QAsset qHandleVariantImage,
+            final QCurrentSign qCurrentSign) {
         return new QRelationDecorationResponse(
                 RelationCurrentPaintResponse.of(qCurrentDoorDecoration.paint),
                 RelationCurrentHandleResponse.of(
-                        qCurrentDoorDecoration.handle, qCurrentDoorDecoration.currentHandleSettings),
+                        qCurrentDoorDecoration.handle,
+                        qHandleVariantImage,
+                        qCurrentDoorDecoration.currentHandleSettings),
                 GroupBy.list(RelationCurrentSignResponse.of(qCurrentSign)));
     }
 }

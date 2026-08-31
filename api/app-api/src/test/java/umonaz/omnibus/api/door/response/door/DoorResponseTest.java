@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -17,6 +18,8 @@ import umonaz.omnibus.ad.domain.model.vo.AdPosition;
 import umonaz.omnibus.api.ad.response.DoorAdResponse;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.decoration.domain.model.Handle;
+import umonaz.omnibus.decoration.domain.model.Paint;
+import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
 import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.domain.model.vo.CurrentHandleSetting;
@@ -43,6 +46,16 @@ class DoorResponseTest {
             assertThat(result.getCurrentHandle().getId()).isEqualTo(handleId.toString());
             assertThat(result.getCurrentHandle().getImageUrl()).isEqualTo("http://handle.png");
             assertThat(result.getCurrentHandle().getSettings()).isEqualTo(HANDLE_LAYOUT);
+        }
+
+        @Test
+        @DisplayName("손잡이 이미지는 페인트 색에 맞는 variant 로 내려간다")
+        void ofUniverse_손잡이_이미지는_페인트_색에_맞춘다() {
+            Door door = door_생성_with_paint(UUID.randomUUID(), "http://handle.png", "purple");
+
+            DoorResponse result = DoorResponse.ofUniverse(door, false);
+
+            assertThat(result.getCurrentHandle().getImageUrl()).isEqualTo("http://handle_purple.png");
         }
 
         @Test
@@ -262,6 +275,38 @@ class DoorResponseTest {
 
         CurrentDoorDecoration decoration = mock(CurrentDoorDecoration.class);
         when(decoration.getHandle()).thenReturn(handle);
+        when(decoration.getCurrentHandleSettings())
+                .thenReturn(
+                        CurrentHandleSetting.builder().settings(HANDLE_LAYOUT).build());
+
+        Door door = door_기본();
+        when(door.getCurrentDoorDecoration()).thenReturn(decoration);
+        return door;
+    }
+
+    /** 페인트를 칠한 문. 손잡이는 그 색에 맞는 variant 를 하나 갖는다. */
+    private Door door_생성_with_paint(UUID handleId, String imageUrl, String handleColorName) {
+        Asset variantImage = mock(Asset.class);
+        when(variantImage.getFullURI()).thenReturn("http://handle_" + handleColorName + ".png");
+
+        HandleVariant variant = mock(HandleVariant.class);
+        when(variant.getSlot()).thenReturn(handleColorName);
+        when(variant.getImage()).thenReturn(variantImage);
+
+        Asset image = mock(Asset.class);
+        when(image.getFullURI()).thenReturn(imageUrl);
+
+        Handle handle = mock(Handle.class);
+        when(handle.getId()).thenReturn(handleId);
+        when(handle.getImage()).thenReturn(image);
+        when(handle.getVariants()).thenReturn(Set.of(variant));
+
+        Paint paint = mock(Paint.class);
+        when(paint.getHandleColorName()).thenReturn(handleColorName);
+
+        CurrentDoorDecoration decoration = mock(CurrentDoorDecoration.class);
+        when(decoration.getHandle()).thenReturn(handle);
+        when(decoration.getPaint()).thenReturn(paint);
         when(decoration.getCurrentHandleSettings())
                 .thenReturn(
                         CurrentHandleSetting.builder().settings(HANDLE_LAYOUT).build());

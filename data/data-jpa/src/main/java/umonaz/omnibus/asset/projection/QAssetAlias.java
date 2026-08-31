@@ -5,6 +5,7 @@ public class QAssetAlias {
     public static QAsset qPaintImage = new QAsset("paintImage");
     public static QAsset qHandleImage = new QAsset("haintImage");
     public static QAsset qSignImage = new QAsset("saintImage");
+    public static QAsset qHandleVariantImage = new QAsset("handleVariantImage");
     public static QAsset qSignAsset = new QAsset("signAsset");
     public static QAsset qUserImage = new QAsset("userImage");
 }

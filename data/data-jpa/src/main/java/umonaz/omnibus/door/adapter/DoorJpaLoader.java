@@ -4,6 +4,7 @@ import static umonaz.omnibus.asset.projection.QAssetAlias.*;
 import static umonaz.omnibus.decoration.domain.model.QHandle.*;
 import static umonaz.omnibus.decoration.domain.model.QPaint.*;
 import static umonaz.omnibus.decoration.domain.model.QSign.*;
+import static umonaz.omnibus.decoration.domain.model.vo.QHandleVariant.*;
 import static umonaz.omnibus.door.domain.model.QCurrentDoorDecoration.*;
 import static umonaz.omnibus.door.domain.model.QCurrentSign.*;
 import static umonaz.omnibus.door.domain.model.QDoor.*;
@@ -66,6 +67,9 @@ public class DoorJpaLoader implements DoorLoader {
      * 섞여도 페이지 전체가 함께 터진다.
      *
      * <p>{@code CurrentSign.sign} 은 EAGER 라 조인 없이도 채워지지만, 그 {@code Sign} 의 이미지는 LAZY 라 여기서 함께 읽어야 한다.
+     *
+     * <p>손잡이 variant 도 함께 읽는다. 응답이 페인트 색에 맞는 손잡이 이미지를 고르므로 빠지면 같은 자리에서 터진다. 손잡이 하나당 색이 셋이라 문 행이 그만큼
+     * 늘지만, 카탈로그가 커지는 값이 아니고 한 페이지가 쓰는 손잡이 종류는 몇 개뿐이다.
      */
     private JPAQuery<Door> getDefaultQuery(List<UUID> doorIds) {
         return jpaQueryFactory
@@ -77,6 +81,10 @@ public class DoorJpaLoader implements DoorLoader {
                 .leftJoin(currentDoorDecoration.paint, paint)
                 .fetchJoin()
                 .leftJoin(currentDoorDecoration.handle, handle)
+                .fetchJoin()
+                .leftJoin(handle.variants, handleVariant)
+                .fetchJoin()
+                .leftJoin(handleVariant.image, qHandleVariantImage)
                 .fetchJoin()
                 .leftJoin(currentDoorDecoration.signs, currentSign)
                 .fetchJoin()

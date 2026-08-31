@@ -5,6 +5,7 @@ import static umonaz.omnibus.asset.projection.QAssetAlias.*;
 import static umonaz.omnibus.decoration.domain.model.QHandle.*;
 import static umonaz.omnibus.decoration.domain.model.QPaint.*;
 import static umonaz.omnibus.decoration.domain.model.QSign.*;
+import static umonaz.omnibus.decoration.domain.model.vo.QHandleVariant.*;
 import static umonaz.omnibus.door.domain.model.QCurrentDoorDecoration.*;
 import static umonaz.omnibus.door.domain.model.QCurrentSign.*;
 import static umonaz.omnibus.door.domain.model.QDoor.*;
@@ -131,15 +132,19 @@ public class RelationJpaLoader implements RelationLoader {
                         .leftJoin(door.currentDoorDecoration, currentDoorDecoration)
                         .leftJoin(currentDoorDecoration.paint, paint)
                         .leftJoin(currentDoorDecoration.handle, handle)
+                        .leftJoin(handle.variants, handleVariant)
+                        .on(handleVariant.slot.lower().eq(paint.handleColorName.lower()))
                         .leftJoin(currentDoorDecoration.signs, currentSign)
                         .leftJoin(currentSign.sign, sign)
                         .leftJoin(paint.image, qPaintImage)
                         .leftJoin(handle.image, qHandleImage)
                         .leftJoin(sign.image, qSignImage)
+                        .leftJoin(handleVariant.image, qHandleVariantImage)
                         .leftJoin(users.image, qUserImage)
                         .where(relation.id.in(getRelationIdsWithStatus(pageable, userId)))
                         .transform(GroupBy.groupBy(relation.id, currentDoorDecoration.id)
-                                .list(RelationDetailReponse.of(relation, users, currentDoorDecoration, currentSign))),
+                                .list(RelationDetailReponse.of(
+                                        relation, users, currentDoorDecoration, qHandleVariantImage, currentSign))),
                 pageable,
                 jpaQueryFactory
                         .select(relation.count())
