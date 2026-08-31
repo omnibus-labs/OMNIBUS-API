@@ -2,6 +2,7 @@ package umonaz.omnibus.door.facade;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -82,6 +83,18 @@ public class DoorDecorationFacade implements DoorDecorationService {
     @Override
     public <T extends DoorDecoration> T findDoorDecoration(final String doorDecorationId, Class<T> classInstance) {
         return getDoorDecorationService.execute(UUID.fromString(doorDecorationId), classInstance);
+    }
+
+    /**
+     * 카탈로그 이름으로 특정 타입의 DoorDecoration 조회
+     * @param <T>
+     * @param name
+     * @param classInstance
+     * @return Optional
+     */
+    @Override
+    public <T extends DoorDecoration> Optional<T> findDoorDecorationByName(final String name, Class<T> classInstance) {
+        return getDoorDecorationService.executeByName(name, classInstance);
     }
 
     /**
