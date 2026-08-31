@@ -38,7 +38,7 @@ class DoorResponseTest {
             UUID handleId = UUID.randomUUID();
             Door door = door_생성(handleId, "http://handle.png");
 
-            DoorResponse result = DoorResponse.ofUniverse(door);
+            DoorResponse result = DoorResponse.ofUniverse(door, false);
 
             assertThat(result.getCurrentHandle().getId()).isEqualTo(handleId.toString());
             assertThat(result.getCurrentHandle().getImageUrl()).isEqualTo("http://handle.png");
@@ -50,8 +50,8 @@ class DoorResponseTest {
         void ofUniverse_나머지_필드는_of와_동일() {
             Door door = door_생성(UUID.randomUUID(), "http://handle.png");
 
-            DoorResponse universe = DoorResponse.ofUniverse(door);
-            DoorResponse full = DoorResponse.of(door, List.of());
+            DoorResponse universe = DoorResponse.ofUniverse(door, false);
+            DoorResponse full = DoorResponse.of(door, List.of(), false);
 
             assertThat(universe.getDoorId()).isEqualTo(full.getDoorId());
             assertThat(universe.getUserId()).isEqualTo(full.getUserId());
@@ -68,7 +68,7 @@ class DoorResponseTest {
         void ofUniverse_decoration_없으면_currentHandle_null() {
             Door door = door_생성_without_decoration();
 
-            DoorResponse result = DoorResponse.ofUniverse(door);
+            DoorResponse result = DoorResponse.ofUniverse(door, false);
 
             assertThat(result.getCurrentHandle()).isNull();
             assertThat(result.getCurrentSigns()).isEmpty();
@@ -84,9 +84,38 @@ class DoorResponseTest {
         void of_currentHandle_layout_유지() {
             Door door = door_생성(UUID.randomUUID(), "http://handle.png");
 
-            DoorResponse result = DoorResponse.of(door, List.of());
+            DoorResponse result = DoorResponse.of(door, List.of(), false);
 
             assertThat(result.getCurrentHandle().getSettings()).containsAllEntriesOf(HANDLE_LAYOUT);
+        }
+    }
+
+    @Nested
+    @DisplayName("isInyeon — 뷰어 기준 인연 여부")
+    class IsInyeon {
+
+        @Test
+        @DisplayName("문에 저장된 값이 아니라 호출부가 판단한 값을 내려준다")
+        void isInyeon_호출부_판단값을_내린다() {
+            Door door = door_기본();
+
+            assertThat(DoorResponse.of(door, List.of(), true).getIsInyeon()).isTrue();
+            assertThat(DoorResponse.of(door, List.of(), false).getIsInyeon()).isFalse();
+        }
+
+        @Test
+        @DisplayName("Universe 목록도 같은 기준으로 내려준다")
+        void isInyeon_universe도_동일() {
+            Door door = door_생성(UUID.randomUUID(), "http://handle.png");
+
+            assertThat(DoorResponse.ofUniverse(door, true).getIsInyeon()).isTrue();
+            assertThat(DoorResponse.ofUniverse(door, false).getIsInyeon()).isFalse();
+        }
+
+        @Test
+        @DisplayName("내 문은 언제나 false — 자기 자신은 인연 목록에 없다")
+        void isInyeon_내문은_false() {
+            assertThat(DoorResponse.ofMy(door_기본(), List.of()).getIsInyeon()).isFalse();
         }
     }
 
@@ -141,7 +170,7 @@ class DoorResponseTest {
             List<DoorAd> doorAds = List.of(doorAd(0.35, 0.42));
 
             DoorResponse my = DoorResponse.ofMy(door, doorAds);
-            DoorResponse other = DoorResponse.of(door, doorAds);
+            DoorResponse other = DoorResponse.of(door, doorAds, false);
 
             assertThat(my.getAdvertisements()).hasSize(1);
             assertThat(other.getAdvertisements()).hasSize(1);
@@ -161,7 +190,7 @@ class DoorResponseTest {
             Door door = door_기본();
 
             assertThat(DoorResponse.ofMy(door, List.of()).getAdvertisements()).isEmpty();
-            assertThat(DoorResponse.of(door, null).getAdvertisements()).isEmpty();
+            assertThat(DoorResponse.of(door, null, false).getAdvertisements()).isEmpty();
         }
 
         @Test
@@ -169,7 +198,7 @@ class DoorResponseTest {
         void ads_universe_제외() {
             Door door = door_생성(UUID.randomUUID(), "http://handle.png");
 
-            assertThat(DoorResponse.ofUniverse(door).getAdvertisements()).isEmpty();
+            assertThat(DoorResponse.ofUniverse(door, false).getAdvertisements()).isEmpty();
         }
 
         private DoorAd doorAd(final double dx, final double dy) {
@@ -222,7 +251,6 @@ class DoorResponseTest {
         Door door = mock(Door.class);
         when(door.getId()).thenReturn(UUID.randomUUID());
         when(door.getUser()).thenReturn(user);
-        when(door.getIsInyeon()).thenReturn(true);
         when(door.getEraserCount()).thenReturn(3);
         return door;
     }

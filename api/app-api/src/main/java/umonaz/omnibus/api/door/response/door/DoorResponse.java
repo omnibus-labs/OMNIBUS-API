@@ -32,6 +32,11 @@ public final class DoorResponse {
 
     private final String profileImageUrl;
 
+    /**
+     * 요청한 사용자(뷰어)와 문 주인이 인연인지 여부. 문에 저장된 값이 아니라 보는 사람에 따라 달라진다.
+     *
+     * <p>수락 완료된 인연만 true 다. 신청 대기(pending)와 내 문은 false 다.
+     */
     private final Boolean isInyeon;
 
     private final CurrentPaintResponse currentPaint;
@@ -70,7 +75,8 @@ public final class DoorResponse {
                         Objects.isNull(door.getUser().getImage())
                                 ? null
                                 : door.getUser().getImage().getFullURI())
-                .isInyeon(door.getIsInyeon())
+                // 자기 자신은 인연 목록에 없다. 뷰어와 주인이 같은 응답이라 언제나 false 다.
+                .isInyeon(false)
                 .eraserCount(door.getEraserCount())
                 .currentPaint(
                         Objects.nonNull(door.getCurrentDoorDecoration())
@@ -111,8 +117,8 @@ public final class DoorResponse {
                 .build();
     }
 
-    public static DoorResponse of(final Door door, final List<DoorAd> doorAds) {
-        return baseBuilder(door)
+    public static DoorResponse of(final Door door, final List<DoorAd> doorAds, final boolean isInyeon) {
+        return baseBuilder(door, isInyeon)
                 .advertisements(toAdResponses(doorAds))
                 .currentHandle(
                         Objects.nonNull(door.getCurrentDoorDecoration())
@@ -131,8 +137,8 @@ public final class DoorResponse {
      * <p>손잡이는 종류마다 위치·크기가 고정이라 노드마다 동일한 layout 이 중복 전달된다. 클라이언트가 {@code GET /api/doors/decoration} 카탈로그에서 lookup
      * 하도록 id 와 imageUrl 만 내려준다.
      */
-    public static DoorResponse ofUniverse(final Door door) {
-        return baseBuilder(door)
+    public static DoorResponse ofUniverse(final Door door, final boolean isInyeon) {
+        return baseBuilder(door, isInyeon)
                 .currentHandle(
                         Objects.nonNull(door.getCurrentDoorDecoration())
                                 ? CurrentHandleResponse.ofSlim(
@@ -142,13 +148,13 @@ public final class DoorResponse {
     }
 
     /** of() 와 ofUniverse() 의 공통 필드. currentHandle 만 호출부에서 지정한다. */
-    private static DoorResponseBuilder baseBuilder(final Door door) {
+    private static DoorResponseBuilder baseBuilder(final Door door, final boolean isInyeon) {
         return DoorResponse.builder()
                 .doorId(door.getId())
                 .userId(door.getUser().getId().toString())
                 .userName(door.getUser().getName())
                 .userCode(door.getUser().getUserCode())
-                .isInyeon(door.getIsInyeon())
+                .isInyeon(isInyeon)
                 .eraserCount(door.getEraserCount())
                 .currentPaint(
                         Objects.nonNull(door.getCurrentDoorDecoration())
