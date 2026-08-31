@@ -104,7 +104,18 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             """)
     Optional<Users> findForRoomById(UUID id);
 
-    @EntityGraph(attributePaths = {"door", "door.currentDoorDecoration", "door.user"})
+    /**
+     * ID 목록으로 사용자를 한 번에 읽는다.
+     *
+     * <p>프로필 이미지까지 함께 읽는다. 이 조회의 호출부는 포스트잇 생성·인연 수락처럼 읽어 온 사용자를 그대로
+     * 응답으로 되돌려 주는 쓰기 경로라, 여기서 덜 읽으면 {@code open-in-view} 가 꺼진 상태에서 응답을 만들 때
+     * 세션이 이미 닫혀 있다. 프로필 이미지가 없는 사용자는 필드가 null 이라 그냥 지나가고 등록한 사용자만
+     * 터지므로, 빠져 있어도 한동안 드러나지 않는다.
+     *
+     * <p>{@code users.image_id} 가 asset 기본키를 가리키는 단일 참조라 조인 하나가 늘 뿐이고, 이미 함께 읽는
+     * 문·문 장식보다 가볍다.
+     */
+    @EntityGraph(attributePaths = {"door", "door.currentDoorDecoration", "door.user", "image"})
     List<Users> findByIdIn(Collection<UUID> id);
 
     Optional<Users> findByCiHash(String ciHash);
