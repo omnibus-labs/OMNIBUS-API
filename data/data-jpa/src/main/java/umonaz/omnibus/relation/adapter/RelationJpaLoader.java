@@ -148,6 +148,21 @@ public class RelationJpaLoader implements RelationLoader {
                         .fetchOne());
     }
 
+    /**
+     * 미확인 건수는 목록과 같은 조건(받은 요청 + 대기중 + 보관 기간 내)에 확인 시각 없음만 더해 센다.
+     * 목록에서 빠지는 요청(수락/거절/만료)이 뱃지에만 남지 않도록 조건을 공유한다.
+     */
+    @Override
+    public long countUnreadReceived(UUID userId) {
+        Long unreadCount = jpaQueryFactory
+                .select(relation.count())
+                .from(relation)
+                .where(receivedPendingCondition(userId).and(relation.readAt.isNull()))
+                .fetchOne();
+
+        return unreadCount == null ? 0L : unreadCount;
+    }
+
     private List<UUID> getRelationIdsWithStatus(final Pageable pageable, final UUID userId) {
         return jpaQueryFactory
                 .select(relation.id)
