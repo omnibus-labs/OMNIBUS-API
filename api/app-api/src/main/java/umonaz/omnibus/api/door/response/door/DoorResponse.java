@@ -119,34 +119,25 @@ public final class DoorResponse {
                 // 피드 상단이 문 주인의 프로필을 그린다. 없으면 클라이언트가 인연 목록에서 URL 을 다시 찾아야 한다.
                 .profileImageUrl(profileImageUrl(door))
                 .advertisements(toAdResponses(doorAds))
-                .currentHandle(
-                        Objects.nonNull(door.getCurrentDoorDecoration())
-                                        && Objects.nonNull(
-                                                door.getCurrentDoorDecoration().getCurrentHandleSettings())
-                                ? CurrentHandleResponse.of(
-                                        door.getCurrentDoorDecoration().getHandle(),
-                                        door.getCurrentDoorDecoration().getCurrentHandleSettings())
-                                : null)
                 .build();
     }
 
     /**
-     * Universe(우주맵) 목록용 변환 — currentHandle 에서 layout(position/size) 을 제외한다.
+     * Universe(우주맵) 목록용 변환 — 프로필과 전단지만 뺀 나머지는 문 상세와 같다.
      *
-     * <p>손잡이는 종류마다 위치·크기가 고정이라 노드마다 동일한 layout 이 중복 전달된다. 클라이언트가 {@code GET /api/doors/decoration} 카탈로그에서 lookup
-     * 하도록 id 와 imageUrl 만 내려준다.
+     * <p>손잡이 layout(position/size) 은 문 주인이 옮길 수 있어 카탈로그 좌표와 갈린다. 목록에서도 My Door 와 같은 문을 그려야 하므로 저장된 layout 을 그대로
+     * 싣는다. 노드당 늘어나는 양은 실수 몇 개라 카탈로그 lookup 으로 아끼는 값보다 잘못 그리는 비용이 크다.
      */
     public static DoorResponse ofUniverse(final Door door, final boolean isInyeon) {
-        return baseBuilder(door, isInyeon)
-                .currentHandle(
-                        Objects.nonNull(door.getCurrentDoorDecoration())
-                                ? CurrentHandleResponse.ofSlim(
-                                        door.getCurrentDoorDecoration().getHandle())
-                                : null)
-                .build();
+        return baseBuilder(door, isInyeon).build();
     }
 
-    /** of() 와 ofUniverse() 의 공통 필드. currentHandle 만 호출부에서 지정한다. */
+    /**
+     * of() 와 ofUniverse() 의 공통 필드.
+     *
+     * <p>손잡이 이미지는 페인트의 {@code handleColorName} 에 맞는 variant 를 고른다. 문 주인이 칠한 색과 손잡이 색이 어긋나면 미리보기가
+     * My Door 와 다른 문을 그린다. 맞는 variant 가 없으면 손잡이 기본 이미지로 돌아간다.
+     */
     private static DoorResponseBuilder baseBuilder(final Door door, final boolean isInyeon) {
         return DoorResponse.builder()
                 .doorId(door.getId())
@@ -162,6 +153,15 @@ public final class DoorResponse {
                                 ? CurrentPaintResponse.of(
                                         door.getCurrentDoorDecoration().getPaint(),
                                         door.getCurrentDoorDecoration().getCurrentPaintSettings())
+                                : null)
+                .currentHandle(
+                        Objects.nonNull(door.getCurrentDoorDecoration())
+                                        && Objects.nonNull(
+                                                door.getCurrentDoorDecoration().getCurrentHandleSettings())
+                                ? CurrentHandleResponse.of(
+                                        door.getCurrentDoorDecoration().getPaint(),
+                                        door.getCurrentDoorDecoration().getHandle(),
+                                        door.getCurrentDoorDecoration().getCurrentHandleSettings())
                                 : null)
                 .currentSigns(
                         Objects.nonNull(door.getCurrentDoorDecoration())

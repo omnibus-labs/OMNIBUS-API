@@ -5,6 +5,7 @@ import com.querydsl.core.annotations.QueryProjection;
 import com.querydsl.core.types.ConstructorExpression;
 import java.util.UUID;
 import lombok.Getter;
+import umonaz.omnibus.asset.domain.model.QAsset;
 import umonaz.omnibus.door.domain.model.QCurrentDoorDecoration;
 import umonaz.omnibus.door.domain.model.QCurrentSign;
 import umonaz.omnibus.relation.domain.model.QRelation;
@@ -40,11 +41,12 @@ public final class RelationDetailReponse {
             final QRelation qRelation,
             final QUsers user,
             QCurrentDoorDecoration qCurrentDoorDecoration,
+            final QAsset qHandleVariantImage,
             final QCurrentSign qCurrentSign) {
         return new QRelationDetailReponse(
                 qRelation.id,
                 qRelation.relationName,
                 RelationUserReponse.of(user),
-                RelationDecorationResponse.of(qCurrentDoorDecoration, qCurrentSign));
+                RelationDecorationResponse.of(qCurrentDoorDecoration, qHandleVariantImage, qCurrentSign));
     }
 }

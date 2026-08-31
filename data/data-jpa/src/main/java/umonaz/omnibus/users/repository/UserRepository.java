@@ -86,6 +86,15 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
     @EntityGraph(attributePaths = {"door", "image"})
     Optional<Users> findByUserCode(final String userCode);
 
+    /**
+     * 방 응답에 실리는 벽·바닥·소품을 이미지까지 함께 읽는다.
+     *
+     * <p>소품 이미지({@code p.image})가 빠지면 소품을 하나라도 놓은 방에서 500 이 난다. {@code RoomResponse} 는 컨트롤러에서 조립되는데
+     * {@code open-in-view} 가 꺼져 있어 그 시점엔 세션이 이미 닫혀 있다. 벽·바닥은 이미지를 함께 읽으므로 소품만 터지고, 빈 방과 벽지만 바꾼 방은
+     * 그냥 지나가 한동안 드러나지 않는다.
+     *
+     * <p>{@code interior.image_id} 가 asset 기본키를 가리키는 단일 참조라 조인 하나가 늘 뿐이다.
+     */
     @Query(
             value =
                     """
@@ -100,6 +109,7 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             left join fetch cp.prop p
             left join fetch w.image wi
             left join fetch f.image fi
+            left join fetch p.image pi
             where u.id = :id
             """)
     Optional<Users> findForRoomById(UUID id);
