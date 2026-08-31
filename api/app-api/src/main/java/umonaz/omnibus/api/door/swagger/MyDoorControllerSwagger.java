@@ -3,6 +3,7 @@ package umonaz.omnibus.api.door.swagger;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import java.util.UUID;
 import umonaz.omnibus.api.door.request.door.DoorRequest;
 import umonaz.omnibus.api.door.request.door.EraserUseRequest;
@@ -38,5 +39,5 @@ public interface MyDoorControllerSwagger {
             - `DOOR-005` 지원하지 않는 source (현재 `free` 만 지원)
             """)
     public ApiEntity<EraserUseResponse> requestUseEraser(
-            EraserUseRequest eraserUseRequest, @Parameter(hidden = true) @LoginToken UUID loginUserId);
+            @Valid EraserUseRequest eraserUseRequest, @Parameter(hidden = true) @LoginToken UUID loginUserId);
 }
