@@ -67,9 +67,6 @@ public interface PostItRepository extends JpaRepository<PostIt, UUID> {
     @EntityGraph(attributePaths = {"ownerDoor", "authorUser", "ownerDoor.user", "authorUser.image", "hiddenRanges"})
     public Optional<PostIt> findByIdAndOwnerDoor_Id(final UUID postitId, final UUID doorId);
 
-    @EntityGraph(attributePaths = {"ownerDoor", "authorUser", "ownerDoor.user", "authorUser.image", "hiddenRanges"})
-    public Optional<PostIt> findByIdAndAuthorUser_Id(final UUID postitId, final UUID doorId);
-
     /**
      * 작성자가 쓴 포스트잇 일괄 삭제(계정 탈퇴 경로).
      *
@@ -106,6 +103,31 @@ public interface PostItRepository extends JpaRepository<PostIt, UUID> {
                               and doorOwner.id = :requesterUserId))
         """)
     public Optional<PostIt> findDeletableById(final UUID postItId, final UUID requesterUserId);
+
+    /**
+     * 수정 권한이 있는 사용자 기준 단건 조회.
+     *
+     * <p>권한 판정은 {@link #findDeletableById} 와 같다 — 문 주인이거나 작성자만 대상이고, 아니면 빈 값을
+     * 돌려주어 호출부가 "없음"으로 끝낸다(postIt-001). 한쪽 규칙을 고치면 다른 쪽도 함께 봐야 한다.
+     *
+     * <p>그런데도 조회를 합치지 않은 것은 함께 읽어야 할 것이 다르기 때문이다. 삭제는 지우고 끝이라
+     * 가림 구간만 있으면 되지만, 수정은 수정된 포스트잇을 그대로 응답으로 돌려주므로 작성자·프로필·문까지
+     * 필요하다. 여기서 덜 읽으면 open-in-view 가 꺼진 상태에서 응답을 만들 때 세션이 이미 닫혀 있다.
+     *
+     * <p>status 는 걸지 않는다. 보관함(ARCHIVED)에 있는 포스트잇도 내용 수정 대상이다.
+     */
+    @EntityGraph(attributePaths = {"ownerDoor", "authorUser", "ownerDoor.user", "authorUser.image", "hiddenRanges"})
+    @Query(
+            """
+        select postIt
+        from PostIt postIt
+        where postIt.id = :postItId
+          and (postIt.authorUser.id = :requesterUserId
+                or exists (select 1 from Users doorOwner
+                            where doorOwner.door.id = postIt.ownerDoor.id
+                              and doorOwner.id = :requesterUserId))
+        """)
+    public Optional<PostIt> findEditableById(final UUID postItId, final UUID requesterUserId);
 
     /**
      * 여러 문에 붙어 있는 포스트잇의 좌표만 읽는다. 전단지 부착 배치의 겹침 회피용이다.

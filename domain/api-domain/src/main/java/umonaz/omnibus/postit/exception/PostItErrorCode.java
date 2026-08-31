@@ -10,7 +10,9 @@ public enum PostItErrorCode implements ErrorCode {
     ATTACH_OWN_DOOR_FORBIDDEN("postIt-002", "자신의 문에 포스트잇을 붙일 수 없습니다.", HttpStatus.FORBIDDEN),
     ATTACH_TARGET_DOOR_NOT_FOUND("postIt-003", "포스트잇을 붙일 대상 문을 찾을 수 없습니다.", HttpStatus.BAD_REQUEST),
     POSTIT_INVALID_REQUEST("postIt-004", "잘못된 요청입니다.", HttpStatus.BAD_REQUEST),
-    OWNER_ONLY_NOT_ENTITLED("postIt-005", "「문 주인에게만 공개」는 인연이거나 별도 구매가 필요합니다.", HttpStatus.FORBIDDEN);
+    OWNER_ONLY_NOT_ENTITLED("postIt-005", "「문 주인에게만 공개」는 인연이거나 별도 구매가 필요합니다.", HttpStatus.FORBIDDEN),
+    POSITION_EDIT_FORBIDDEN("postIt-006", "포스트잇 위치는 문 주인만 옮길 수 있습니다.", HttpStatus.FORBIDDEN),
+    OWNER_CAN_EDIT_POSITION_ONLY("postIt-007", "문 주인은 포스트잇 위치만 수정할 수 있습니다.", HttpStatus.FORBIDDEN);
 
     private final String code;
     private final String message;
