@@ -12,6 +12,8 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -75,7 +77,23 @@ public class Relation extends BasicTime {
     @Builder.Default
     private boolean dismissed = false;
 
+    // 받은 요청을 수신자(relationUser)가 확인한 시각. NULL 이면 미확인이다.
+    // 발신자 쪽 상태인 dismissed 와 짝이며, 요청 자체의 상태(status)와는 무관하다.
+    @Column(name = "read_at")
+    private Timestamp readAt;
+
     public void dismiss() {
         this.dismissed = true;
+    }
+
+    /** 받은 요청을 확인 처리한다. 이미 확인한 요청의 시각은 덮어쓰지 않으므로 재호출해도 결과가 같다. */
+    public void markRead() {
+        if (this.readAt == null) {
+            this.readAt = Timestamp.from(Instant.now());
+        }
+    }
+
+    public boolean isRead() {
+        return this.readAt != null;
     }
 }

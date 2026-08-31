@@ -19,6 +19,12 @@ public interface RelationLoader {
 
     public Page<RelationDetailReponse> loadByUserIdWithDetails(Pageable pageable, UUID userId);
 
+    /**
+     * 받은 요청 목록에 노출되는 요청 중 아직 확인하지 않은 건수.
+     * 알림 뱃지가 현재 페이지가 아니라 목록 전체를 기준으로 표시되도록 목록 조회와 별도로 센다.
+     */
+    public long countUnreadReceived(UUID userId);
+
     public Relation loadByIdAndRelationUserId(UUID relationId, UUID relationUserId);
 
     public Relation loadByIdAndUserId(UUID relationId, UUID userId);

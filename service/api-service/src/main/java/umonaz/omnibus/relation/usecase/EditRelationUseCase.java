@@ -79,6 +79,28 @@ public class EditRelationUseCase implements EditRelationService {
         return relationSaver.execute(relation);
     }
 
+    /**
+     * 받은 인연 요청을 확인(읽음) 처리한다. 요청의 상태(pending)는 그대로 두고 확인 시각만 남기므로
+     * 수락/거절과는 독립이며, 이미 확인한 요청에 다시 호출해도 시각을 덮어쓰지 않고 성공한다.
+     *
+     * <p>수신자 본인이 아니면 조회 단계에서 걸러진다. 수락/거절/만료로 목록에서 이미 사라진 요청은
+     * 확인할 대상이 아니므로 거절한다.
+     */
+    @Override
+    @Transactional
+    public Relation markReceivedAsRead(UUID relationId, UUID userId) {
+        Relation relation = relationLoader.loadByIdAndRelationUserId(relationId, userId);
+
+        if (!Status.PENDING.equals(relation.getStatus()) || isExpired(relation)) {
+            throw new RelationInvalidRequestException(
+                    RelationErrorCode.RELATION_INVALID_REQUEST, "대기중(pending)인 받은 요청만 확인 처리할 수 있습니다.");
+        }
+
+        relation.markRead();
+
+        return relationSaver.execute(relation);
+    }
+
     private boolean isExpired(final Relation relation) {
         return Status.EXPIRED.equals(relation.getStatus())
                 || (Status.PENDING.equals(relation.getStatus())
