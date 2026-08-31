@@ -8,6 +8,7 @@ import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -15,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -23,6 +25,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -34,6 +38,8 @@ import umonaz.omnibus.relation.domain.command.RelationCommand;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.relation.domain.model.constant.Status;
+import umonaz.omnibus.relation.domain.projection.RequesterResponse;
+import umonaz.omnibus.relation.domain.projection.relation.RelationRequesterReponse;
 import umonaz.omnibus.relation.exception.RelationInvalidRequestException;
 import umonaz.omnibus.relation.exception.RelationNotFoundException;
 import umonaz.omnibus.relation.service.RelationService;
@@ -324,6 +330,89 @@ class RelationControllerTest {
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.success").value(false))
                     .andExpect(jsonPath("$.error.errorCode").value("RELATION-005"));
+        }
+    }
+
+    @Nested
+    @DisplayName("POST /api/relation/received/{relationId}/read — 받은 요청 확인")
+    class ReadReceivedRelation {
+
+        @Test
+        @DisplayName("받은 요청을 확인하면 200과 확인 상태·시각을 반환")
+        void readReceivedRelation_success_returns200() throws Exception {
+            UUID relationId = UUID.randomUUID();
+            Timestamp readAt = Timestamp.from(Instant.now());
+            Relation relation = stubRelation(relationId, "친구", Status.PENDING);
+            given(relation.isRead()).willReturn(true);
+            given(relation.getReadAt()).willReturn(readAt);
+            given(relationService.markReceivedRelationAsRead(relationId.toString(), loginUserId))
+                    .willReturn(relation);
+
+            mockMvc.perform(post("/api/relation/received/{relationId}/read", relationId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.relationId").value(relationId.toString()))
+                    .andExpect(jsonPath("$.data.isRead").value(true))
+                    .andExpect(jsonPath("$.data.readAt").value(readAt.toString()));
+
+            verify(relationService).markReceivedRelationAsRead(relationId.toString(), loginUserId);
+        }
+
+        @Test
+        @DisplayName("요청을 받은 본인이 아니면 400 반환 (RELATION-003)")
+        void readReceivedRelation_notRecipient_returns400() throws Exception {
+            willThrow(new RelationNotFoundException())
+                    .given(relationService)
+                    .markReceivedRelationAsRead(any(), eq(loginUserId));
+
+            mockMvc.perform(post("/api/relation/received/{relationId}/read", UUID.randomUUID()))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.error.errorCode").value("RELATION-003"));
+        }
+
+        @Test
+        @DisplayName("이미 처리되거나 만료된 요청을 확인하면 400 반환 (RELATION-005)")
+        void readReceivedRelation_notPending_returns400() throws Exception {
+            willThrow(new RelationInvalidRequestException())
+                    .given(relationService)
+                    .markReceivedRelationAsRead(any(), eq(loginUserId));
+
+            mockMvc.perform(post("/api/relation/received/{relationId}/read", UUID.randomUUID()))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.error.errorCode").value("RELATION-005"));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/relation/received — 받은 요청 목록")
+    class FindReceivedRelations {
+
+        private RelationRequesterReponse requestItem(final Timestamp readAt) {
+            RequesterResponse requester =
+                    new RequesterResponse(UUID.randomUUID(), "홍길동", "SON-8190", "https://cdn/profile.png");
+            return new RelationRequesterReponse(UUID.randomUUID(), requester, Timestamp.from(Instant.now()), readAt);
+        }
+
+        @Test
+        @DisplayName("목록은 항목별 확인 상태와 목록 전체 기준 미확인 건수를 함께 내려준다")
+        void findReceived_returnsReadStateAndUnreadCount() throws Exception {
+            Timestamp readAt = Timestamp.from(Instant.now().minus(1, ChronoUnit.HOURS));
+            given(relationService.findReceivedRelationRequests(any(), eq(loginUserId)))
+                    .willReturn(
+                            new PageImpl<>(List.of(requestItem(readAt), requestItem(null)), PageRequest.of(0, 2), 3));
+            given(relationService.countUnreadReceivedRelationRequests(loginUserId))
+                    .willReturn(2L);
+
+            mockMvc.perform(get("/api/relation/received"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.requests[0].isRead").value(true))
+                    .andExpect(jsonPath("$.data.requests[0].readAt").value(readAt.toString()))
+                    .andExpect(jsonPath("$.data.requests[1].isRead").value(false))
+                    .andExpect(jsonPath("$.data.requests[1].readAt").doesNotExist())
+                    .andExpect(jsonPath("$.data.pagination.totalElements").value(3))
+                    .andExpect(jsonPath("$.data.pagination.unreadCount").value(2));
         }
     }
 }
