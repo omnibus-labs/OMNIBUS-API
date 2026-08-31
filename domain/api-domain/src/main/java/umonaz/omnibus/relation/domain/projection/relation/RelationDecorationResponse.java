@@ -45,7 +45,8 @@ public final class RelationDecorationResponse {
             final QCurrentDoorDecoration qCurrentDoorDecoration, final QCurrentSign qCurrentSign) {
         return new QRelationDecorationResponse(
                 RelationCurrentPaintResponse.of(qCurrentDoorDecoration.paint),
-                RelationCurrentHandleResponse.of(qCurrentDoorDecoration.handle),
+                RelationCurrentHandleResponse.of(
+                        qCurrentDoorDecoration.handle, qCurrentDoorDecoration.currentHandleSettings),
                 GroupBy.list(RelationCurrentSignResponse.of(qCurrentSign)));
     }
 }
