@@ -139,6 +139,8 @@ class EditRelationUseCaseTest {
             assertThat(reverseRelation.getRelationUser()).isEqualTo(requester);
             assertThat(reverseRelation.getStatus()).isEqualTo(Status.ACCEPTED);
             assertThat(reverseRelation.getRelationName()).isEqualTo("동료");
+            // 수락자가 보낸 적 없는 요청이므로 수락자의 보낸 요청 목록에는 잡히지 않아야 한다.
+            assertThat(reverseRelation.isDismissed()).isTrue();
             then(relationMapper).should().patchMap(relation, command);
         }
 
@@ -319,12 +321,31 @@ class EditRelationUseCaseTest {
         }
 
         @Test
-        @DisplayName("PENDING 상태가 아니면 RelationInvalidRequestException 발생")
-        void dismissSent_notPending_throwsInvalidRequest() {
+        @DisplayName("수락된 보낸 요청도 숨김 처리하고 저장한다")
+        void dismissSent_accepted_marksDismissedAndSaves() {
             UUID relationId = UUID.randomUUID();
             UUID userId = UUID.randomUUID();
             Relation relation =
                     Relation.builder().id(relationId).status(Status.ACCEPTED).build();
+            given(relationLoader.loadByIdAndUserId(relationId, userId)).willReturn(relation);
+            given(relationSaver.execute(relation)).willReturn(relation);
+
+            Relation result = editRelationUseCase.dismissSent(relationId, userId);
+
+            assertThat(relation.isDismissed()).isTrue();
+            // 숨김은 목록 노출만 끄므로 인연(status)은 그대로 유지된다.
+            assertThat(relation.getStatus()).isEqualTo(Status.ACCEPTED);
+            assertThat(result).isEqualTo(relation);
+            then(relationSaver).should(times(1)).execute(relation);
+        }
+
+        @Test
+        @DisplayName("목록에 노출되지 않는 거절/만료된 요청은 RelationInvalidRequestException 발생")
+        void dismissSent_concludedWithoutAcceptance_throwsInvalidRequest() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation =
+                    Relation.builder().id(relationId).status(Status.REJECTED).build();
             given(relationLoader.loadByIdAndUserId(relationId, userId)).willReturn(relation);
 
             assertThatThrownBy(() -> editRelationUseCase.dismissSent(relationId, userId))
