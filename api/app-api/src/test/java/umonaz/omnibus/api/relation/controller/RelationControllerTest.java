@@ -40,6 +40,7 @@ import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.relation.domain.projection.RequesterResponse;
 import umonaz.omnibus.relation.domain.projection.relation.RelationRequesterReponse;
+import umonaz.omnibus.relation.domain.projection.relation.RelationTargetUserResponse;
 import umonaz.omnibus.relation.exception.RelationInvalidRequestException;
 import umonaz.omnibus.relation.exception.RelationNotFoundException;
 import umonaz.omnibus.relation.service.RelationService;
@@ -413,6 +414,33 @@ class RelationControllerTest {
                     .andExpect(jsonPath("$.data.requests[1].readAt").doesNotExist())
                     .andExpect(jsonPath("$.data.pagination.totalElements").value(3))
                     .andExpect(jsonPath("$.data.pagination.unreadCount").value(2));
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/relation/sent — 보낸 요청 목록")
+    class FindSentRelations {
+
+        private RelationTargetUserResponse sentItem(final Status status) {
+            RequesterResponse target =
+                    new RequesterResponse(UUID.randomUUID(), "홍길동", "SON-8190", "https://cdn/profile.png");
+            return new RelationTargetUserResponse(UUID.randomUUID(), target, status, Timestamp.from(Instant.now()));
+        }
+
+        @Test
+        @DisplayName("수락된 요청도 목록에 남고 항목마다 상태가 실린다")
+        void findSent_returnsAcceptedWithStatus() throws Exception {
+            given(relationService.findSentRelationRequests(any(), eq(loginUserId)))
+                    .willReturn(new PageImpl<>(
+                            List.of(sentItem(Status.PENDING), sentItem(Status.ACCEPTED)), PageRequest.of(0, 4), 2));
+
+            mockMvc.perform(get("/api/relation/sent"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.target_users[0].status").value(Status.PENDING.getStatus()))
+                    .andExpect(jsonPath("$.data.target_users[1].status").value(Status.ACCEPTED.getStatus()))
+                    .andExpect(jsonPath("$.data.target_users[1].targetUser.userCode")
+                            .value("SON-8190"))
+                    .andExpect(jsonPath("$.data.pagination.totalElements").value(2));
         }
     }
 }

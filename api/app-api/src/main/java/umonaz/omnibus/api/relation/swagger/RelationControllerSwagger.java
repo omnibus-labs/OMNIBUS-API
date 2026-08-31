@@ -38,13 +38,20 @@ public interface RelationControllerSwagger {
             @Parameter(hidden = true) @LoginToken UUID userId);
 
     @Operation(
-            description = "내가 다른 사용자에게 보낸, 아직 처리되지 않은(pending) 친구 요청 목록을 조회합니다.<br><br>"
+            description = "내가 다른 사용자에게 보낸 친구 요청 목록을 조회합니다. 신청한 시점부터 목록에 남습니다.<br><br>"
                     + "<b>응답 정책</b><br>"
-                    + "대기중(pending) 상태의 요청만 반환합니다. 수락 / 거절 / 숨김 / 만료로 종료된 요청은 모두 동일하게 목록에서 제외되며, "
-                    + "API는 이 네 가지를 구분하여 노출하지 않습니다. 즉 요청을 보낸 사용자는 항목이 사라진 사유(특히 상대방의 거절 여부)를 알 수 없습니다.<br>"
+                    + "대기중(pending)인 요청과 상대가 수락한(accepted) 요청을 함께 반환합니다. "
+                    + "수락되어도 목록에서 사라지지 않으므로, 발신자는 자신이 보낸 요청 이력을 계속 확인할 수 있습니다. "
+                    + "목록에서 지우려면 숨김(POST /api/relation/sent/{relationId}/dismiss)을 호출하세요. "
+                    + "숨김 처리 전까지는 앱을 다시 켜도 동일하게 내려옵니다.<br>"
+                    + "각 항목의 status 는 pending 또는 accepted 이며, 클라이언트는 이 값으로 대기 / 수락 표시를 구분하면 됩니다.<br><br>"
+                    + "<b>거절 / 만료</b><br>"
+                    + "거절 / 만료로 종료된 요청은 숨김 처리한 요청과 동일하게 목록에서 제외되며, API는 이 셋을 구분하여 노출하지 않습니다. "
+                    + "즉 요청을 보낸 사용자는 항목이 사라진 사유(특히 상대방의 거절 여부)를 알 수 없습니다.<br>"
                     + "응답이 없는 요청도 보관 기간(기본 30일)이 지나면 만료되어 동일한 방식으로 사라지므로, "
                     + "'목록에 오래 남아있음 = 미응답, 갑자기 사라짐 = 거절' 과 같은 역추론이 불가능합니다.<br>"
-                    + "거절 시 발신자에게 전송되는 알림도 존재하지 않으며, 응답의 상태 enum에 rejected / expired 값은 노출되지 않습니다.",
+                    + "거절 시 발신자에게 전송되는 알림도 존재하지 않으며, status 에 rejected / expired 값은 노출되지 않습니다.<br>"
+                    + "보관 기간은 응답을 기다리는 동안에만 적용되므로, 수락된 요청은 30일이 지나도 목록에 남습니다.",
             summary = "보낸 친구 요청 목록 조회")
     public ApiEntity<RelationTargetUsersResponse> requestFindRelationsBySent(
             @Parameter(description = "요청할 페이지 번호입니다.") @Min(value = 1, message = "최솟값이 1입니다.") Integer page,
@@ -79,7 +86,12 @@ public interface RelationControllerSwagger {
     @Operation(
             description = "내가 보낸 친구 요청을 나의 '보낸 요청 목록'에서만 숨깁니다. "
                     + "요청 자체는 취소되지 않으며, 상대방의 받은 요청 목록과 알림에는 어떠한 영향도 없습니다. "
-                    + "숨김 처리된 요청은 이후 보낸 요청 목록 조회(GET /api/relation/sent)에서 제외됩니다.",
+                    + "숨김 처리된 요청은 이후 보낸 요청 목록 조회(GET /api/relation/sent)에서 제외됩니다.<br><br>"
+                    + "<b>대상</b><br>"
+                    + "목록에 노출되는 대기중(pending) 요청과 수락된(accepted) 요청을 숨길 수 있습니다. "
+                    + "수락된 요청을 숨겨도 <b>인연은 그대로 유지</b>되어 인연 목록(GET /api/relation/friendships)에는 남습니다. "
+                    + "인연을 끊으려면 DELETE /api/relation/{id} 를 사용하세요.<br>"
+                    + "애초에 목록에 노출되지 않는 거절 / 만료된 요청은 숨길 대상이 아니므로 RELATION-005(400)를 반환합니다.",
             summary = "보낸 친구 요청 숨김")
     public ApiEntity<String> requestDismissSentRelation(
             @Parameter(description = "숨김 처리할 보낸 요청(relation)의 ID입니다.") @ValidUUID final String relationId,
@@ -117,7 +129,8 @@ public interface RelationControllerSwagger {
                     + " HTML 태그 문자(&lt;, &gt;)와 제어문자는 사용할 수 없고, 위반 시 400(VALIDATION_ERROR)을 반환합니다."
                     + " status와 relation 중 전달된 필드만 반영됩니다."
                     + " status에는 accepted / rejected만 지정할 수 있고, expired는 만료 배치가 사용하는 내부 상태이므로 요청으로 지정할 수 없습니다."
-                    + " 거절하더라도 발신자에게 알림이 전송되지 않으며, 발신자의 보낸 요청 목록에서는 수락/만료와 동일하게 제외될 뿐 거절 사실은 노출되지 않습니다.<br><br>"
+                    + " 거절하더라도 발신자에게 알림이 전송되지 않으며, 발신자의 보낸 요청 목록에서는 만료와 동일하게 제외될 뿐 거절 사실은 노출되지 않습니다."
+                    + " 수락한 요청은 발신자의 보낸 요청 목록에 status: accepted 로 남습니다.<br><br>"
                     + "<b>인연 인원 제한</b><br>"
                     + "수락(status: accepted) 시점에 검사하는 대상은 <b>수락하는 본인</b>뿐입니다. 요청자는 신청 시점에 이미 검증했으므로 다시 확인하지 않습니다. "
                     + "정원 기준은 신청 시점과 동일하게 수락 완료된 인연 + 보관 기간이 남은 대기중 요청 합계 50명이며, "
