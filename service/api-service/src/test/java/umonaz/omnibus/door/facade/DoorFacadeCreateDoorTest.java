@@ -6,6 +6,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -19,7 +20,6 @@ import umonaz.omnibus.decoration.domain.model.Paint;
 import umonaz.omnibus.decoration.domain.model.vo.Position;
 import umonaz.omnibus.decoration.service.DoorDecorationService;
 import umonaz.omnibus.door.DoorService;
-import umonaz.omnibus.door.domain.command.DoorCommand;
 import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.relation.port.out.RelationLoader;
@@ -29,6 +29,11 @@ import umonaz.omnibus.users.facade.UserFacade;
 @ExtendWith(MockitoExtension.class)
 @DisplayName("DoorFacade — 문 생성 시 기본 꾸미기 저장")
 class DoorFacadeCreateDoorTest {
+
+    /** DoorFacade 가 카탈로그에서 기본 꾸미기를 찾을 때 쓰는 이름. 시드 카탈로그의 값과 같아야 한다. */
+    private static final String DEFAULT_HANDLE_NAME = "클래식 손잡이";
+
+    private static final String DEFAULT_PAINT_NAME = "퍼플 도어";
 
     private static final Position HANDLE_POSITION = new Position(0.1, 0.508);
 
@@ -69,19 +74,21 @@ class DoorFacadeCreateDoorTest {
     }
 
     private void 카탈로그에_기본_장식이_있다() {
-        DoorCommand command = DoorCommand.toDefault();
-        given(doorDecorationService.findDoorDecoration(
-                        command.currentHandleParam().handleId(), Handle.class))
+        given(doorDecorationService.findDoorDecorationByName(DEFAULT_HANDLE_NAME, Handle.class))
+                .willReturn(Optional.of(handle));
+        given(doorDecorationService.findDoorDecorationByName(DEFAULT_PAINT_NAME, Paint.class))
+                .willReturn(Optional.of(paint));
+        given(doorDecorationService.findDoorDecoration(handle.getId().toString(), Handle.class))
                 .willReturn(handle);
-        given(doorDecorationService.findDoorDecoration(
-                        command.currentPaintParam().paintId(), Paint.class))
+        given(doorDecorationService.findDoorDecoration(paint.getId().toString(), Paint.class))
                 .willReturn(paint);
     }
 
     private CurrentDoorDecoration 문을_만든다() {
+        given(userFacade.findUser(user.getId().toString())).willReturn(user);
         given(userFacade.updateUser(any(Users.class))).willAnswer(invocation -> invocation.getArgument(0));
 
-        Door door = doorFacade.createDoor(DoorCommand.toDefault(), user);
+        Door door = doorFacade.findMyDoorOrDefault(user.getId().toString());
 
         return door.getCurrentDoorDecoration();
     }
@@ -95,6 +102,34 @@ class DoorFacadeCreateDoorTest {
 
         assertThat(decoration.getHandle()).isEqualTo(handle);
         assertThat(decoration.getPaint()).isEqualTo(paint);
+    }
+
+    @Test
+    @DisplayName("기본 꾸미기는 id 리터럴이 아니라 카탈로그 이름으로 찾는다")
+    void createDoor_기본_꾸미기를_이름으로_찾는다() {
+        // id 를 코드에 박아 두면 시드 key 가 바뀌거나 다른 경로로 채운 환경에서 그 행이 없어 문 생성이 통째로 실패한다.
+        카탈로그에_기본_장식이_있다();
+
+        CurrentDoorDecoration decoration = 문을_만든다();
+
+        assertThat(decoration.getHandle().getId()).isEqualTo(handle.getId());
+        assertThat(decoration.getPaint().getId()).isEqualTo(paint.getId());
+    }
+
+    @Test
+    @DisplayName("카탈로그에 기본 꾸미기가 없으면 그 항목만 건너뛰고 문은 만든다")
+    void createDoor_카탈로그가_비어도_문은_만든다() {
+        // 기본값을 못 골랐다고 문을 못 만들게 두면 신규 사용자의 GET /api/mydoor 가 통째로 막힌다.
+        given(doorDecorationService.findDoorDecorationByName(DEFAULT_HANDLE_NAME, Handle.class))
+                .willReturn(Optional.empty());
+        given(doorDecorationService.findDoorDecorationByName(DEFAULT_PAINT_NAME, Paint.class))
+                .willReturn(Optional.empty());
+
+        CurrentDoorDecoration decoration = 문을_만든다();
+
+        assertThat(decoration).isNotNull();
+        assertThat(decoration.getHandle()).isNull();
+        assertThat(decoration.getPaint()).isNull();
     }
 
     @Test

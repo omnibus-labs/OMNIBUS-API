@@ -15,10 +15,6 @@ public record CurrentSignParam(String signId, Map<String, Object> settings) {
         }
     }
 
-    public static CurrentSignParam toDefault() {
-        return CurrentSignParam.builder().build();
-    }
-
     public CurrentSignSetting toEntity() {
         return CurrentSignSetting.builder().settings(settings).build();
     }

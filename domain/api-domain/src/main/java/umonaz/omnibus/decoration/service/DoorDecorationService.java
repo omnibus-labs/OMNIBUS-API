@@ -2,6 +2,7 @@ package umonaz.omnibus.decoration.service;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import umonaz.omnibus.decoration.domain.command.DoorDecorationCommand;
 import umonaz.omnibus.decoration.domain.command.DoorDecorationPatchCommand;
 import umonaz.omnibus.decoration.domain.model.DoorDecoration;
@@ -16,6 +17,8 @@ public interface DoorDecorationService {
             final Collection<String> doorDecorationIds, Class<T> classInstance);
 
     public <T extends DoorDecoration> T findDoorDecoration(final String doorDecorationId, Class<T> classInstance);
+
+    public <T extends DoorDecoration> Optional<T> findDoorDecorationByName(final String name, Class<T> classInstance);
 
     public List<DoorDecoration> findDoorDecorations();
 
