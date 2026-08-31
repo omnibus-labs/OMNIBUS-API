@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import lombok.Getter;
+import umonaz.omnibus.asset.domain.model.QAsset;
 import umonaz.omnibus.decoration.domain.model.QHandle;
 import umonaz.omnibus.door.domain.model.vo.QCurrentHandleSetting;
 
@@ -31,8 +32,17 @@ public final class RelationCurrentHandleResponse extends RelationCurrentDecorati
         this.settings = Objects.isNull(settings) ? Collections.emptyMap() : settings;
     }
 
+    /**
+     * @param qHandleVariantImage 페인트의 {@code handleColorName} 과 slot 이 같은 variant 의 이미지. 호출부가 그 조건으로 좁혀 조인해 넘긴다.
+     *     맞는 variant 가 없으면 손잡이 기본 이미지로 돌아간다.
+     */
     public static ConstructorExpression<RelationCurrentHandleResponse> of(
-            final QHandle qHandle, final QCurrentHandleSetting qCurrentHandleSetting) {
-        return new QRelationCurrentHandleResponse(qHandle.id, qHandle.image.fullURI, qCurrentHandleSetting.settings);
+            final QHandle qHandle,
+            final QAsset qHandleVariantImage,
+            final QCurrentHandleSetting qCurrentHandleSetting) {
+        return new QRelationCurrentHandleResponse(
+                qHandle.id,
+                qHandleVariantImage.fullURI.coalesce(qHandle.image.fullURI),
+                qCurrentHandleSetting.settings);
     }
 }

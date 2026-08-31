@@ -132,7 +132,12 @@ public final class DoorResponse {
         return baseBuilder(door, isInyeon).build();
     }
 
-    /** of() 와 ofUniverse() 의 공통 필드. */
+    /**
+     * of() 와 ofUniverse() 의 공통 필드.
+     *
+     * <p>손잡이 이미지는 페인트의 {@code handleColorName} 에 맞는 variant 를 고른다. 문 주인이 칠한 색과 손잡이 색이 어긋나면 미리보기가
+     * My Door 와 다른 문을 그린다. 맞는 variant 가 없으면 손잡이 기본 이미지로 돌아간다.
+     */
     private static DoorResponseBuilder baseBuilder(final Door door, final boolean isInyeon) {
         return DoorResponse.builder()
                 .doorId(door.getId())
@@ -154,6 +159,7 @@ public final class DoorResponse {
                                         && Objects.nonNull(
                                                 door.getCurrentDoorDecoration().getCurrentHandleSettings())
                                 ? CurrentHandleResponse.of(
+                                        door.getCurrentDoorDecoration().getPaint(),
                                         door.getCurrentDoorDecoration().getHandle(),
                                         door.getCurrentDoorDecoration().getCurrentHandleSettings())
                                 : null)

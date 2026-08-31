@@ -27,6 +27,7 @@ import umonaz.omnibus.asset.domain.model.constant.AssetType;
 import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.decoration.domain.model.Paint;
 import umonaz.omnibus.decoration.domain.model.Sign;
+import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
 import umonaz.omnibus.decoration.domain.model.vo.Position;
 import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
 import umonaz.omnibus.door.domain.model.CurrentSign;
@@ -79,6 +80,10 @@ class DoorUniverseLoaderTest {
                             .isEqualTo("https://cdn.example.com/paint.png");
                     assertThat(decoration.getHandle().getImage().getFullURI())
                             .isEqualTo("https://cdn.example.com/handle.png");
+                    assertThat(decoration.getHandle().getVariants())
+                            .singleElement()
+                            .extracting(variant -> variant.getImage().getFullURI())
+                            .isEqualTo("https://cdn.example.com/handle_purple.png");
                     assertThat(decoration.getSigns())
                             .singleElement()
                             .extracting(currentSign ->
@@ -125,6 +130,11 @@ class DoorUniverseLoaderTest {
                 .image(persistAsset("https://cdn.example.com/handle.png"))
                 .position(Position.builder().dx(0.1).dy(0.508).build())
                 .size(Map.of("width", 0.1))
+                .build());
+        entityManager.persist(HandleVariant.builder()
+                .handle(handle)
+                .image(persistAsset("https://cdn.example.com/handle_purple.png"))
+                .slot("purple")
                 .build());
         Paint paint = entityManager.persist(Paint.builder()
                 .name("페인트")

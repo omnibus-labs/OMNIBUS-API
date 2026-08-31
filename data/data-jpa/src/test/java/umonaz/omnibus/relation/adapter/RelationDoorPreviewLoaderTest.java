@@ -23,6 +23,7 @@ import umonaz.omnibus.asset.domain.model.constant.AssetType;
 import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.decoration.domain.model.Paint;
 import umonaz.omnibus.decoration.domain.model.Sign;
+import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
 import umonaz.omnibus.decoration.domain.model.vo.Position;
 import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
 import umonaz.omnibus.door.domain.model.CurrentSign;
@@ -98,6 +99,19 @@ class RelationDoorPreviewLoaderTest {
     }
 
     @Test
+    @DisplayName("손잡이 이미지는 페인트 색에 맞는 variant 로 내려간다")
+    void 손잡이_이미지는_페인트_색에_맞춘다() {
+        persistPartnerWithDecoratedDoor();
+
+        RelationDetailReponse detail = loadFriendships();
+
+        assertThat(detail.getRelationDecorationResponse()
+                        .getRelationCurrentHandleResponse()
+                        .getImageUrl())
+                .isEqualTo("https://cdn.example.com/handle_purple.png");
+    }
+
+    @Test
     @DisplayName("페인트와 표찰도 함께 실린다")
     void 페인트와_표찰도_함께_실린다() {
         persistPartnerWithDecoratedDoor();
@@ -149,6 +163,8 @@ class RelationDoorPreviewLoaderTest {
                 .position(CATALOG_POSITION)
                 .size(CATALOG_SIZE)
                 .build());
+        persistVariant(handle, "purple", "https://cdn.example.com/handle_purple.png");
+        persistVariant(handle, "green", "https://cdn.example.com/handle_green.png");
         Paint paint = entityManager.persist(Paint.builder()
                 .name("페인트")
                 .image(persistAsset("https://cdn.example.com/paint.png"))
@@ -179,6 +195,14 @@ class RelationDoorPreviewLoaderTest {
         persistAcceptedRelation(partner, viewer);
         flushAndClear();
         return partner;
+    }
+
+    private void persistVariant(final Handle handle, final String slot, final String imageUrl) {
+        entityManager.persist(HandleVariant.builder()
+                .handle(handle)
+                .image(persistAsset(imageUrl))
+                .slot(slot)
+                .build());
     }
 
     private void persistAcceptedRelation(final Users owner, final Users target) {
