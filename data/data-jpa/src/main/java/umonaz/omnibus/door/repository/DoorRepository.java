@@ -4,11 +4,42 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import umonaz.omnibus.door.domain.model.Door;
 
 public interface DoorRepository extends JpaRepository<Door, UUID> {
 
     Boolean existsByUserId(final UUID id);
+
+    /**
+     * 무료 지우개 잔량을 1 줄이고, 실제로 줄인 행 수를 돌려준다.
+     *
+     * <p>잔량 확인과 차감을 한 문장에 둔 것은 지우개 모드 진입이 사용자 조작으로 연달아 일어날 수 있기 때문이다. 조회 후 엔티티를 고쳐
+     * 저장하면 두 요청이 같은 값을 읽어 한 번만 깎이고, 잔량이 1 일 때 두 번 들어갈 수 있게 된다. 조건과 갱신이 같은 잠금 안에서
+     * 평가되는 UPDATE 한 문장이면 뒤늦게 온 요청은 0 행으로 끝난다.
+     *
+     * <p>반환값 0 은 잔량이 없다는 뜻이다. 호출 전에 문을 조회해 두므로 문이 없어서 0 이 나오는 경우는 없다.
+     */
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query(
+            value =
+                    """
+        update Door door
+        set door.eraserCount = door.eraserCount - 1
+        where door.id = :doorId
+          and door.eraserCount > 0
+        """)
+    int decreaseEraserCount(UUID doorId);
+
+    /**
+     * 문 하나의 무료 지우개 잔량만 읽는다.
+     *
+     * <p>차감 응답이 내려야 하는 값은 잔량 하나인데 {@link #findById} 는 장식 그래프를 통째로 읽는다. 차감 직후 확정된 값을 확인하는
+     * 자리라 컬럼 하나만 가져온다.
+     */
+    @Query("select door.eraserCount from Door door where door.id = :doorId")
+    Optional<Integer> findEraserCountById(UUID doorId);
 
     /**
      * 문 단건 조회. 응답에 실리는 주인·장식·프로필 이미지를 함께 읽는다.

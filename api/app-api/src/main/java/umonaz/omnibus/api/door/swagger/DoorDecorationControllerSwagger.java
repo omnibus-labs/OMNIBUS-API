@@ -12,7 +12,15 @@ import umonaz.omnibus.validator.ValidUUID;
 @Tag(name = "door-decoration", description = "문 꾸미기 API")
 public interface DoorDecorationControllerSwagger {
 
-    @Operation(description = "모든 문 꾸미기 도구를 조회합니다.", summary = "모든 문 꾸미기 도구 조회")
+    @Operation(
+            summary = "모든 문 꾸미기 도구 조회",
+            description =
+                    """
+            모든 문 꾸미기 도구와 지우개 정책(eraserPolicy)을 조회합니다.
+
+            eraserPolicy 는 「무료 N회」 안내용 메타이며 사용자와 무관한 공용 값입니다.
+            남은 잔량은 GET /api/mydoor 의 eraserCount, 차감은 POST /api/mydoor/eraser/use 가 기준입니다.
+            """)
     public ApiEntity<ListDoorDecorationResponse> requestFindAllDoorDecorations();
 
     @Operation(description = "문 꾸미기 도구를 조회합니다.", summary = "ID로 문 꾸미기 도구 조회")

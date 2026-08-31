@@ -20,6 +20,7 @@ import umonaz.omnibus.door.domain.command.param.CurrentSignParam;
 import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
 import umonaz.omnibus.door.domain.model.CurrentSign;
 import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.door.domain.model.constant.EraserSource;
 import umonaz.omnibus.door.domain.model.vo.CurrentSignSetting;
 import umonaz.omnibus.door.exception.DoorNotCreatedException;
 import umonaz.omnibus.relation.port.out.RelationLoader;
@@ -64,6 +65,25 @@ public class DoorFacade {
             throw new DoorNotCreatedException();
         }
         return patchDoor(user.getDoor(), doorRequest);
+    }
+
+    /**
+     * 로그인 사용자의 지우개 1회 사용을 확정하고 남은 무료 잔량을 돌려준다.
+     *
+     * <p>차감 대상은 언제나 로그인 사용자 본인의 문이다. 문 id 를 요청으로 받지 않으므로 남의 문을 지목할 수 없고, 소유자 검증이 따로
+     * 필요하지 않다.
+     *
+     * <p>문이 없으면 {@link #findMyDoorOrDefault} 가 만들어 준다. 조회(GET /api/mydoor)와 같은 규칙이라, 문을 아직 만들지 않은
+     * 사용자가 잔량을 보고 지우개를 골랐는데 차감만 실패하는 일이 없다.
+     *
+     * <p>재원을 switch 로 가르는 것은 유료 지우개가 붙을 때를 위해서다. 유료는 잔량이 다른 곳에 있어 차감 경로가 갈리는데, 상수를
+     * 늘리면 여기서 컴파일이 깨져 빠뜨릴 수 없다.
+     */
+    public Integer useEraser(final String userId, final EraserSource source) {
+        final Door door = findMyDoorOrDefault(userId);
+        return switch (source) {
+            case FREE -> doorService.useFreeEraser(door.getId());
+        };
     }
 
     public Door findDoor(final String doorId) {
