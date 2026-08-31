@@ -183,9 +183,23 @@ public class DoorFacade {
         return user.getDoor();
     }
 
+    /**
+     * 꾸미기를 저장하고, 응답에 실을 문을 다시 읽어 돌려준다.
+     *
+     * <p>저장과 재조회를 갈라 둔 것은 응답을 트랜잭션 밖에서 만들기 때문이다. {@code open-in-view} 가 꺼져 있어
+     * {@code DoorResponse} 를 조립하는 컨트롤러 시점엔 세션이 닫혀 있고, 연관이 하나라도 지연 로딩 상태로 남으면 500 이 난다.
+     *
+     * <p>저장과 같은 트랜잭션 안에서 다시 읽는 것으로는 이 문제가 풀리지 않는다. {@code save} 가 문을 영속성 컨텍스트에 올려
+     * 두면 이어지는 조회가 그 인스턴스를 그대로 돌려주고, 그때 만들어진 지연 로딩 프록시(문 주인의 프로필 이미지 등)는
+     * fetch join 을 걸어도 초기화되지 않는다. 저장은 커밋됐는데 PATCH 응답만 500 으로 떨어지던 원인이다.
+     *
+     * <p>{@link DoorService#updateDoor} 가 커밋되고 나서 {@link DoorService#findDoor} 를 부른다. 새 트랜잭션이라
+     * 영속성 컨텍스트가 비어 있고, 연관을 처음부터 읽어 온다. 조회(GET /api/mydoor)가 쓰는 것과 같은 그래프다.
+     */
     public Door patchDoor(Door door, DoorCommand doorRequest) {
-        return doorService.updateDoor(
-                door.setRelationShip(applyDecoration(door.getCurrentDoorDecoration(), doorRequest)));
+        doorService.updateDoor(door.setRelationShip(applyDecoration(door.getCurrentDoorDecoration(), doorRequest)));
+
+        return doorService.findDoor(door.getId().toString());
     }
 
     /**
