@@ -3,6 +3,7 @@ package umonaz.omnibus.relation.adapter;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.data.annotation.Deleter;
+import umonaz.omnibus.relation.domain.model.constant.Status;
 import umonaz.omnibus.relation.exception.RelationNotFoundException;
 import umonaz.omnibus.relation.port.out.RelationWriterPort;
 import umonaz.omnibus.relation.repository.RelationRepository;
@@ -31,5 +32,10 @@ public class RelationJpaDeleter implements RelationWriterPort.Deleter {
         } catch (Exception e) {
             throw new RelationNotFoundException();
         }
+    }
+
+    @Override
+    public int executeAcceptedBetween(UUID userId, UUID relationUserId) {
+        return relationRepository.deleteBetweenByStatus(Status.ACCEPTED, userId, relationUserId);
     }
 }

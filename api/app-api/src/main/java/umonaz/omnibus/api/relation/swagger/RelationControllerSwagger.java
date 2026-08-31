@@ -75,7 +75,13 @@ public interface RelationControllerSwagger {
             @Parameter(description = "숨김 처리할 보낸 요청(relation)의 ID입니다.") @ValidUUID final String relationId,
             @Parameter(hidden = true) @LoginToken final UUID userId);
 
-    @Operation(description = "내가 받은 특정 친구 요청을 거절(삭제)합니다", summary = "친구 삭제")
+    @Operation(
+            description = "인연을 끊거나, 내가 받은 친구 요청을 거절(삭제)합니다. "
+                    + "이미 맺어진 인연(accepted)을 끊으면 양쪽 relation 이 한 트랜잭션에서 함께 삭제되므로 "
+                    + "상대방의 인연 목록(GET /api/relation/friendships)에서도 즉시 사라지고, 이후 재신청이 가능합니다. "
+                    + "아직 수락되지 않은 요청은 해당 요청만 삭제됩니다. "
+                    + "관계의 당사자가 아니면 RELATION-003(400)을 반환합니다.",
+            summary = "인연 끊기 / 받은 요청 거절")
     public ApiEntity<String> requestDeleteRelation(@ValidUUID final String relationId, final UUID userId);
 
     @Operation(
