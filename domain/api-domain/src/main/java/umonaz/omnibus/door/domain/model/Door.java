@@ -63,10 +63,6 @@ public class Door extends BasicTime {
     @OneToOne(mappedBy = "door", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private CurrentDoorDecoration currentDoorDecoration;
 
-    @Column(name = "is_inyeon", columnDefinition = "BOOLEAN DEFAULT FALSE")
-    @Builder.Default
-    private Boolean isInyeon = false;
-
     @Column(name = "eraser_count", columnDefinition = "INTEGER DEFAULT 3")
     @Builder.Default
     private Integer eraserCount = 3;

@@ -22,6 +22,7 @@ import umonaz.omnibus.door.domain.model.CurrentSign;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.domain.model.vo.CurrentSignSetting;
 import umonaz.omnibus.door.exception.DoorNotCreatedException;
+import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.facade.UserFacade;
 
@@ -34,6 +35,8 @@ public class DoorFacade {
     private final DoorService doorService;
 
     private final UserFacade userService;
+
+    private final RelationLoader relationLoader;
 
     // 유저 정보를 찾아서 개인 문을 조회
     // 문이 존재하지 않으면 새로 생성
@@ -69,6 +72,30 @@ public class DoorFacade {
 
     public Door findDoorForUser(final String userId) {
         return doorService.findDoorForUser(userId);
+    }
+
+    /**
+     * 뷰어와 문 주인이 인연(양방향 수락 완료)인지 여부.
+     *
+     * <p>문 응답의 {@code isInyeon} 은 문에 저장된 값이 아니라 보는 사람에 따라 달라진다. 앱이 이 값으로 「인연 추가」 버튼을 가리므로,
+     * 문에 붙은 값을 그대로 내리면 이미 인연인 상대에게도 버튼이 뜬다.
+     *
+     * <p>신청 대기(pending)는 false 다. 아직 맺어지지 않은 관계라 「인연 추가」를 눌러 볼 여지가 남아 있다.
+     *
+     * <p>내 문을 볼 때도 false 다. 자기 자신은 인연 목록에 없고, true 로 내리면 내 문에서만 버튼이 사라진다.
+     */
+    public boolean isInyeonWith(final UUID viewerUserId, final UUID targetUserId) {
+        return !viewerUserId.equals(targetUserId) && relationLoader.existsAcceptedBetween(viewerUserId, targetUserId);
+    }
+
+    /**
+     * 목록에 실린 문들 중 뷰어와 인연인 주인들의 id.
+     *
+     * <p>문마다 {@link #isInyeonWith} 를 부르면 페이지 크기만큼 쿼리가 늘어난다. 페이지에 실린 주인들을 후보로 묶어 한 번에 묻는다.
+     */
+    public Set<UUID> findInyeonOwnerIds(final UUID viewerUserId, final Page<Door> doors) {
+        return relationLoader.loadAcceptedPartnerIds(
+                viewerUserId, doors.stream().map(door -> door.getUser().getId()).toList());
     }
 
     public List<Door> findDoors() {
