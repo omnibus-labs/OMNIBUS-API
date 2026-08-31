@@ -33,8 +33,8 @@ class DoorResponseTest {
     class OfUniverse {
 
         @Test
-        @DisplayName("currentHandle에서 layout을 제외한다")
-        void ofUniverse_currentHandle_layout_제외() {
+        @DisplayName("currentHandle 에 문 주인이 저장한 layout 을 그대로 싣는다")
+        void ofUniverse_currentHandle_저장된_layout() {
             UUID handleId = UUID.randomUUID();
             Door door = door_생성(handleId, "http://handle.png");
 
@@ -42,11 +42,11 @@ class DoorResponseTest {
 
             assertThat(result.getCurrentHandle().getId()).isEqualTo(handleId.toString());
             assertThat(result.getCurrentHandle().getImageUrl()).isEqualTo("http://handle.png");
-            assertThat(result.getCurrentHandle().getSettings()).isEmpty();
+            assertThat(result.getCurrentHandle().getSettings()).isEqualTo(HANDLE_LAYOUT);
         }
 
         @Test
-        @DisplayName("currentHandle을 제외한 나머지 필드는 of()와 동일하다")
+        @DisplayName("프로필·전단지를 뺀 나머지 필드는 of()와 동일하다")
         void ofUniverse_나머지_필드는_of와_동일() {
             Door door = door_생성(UUID.randomUUID(), "http://handle.png");
 
@@ -61,6 +61,8 @@ class DoorResponseTest {
             assertThat(universe.getEraserCount()).isEqualTo(full.getEraserCount());
             assertThat(universe.getCurrentPaint()).isEqualTo(full.getCurrentPaint());
             assertThat(universe.getCurrentSigns()).isEqualTo(full.getCurrentSigns());
+            assertThat(universe.getCurrentHandle().getSettings())
+                    .isEqualTo(full.getCurrentHandle().getSettings());
         }
 
         @Test
