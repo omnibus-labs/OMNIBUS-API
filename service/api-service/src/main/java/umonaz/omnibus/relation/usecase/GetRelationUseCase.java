@@ -32,6 +32,12 @@ public class GetRelationUseCase implements GetRelationService {
 
     @Override
     @Transactional(readOnly = true)
+    public long countUnreadReceived(UUID userId) {
+        return relationLoader.countUnreadReceived(userId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Page<RelationDetailReponse> executeByDetails(Pageable pageable, UUID userId) {
         return relationLoader.loadByUserIdWithDetails(pageable, userId);
     }
