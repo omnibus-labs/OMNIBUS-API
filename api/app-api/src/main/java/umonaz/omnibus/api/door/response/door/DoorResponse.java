@@ -71,10 +71,7 @@ public final class DoorResponse {
                 .userId(door.getUser().getId().toString())
                 .userName(door.getUser().getName())
                 .userCode(door.getUser().getUserCode())
-                .profileImageUrl(
-                        Objects.isNull(door.getUser().getImage())
-                                ? null
-                                : door.getUser().getImage().getFullURI())
+                .profileImageUrl(profileImageUrl(door))
                 // 자기 자신은 인연 목록에 없다. 뷰어와 주인이 같은 응답이라 언제나 false 다.
                 .isInyeon(false)
                 .eraserCount(door.getEraserCount())
@@ -119,6 +116,8 @@ public final class DoorResponse {
 
     public static DoorResponse of(final Door door, final List<DoorAd> doorAds, final boolean isInyeon) {
         return baseBuilder(door, isInyeon)
+                // 피드 상단이 문 주인의 프로필을 그린다. 없으면 클라이언트가 인연 목록에서 URL 을 다시 찾아야 한다.
+                .profileImageUrl(profileImageUrl(door))
                 .advertisements(toAdResponses(doorAds))
                 .currentHandle(
                         Objects.nonNull(door.getCurrentDoorDecoration())
@@ -171,6 +170,17 @@ public final class DoorResponse {
                                 ? CurrentSignResponse.of(
                                         door.getCurrentDoorDecoration().getSigns())
                                 : Collections.emptyList());
+    }
+
+    /**
+     * 문 주인의 프로필 이미지 URL.
+     *
+     * <p>Universe(우주맵) 목록에는 담지 않는다. 목록 조회는 사용자 이미지를 함께 읽지 않아, 담으면 문 하나당 조회가 한 번씩 늘어난다.
+     */
+    private static String profileImageUrl(final Door door) {
+        return Objects.isNull(door.getUser().getImage())
+                ? null
+                : door.getUser().getImage().getFullURI();
     }
 
     private static List<DoorAdResponse> toAdResponses(final List<DoorAd> doorAds) {

@@ -160,6 +160,39 @@ class DoorResponseTest {
     }
 
     @Nested
+    @DisplayName("profileImageUrl — 문 주인 프로필")
+    class ProfileImageUrl {
+
+        @Test
+        @DisplayName("남의 문 조회도 내 문과 같은 URL 을 내려준다")
+        void of_프로필_이미지_URL_매핑() {
+            Door door = door_기본();
+            Asset profile = mock(Asset.class);
+            when(profile.getFullURI()).thenReturn("https://cdn.example.com/api/asset/abc123");
+            when(door.getUser().getImage()).thenReturn(profile);
+
+            assertThat(DoorResponse.of(door, List.of(), false).getProfileImageUrl())
+                    .isEqualTo(DoorResponse.ofMy(door, List.of()).getProfileImageUrl());
+        }
+
+        @Test
+        @DisplayName("프로필 이미지가 없으면 null 이다")
+        void of_프로필_이미지_없으면_null() {
+            assertThat(DoorResponse.of(door_기본(), List.of(), false).getProfileImageUrl())
+                    .isNull();
+        }
+
+        @Test
+        @DisplayName("Universe 목록에는 담지 않는다 — 목록 조회가 사용자 이미지를 읽지 않는다")
+        void ofUniverse_프로필_제외() {
+            Door door = door_생성(UUID.randomUUID(), "http://handle.png");
+
+            assertThat(DoorResponse.ofUniverse(door, false).getProfileImageUrl())
+                    .isNull();
+        }
+    }
+
+    @Nested
     @DisplayName("ads — 문에 붙은 전단지")
     class Ads {
 
