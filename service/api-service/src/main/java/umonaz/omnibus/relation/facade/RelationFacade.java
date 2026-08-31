@@ -61,4 +61,14 @@ public class RelationFacade implements RelationService {
     public void dismissSentRelation(final String relationId, final UUID userId) {
         editRelationService.dismissSent(UUID.fromString(relationId), userId);
     }
+
+    @Override
+    public Relation markReceivedRelationAsRead(final String relationId, final UUID userId) {
+        return editRelationService.markReceivedAsRead(UUID.fromString(relationId), userId);
+    }
+
+    @Override
+    public long countUnreadReceivedRelationRequests(final UUID userId) {
+        return getRelationService.countUnreadReceived(userId);
+    }
 }

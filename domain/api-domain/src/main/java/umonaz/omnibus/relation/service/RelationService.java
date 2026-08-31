@@ -26,4 +26,8 @@ public interface RelationService {
     public void deleteRelation(final String relationId, final UUID userId);
 
     public void dismissSentRelation(final String relationId, final UUID userId);
+
+    public Relation markReceivedRelationAsRead(final String relationId, final UUID userId);
+
+    public long countUnreadReceivedRelationRequests(final UUID userId);
 }
