@@ -347,4 +347,110 @@ class EditRelationUseCaseTest {
             then(relationSaver).shouldHaveNoInteractions();
         }
     }
+
+    @Nested
+    @DisplayName("markReceivedAsRead — 받은 요청 확인")
+    class MarkReceivedAsRead {
+
+        @Test
+        @DisplayName("PENDING 상태의 받은 요청을 확인 처리하고 저장한다")
+        void markReceivedAsRead_pending_marksReadAndSaves() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation =
+                    Relation.builder().id(relationId).status(Status.PENDING).build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+            given(relationSaver.execute(relation)).willReturn(relation);
+
+            Relation result = editRelationUseCase.markReceivedAsRead(relationId, userId);
+
+            assertThat(relation.isRead()).isTrue();
+            assertThat(relation.getReadAt()).isNotNull();
+            assertThat(result).isEqualTo(relation);
+            then(relationSaver).should(times(1)).execute(relation);
+        }
+
+        @Test
+        @DisplayName("확인해도 요청의 상태는 대기중으로 유지된다")
+        void markReceivedAsRead_keepsPendingStatus() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation =
+                    Relation.builder().id(relationId).status(Status.PENDING).build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+            given(relationSaver.execute(relation)).willReturn(relation);
+
+            editRelationUseCase.markReceivedAsRead(relationId, userId);
+
+            assertThat(relation.getStatus()).isEqualTo(Status.PENDING);
+        }
+
+        @Test
+        @DisplayName("이미 확인한 요청을 다시 확인해도 최초 확인 시각을 덮어쓰지 않는다 (멱등)")
+        void markReceivedAsRead_alreadyRead_keepsFirstReadAt() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Timestamp firstReadAt = Timestamp.from(Instant.now().minus(1, ChronoUnit.DAYS));
+            Relation relation = Relation.builder()
+                    .id(relationId)
+                    .status(Status.PENDING)
+                    .readAt(firstReadAt)
+                    .build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+            given(relationSaver.execute(relation)).willReturn(relation);
+
+            Relation result = editRelationUseCase.markReceivedAsRead(relationId, userId);
+
+            assertThat(result.getReadAt()).isEqualTo(firstReadAt);
+            then(relationSaver).should(times(1)).execute(relation);
+        }
+
+        @Test
+        @DisplayName("이미 수락된 요청은 확인할 수 없다")
+        void markReceivedAsRead_notPending_throwsInvalidRequest() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation =
+                    Relation.builder().id(relationId).status(Status.ACCEPTED).build();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+
+            assertThatThrownBy(() -> editRelationUseCase.markReceivedAsRead(relationId, userId))
+                    .isInstanceOf(RelationInvalidRequestException.class);
+
+            assertThat(relation.isRead()).isFalse();
+            then(relationSaver).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("만료 배치 전이라도 보관 기간이 지난 요청은 확인할 수 없다")
+        void markReceivedAsRead_overduePending_throwsInvalidRequest() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            Relation relation =
+                    Relation.builder().id(relationId).status(Status.PENDING).build();
+            relation.setCreatedAt(Timestamp.from(Instant.now().minus(31, ChronoUnit.DAYS)));
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId)).willReturn(relation);
+            given(relationRequestPolicy.isExpired(relation.getCreatedAt())).willReturn(true);
+
+            assertThatThrownBy(() -> editRelationUseCase.markReceivedAsRead(relationId, userId))
+                    .isInstanceOf(RelationInvalidRequestException.class);
+
+            assertThat(relation.isRead()).isFalse();
+            then(relationSaver).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("요청을 받은 본인이 아니면 RelationNotFoundException 전파")
+        void markReceivedAsRead_notRecipient_propagatesException() {
+            UUID relationId = UUID.randomUUID();
+            UUID userId = UUID.randomUUID();
+            given(relationLoader.loadByIdAndRelationUserId(relationId, userId))
+                    .willThrow(new RelationNotFoundException());
+
+            assertThatThrownBy(() -> editRelationUseCase.markReceivedAsRead(relationId, userId))
+                    .isInstanceOf(RelationNotFoundException.class);
+
+            then(relationSaver).shouldHaveNoInteractions();
+        }
+    }
 }

@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import umonaz.omnibus.api.relation.request.RelationPatchRequest;
 import umonaz.omnibus.api.relation.request.RelationRequest;
 import umonaz.omnibus.api.relation.response.FriendshipsRelationResponse;
+import umonaz.omnibus.api.relation.response.RelationReadResponse;
 import umonaz.omnibus.api.relation.response.RelationRequestsResponse;
 import umonaz.omnibus.api.relation.response.RelationResponse;
 import umonaz.omnibus.api.relation.response.RelationTargetUsersResponse;
@@ -57,7 +58,8 @@ public class RelationController implements RelationControllerSwagger {
             @LoginToken UUID userId) {
 
         return ApiEntity.ok(RelationRequestsResponse.of(
-                relationService.findReceivedRelationRequests(PageRequest.of(page - 1, pageSize), userId)));
+                relationService.findReceivedRelationRequests(PageRequest.of(page - 1, pageSize), userId),
+                relationService.countUnreadReceivedRelationRequests(userId)));
     }
 
     @Override
@@ -86,6 +88,13 @@ public class RelationController implements RelationControllerSwagger {
             @ValidUUID @PathVariable(value = "relationId") final String relationId, @LoginToken UUID userId) {
         relationService.dismissSentRelation(relationId, userId);
         return ApiEntity.ok("보낸 요청을 목록에서 숨김 처리하였습니다.");
+    }
+
+    @Override
+    @RequestMapping(value = "/received/{relationId}/read", method = RequestMethod.POST)
+    public ApiEntity<RelationReadResponse> requestReadReceivedRelation(
+            @ValidUUID @PathVariable(value = "relationId") final String relationId, @LoginToken UUID userId) {
+        return ApiEntity.ok(RelationReadResponse.of(relationService.markReceivedRelationAsRead(relationId, userId)));
     }
 
     @Override
