@@ -15,7 +15,9 @@ import static umonaz.omnibus.users.projection.QUsersAlias.*;
 import com.querydsl.core.group.GroupBy;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.jpa.impl.JPAQueryFactory;
+import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -53,6 +55,16 @@ public class RelationJpaLoader implements RelationLoader {
     @Override
     public boolean existsAcceptedBetween(UUID userId, UUID relationUserId) {
         return relationRepository.existsBetweenByStatus(Status.ACCEPTED, userId, relationUserId);
+    }
+
+    /** 후보가 비면 조회하지 않는다. 빈 IN 목록은 JPA 구현마다 다루는 방식이 갈린다. */
+    @Override
+    public Set<UUID> loadAcceptedPartnerIds(UUID userId, Collection<UUID> candidateUserIds) {
+        if (candidateUserIds.isEmpty()) {
+            return Set.of();
+        }
+
+        return Set.copyOf(relationRepository.findAcceptedPartnerIdsIn(Status.ACCEPTED, userId, candidateUserIds));
     }
 
     @Override

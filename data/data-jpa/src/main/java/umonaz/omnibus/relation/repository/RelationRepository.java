@@ -1,6 +1,7 @@
 package umonaz.omnibus.relation.repository;
 
 import java.sql.Timestamp;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,6 +35,24 @@ public interface RelationRepository extends JpaRepository<Relation, UUID> {
             or (relation.user.id = :relationUserId and relation.relationUser.id = :userId))
             """)
     boolean existsBetweenByStatus(Status status, UUID userId, UUID relationUserId);
+
+    /**
+     * 뷰어와 후보 사용자들 사이의 수락된 관계에서 상대방 id 만 골라 돌려준다.
+     * 수락된 인연은 방향별 두 행으로 저장되므로 어느 쪽 행이 잡히든 상대방으로 정규화한다.
+     *
+     * <p>목록 화면이 문마다 존재 여부를 묻지 않도록 페이지 단위로 모아 조회한다. 후보 수가 페이지 크기로
+     * 묶여 있어 IN 목록도 그만큼만 길어진다.
+     */
+    @Query(
+            value =
+                    """
+        select case when relation.user.id = :userId then relation.relationUser.id else relation.user.id end
+        from Relation relation
+        where relation.status = :status
+          and ((relation.user.id = :userId and relation.relationUser.id in :candidateUserIds)
+            or (relation.relationUser.id = :userId and relation.user.id in :candidateUserIds))
+            """)
+    List<UUID> findAcceptedPartnerIdsIn(Status status, UUID userId, Collection<UUID> candidateUserIds);
 
     @EntityGraph(attributePaths = {"relationUser"})
     Optional<Relation> findByIdAndRelationUserId(UUID relationId, UUID relationUserId);
