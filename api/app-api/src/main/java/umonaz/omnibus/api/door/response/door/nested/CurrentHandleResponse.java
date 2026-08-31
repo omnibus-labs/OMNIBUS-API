@@ -1,7 +1,6 @@
 package umonaz.omnibus.api.door.response.door.nested;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import java.util.Collections;
 import java.util.Objects;
 import java.util.Optional;
 import lombok.Getter;
@@ -54,23 +53,6 @@ public final class CurrentHandleResponse extends CurrentDecorationResponse {
                 .id(handle.getId().toString())
                 .imageUrl(handle.getImage().getFullURI())
                 .settings(currentHandleSettings.getSettings())
-                .build();
-    }
-
-    /**
-     * Universe 목록용 slim 변환 — layout(position/size) 을 응답에서 제외한다.
-     *
-     * <p>손잡이는 종류마다 위치·크기가 고정이므로 노드마다 layout 을 반복 전달할 필요가 없다. 클라이언트는 {@code GET /api/doors/decoration} 카탈로그에서 id 로
-     * lookup 한다.
-     */
-    public static CurrentHandleResponse ofSlim(final Handle handle) {
-        if (Objects.isNull(handle)) {
-            return null;
-        }
-        return CurrentHandleResponse.builder()
-                .id(handle.getId().toString())
-                .imageUrl(handle.getImage().getFullURI())
-                .settings(Collections.emptyMap())
                 .build();
     }
 }
