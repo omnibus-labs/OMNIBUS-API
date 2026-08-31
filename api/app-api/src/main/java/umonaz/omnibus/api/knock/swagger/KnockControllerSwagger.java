@@ -42,6 +42,12 @@ public interface KnockControllerSwagger {
     @Operation(
             description = "문 주인이 받은 노크 목록을 최근 노크 순으로 내려준다."
                     + " 응답 기한(노크 후 24시간)이 지난 노크와, 문 주인이 차단한 사람의 노크는 빠진다."
+                    + " 이미 허가한 노크도 응답 기한까지는 목록에 남으며, granted 로 구분한다."
+                    + " granted=true 면 「허가됨」, false 면 「허가하기」다."
+                    + " granted=true 인 항목의 grantedAt(허가 시각)·visitExpiresAt(방문 기한)은 값이 있고,"
+                    + " 허가 전이면 둘 다 null 이다. occurredAt 은 허가 뒤에도 노크한 시각이고,"
+                    + " expiresAt 은 응답 기한 그대로다."
+                    + " 허가 여부의 기준은 서버라, 앱이 단말에 따로 적어 둘 필요가 없다."
                     + " knockNotificationId 로 허가 API 에 이어진다.",
             summary = "받은 노크 목록 조회")
     public ApiEntity<List<KnockNotificationResponse>> requestFindReceivedKnocks(
@@ -50,6 +56,7 @@ public interface KnockControllerSwagger {
     @Operation(
             description = "받은 노크에 방문을 허가한다. 문 주인만 호출할 수 있다."
                     + " 허가한 순간부터 24시간 동안 노크한 사람이 문을 열 수 있고, 응답의 userId 가 그 방문자다."
+                    + " 응답은 받은 노크 목록과 같은 스키마라 granted=true, grantedAt, visitExpiresAt 이 함께 온다."
                     + " 내 노크가 아니면 KNOCK-005(403), 없으면 KNOCK-002(404),"
                     + " 응답 기한이 지났으면 KNOCK-003(410), 이미 허가했으면 KNOCK-004(409) 다.",
             summary = "방문 허가")
