@@ -1,5 +1,6 @@
 package umonaz.omnibus.api.knock.controller;
 
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
@@ -15,6 +16,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -82,6 +84,11 @@ class KnockControllerTest {
     }
 
     private KnockNotification notification(final UUID counterpartUserId, final LocalDateTime occurredAt) {
+        return notification(counterpartUserId, occurredAt, null);
+    }
+
+    private KnockNotification notification(
+            final UUID counterpartUserId, final LocalDateTime occurredAt, final LocalDateTime grantedAt) {
         return new KnockNotification(
                 knockId,
                 counterpartUserId,
@@ -89,7 +96,9 @@ class KnockControllerTest {
                 "APPLE-0042",
                 "http://localhost:8808/api/asset/abc123",
                 occurredAt,
-                occurredAt.plusHours(24));
+                occurredAt.plusHours(24),
+                grantedAt,
+                Objects.isNull(grantedAt) ? null : grantedAt.plusHours(24));
     }
 
     @Nested
@@ -266,6 +275,36 @@ class KnockControllerTest {
         }
 
         @Test
+        @DisplayName("아직 허가하지 않은 노크는 granted 가 false 이고 허가 시각이 비어 있다")
+        void respondsNotGranted() throws Exception {
+            given(knockFacade.findReceivedKnocks(loginUserId))
+                    .willReturn(List.of(notification(targetUserId, LocalDateTime.of(2026, 8, 29, 10, 0))));
+
+            mockMvc.perform(get("/api/knocks/received"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data[0].granted").value(false))
+                    .andExpect(jsonPath("$.data[0].grantedAt").value(nullValue()))
+                    .andExpect(jsonPath("$.data[0].visitExpiresAt").value(nullValue()));
+        }
+
+        @Test
+        @DisplayName("허가한 노크도 목록에 남고 허가 시각·방문 기한과 함께 내려간다")
+        void respondsGranted() throws Exception {
+            given(knockFacade.findReceivedKnocks(loginUserId))
+                    .willReturn(List.of(notification(
+                            targetUserId, LocalDateTime.of(2026, 8, 29, 10, 0), LocalDateTime.of(2026, 8, 29, 13, 0))));
+
+            mockMvc.perform(get("/api/knocks/received"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data[0].knockNotificationId").value(knockId.toString()))
+                    .andExpect(jsonPath("$.data[0].granted").value(true))
+                    .andExpect(jsonPath("$.data[0].grantedAt").value("2026-08-29T13:00:00"))
+                    .andExpect(jsonPath("$.data[0].visitExpiresAt").value("2026-08-30T13:00:00"))
+                    .andExpect(jsonPath("$.data[0].occurredAt").value("2026-08-29T10:00:00"))
+                    .andExpect(jsonPath("$.data[0].expiresAt").value("2026-08-30T10:00:00"));
+        }
+
+        @Test
         @DisplayName("받은 노크가 없으면 빈 목록을 내려준다")
         void respondsEmptyList() throws Exception {
             given(knockFacade.findReceivedKnocks(loginUserId)).willReturn(List.of());
@@ -302,6 +341,20 @@ class KnockControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.userId").value(targetUserId.toString()))
                     .andExpect(jsonPath("$.data.expiresAt").value("2026-08-30T13:00:00"));
+        }
+
+        @Test
+        @DisplayName("허가 직후 응답도 목록과 같은 허가 상태를 담는다")
+        void respondsGrantedState() throws Exception {
+            given(knockFacade.grant(loginUserId, knockId))
+                    .willReturn(notification(
+                            targetUserId, LocalDateTime.of(2026, 8, 29, 13, 0), LocalDateTime.of(2026, 8, 29, 13, 0)));
+
+            mockMvc.perform(post("/api/knocks/{knockNotificationId}/grant", knockId))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.granted").value(true))
+                    .andExpect(jsonPath("$.data.grantedAt").value("2026-08-29T13:00:00"))
+                    .andExpect(jsonPath("$.data.visitExpiresAt").value("2026-08-30T13:00:00"));
         }
 
         @Test
