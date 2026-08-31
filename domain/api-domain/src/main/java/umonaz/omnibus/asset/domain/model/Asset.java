@@ -7,6 +7,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.sql.Timestamp;
+import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
@@ -72,5 +74,20 @@ public class Asset extends BasicTime {
 
     public boolean isImage() {
         return Objects.nonNull(this.contentType) && this.contentType.startsWith("image/");
+    }
+
+    /**
+     * 자산을 회수한다.
+     *
+     * <p>행을 지우지 않고 {@code deleted_at} 만 채운다. 사용 용량은 asset 합계로 산출하므로 이 표시 하나로 사용량에서 빠지고, 실제 파일 삭제는
+     * 커밋 뒤 워커가 맡는다. 행을 남겨 두면 S3 삭제가 실패했을 때 무엇을 지우려 했는지가 남는다.
+     */
+    public void delete() {
+        setDeletedAt(Timestamp.from(Instant.now()));
+    }
+
+    /** 이미 회수된 자산인지. */
+    public boolean isDeleted() {
+        return Objects.nonNull(getDeletedAt());
     }
 }
