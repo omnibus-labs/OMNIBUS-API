@@ -23,6 +23,11 @@ public interface RelationLoader {
 
     public Relation loadById(UUID relationId);
 
+    /**
+     * 관계의 어느 쪽 당사자로든 참여한 사용자에게 해당 행을 돌려준다. 참여자가 아니면 조회되지 않는다.
+     */
+    public Relation loadByIdAndParticipantId(UUID relationId, UUID userId);
+
     public List<Relation> loadByUserIdAndRelationUserId(UUID userId, UUID relationUserId);
 
     /**
