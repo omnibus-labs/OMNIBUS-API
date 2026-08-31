@@ -19,6 +19,10 @@ import umonaz.omnibus.knock.projection.KnockNotification;
  * <p>받는 사람은 항상 로그인 사용자라 따로 내려주지 않는다. {@code userId} 는 반대편 사람이다.
  *
  * <p>이름은 마스킹하지 않는다. 문 주인이 누구의 노크인지 알아야 허가 여부를 정할 수 있다.
+ *
+ * <p>{@code granted} 는 허가 여부의 단일 기준이다. 받은 노크 목록은 허가한 노크도 응답 기한까지 그대로 두므로 이 값으로 「허가하기」와 「허가됨」을
+ * 가른다. {@code grantedAt} · {@code visitExpiresAt} 은 허가 전이면 {@code null} 이며, 필드 자체는 지우지 않는다. 값에 따라
+ * 키가 사라지면 클라이언트가 「허가 안 함」과 「필드를 못 받음」을 구분하지 못한다.
  */
 @Getter
 @RequiredArgsConstructor
@@ -60,6 +64,18 @@ public final class KnockNotificationResponse {
     @Schema(description = "받은 노크는 응답 기한, 방문 허가는 방문 기한(KST). 각각 24시간이다", example = "2026-08-30T10:00:00")
     private final String expiresAt;
 
+    @Schema(description = "문 주인이 방문을 허가했는지. 받은 노크 목록에서 「허가하기」와 「허가됨」을 가르는 값이다", example = "false")
+    private final boolean granted;
+
+    @Schema(description = "허가 시각(KST). 아직 허가하지 않았으면 null", example = "2026-08-29T13:00:00", nullable = true)
+    private final String grantedAt;
+
+    @Schema(
+            description = "방문 유효 기한(KST). 허가 시각 + 24시간. 아직 허가하지 않았으면 null",
+            example = "2026-08-30T13:00:00",
+            nullable = true)
+    private final String visitExpiresAt;
+
     public static KnockNotificationResponse of(final KnockNotification notification) {
         return KnockNotificationResponse.builder()
                 .knockNotificationId(notification.knockId().toString())
@@ -69,6 +85,9 @@ public final class KnockNotificationResponse {
                 .profileImageUrl(notification.profileImageUrl())
                 .occurredAt(format(notification.occurredAt()))
                 .expiresAt(format(notification.expiresAt()))
+                .granted(Objects.nonNull(notification.grantedAt()))
+                .grantedAt(format(notification.grantedAt()))
+                .visitExpiresAt(format(notification.visitExpiresAt()))
                 .build();
     }
 
