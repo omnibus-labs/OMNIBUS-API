@@ -243,6 +243,27 @@ class KnockFacadeTest {
             assertThat(received).extracting(KnockNotification::name).containsExactly("노크한 사람");
             assertThat(received.getFirst().expiresAt())
                     .isEqualTo(received.getFirst().occurredAt().plusHours(24));
+            assertThat(received.getFirst().grantedAt()).isNull();
+            assertThat(received.getFirst().visitExpiresAt()).isNull();
+        }
+
+        @Test
+        @DisplayName("허가한 노크는 목록에 남긴 채 허가 시각과 방문 기한을 함께 싣는다")
+        void keepsGrantedKnockWithGrantState() {
+            ZonedDateTime now = ZonedDateTime.now(Knock.KNOCK_ZONE);
+            Knock granted = knockAt(now);
+            granted.grantBy(doorOwnerUserId, now);
+            given(knockRepository.findReceivedKnocks(eq(doorOwnerUserId), any(LocalDateTime.class)))
+                    .willReturn(List.of(granted));
+
+            List<KnockNotification> received = knockFacade.findReceivedKnocks(doorOwnerUserId);
+
+            assertThat(received).hasSize(1);
+            assertThat(received.getFirst().occurredAt()).isEqualTo(granted.getKnockedAt());
+            assertThat(received.getFirst().expiresAt()).isEqualTo(granted.getExpiresAt());
+            assertThat(received.getFirst().grantedAt()).isEqualTo(granted.getGrantedAt());
+            assertThat(received.getFirst().visitExpiresAt())
+                    .isEqualTo(granted.getGrantedAt().plusHours(24));
         }
 
         @Test
