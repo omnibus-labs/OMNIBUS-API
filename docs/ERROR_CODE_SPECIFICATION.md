@@ -3,8 +3,8 @@
 | 항목 | 내용 |
 |---|---|
 | 문서 번호 | OMNIBUS-SPEC-ERR-001 |
-| 버전 | v1.4 |
-| 작성일 | 2026-08-30 |
+| 버전 | v1.5 |
+| 작성일 | 2026-08-31 |
 | 상태 | ACTIVE |
 
 ---
@@ -28,6 +28,7 @@ interface ErrorCode
 
 | 버전 | 날짜 | 변경 내용 |
 |---|---|---|
+| v1.5 | 2026-08-31 | `DoorErrorCode` 에 무료 지우개 차감 코드(`DOOR_INSUFFICIENT_FREE_ERASER`, `DOOR_INVALID_ERASER_SOURCE`) 추가 |
 | v1.4 | 2026-08-30 | `RoomErrorCode` 에 타인 방 입장 거부 코드(`FORBIDDEN_NOT_INYEON`, `FORBIDDEN_PRIVATE`) 추가 |
 | v1.3 | 2026-08-29 | `KnockErrorCode`(노크·방문 허가) 추가 |
 | v1.2 | 2026-08-24 | `ObituaryContactErrorCode`(부고 연락처) 추가 |
@@ -121,6 +122,8 @@ interface ErrorCode
 | `DOOR-001` | `DOOR_NOT_FOUND` | 해당 문은 등록되지 않았어요 | 400 |
 | `DOOR-002` | `DOOR_INVALID_SORT_TYPE` | 해당 방식은 올바른 정렬 방식이 아닙니다. | 400 |
 | `DOOR-003` | `DOOR_NOT_CREATED` | 문을 아직 만들지 않았어요. | 400 |
+| `DOOR-004` | `DOOR_INSUFFICIENT_FREE_ERASER` | 사용 가능한 무료 지우개가 없어요 | 400 |
+| `DOOR-005` | `DOOR_INVALID_ERASER_SOURCE` | 지원하지 않는 지우개 종류예요 | 400 |
 
 ---
 
