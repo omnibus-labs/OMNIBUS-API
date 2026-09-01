@@ -29,6 +29,7 @@ import umonaz.omnibus.knock.exception.KnockAlreadyGrantedException;
 import umonaz.omnibus.knock.exception.KnockExpiredException;
 import umonaz.omnibus.knock.exception.KnockNotOwnedException;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.utils.KstTime;
 
 /**
  * 노크 엔티티. 노크 · 문 주인이 받는 노크 알림 · 방문 허가를 한 행으로 담는다.
@@ -65,7 +66,7 @@ import umonaz.omnibus.users.domain.model.entity.Users;
 public class Knock extends BasicTime {
 
     /** 무료 노크 1회를 세는 하루의 기준. 앱이 「오늘」이라고 표시하는 날과 같아야 한다. */
-    public static final ZoneId KNOCK_ZONE = ZoneId.of("Asia/Seoul");
+    public static final ZoneId KNOCK_ZONE = KstTime.ZONE;
 
     /** 문 주인이 노크에 응답할 수 있는 시간. 지나면 허가할 수 없고 목록에서도 빠진다. */
     public static final Duration RESPONSE_WINDOW = Duration.ofHours(24);

@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.relation.domain.model.Relation;
+import umonaz.omnibus.utils.KstTime;
 
 @Getter
 @RequiredArgsConstructor
@@ -32,7 +33,7 @@ public final class RelationResponse {
                 .targetId(relation.getRelationUser().getId().toString())
                 .relationName(relation.getRelationName())
                 .status(relation.getStatus().getDescription())
-                .requestedAt(relation.getCreatedAt().toString())
+                .requestedAt(KstTime.iso(relation.getCreatedAt()))
                 .build();
     }
 }
