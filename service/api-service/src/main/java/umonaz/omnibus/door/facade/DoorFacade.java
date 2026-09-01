@@ -16,6 +16,8 @@ import umonaz.omnibus.decoration.service.DoorDecorationService;
 import umonaz.omnibus.door.DoorService;
 import umonaz.omnibus.door.domain.command.DoorCommand;
 import umonaz.omnibus.door.domain.command.PageCommand;
+import umonaz.omnibus.door.domain.command.param.CurrentHandleParam;
+import umonaz.omnibus.door.domain.command.param.CurrentPaintParam;
 import umonaz.omnibus.door.domain.command.param.CurrentSignParam;
 import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
 import umonaz.omnibus.door.domain.model.CurrentSign;
@@ -39,6 +41,21 @@ public class DoorFacade {
 
     private final RelationLoader relationLoader;
 
+    /**
+     * 문을 새로 만들 때 붙이는 기본 꾸미기 — 시드 카탈로그의 「클래식 손잡이」와 「퍼플 도어」다.
+     *
+     * <p>예전에는 id 리터럴을 상수로 들고 있었다. 그 값은 시드가 이름에서 유도한 UUID 라
+     * ({@code UUID.nameUUIDFromBytes("door_decoration:클래식_손잡이")}) 시드 key 를 한 글자만 고쳐도 조용히 어긋나고,
+     * 시드를 거치지 않고 카탈로그를 채운 환경에는 그 행이 아예 없다. 그러면 id 로 찾는 조회가 예외를 던져 문 생성이
+     * 통째로 실패한다 — 문을 아직 만들지 않은 신규 사용자의 {@code GET /api/mydoor} 가 전부 500 이 된다.
+     *
+     * <p>이름으로 카탈로그에서 찾아 붙인다. 이름은 응답과 꾸미기 탭에 그대로 나가는 값이라 코드와 데이터가 어긋나면
+     * 눈에 보이고, 어느 환경에서 채웠든 같은 이름을 찾는다.
+     */
+    private static final String DEFAULT_HANDLE_NAME = "클래식 손잡이";
+
+    private static final String DEFAULT_PAINT_NAME = "퍼플 도어";
+
     // 유저 정보를 찾아서 개인 문을 조회
     // 문이 존재하지 않으면 새로 생성
     public Door findMyDoorOrDefault(final String userId) {
@@ -46,10 +63,34 @@ public class DoorFacade {
         Users user = userService.findUser(userId);
 
         if (Objects.isNull(user.getDoor())) {
-            return createDoor(DoorCommand.toDefault(), user);
+            return createDoor(defaultDecorationCommand(), user);
         } else {
             return user.getDoor();
         }
+    }
+
+    /**
+     * 카탈로그에서 찾아 온 기본 꾸미기 명령.
+     *
+     * <p>못 찾은 항목은 {@code null} 로 둔다. {@code applyDecoration} 이 {@code existsCurrentHandle} /
+     * {@code existsCurrentPaint} 로 걸러 그 항목만 건너뛴다. 기본값을 못 골랐다고 문을 못 만들게 두면 카탈로그가 비어 있는
+     * 환경에서 신규 사용자가 통째로 막히는데, 꾸미기가 빈 문은 예전과 같은 모습으로 내려갈 뿐이다.
+     */
+    private DoorCommand defaultDecorationCommand() {
+        return DoorCommand.builder()
+                .currentHandleParam(doorDecorationService
+                        .findDoorDecorationByName(DEFAULT_HANDLE_NAME, Handle.class)
+                        .map(handle -> CurrentHandleParam.builder()
+                                .handleId(handle.getId().toString())
+                                .build())
+                        .orElse(null))
+                .currentPaintParam(doorDecorationService
+                        .findDoorDecorationByName(DEFAULT_PAINT_NAME, Paint.class)
+                        .map(paint -> CurrentPaintParam.builder()
+                                .paintId(paint.getId().toString())
+                                .build())
+                        .orElse(null))
+                .build();
     }
 
     public Page<Door> findDoors(PageCommand doorPage) {
@@ -142,9 +183,23 @@ public class DoorFacade {
         return user.getDoor();
     }
 
+    /**
+     * 꾸미기를 저장하고, 응답에 실을 문을 다시 읽어 돌려준다.
+     *
+     * <p>저장과 재조회를 갈라 둔 것은 응답을 트랜잭션 밖에서 만들기 때문이다. {@code open-in-view} 가 꺼져 있어
+     * {@code DoorResponse} 를 조립하는 컨트롤러 시점엔 세션이 닫혀 있고, 연관이 하나라도 지연 로딩 상태로 남으면 500 이 난다.
+     *
+     * <p>저장과 같은 트랜잭션 안에서 다시 읽는 것으로는 이 문제가 풀리지 않는다. {@code save} 가 문을 영속성 컨텍스트에 올려
+     * 두면 이어지는 조회가 그 인스턴스를 그대로 돌려주고, 그때 만들어진 지연 로딩 프록시(문 주인의 프로필 이미지 등)는
+     * fetch join 을 걸어도 초기화되지 않는다. 저장은 커밋됐는데 PATCH 응답만 500 으로 떨어지던 원인이다.
+     *
+     * <p>{@link DoorService#updateDoor} 가 커밋되고 나서 {@link DoorService#findDoor} 를 부른다. 새 트랜잭션이라
+     * 영속성 컨텍스트가 비어 있고, 연관을 처음부터 읽어 온다. 조회(GET /api/mydoor)가 쓰는 것과 같은 그래프다.
+     */
     public Door patchDoor(Door door, DoorCommand doorRequest) {
-        return doorService.updateDoor(
-                door.setRelationShip(applyDecoration(door.getCurrentDoorDecoration(), doorRequest)));
+        doorService.updateDoor(door.setRelationShip(applyDecoration(door.getCurrentDoorDecoration(), doorRequest)));
+
+        return doorService.findDoor(door.getId().toString());
     }
 
     /**

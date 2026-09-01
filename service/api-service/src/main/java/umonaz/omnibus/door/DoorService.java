@@ -26,10 +26,20 @@ public class DoorService {
         return doorRepository.save(door);
     }
 
+    /**
+     * 꾸미기를 저장한다. 돌려주는 문은 저장 결과일 뿐, 응답에 그대로 실을 수 있는 상태가 아니다.
+     *
+     * <p>예전에는 여기서 {@code save} 뒤에 다시 읽어 응답용 문을 만들었다. 같은 트랜잭션 안의 재조회로는 연관이 채워지지 않는다.
+     * {@code findById} 는 {@code EntityManager.find} 라 영속성 컨텍스트에 이미 올라온 인스턴스를 그대로 돌려주고
+     * {@code @EntityGraph} 를 건너뛰고, fetch join 을 쓰더라도 {@code save} 가 올려 둔 인스턴스가 그대로 나와 그때 만들어진
+     * 지연 로딩 프록시(문 주인의 프로필 이미지 등)가 초기화되지 않은 채 남는다.
+     *
+     * <p>그래서 응답용 재조회는 이 트랜잭션이 커밋된 뒤 {@code DoorFacade.patchDoor} 에서 한다. 영속성 컨텍스트가 갈리고
+     * 나면 {@link #findDoor} 가 연관을 처음부터 읽어 온다.
+     */
     @Transactional
     public Door updateDoor(final Door door) {
-        doorRepository.save(door);
-        return doorRepository.findById(door.getId()).orElseThrow(DoorNotFoundException::new);
+        return doorRepository.save(door);
     }
 
     /**
@@ -48,7 +58,7 @@ public class DoorService {
     }
 
     public Door findDoor(final String doorId) {
-        return doorRepository.findById(UUID.fromString(doorId)).orElseThrow(DoorNotFoundException::new);
+        return doorRepository.findWithDetailsById(UUID.fromString(doorId)).orElseThrow(DoorNotFoundException::new);
     }
 
     public Door findDoorForUser(final String userId) {
