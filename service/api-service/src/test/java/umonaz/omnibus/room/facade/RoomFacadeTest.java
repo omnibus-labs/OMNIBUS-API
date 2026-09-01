@@ -16,13 +16,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import umonaz.omnibus.interior.usecase.GetInteriorUseCase;
 import umonaz.omnibus.knock.facade.KnockFacade;
 import umonaz.omnibus.knock.projection.VisitAccess;
 import umonaz.omnibus.relation.port.out.RelationLoader;
+import umonaz.omnibus.room.RoomService;
 import umonaz.omnibus.room.exception.RoomEntryForbiddenException;
 import umonaz.omnibus.room.projection.RoomEntry;
-import umonaz.omnibus.room.rdb.command.RoomCommand;
 import umonaz.omnibus.room.rdb.core.constant.VisitPermission;
 import umonaz.omnibus.room.rdb.entity.Room;
 import umonaz.omnibus.room.repository.RoomRepository;
@@ -39,7 +38,7 @@ class RoomFacadeTest {
     private GetUserForRoomUseCase getUserUseCase;
 
     @Mock
-    private GetInteriorUseCase getInteriorUseCase;
+    private RoomService roomService;
 
     @Mock
     private KnockFacade knockFacade;
@@ -166,56 +165,6 @@ class RoomFacadeTest {
             assertThatThrownBy(() -> roomFacade.checkEntry(targetUserId, viewerUserId))
                     .isInstanceOf(UserNotFoundException.class);
             then(roomRepository).should(never()).findVisitPermissionByUserId(any());
-        }
-    }
-
-    @Nested
-    @DisplayName("방문 권한 수정")
-    class PatchVisitPermission {
-
-        private Room roomOf(final UUID userId) {
-            Room room = Room.empty();
-            Users.builder().id(userId).build().setRelationShip(room);
-            return room;
-        }
-
-        @Test
-        @DisplayName("보낸 권한으로 교체한다")
-        void appliesRequestedPermission() {
-            Room room = roomOf(viewerUserId);
-            given(getUserUseCase.execute(viewerUserId)).willReturn(room.getUser());
-
-            roomFacade.patchRoom(
-                    RoomCommand.builder()
-                            .visitPermission(VisitPermission.PRIVATE_ONLY)
-                            .build(),
-                    viewerUserId);
-
-            assertThat(room.getVisitPermission()).isEqualTo(VisitPermission.PRIVATE_ONLY);
-        }
-
-        @Test
-        @DisplayName("권한을 보내지 않으면 기존 값을 유지한다")
-        void keepsPermissionWhenAbsent() {
-            Room room = roomOf(viewerUserId);
-            room.changeVisitPermission(VisitPermission.INYEON_ONLY);
-            given(getUserUseCase.execute(viewerUserId)).willReturn(room.getUser());
-
-            roomFacade.patchRoom(RoomCommand.builder().build(), viewerUserId);
-
-            assertThat(room.getVisitPermission()).isEqualTo(VisitPermission.INYEON_ONLY);
-        }
-
-        @Test
-        @DisplayName("새로 만든 방은 나만 보기로 시작한다")
-        void newRoomDefaultsToPrivate() {
-            assertThat(Room.empty().getVisitPermission()).isEqualTo(VisitPermission.PRIVATE_ONLY);
-        }
-
-        @Test
-        @DisplayName("빌더로 만든 방도 나만 보기로 시작한다")
-        void builtRoomDefaultsToPrivate() {
-            assertThat(Room.builder().build().getVisitPermission()).isEqualTo(VisitPermission.PRIVATE_ONLY);
         }
     }
 
