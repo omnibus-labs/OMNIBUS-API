@@ -3,6 +3,7 @@ package umonaz.omnibus.security.config;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.ProviderManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -29,6 +30,25 @@ public class SecurityConfig {
 
     /** 그 외 actuator 전부. 설정값·힙덤프·스레드덤프가 여기 걸린다. */
     private static final String ACTUATOR_ALL = "/actuator/**";
+
+    /**
+     * 관리자 권한 문자열.
+     *
+     * <p>{@code Role.getAuthorities()} 가 {@code ROLE_} 접두사 없이 {@code "ADMIN"} 을 그대로 내므로
+     * {@code hasRole} 이 아니라 {@code hasAuthority} 로 비교한다. {@code hasRole("ADMIN")} 은
+     * {@code ROLE_ADMIN} 을 찾으므로 여기서는 아무에게도 맞지 않는다.
+     */
+    private static final String ADMIN = "ADMIN";
+
+    /**
+     * 꾸미기 카탈로그 경로.
+     *
+     * <p>문 장식과 인테리어는 시더가 넣는 서비스 공용 자산이다. 사용자가 고르는 목록이지 사용자가 만드는
+     * 데이터가 아니라, 쓰기는 운영 조작이고 읽기만 일반 사용자의 것이다.
+     */
+    private static final String[] CATALOG_PATHS = {
+        "/api/doors/decoration", "/api/doors/decoration/**", "/api/interior", "/api/interior/**"
+    };
 
     @Bean
     public WebSecurityCustomizer webSecurityCustomizer() {
@@ -104,6 +124,20 @@ public class SecurityConfig {
                         // 외부에 뜨지 않는 별도 포트에 올린다. 그때 이 규칙은 그대로 두면 된다.
                         .requestMatchers(ACTUATOR_ALL)
                         .denyAll()
+                        // 꾸미기 카탈로그는 읽기만 열어 둔다.
+                        //
+                        // 조회는 앱이 「무엇을 고를 수 있는가」를 그리는 데 필요하므로 로그인한 사용자면 볼 수 있다.
+                        // 쓰기는 다르다. DoorDecorationController·InteriorController 는 @LoginToken 을 아예
+                        // 받지 않아 호출자가 누구인지 묻지 않고, 삭제는 deleteById 하드 딜리트다. 즉 지금까지는
+                        // 가입한 아무나 GET 으로 id 를 훑어 전 사용자의 꾸미기 목록을 지울 수 있었다.
+                        //
+                        // 컨트롤러마다 애노테이션을 다는 대신 여기서 경로로 묶는다. 두 컨트롤러에 쓰기
+                        // 엔드포인트가 하나 더 생겨도 규칙이 자동으로 덮으므로, 새 메서드에 애노테이션을
+                        // 빠뜨려 조용히 열리는 일이 없다.
+                        .requestMatchers(HttpMethod.GET, CATALOG_PATHS)
+                        .authenticated()
+                        .requestMatchers(CATALOG_PATHS)
+                        .hasAuthority(ADMIN)
                         .anyRequest()
                         .authenticated())
                 .build();
