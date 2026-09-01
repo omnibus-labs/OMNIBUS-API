@@ -69,7 +69,7 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
             from Users u
             left join fetch u.door d
             left join fetch u.image a
-            left join fetch d.doodles dd
+            left join fetch d.doodleImage ddi
             left join fetch d.postits dp
             left join fetch d.currentDoorDecoration cdd
             left join fetch cdd.signs s
