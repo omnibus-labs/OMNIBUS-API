@@ -8,6 +8,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.UUID;
+
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import umonaz.omnibus.request.ReissueTokenRequest;
 import umonaz.omnibus.response.ApiEntity;
@@ -34,7 +36,7 @@ public interface AuthControllerSwagger {
         @ApiResponse(responseCode = "404", description = "저장된 리프레시 토큰을 찾을 수 없음 (이미 회전되었거나 로그아웃됨)")
     })
     public ApiEntity<TokenResponse> reissueToken(
-            final ReissueTokenRequest reissueTokenRequest,
+            @Valid final ReissueTokenRequest reissueTokenRequest,
             final HttpServletRequest request,
             final HttpServletResponse response);
 
