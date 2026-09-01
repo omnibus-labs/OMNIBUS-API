@@ -26,7 +26,19 @@ public enum DoodleErrorCode implements ErrorCode {
      * 때문이며, 어긋난 비율은 저장에 성공하고 문 위에서 일그러져 보인다. 판정을 서버로 옮기게 되면
      * 이 코드의 뜻을 넓히지 말고 새 코드를 붙인다.
      */
-    DOODLE_INVALID_IMAGE("DOODLE-003", "낙서 이미지는 512KB 이하의 PNG 여야 해요.", HttpStatus.BAD_REQUEST);
+    DOODLE_INVALID_IMAGE("DOODLE-003", "낙서 이미지는 512KB 이하의 PNG 여야 해요.", HttpStatus.BAD_REQUEST),
+
+    /**
+     * 차단 관계인 상대의 문에 낙서하려 했다.
+     *
+     * <p>차단은 어느 쪽이 걸었든 접촉을 끊는다. 내가 차단한 사람의 문에 그리는 것도, 나를 차단한 사람의
+     * 문에 그리는 것도 같은 코드로 돌려보낸다. 어느 방향인지 알려 주면 「상대가 나를 차단했다」는 사실이
+     * 낙서 시도 한 번으로 확인되는 통로가 된다.
+     *
+     * <p>404 가 아니라 403 이다. 문은 피드·검색에 이미 드러나 있어 존재를 숨겨서 얻을 것이 없고,
+     * 404 로 돌려보내면 앱이 「사라진 문」으로 보고 목록을 새로 고친다.
+     */
+    DOODLE_BLOCKED("DOODLE-004", "차단한 상대이거나 나를 차단한 상대의 문에는 낙서할 수 없어요.", HttpStatus.FORBIDDEN);
 
     private final String code;
     private final String message;
