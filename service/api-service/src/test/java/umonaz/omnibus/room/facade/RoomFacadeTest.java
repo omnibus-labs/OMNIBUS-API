@@ -3,10 +3,12 @@ package umonaz.omnibus.room.facade;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 
+import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -22,9 +24,12 @@ import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.room.RoomService;
 import umonaz.omnibus.room.exception.RoomEntryForbiddenException;
 import umonaz.omnibus.room.projection.RoomEntry;
+import umonaz.omnibus.room.projection.RoomVisitCount;
 import umonaz.omnibus.room.rdb.core.constant.VisitPermission;
 import umonaz.omnibus.room.rdb.entity.Room;
+import umonaz.omnibus.room.rdb.entity.RoomVisit;
 import umonaz.omnibus.room.repository.RoomRepository;
+import umonaz.omnibus.room.repository.RoomVisitRepository;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.exception.UserNotFoundException;
 import umonaz.omnibus.users.repository.UserRepository;
@@ -51,6 +56,9 @@ class RoomFacadeTest {
 
     @Mock
     private RoomRepository roomRepository;
+
+    @Mock
+    private RoomVisitRepository roomVisitRepository;
 
     @InjectMocks
     private RoomFacade roomFacade;
@@ -303,6 +311,64 @@ class RoomFacadeTest {
                     .isInstanceOf(UserNotFoundException.class);
             then(getUserUseCase).should(never()).execute(any());
             then(knockFacade).should(never()).checkVisitAccess(any(), any());
+        }
+    }
+
+    @Nested
+    @DisplayName("방 조회수")
+    class VisitCount {
+
+        private Users targetWithRoom() {
+            Room room = Room.empty();
+            Users target = Users.builder().id(targetUserId).name("홍길동").build();
+            target.setRelationShip(room);
+            return target;
+        }
+
+        @Test
+        @DisplayName("들어온 방문자를 그날 한 행으로 기록한다")
+        void recordsVisitorEntry() {
+            givenTargetPermission(VisitPermission.OPEN_TO_ALL);
+            given(getUserUseCase.execute(targetUserId)).willReturn(targetWithRoom());
+
+            roomFacade.findVisitableRoom(targetUserId, viewerUserId);
+
+            then(roomVisitRepository)
+                    .should()
+                    .recordVisit(any(), any(), eq(targetUserId), eq(viewerUserId), any(LocalDate.class));
+        }
+
+        @Test
+        @DisplayName("주인이 자기 방을 열어도 세지 않는다")
+        void skipsOwnersOwnEntry() {
+            givenTargetPermission(VisitPermission.PRIVATE_ONLY);
+            given(getUserUseCase.execute(targetUserId)).willReturn(targetWithRoom());
+
+            roomFacade.findVisitableRoom(targetUserId, targetUserId);
+
+            then(roomVisitRepository).should(never()).recordVisit(any(), any(), any(), any(), any());
+        }
+
+        @Test
+        @DisplayName("권한에 막힌 요청은 세지 않는다")
+        void skipsForbiddenEntry() {
+            givenTargetPermission(VisitPermission.PRIVATE_ONLY);
+            given(knockFacade.checkVisitAccess(viewerUserId, targetUserId)).willReturn(new VisitAccess(false, 0L));
+
+            assertThatThrownBy(() -> roomFacade.findVisitableRoom(targetUserId, viewerUserId))
+                    .isInstanceOf(RoomEntryForbiddenException.class);
+
+            then(roomVisitRepository).should(never()).recordVisit(any(), any(), any(), any(), any());
+        }
+
+        @Test
+        @DisplayName("조회수는 KST 기준 오늘 날짜로 센다")
+        void countsWithSeoulToday() {
+            RoomVisitCount visitCount = new RoomVisitCount(3L, 128L);
+            given(roomVisitRepository.countVisits(targetUserId, LocalDate.now(RoomVisit.VISIT_ZONE)))
+                    .willReturn(visitCount);
+
+            assertThat(roomFacade.countVisits(targetUserId)).isEqualTo(visitCount);
         }
     }
 }

@@ -33,7 +33,9 @@ public interface RoomEntryControllerSwagger {
                     + " 방문 권한에 막혀도 노크로 받은 방문 허가(GET /api/knocks/visit-access)가 살아 있으면 데이터를 내려준다."
                     + " 막히면 403 이며 errorCode 는 entry-eligibility 의 reasonCode 와 같은 값이다."
                     + " 아직 방을 만들지 않은 사용자는 「나만 보기」로 보므로 주인 자신이나 노크 허가를 받은 뷰어만 통과한다."
-                    + " 통과했다면 404 가 아니라 roomId 가 빈 빈 방을 돌려준다. 여기서 404 를 내면 두 API 의 결론이 어긋난다.",
+                    + " 통과했다면 404 가 아니라 roomId 가 빈 빈 방을 돌려준다. 여기서 404 를 내면 두 API 의 결론이 어긋난다."
+                    + " 이 조회가 성공한 순간이 방 주인의 조회수 1회다(같은 방문자·같은 날짜는 1회, KST 기준)."
+                    + " 주인이 자기 방을 이 API 로 열면 세지 않는다. 조회수 자체는 GET /api/myRoom 응답에만 실린다.",
             summary = "타인 방 조회")
     @ApiResponses({
         @ApiResponse(

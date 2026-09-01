@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 import umonaz.omnibus.room.facade.RoomFacade;
+import umonaz.omnibus.room.projection.RoomVisitCount;
 import umonaz.omnibus.room.rdb.command.RoomCommand;
 import umonaz.omnibus.room.rdb.core.constant.VisitPermission;
 import umonaz.omnibus.room.rdb.entity.Room;
@@ -110,6 +111,45 @@ class MyRoomControllerTest {
         assertThat(command.existsCurrentWall()).isFalse();
         assertThat(command.existsCurrentFloor()).isFalse();
         assertThat(command.existsCurrentSign()).isFalse();
+    }
+
+    @Test
+    @DisplayName("조회 응답에 오늘·누적 조회수가 실린다")
+    void exposesVisitCounts() throws Exception {
+        given(roomFacade.findMyRoomOrDefault(loginUserId)).willReturn(roomWith(VisitPermission.OPEN_TO_ALL));
+        given(roomFacade.countVisits(loginUserId)).willReturn(new RoomVisitCount(3L, 128L));
+
+        mockMvc.perform(get("/api/myRoom"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.todayVisitCount").value(3))
+                .andExpect(jsonPath("$.data.totalVisitCount").value(128));
+    }
+
+    @Test
+    @DisplayName("방문이 없는 방도 조회수를 0 으로 내려준다")
+    void exposesZeroVisitCounts() throws Exception {
+        given(roomFacade.findMyRoomOrDefault(loginUserId)).willReturn(roomWith(VisitPermission.PRIVATE_ONLY));
+        given(roomFacade.countVisits(loginUserId)).willReturn(new RoomVisitCount(0L, 0L));
+
+        mockMvc.perform(get("/api/myRoom"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.todayVisitCount").value(0))
+                .andExpect(jsonPath("$.data.totalVisitCount").value(0));
+    }
+
+    @Test
+    @DisplayName("저장 응답에도 조회수가 실린다 — 저장 뒤 화면이 0 으로 리셋되지 않는다")
+    void patchResponseKeepsVisitCounts() throws Exception {
+        given(roomFacade.patchRoom(any(RoomCommand.class), eq(loginUserId)))
+                .willReturn(roomWith(VisitPermission.OPEN_TO_ALL));
+        given(roomFacade.countVisits(loginUserId)).willReturn(new RoomVisitCount(3L, 128L));
+
+        mockMvc.perform(patch("/api/myRoom")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"visitPermission\":\"OPEN_TO_ALL\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.todayVisitCount").value(3))
+                .andExpect(jsonPath("$.data.totalVisitCount").value(128));
     }
 
     @Test
