@@ -2,13 +2,9 @@ package door.fixture;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import lombok.Getter;
-import umonaz.omnibus.doodle.domain.model.entity.Doodles;
-import umonaz.omnibus.doodle.domain.model.vo.DoodleContent;
-import umonaz.omnibus.doodle.domain.model.vo.Path;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.domain.model.vo.Position;
@@ -42,25 +38,12 @@ public class DoorFixture {
                 .position(Position.builder().dx(0.5).dy(0.5).build())
                 .build());
 
-        final Set<Doodles> doodles = Set.of(Doodles.builder()
-                .id(UUID.randomUUID())
-                .ownerDoor(ownerDoor)
-                .authorUser(authorUser)
-                .doodleContents(List.of(DoodleContent.builder()
-                        .color("#FF0000")
-                        .width(3.0)
-                        .path(List.of(Path.builder().dx(0.1).dy(0.2).build()))
-                        .build()))
-                .build());
-
         postits.forEach(p -> p.setCreatedAt(Timestamp.from(Instant.now())));
-        doodles.forEach(d -> d.setCreatedAt(Timestamp.from(Instant.now())));
 
         return Door.builder()
                 .id(UUID.randomUUID())
                 .user(ownerUser)
                 .postits(postits)
-                .doodles(doodles)
                 .eraserCount(1)
                 .build();
     }

@@ -2,14 +2,9 @@ package umonaz.omnibus.doodle.service;
 
 import java.util.UUID;
 import umonaz.omnibus.asset.domain.model.Asset;
-import umonaz.omnibus.doodle.domain.command.DoodleContentCommand;
-import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.file.UploadFile;
 
 public interface DoodleService {
-
-    public Doodles createDoodle(
-            final String authorUserId, final String ownerUserId, final DoodleContentCommand doodlesCommand);
 
     /**
      * 피드에서 남의 문에 낙서한다. 문 주인이 아니어도 올릴 수 있다.
