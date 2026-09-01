@@ -5,6 +5,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import java.time.LocalDateTime;
@@ -156,6 +157,97 @@ class UserCredentialServiceTest {
             userCredentialService.logout(userId);
 
             verify(tokenDeleter, never()).deleteById(any(UUID.class));
+        }
+    }
+
+    @Nested
+    @DisplayName("reissueToken — 리프레시 토큰 회전")
+    class RefreshTokenRotation {
+
+        private MockHttpServletRequest requestWithSession() {
+            MockHttpServletRequest request = new MockHttpServletRequest();
+            request.getSession(true);
+            return request;
+        }
+
+        private Token storedToken(final UUID userId, final String refreshToken) {
+            return Token.builder()
+                    .id(UUID.randomUUID())
+                    .userId(userId)
+                    .refreshToken(refreshToken)
+                    .sessionId("sessionId")
+                    .build();
+        }
+
+        private Token reissueWith(final String refreshToken) {
+            UUID userId = UUID.randomUUID();
+            given(tokenLoader.loadByRefreshToken(refreshToken))
+                    .willReturn(Optional.of(storedToken(userId, refreshToken)));
+            given(userLoader.loadById(userId))
+                    .willReturn(Users.builder().id(userId).role(Role.USER).build());
+
+            userCredentialService.reissueToken(refreshToken, requestWithSession(), new MockHttpServletResponse());
+
+            ArgumentCaptor<Token> captor = ArgumentCaptor.forClass(Token.class);
+            verify(tokenSaver).execute(captor.capture());
+            return captor.getValue();
+        }
+
+        /**
+         * 회전하지 않으면 한 번 새어 나간 토큰이 Redis TTL 30일 내내 유효하다.
+         *
+         * <p>여기가 깨지면 유출된 토큰을 무효화할 계기가 사라진다.
+         */
+        @Test
+        @DisplayName("저장되는 토큰이 요청에 쓴 토큰과 다르다")
+        void reissue_rotatesStoredToken() {
+            Token saved = reissueWith("old-refresh-token");
+
+            org.assertj.core.api.Assertions.assertThat(saved.getRefreshToken()).isNotEqualTo("old-refresh-token");
+            org.assertj.core.api.Assertions.assertThat(saved.getRefreshToken()).isNotBlank();
+        }
+
+        /** 같은 행을 갱신해야 {@code @Indexed} 인 refreshToken 의 옛 인덱스가 함께 지워진다. */
+        @Test
+        @DisplayName("같은 Token id 를 그대로 써서 이전 토큰의 인덱스가 지워지게 한다")
+        void reissue_keepsTokenId() {
+            UUID userId = UUID.randomUUID();
+            Token existing = storedToken(userId, "old-refresh-token");
+            given(tokenLoader.loadByRefreshToken("old-refresh-token")).willReturn(Optional.of(existing));
+            given(userLoader.loadById(userId))
+                    .willReturn(Users.builder().id(userId).role(Role.USER).build());
+
+            userCredentialService.reissueToken(
+                    "old-refresh-token", requestWithSession(), new MockHttpServletResponse());
+
+            ArgumentCaptor<Token> captor = ArgumentCaptor.forClass(Token.class);
+            verify(tokenSaver).execute(captor.capture());
+            org.assertj.core.api.Assertions.assertThat(captor.getValue().getId())
+                    .isEqualTo(existing.getId());
+        }
+
+        @Test
+        @DisplayName("재발급마다 새 값이 나온다")
+        void reissue_producesDistinctTokens() {
+            givenReissuable("token-a");
+            givenReissuable("token-b");
+
+            userCredentialService.reissueToken("token-a", requestWithSession(), new MockHttpServletResponse());
+            userCredentialService.reissueToken("token-b", requestWithSession(), new MockHttpServletResponse());
+
+            ArgumentCaptor<Token> captor = ArgumentCaptor.forClass(Token.class);
+            verify(tokenSaver, times(2)).execute(captor.capture());
+            org.assertj.core.api.Assertions.assertThat(captor.getAllValues())
+                    .extracting(Token::getRefreshToken)
+                    .doesNotHaveDuplicates();
+        }
+
+        private void givenReissuable(final String refreshToken) {
+            UUID userId = UUID.randomUUID();
+            given(tokenLoader.loadByRefreshToken(refreshToken))
+                    .willReturn(Optional.of(storedToken(userId, refreshToken)));
+            given(userLoader.loadById(userId))
+                    .willReturn(Users.builder().id(userId).role(Role.USER).build());
         }
     }
 }

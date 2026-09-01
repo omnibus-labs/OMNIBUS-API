@@ -3,15 +3,18 @@ package umonaz.omnibus.api;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import jakarta.validation.Valid;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import umonaz.omnibus.request.ReissueTokenRequest;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.response.TokenResponse;
 import umonaz.omnibus.service.UserCredentialService;
@@ -19,6 +22,7 @@ import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.swagger.AuthControllerSwagger;
 
 @RestController
+@Validated
 @RequiredArgsConstructor
 @RequestMapping(value = "/api/auth")
 public class AuthController implements AuthControllerSwagger {
@@ -34,12 +38,13 @@ public class AuthController implements AuthControllerSwagger {
     }
 
     @Override
-    @RequestMapping(value = "/reissue/token", method = RequestMethod.GET)
+    @RequestMapping(value = "/reissue/token", method = RequestMethod.POST)
     public ApiEntity<TokenResponse> reissueToken(
-            @RequestParam(value = "refreshToken") final String refreshToken,
+            @Valid @RequestBody final ReissueTokenRequest reissueTokenRequest,
             final HttpServletRequest request,
             final HttpServletResponse response) {
-        return ApiEntity.ok(TokenResponse.of(userCredentialService.reissueToken(refreshToken, request, response)));
+        return ApiEntity.ok(TokenResponse.of(
+                userCredentialService.reissueToken(reissueTokenRequest.refreshToken(), request, response)));
     }
 
     @Override

@@ -5,6 +5,7 @@ import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Component;
+import umonaz.omnibus.RefreshTokenProvider;
 import umonaz.omnibus.account.domain.model.command.NiceCallbackCommand;
 import umonaz.omnibus.account.domain.service.NiceAccountService;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
@@ -32,7 +33,7 @@ public class NiceAuthenticationProvider implements AuthenticationProvider {
         Users user = niceAuthService.enroll(verifiedUser);
 
         return NiceAuthenticationToken.of(
-                user.getRole().getAuthorities(), token, JwtProvider.generateRefreshToken(user.getId()), user.getId());
+                user.getRole().getAuthorities(), token, RefreshTokenProvider.generate(), user.getId());
     }
 
     @Override
