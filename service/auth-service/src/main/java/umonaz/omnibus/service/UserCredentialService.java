@@ -12,7 +12,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import umonaz.omnibus.JwtProvider;
+import umonaz.omnibus.RefreshTokenProvider;
 import umonaz.omnibus.auth.domain.Token;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 import umonaz.omnibus.auth.exception.AuthSessionExpiredException;
@@ -68,7 +68,7 @@ public class UserCredentialService {
                     .build());
         }
 
-        final String newRefreshToken = JwtProvider.generateRefreshToken(uuidUserId);
+        final String newRefreshToken = RefreshTokenProvider.generate();
 
         NiceAuthenticationToken authentication = (NiceAuthenticationToken) securityContext.getAuthentication();
 
@@ -84,6 +84,12 @@ public class UserCredentialService {
                 .build());
     }
 
+    /**
+     * 세션 재발급.
+     *
+     * <p>리프레시 토큰을 매번 새 값으로 교체한다(회전). 앞서는 받은 토큰을 그대로 다시 저장해서, 한 번 새어 나간 토큰이 Redis TTL 30일 내내 유효했다.
+     * 회전하면 유출된 토큰은 정당한 사용자가 다음에 재발급하는 순간 저장소에서 사라져 못 쓰게 된다.
+     */
     @Transactional
     public Token reissueToken(
             final String refreshToken, final HttpServletRequest request, final HttpServletResponse response) {
@@ -95,12 +101,12 @@ public class UserCredentialService {
 
         Users userDetail = userLoader.loadById(token.get().getUserId());
 
+        final String rotatedRefreshToken = RefreshTokenProvider.generate();
+
         SecurityContext emptySecurityContext = SecurityContextHolder.createEmptyContext();
 
         NiceAuthenticationToken authenticationToken = NiceAuthenticationToken.of(
-                userDetail.getRole().getAuthorities(),
-                userDetail.getId(),
-                token.get().getRefreshToken());
+                userDetail.getRole().getAuthorities(), userDetail.getId(), rotatedRefreshToken);
 
         emptySecurityContext.setAuthentication(authenticationToken);
 
@@ -109,7 +115,7 @@ public class UserCredentialService {
         final Token newToken = Token.builder()
                 .id(token.get().getId())
                 .userId(userDetail.getId())
-                .refreshToken(refreshToken)
+                .refreshToken(rotatedRefreshToken)
                 .sessionId(request.getSession(false).getId())
                 .build();
 
