@@ -31,6 +31,8 @@ import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.domain.model.vo.CurrentHandleSetting;
 import umonaz.omnibus.door.domain.model.vo.CurrentPaintSetting;
 import umonaz.omnibus.door.domain.model.vo.CurrentSignSetting;
+import umonaz.omnibus.postit.domain.model.constant.Color;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
@@ -104,6 +106,11 @@ class DoorPatchResponseRepositoryTest {
                             .extracting(currentSign ->
                                     currentSign.getSign().getImage().getFullURI())
                             .isEqualTo("https://cdn.example.com/sign.png");
+                    // DoorResponse.ofMy 가 순회하는 자리. 포스트잇이 붙은 문에서만 터지던 경로다.
+                    assertThat(door.getPostits())
+                            .singleElement()
+                            .extracting(postIt -> postIt.getColor().getValue())
+                            .isEqualTo("yellow");
                 })
                 .doesNotThrowAnyException();
     }
@@ -169,6 +176,17 @@ class DoorPatchResponseRepositoryTest {
                 .build());
         entityManager.persist(
                 CurrentSign.of(sign, decoration, CurrentSignSetting.builder().build()));
+
+        entityManager.persist(PostIt.builder()
+                .ownerDoor(user.getDoor())
+                .authorUser(user)
+                .message("문 잘 봤어요")
+                .color(Color.YELLOW)
+                .position(umonaz.omnibus.postit.domain.model.vo.Position.builder()
+                        .dx(0.4)
+                        .dy(0.6)
+                        .build())
+                .build());
 
         entityManager.flush();
         entityManager.clear();

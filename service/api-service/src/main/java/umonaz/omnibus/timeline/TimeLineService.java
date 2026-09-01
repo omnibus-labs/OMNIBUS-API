@@ -37,10 +37,18 @@ public class TimeLineService {
         return timeLineRepository.findAllByUserId(userId, Sort.by(Order.asc("order")));
     }
 
+    /**
+     * 로그인 사용자가 가진 이야기 단건. 남의 이야기는 없는 것과 같이 다룬다.
+     *
+     * <p>인자는 저장소 시그니처 그대로 (이야기 id, 사용자 id) 순서다. 두 값이 모두 {@code UUID} 라 뒤집어 넘겨도
+     * 컴파일이 되고, 조회는 언제나 빈 값을 돌려준다. 목록(GET /api/timeline)은 사용자 id 하나로 찾아 정상인데
+     * 수정(PUT·PATCH /api/timeline/{id})만 TIMELINE-001 로 떨어지던 원인이다. 다른 도메인({@code SecretService})도
+     * 같은 순서로 부른다.
+     */
     @Transactional(readOnly = true)
     public TimeLine findTimeLine(final UUID userId, final String id) {
         return timeLineRepository
-                .findByIdAndUserId(userId, UUID.fromString(id))
+                .findByIdAndUserId(UUID.fromString(id), userId)
                 .orElseThrow(TimeLineNotFoundException::new);
     }
 
