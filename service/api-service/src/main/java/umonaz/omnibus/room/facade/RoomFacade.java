@@ -86,9 +86,24 @@ public class RoomFacade {
         return Objects.isNull(target.getRoom()) ? emptyRoomOf(target) : target.getRoom();
     }
 
-    // 유저 정보를 찾아서 개인 방의 꾸미기를 패치
+    /**
+     * 꾸미기를 저장하고, 응답에 실을 방을 다시 읽어 돌려준다.
+     *
+     * <p>저장과 재조회를 갈라 둔 것은 응답을 트랜잭션 밖에서 만들기 때문이다. {@code open-in-view} 가 꺼져 있어
+     * {@code RoomResponse} 를 조립하는 컨트롤러 시점엔 세션이 닫혀 있고, 연관이 하나라도 지연 로딩 상태로 남으면 500 이 난다.
+     * 방 주인의 프로필 이미지와 소품 이미지가 그 자리다.
+     *
+     * <p>저장과 같은 트랜잭션 안에서 다시 읽는 것으로는 이 문제가 풀리지 않는다. 저장이 방을 영속성 컨텍스트에 올려 두면 이어지는 조회가
+     * 그 인스턴스를 그대로 돌려주고, 그때 만들어진 지연 로딩 프록시는 fetch join 을 걸어도 초기화되지 않는다. 저장은 커밋됐는데
+     * PATCH 응답만 500 으로 떨어지던 원인이다. {@code PATCH /api/mydoor} 에서 먼저 확인된 것과 같은 경로다.
+     *
+     * <p>{@link RoomService#patchRoom} 이 커밋되고 나서 {@link GetUserForRoomUseCase} 로 다시 읽는다. 새 트랜잭션이라
+     * 영속성 컨텍스트가 비어 있고, 연관을 처음부터 읽어 온다. 조회(GET /api/myRoom)가 쓰는 것과 같은 그래프다.
+     */
     public Room patchRoom(final RoomCommand roomCommand, final UUID userId) {
-        return roomService.patchRoom(roomCommand, userId);
+        roomService.patchRoom(roomCommand, userId);
+
+        return getUserUseCase.execute(userId).getRoom();
     }
 
     /** 대상의 방문 권한. 방이 없으면 컬럼 DEFAULT 와 같은 「나만 보기」로 본다. */
