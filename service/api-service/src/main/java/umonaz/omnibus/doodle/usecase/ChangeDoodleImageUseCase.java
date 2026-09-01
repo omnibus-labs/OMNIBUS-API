@@ -11,11 +11,14 @@ import umonaz.omnibus.asset.port.in.ReleaseAssetService;
 import umonaz.omnibus.asset.service.AssetService;
 import umonaz.omnibus.doodle.domain.command.DoodleImageCommand;
 import umonaz.omnibus.doodle.domain.policy.DoodleImagePolicy;
+import umonaz.omnibus.doodle.exception.DoodleBlockedException;
 import umonaz.omnibus.doodle.port.in.DeleteDoodleImageService;
 import umonaz.omnibus.doodle.port.in.SaveDoodleImageService;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.port.out.DoorLoader;
 import umonaz.omnibus.service.annotation.UseCase;
+import umonaz.omnibus.userblock.repository.UserBlockRepository;
+import umonaz.omnibus.users.domain.model.entity.Users;
 
 /**
  * 문에 붙은 낙서 PNG 를 갈아 끼운다. 저장과 삭제가 한 클래스에 있다.
@@ -34,6 +37,8 @@ public class ChangeDoodleImageUseCase implements SaveDoodleImageService, DeleteD
 
     private final ReleaseAssetService releaseAssetService;
 
+    private final UserBlockRepository userBlockRepository;
+
     /** 자산 URL 앞에 붙는 경로. 프로필 이미지와 같은 값을 써야 앱이 낙서만 다른 규칙으로 조립하지 않는다. */
     @Value("${asset.full-url}")
     private String assetFullUrl;
@@ -41,9 +46,9 @@ public class ChangeDoodleImageUseCase implements SaveDoodleImageService, DeleteD
     /**
      * 문의 낙서를 올라온 PNG 한 장으로 갈아 끼운다.
      *
-     * <p>순서가 중요하다. 파일을 먼저 검사하고, 문을 읽고, 새 자산을 만든 뒤에 이전 자산을 떼어 낸다.
-     * 검사를 뒤로 미루면 거절할 요청이 이미 스토리지에 파일을 하나 남긴 뒤가 되고, 이전 자산을 먼저
-     * 지우면 새 저장이 실패했을 때 낙서가 통째로 사라진다.
+     * <p>순서가 중요하다. 파일을 먼저 검사하고, 문을 읽고, 그릴 자격을 확인한 뒤에 새 자산을 만들고,
+     * 마지막으로 이전 자산을 떼어 낸다. 검사를 뒤로 미루면 거절할 요청이 이미 스토리지에 파일을 하나
+     * 남긴 뒤가 되고, 이전 자산을 먼저 지우면 새 저장이 실패했을 때 낙서가 통째로 사라진다.
      */
     @Override
     @Transactional
@@ -51,6 +56,8 @@ public class ChangeDoodleImageUseCase implements SaveDoodleImageService, DeleteD
         DoodleImagePolicy.validate(doodleImageCommand.image());
 
         final Door door = doorLoader.loadById(doodleImageCommand.doorId());
+
+        verifyNotBlocked(door, doodleImageCommand.uploaderId());
 
         final Asset uploaded = assetService.createAsset(AssetCommand.builder()
                 .file(doodleImageCommand.image())
@@ -68,6 +75,34 @@ public class ChangeDoodleImageUseCase implements SaveDoodleImageService, DeleteD
     @Transactional
     public void execute(final UUID doorId) {
         release(doorLoader.loadById(doorId).changeDoodleImage(null));
+    }
+
+    /**
+     * 이 문에 낙서할 자격이 있는지 확인한다.
+     *
+     * <p>피드 낙서는 남의 문에 그리는 것이 정상이라 「문 주인 == 올린 사람」을 요구할 수 없다. 그래서
+     * 막을 것은 소유가 아니라 <b>차단</b>이다. 차단은 어느 쪽이 걸었든 접촉을 끊기로 되어 있고,
+     * 검색({@code UserRepository.searchUsers})과 피드({@code findFeedCandidates})가 이미 양방향으로
+     * 가리고 있다. 낙서만 빠져 있으면 차단한 상대가 문 앞에 계속 나타나므로 같은 규칙을 여기에 맞춘다.
+     *
+     * <p>저장과 삭제 두 경로가 모두 이 클래스를 지나므로 검사를 여기 한 곳에 둔다. MY DOOR 경로는
+     * 문 주인과 올린 사람이 같아 자기 자신과의 차단을 묻게 되는데, 자기 차단은 {@code SelfUserBlockException}
+     * 으로 애초에 만들어질 수 없어 항상 통과한다.
+     *
+     * <p>주인이 없는 문은 통과시킨다. 보호할 사람이 없는 문이고, 여기서 막으면 온보딩이 끝나지 않은
+     * 사용자의 MY DOOR 낙서가 함께 막힌다.
+     */
+    private void verifyNotBlocked(final Door door, final UUID uploaderId) {
+        final Users owner = door.getUser();
+
+        if (Objects.isNull(owner) || owner.getId().equals(uploaderId)) {
+            return;
+        }
+
+        if (userBlockRepository.existsByBlockerIdAndBlockedId(owner.getId(), uploaderId)
+                || userBlockRepository.existsByBlockerIdAndBlockedId(uploaderId, owner.getId())) {
+            throw new DoodleBlockedException();
+        }
     }
 
     /**

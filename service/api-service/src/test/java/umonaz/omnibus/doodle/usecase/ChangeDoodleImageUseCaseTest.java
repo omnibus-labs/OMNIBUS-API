@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -23,10 +24,13 @@ import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.port.in.ReleaseAssetService;
 import umonaz.omnibus.asset.service.AssetService;
 import umonaz.omnibus.doodle.domain.command.DoodleImageCommand;
+import umonaz.omnibus.doodle.exception.DoodleBlockedException;
 import umonaz.omnibus.doodle.exception.DoodleInvalidImageException;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.port.out.DoorLoader;
 import umonaz.omnibus.file.UploadFile;
+import umonaz.omnibus.userblock.repository.UserBlockRepository;
+import umonaz.omnibus.users.domain.model.entity.Users;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ChangeDoodleImageUseCase — 문의 낙서 PNG 교체·삭제")
@@ -42,6 +46,9 @@ class ChangeDoodleImageUseCaseTest {
 
     @Mock
     private ReleaseAssetService releaseAssetService;
+
+    @Mock
+    private UserBlockRepository userBlockRepository;
 
     @InjectMocks
     private ChangeDoodleImageUseCase changeDoodleImageUseCase;
@@ -186,5 +193,102 @@ class ChangeDoodleImageUseCaseTest {
 
         assertThat(door.getDoodleImage()).isNull();
         then(releaseAssetService).should(never()).execute(any(), any());
+    }
+
+    /**
+     * 낙서를 그릴 자격.
+     *
+     * <p>{@code POST /api/doodles/{doorId}} 는 {@code doorId} 를 경로에서 그대로 받는다. 검사가 없으면
+     * 로그인한 아무나 남의 문 낙서를 덮어쓸 수 있고, 특히 자신을 차단한 사용자의 문에도 계속 그릴 수
+     * 있어 차단이 막으려던 접촉이 낙서 경로로만 살아남는다.
+     */
+    @Nested
+    @DisplayName("차단 검사")
+    class 차단_검사 {
+
+        private final UUID ownerId = UUID.randomUUID();
+
+        private Door doorOwnedBy(final UUID userId) {
+            final Door door = Door.builder().id(doorId).build();
+            door.setUser(Users.builder().id(userId).build());
+            given(doorLoader.loadById(doorId)).willReturn(door);
+            return door;
+        }
+
+        @Test
+        @DisplayName("문 주인이 나를 차단했으면 거절한다")
+        void 주인이_나를_차단하면_거절한다() {
+            doorOwnedBy(ownerId);
+            given(userBlockRepository.existsByBlockerIdAndBlockedId(ownerId, uploaderId))
+                    .willReturn(true);
+
+            assertThatThrownBy(() -> changeDoodleImageUseCase.execute(commandWith(pngOf(PNG_HEADER))))
+                    .isInstanceOf(DoodleBlockedException.class);
+        }
+
+        @Test
+        @DisplayName("내가 문 주인을 차단했어도 거절한다 — 차단은 양방향으로 막는다")
+        void 내가_주인을_차단해도_거절한다() {
+            doorOwnedBy(ownerId);
+            given(userBlockRepository.existsByBlockerIdAndBlockedId(ownerId, uploaderId))
+                    .willReturn(false);
+            given(userBlockRepository.existsByBlockerIdAndBlockedId(uploaderId, ownerId))
+                    .willReturn(true);
+
+            assertThatThrownBy(() -> changeDoodleImageUseCase.execute(commandWith(pngOf(PNG_HEADER))))
+                    .isInstanceOf(DoodleBlockedException.class);
+        }
+
+        /** 거절이 자산 생성보다 앞서야 주인 없는 파일이 스토리지에 남지 않는다. */
+        @Test
+        @DisplayName("차단으로 거절되면 자산을 만들지 않는다")
+        void 거절되면_자산을_만들지_않는다() {
+            doorOwnedBy(ownerId);
+            given(userBlockRepository.existsByBlockerIdAndBlockedId(ownerId, uploaderId))
+                    .willReturn(true);
+
+            assertThatThrownBy(() -> changeDoodleImageUseCase.execute(commandWith(pngOf(PNG_HEADER))))
+                    .isInstanceOf(DoodleBlockedException.class);
+
+            then(assetService).should(never()).createAsset(any());
+            then(releaseAssetService).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("차단 관계가 없으면 남의 문에도 그릴 수 있다 — 피드 낙서는 정상 동작이다")
+        void 차단이_없으면_남의_문에도_그린다() {
+            Door door = doorOwnedBy(ownerId);
+            given(userBlockRepository.existsByBlockerIdAndBlockedId(any(), any()))
+                    .willReturn(false);
+            Asset uploaded = assetOf(uploaderId);
+            given(assetService.createAsset(any(AssetCommand.class))).willReturn(uploaded);
+
+            changeDoodleImageUseCase.execute(commandWith(pngOf(PNG_HEADER)));
+
+            assertThat(door.getDoodleImage()).isEqualTo(uploaded);
+        }
+
+        /** 자기 차단은 만들어질 수 없으므로 조회해 봐야 늘 false 다. MY DOOR 경로에 쿼리를 늘리지 않는다. */
+        @Test
+        @DisplayName("자기 문에 그릴 때는 차단을 조회하지 않는다")
+        void 자기_문은_차단을_조회하지_않는다() {
+            doorOwnedBy(uploaderId);
+            given(assetService.createAsset(any(AssetCommand.class))).willReturn(assetOf(uploaderId));
+
+            changeDoodleImageUseCase.execute(commandWith(pngOf(PNG_HEADER)));
+
+            then(userBlockRepository).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("주인이 없는 문은 통과시킨다 — 온보딩 미완료 사용자의 MY DOOR 가 막히면 안 된다")
+        void 주인이_없으면_통과시킨다() {
+            doorWith(null);
+            given(assetService.createAsset(any(AssetCommand.class))).willReturn(assetOf(uploaderId));
+
+            changeDoodleImageUseCase.execute(commandWith(pngOf(PNG_HEADER)));
+
+            then(userBlockRepository).shouldHaveNoInteractions();
+        }
     }
 }
