@@ -14,6 +14,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+import umonaz.omnibus.security.AccessDeniedHandlerImpl;
 import umonaz.omnibus.security.AuthenticationEntryPointHandler;
 import umonaz.omnibus.security.NiceAuthenticationFilter;
 import umonaz.omnibus.security.NiceAuthenticationProvider;
@@ -65,8 +66,11 @@ public class SecurityConfig {
                 .addFilterAt(
                         new NiceAuthenticationFilter(securityContextRepository, providerManager),
                         UsernamePasswordAuthenticationFilter.class)
-                .exceptionHandling(
-                        exception -> exception.authenticationEntryPoint(new AuthenticationEntryPointHandler()))
+                // 401 과 403 을 모두 ApiEntity 형식으로 내보낸다. AccessDeniedHandlerImpl 은 만들어져 있었지만
+                // 등록되지 않아, 인가 실패만 Spring 기본 HTML 응답으로 새고 있었다.
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(new AuthenticationEntryPointHandler())
+                        .accessDeniedHandler(new AccessDeniedHandlerImpl()))
                 .authorizeHttpRequests(requestMatcher -> requestMatcher
                         .requestMatchers(
                                 "/account/sign-up/nice",
