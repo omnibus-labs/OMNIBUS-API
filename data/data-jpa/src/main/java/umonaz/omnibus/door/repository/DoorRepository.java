@@ -60,6 +60,7 @@ public interface DoorRepository extends JpaRepository<Door, UUID> {
             attributePaths = {
                 "user",
                 "user.image",
+                "doodleImage",
                 "currentDoorDecoration",
                 "currentDoorDecoration.paint",
                 "currentDoorDecoration.paint.image",
@@ -83,6 +84,7 @@ public interface DoorRepository extends JpaRepository<Door, UUID> {
             attributePaths = {
                 "user",
                 "user.image",
+                "doodleImage",
                 "currentDoorDecoration",
                 "currentDoorDecoration.paint",
                 "currentDoorDecoration.paint.image",
@@ -95,4 +97,12 @@ public interface DoorRepository extends JpaRepository<Door, UUID> {
                 "currentDoorDecoration.signs.sign.image"
             })
     Optional<Door> findByUserId(final UUID userId);
+
+    /**
+     * 이 자산을 낙서 PNG 로 쓰고 있는 문이 있는지.
+     *
+     * <p>자산 회수({@code ReleaseAssetService})가 「아직 쓰이는지」를 물을 때 보는 자리 중 하나다. 문이
+     * 참조처로 빠져 있으면, 같은 이미지를 프로필에서 떼어 낸 순간 문에 붙은 낙서 파일까지 함께 지워진다.
+     */
+    boolean existsByDoodleImage_Id(final UUID assetId);
 }
