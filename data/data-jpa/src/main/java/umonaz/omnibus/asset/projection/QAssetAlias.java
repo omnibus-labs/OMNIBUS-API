@@ -8,4 +8,5 @@ public class QAssetAlias {
     public static QAsset qHandleVariantImage = new QAsset("handleVariantImage");
     public static QAsset qSignAsset = new QAsset("signAsset");
     public static QAsset qUserImage = new QAsset("userImage");
+    public static QAsset qDoodleImage = new QAsset("doodleImage");
 }
