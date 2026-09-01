@@ -46,6 +46,7 @@ import umonaz.omnibus.relation.exception.RelationNotFoundException;
 import umonaz.omnibus.relation.service.RelationService;
 import umonaz.omnibus.support.LoginTokenResolver;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.utils.KstTime;
 
 @DisplayName("RelationController")
 class RelationControllerTest {
@@ -354,7 +355,7 @@ class RelationControllerTest {
                     .andExpect(jsonPath("$.success").value(true))
                     .andExpect(jsonPath("$.data.relationId").value(relationId.toString()))
                     .andExpect(jsonPath("$.data.isRead").value(true))
-                    .andExpect(jsonPath("$.data.readAt").value(readAt.toString()));
+                    .andExpect(jsonPath("$.data.readAt").value(KstTime.iso(readAt)));
 
             verify(relationService).markReceivedRelationAsRead(relationId.toString(), loginUserId);
         }
@@ -409,7 +410,7 @@ class RelationControllerTest {
             mockMvc.perform(get("/api/relation/received"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.requests[0].isRead").value(true))
-                    .andExpect(jsonPath("$.data.requests[0].readAt").value(readAt.toString()))
+                    .andExpect(jsonPath("$.data.requests[0].readAt").value(KstTime.iso(readAt)))
                     .andExpect(jsonPath("$.data.requests[1].isRead").value(false))
                     .andExpect(jsonPath("$.data.requests[1].readAt").doesNotExist())
                     .andExpect(jsonPath("$.data.pagination.totalElements").value(3))

@@ -15,6 +15,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -45,6 +46,7 @@ import umonaz.omnibus.usercode.exception.UserCodeAlreadyAssignedException;
 import umonaz.omnibus.usercode.exception.UserCodeTakenException;
 import umonaz.omnibus.usercode.facade.UserCodeFacade;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.utils.KstTime;
 
 @DisplayName("UserCodeController")
 class UserCodeControllerTest {
@@ -192,7 +194,10 @@ class UserCodeControllerTest {
         private Users confirmedUser() {
             Users user =
                     Users.builder().id(UUID.randomUUID()).userCode("APPLE-1832").build();
-            user.setUpdatedAt(Timestamp.valueOf(LocalDateTime.of(2026, 8, 16, 0, 58, 12)));
+            // Timestamp.valueOf 는 JVM 기본 타임존의 벽시계를 순간으로 바꾼다. 순간을 KST 로 못박아
+            // KST 머신과 UTC 러너에서 같은 값이 나오게 한다.
+            user.setUpdatedAt(Timestamp.from(ZonedDateTime.of(LocalDateTime.of(2026, 8, 16, 0, 58, 12), KstTime.ZONE)
+                    .toInstant()));
             return user;
         }
 

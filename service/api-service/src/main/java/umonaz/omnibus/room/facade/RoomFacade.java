@@ -1,31 +1,18 @@
 package umonaz.omnibus.room.facade;
 
-import java.util.Collections;
-import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
-import java.util.function.Consumer;
-import java.util.function.Function;
-import java.util.function.Predicate;
-import java.util.function.Supplier;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import umonaz.omnibus.interior.rdb.entity.Floor;
-import umonaz.omnibus.interior.rdb.entity.Prop;
-import umonaz.omnibus.interior.rdb.entity.Wall;
-import umonaz.omnibus.interior.usecase.GetInteriorUseCase;
 import umonaz.omnibus.knock.facade.KnockFacade;
 import umonaz.omnibus.relation.port.out.RelationLoader;
+import umonaz.omnibus.room.RoomService;
 import umonaz.omnibus.room.exception.RoomEntryForbiddenException;
 import umonaz.omnibus.room.projection.RoomEntry;
 import umonaz.omnibus.room.rdb.command.RoomCommand;
 import umonaz.omnibus.room.rdb.core.constant.VisitPermission;
 import umonaz.omnibus.room.rdb.entity.Room;
-import umonaz.omnibus.room.rdb.entity.current.CurrentInterior;
-import umonaz.omnibus.room.rdb.entity.current.CurrentProp;
 import umonaz.omnibus.room.repository.RoomRepository;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.exception.UserNotFoundException;
@@ -38,7 +25,9 @@ public class RoomFacade {
 
     // service - usecase
     private final GetUserForRoomUseCase getUserUseCase;
-    private final GetInteriorUseCase getInteriorUseCase;
+
+    // service
+    private final RoomService roomService;
 
     // facade
     private final KnockFacade knockFacade;
@@ -53,10 +42,7 @@ public class RoomFacade {
     // 유저 정보를 찾아서 개인 방을 조회
     // 방이 존재하지 않으면 새로 생성
     public Room findMyRoomOrDefault(final UUID userId) {
-        // 유저 검증
-        Users user = getUserUseCase.execute(userId);
-
-        return getOrHandle(user.getRoom(), () -> createRoom(user));
+        return roomService.findMyRoomOrDefault(userId);
     }
 
     /**
@@ -97,7 +83,27 @@ public class RoomFacade {
         }
 
         final Users target = getUserUseCase.execute(targetUserId);
-        return getOrHandle(target.getRoom(), () -> emptyRoomOf(target));
+        return Objects.isNull(target.getRoom()) ? emptyRoomOf(target) : target.getRoom();
+    }
+
+    /**
+     * 꾸미기를 저장하고, 응답에 실을 방을 다시 읽어 돌려준다.
+     *
+     * <p>저장과 재조회를 갈라 둔 것은 응답을 트랜잭션 밖에서 만들기 때문이다. {@code open-in-view} 가 꺼져 있어
+     * {@code RoomResponse} 를 조립하는 컨트롤러 시점엔 세션이 닫혀 있고, 연관이 하나라도 지연 로딩 상태로 남으면 500 이 난다.
+     * 방 주인의 프로필 이미지와 소품 이미지가 그 자리다.
+     *
+     * <p>저장과 같은 트랜잭션 안에서 다시 읽는 것으로는 이 문제가 풀리지 않는다. 저장이 방을 영속성 컨텍스트에 올려 두면 이어지는 조회가
+     * 그 인스턴스를 그대로 돌려주고, 그때 만들어진 지연 로딩 프록시는 fetch join 을 걸어도 초기화되지 않는다. 저장은 커밋됐는데
+     * PATCH 응답만 500 으로 떨어지던 원인이다. {@code PATCH /api/mydoor} 에서 먼저 확인된 것과 같은 경로다.
+     *
+     * <p>{@link RoomService#patchRoom} 이 커밋되고 나서 {@link GetUserForRoomUseCase} 로 다시 읽는다. 새 트랜잭션이라
+     * 영속성 컨텍스트가 비어 있고, 연관을 처음부터 읽어 온다. 조회(GET /api/myRoom)가 쓰는 것과 같은 그래프다.
+     */
+    public Room patchRoom(final RoomCommand roomCommand, final UUID userId) {
+        roomService.patchRoom(roomCommand, userId);
+
+        return getUserUseCase.execute(userId).getRoom();
     }
 
     /** 대상의 방문 권한. 방이 없으면 컬럼 DEFAULT 와 같은 「나만 보기」로 본다. */
@@ -122,98 +128,5 @@ public class RoomFacade {
         final Room room = Room.empty();
         room.setUser(user);
         return room;
-    }
-
-    @Transactional
-    public Room createRoom(Users user) {
-        // 빈방 생성
-        return userRepository.save(user.setRelationShip(Room.empty())).getRoom();
-    }
-
-    @Transactional
-    public Room patchRoom(RoomCommand roomCommand, UUID userId) {
-        // 유저 정보를 찾아서 개인 방을 조회
-        // 방이 존재하지 않으면 새로 생성
-        Room room = findMyRoomOrDefault(userId);
-        final CurrentInterior currentInterior = room.getCurrentInterior();
-
-        // 방 정보 업데이트
-        When.of(roomCommand)
-                .when((rq) -> rq.existsCurrentWall(), (rq) -> {
-                    Wall wall = getInteriorUseCase.execute(
-                            UUID.fromString(rq.wallParam().wallId()), Wall.class);
-                    currentInterior.setRelationShip(wall, rq.wallParam().toEntity(wall));
-                })
-                .when((rq) -> rq.existsCurrentFloor(), (rq) -> {
-                    Floor floor = getInteriorUseCase.execute(
-                            UUID.fromString(rq.floorParam().floorId()), Floor.class);
-                    currentInterior.setRelationShip(floor, rq.floorParam().toEntity(floor));
-                })
-                .when((rq) -> rq.existsCurrentSign(), (rq) -> {
-                    List<UUID> ids = rq.currentPropParams().stream()
-                            .map(cr -> UUID.fromString(cr.propId()))
-                            .toList();
-
-                    List<Prop> props = getInteriorUseCase.execute(ids, Prop.class);
-
-                    Map<UUID, Prop> byId =
-                            props.stream().collect(Collectors.toMap((prop) -> prop.getId(), Function.identity()));
-
-                    Map<UUID, CurrentProp> byExistId =
-                            (currentInterior.getCurrentProps().isEmpty())
-                                    ? Collections.emptyMap()
-                                    : currentInterior.getCurrentProps().stream()
-                                            .collect(Collectors.toMap(
-                                                    (prop) -> prop.getId().getPropId(), Function.identity()));
-
-                    List<CurrentProp> currentProps = rq.currentPropParams().stream()
-                            .filter(rq_ -> {
-                                UUID inspectId = UUID.fromString(rq_.propId());
-                                if (byExistId.containsKey(inspectId)) {
-                                    CurrentProp currentProp = byExistId.get(inspectId);
-                                    currentProp.setSettings(rq_.toEntity(currentProp.getProp()));
-                                    return false;
-                                }
-                                return true;
-                            })
-                            .map(rq_ -> {
-                                Prop prop = byId.get(UUID.fromString(rq_.propId()));
-                                return CurrentProp.of(
-                                        byId.get(UUID.fromString(rq_.propId())), currentInterior, rq_.toEntity(prop));
-                            })
-                            .collect(Collectors.toList());
-
-                    // 값 초기화
-                    currentInterior.setRelationShip(currentProps);
-                })
-                .when(RoomCommand::existsVisitPermission, (rq) -> room.changeVisitPermission(rq.visitPermission()));
-        return room;
-    }
-
-    private <T> T getOrHandle(T obj, Supplier<? extends T> ifNull) {
-        if (Objects.isNull(obj)) {
-            return ifNull.get();
-        }
-        return obj;
-    }
-
-    private static class When<T> {
-
-        private final T t;
-
-        private When(T t) {
-            this.t = t;
-        }
-
-        static <T> When<T> of(T t) {
-            return new When<>(t);
-        }
-
-        When<T> when(Predicate<? super T> predicate, Consumer<? super T> consumer) {
-            if (predicate.test(t)) {
-                consumer.accept(t);
-            }
-            return this;
-        }
     }
 }
