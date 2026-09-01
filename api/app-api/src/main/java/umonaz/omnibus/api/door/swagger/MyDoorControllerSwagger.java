@@ -5,6 +5,8 @@ import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.util.UUID;
+import org.springframework.web.multipart.MultipartFile;
+import umonaz.omnibus.api.doodles.response.DoodleImageResponse;
 import umonaz.omnibus.api.door.request.door.DoorRequest;
 import umonaz.omnibus.api.door.request.door.EraserUseRequest;
 import umonaz.omnibus.api.door.response.door.DoorResponse;
@@ -44,4 +46,45 @@ public interface MyDoorControllerSwagger {
             """)
     public ApiEntity<EraserUseResponse> requestUseEraser(
             @Valid EraserUseRequest eraserUseRequest, @Parameter(hidden = true) @LoginToken UUID loginUserId);
+
+    @Operation(
+            summary = "내 문 낙서 저장(지우개 반영)",
+            description =
+                    """
+            MY DOOR 꾸미기에서 고친 낙서를 저장한다. 지우개로 지운 결과도 이 요청으로 확정된다.
+
+            올리는 것은 이번에 지운 자리가 아니라 **합성이 끝난 PNG 한 장**이다.
+            클라이언트가 기존 낙서 PNG 를 배경으로 깔고 BlendMode.clear 로 픽셀을 지운 결과를 export 해 보낸다.
+            지우개가 지나간 자리의 낙서는 누가 그렸든 겹쳐 있든 함께 사라진다.
+
+            대상은 언제나 로그인 사용자 본인의 문이다. 문 id 를 받지 않으므로 남의 문은 지목할 수 없다.
+            문이 아직 없으면 이 요청이 만들어 준다(GET /api/mydoor 와 같은 규칙).
+
+            페인트·손잡이·표찰은 PATCH /api/mydoor 로 따로 저장한다.
+            낙서 URL 은 그 요청의 body 에 넣지 않는다. 이 API 만 doodleImageUrl 을 바꾼다.
+
+            이미지 규격과 오류는 POST /api/doodles/{doorId} 와 같다.
+
+            - `DOODLE-003` PNG 가 아니거나 512KB 를 넘음
+            """)
+    public ApiEntity<DoodleImageResponse> requestSaveMyDoodleImage(
+            @Parameter(description = "합성이 끝난 낙서 PNG") MultipartFile doodleImage,
+            @Parameter(hidden = true) @LoginToken UUID loginUserId);
+
+    @Operation(
+            summary = "내 문 낙서 전체 삭제",
+            description =
+                    """
+            내 문의 낙서를 통째로 지운다. 스토리지의 파일은 회수되고 doodleImageUrl 은 null 이 된다.
+
+            대상 판정은 저장과 같다 — 언제나 로그인 사용자 본인의 문이다.
+
+            낙서가 없는 문에 불러도 성공으로 돌려준다. 목적이 「지워진 상태로 만든다」라 두 번 눌러도
+            결과가 같고, 앱이 삭제 버튼을 언제 열어 둘지 따로 계산하지 않아도 된다.
+
+            응답은 저장과 같은 모양이며 doodleImageUrl 이 null 이다. 지운 뒤의 상태를 그대로 내려주므로
+            앱은 저장과 삭제를 같은 방식으로 화면에 반영한다.
+            """)
+    public ApiEntity<DoodleImageResponse> requestDeleteMyDoodleImage(
+            @Parameter(hidden = true) @LoginToken UUID loginUserId);
 }
