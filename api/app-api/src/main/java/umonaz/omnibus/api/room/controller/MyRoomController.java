@@ -25,13 +25,15 @@ public class MyRoomController implements MyRoomControllerSwagger {
     @Override
     @RequestMapping(method = RequestMethod.GET)
     public ApiEntity<RoomResponse> requestFindMyRoom(@LoginToken UUID loginUserId) {
-        return ApiEntity.ok(RoomResponse.of(roomFacade.findMyRoomOrDefault(loginUserId)));
+        return ApiEntity.ok(
+                RoomResponse.of(roomFacade.findMyRoomOrDefault(loginUserId), roomFacade.countVisits(loginUserId)));
     }
 
     @Override
     @RequestMapping(method = RequestMethod.PATCH)
     public ApiEntity<RoomResponse> requestPatchMyRoom(
             @Validated(Patch.class) @RequestBody RoomRequest roomRequest, @LoginToken UUID loginUserId) {
-        return ApiEntity.ok(RoomResponse.of(roomFacade.patchRoom(roomRequest.toCommand(), loginUserId)));
+        return ApiEntity.ok(RoomResponse.of(
+                roomFacade.patchRoom(roomRequest.toCommand(), loginUserId), roomFacade.countVisits(loginUserId)));
     }
 }

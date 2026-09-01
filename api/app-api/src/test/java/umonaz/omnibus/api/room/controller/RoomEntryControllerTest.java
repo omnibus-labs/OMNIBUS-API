@@ -139,6 +139,17 @@ class RoomEntryControllerTest {
     }
 
     @Test
+    @DisplayName("남의 방 조회에는 주인의 조회수를 싣지 않는다")
+    void hidesOwnerVisitCounts() throws Exception {
+        given(roomFacade.findVisitableRoom(targetUserId, loginUserId)).willReturn(targetRoom());
+
+        mockMvc.perform(get("/api/rooms/{targetUserId}", targetUserId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.todayVisitCount").doesNotExist())
+                .andExpect(jsonPath("$.data.totalVisitCount").doesNotExist());
+    }
+
+    @Test
     @DisplayName("막힌 뷰어에게는 403 과 판정 조회와 같은 사유 코드를 내려준다")
     void respondsForbiddenWithReasonCode() throws Exception {
         given(roomFacade.findVisitableRoom(targetUserId, loginUserId))
