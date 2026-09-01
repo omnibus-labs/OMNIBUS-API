@@ -36,8 +36,12 @@ public class DoorJpaLoader implements DoorLoader {
 
     @Override
     public Door loadById(final UUID doorId) {
-        final Door found =
-                jpaQueryFactory.selectFrom(door).where(door.id.eq(doorId)).fetchOne();
+        final Door found = jpaQueryFactory
+                .selectFrom(door)
+                .leftJoin(door.doodleImage, qDoodleImage)
+                .fetchJoin()
+                .where(door.id.eq(doorId))
+                .fetchOne();
 
         if (Objects.isNull(found)) {
             throw new DoorNotFoundException();
