@@ -1,5 +1,7 @@
 package umonaz.omnibus.room.facade;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -21,12 +23,15 @@ import umonaz.omnibus.knock.facade.KnockFacade;
 import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.room.exception.RoomEntryForbiddenException;
 import umonaz.omnibus.room.projection.RoomEntry;
+import umonaz.omnibus.room.projection.RoomVisitCount;
 import umonaz.omnibus.room.rdb.command.RoomCommand;
 import umonaz.omnibus.room.rdb.core.constant.VisitPermission;
 import umonaz.omnibus.room.rdb.entity.Room;
+import umonaz.omnibus.room.rdb.entity.RoomVisit;
 import umonaz.omnibus.room.rdb.entity.current.CurrentInterior;
 import umonaz.omnibus.room.rdb.entity.current.CurrentProp;
 import umonaz.omnibus.room.repository.RoomRepository;
+import umonaz.omnibus.room.repository.RoomVisitRepository;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.exception.UserNotFoundException;
 import umonaz.omnibus.users.repository.UserRepository;
@@ -49,6 +54,7 @@ public class RoomFacade {
     // repository
     private final UserRepository userRepository;
     private final RoomRepository roomRepository;
+    private final RoomVisitRepository roomVisitRepository;
 
     // 유저 정보를 찾아서 개인 방을 조회
     // 방이 존재하지 않으면 새로 생성
@@ -86,8 +92,11 @@ public class RoomFacade {
      * <p>방을 아직 만들지 않은 사용자도 판정을 통과하면 빈 방을 돌려준다. {@link #checkEntry} 가 그런 사용자를 「나만 보기」로 보므로 통과하는 쪽은
      * 주인 자신이거나 노크 허가를 받은 뷰어이고, 그때 404 를 내면 판정과 데이터 조회의 결론이 어긋난다. 조회 경로라 대신 방을 만들어 주지는 않아
      * {@code roomId} 는 비어 있다.
+     *
+     * <p>조회지만 쓰기 트랜잭션이다. 주인이 보는 조회수를 여기서 남긴다. 문을 열어 준 시점이 곧 방문이고, 막힌 요청은 위에서 예외로 끝나 세지 않는다.
+     * 입장 가부만 묻는 {@link #checkEntry} 로는 세지 않는다. 손잡이를 눌렀을 뿐 아직 들어오지 않았다.
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public Room findVisitableRoom(final UUID targetUserId, final UUID viewerUserId) {
         final VisitPermission visitPermission = findVisitPermission(targetUserId);
 
@@ -96,8 +105,34 @@ public class RoomFacade {
             throw new RoomEntryForbiddenException(visitPermission);
         }
 
+        recordVisit(targetUserId, viewerUserId);
+
         final Users target = getUserUseCase.execute(targetUserId);
         return getOrHandle(target.getRoom(), () -> emptyRoomOf(target));
+    }
+
+    /**
+     * 방 주인이 보는 오늘·누적 조회수. 같은 사람이 같은 날 몇 번 들어와도 그 날짜에는 한 번으로 센다.
+     *
+     * <p>남의 조회수를 볼 일이 없어 로그인 사용자 자신만 부른다. 방을 아직 만들지 않았어도 기록은 주인 사용자에 붙으므로 그대로 0 이 나온다.
+     */
+    @Transactional(readOnly = true)
+    public RoomVisitCount countVisits(final UUID ownerUserId) {
+        return roomVisitRepository.countVisits(ownerUserId, LocalDate.now(RoomVisit.VISIT_ZONE));
+    }
+
+    /**
+     * 방문을 하루 한 행으로 남긴다. 이미 오늘 기록이 있으면 아무 일도 일어나지 않는다.
+     *
+     * <p>주인이 자기 방을 여는 것은 세지 않는다. 자기 방을 여는 것은 조회가 아니라 꾸미기의 시작이라, 세면 숫자가 사용자 행동과 어긋난다.
+     */
+    private void recordVisit(final UUID targetUserId, final UUID viewerUserId) {
+        if (targetUserId.equals(viewerUserId)) {
+            return;
+        }
+
+        final LocalDateTime now = LocalDateTime.now(RoomVisit.VISIT_ZONE);
+        roomVisitRepository.recordVisit(UUID.randomUUID(), now, targetUserId, viewerUserId, now.toLocalDate());
     }
 
     /** 대상의 방문 권한. 방이 없으면 컬럼 DEFAULT 와 같은 「나만 보기」로 본다. */
