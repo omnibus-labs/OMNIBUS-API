@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
+import umonaz.omnibus.utils.KstTime;
 
 @RequiredArgsConstructor
 @Builder
@@ -45,7 +46,7 @@ public final class PostItResponse {
     /** 가려진 텍스트의 범위 목록 (없으면 빈 배열) */
     private final List<HiddenRangeForPostItResponse> hiddenRanges;
 
-    /** 생성 일시 (ISO 8601) */
+    /** 생성 일시 (KST ISO 8601) */
     private final String createdAt;
 
     public static PostItResponse of(final PostIt postIt) {
@@ -65,10 +66,7 @@ public final class PostItResponse {
                 .hiddenRanges(postIt.getHiddenRanges().stream()
                         .map(HiddenRangeForPostItResponse::of)
                         .toList())
-                .createdAt(
-                        Objects.nonNull(postIt.getCreatedAt())
-                                ? postIt.getCreatedAt().toString()
-                                : null)
+                .createdAt(KstTime.iso(postIt.getCreatedAt()))
                 .build();
     }
 }

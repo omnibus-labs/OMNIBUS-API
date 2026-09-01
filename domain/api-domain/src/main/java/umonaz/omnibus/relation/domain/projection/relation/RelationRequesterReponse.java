@@ -8,6 +8,7 @@ import java.util.UUID;
 import lombok.Getter;
 import umonaz.omnibus.relation.domain.model.QRelation;
 import umonaz.omnibus.relation.domain.projection.RequesterResponse;
+import umonaz.omnibus.utils.KstTime;
 
 @Getter
 public final class RelationRequesterReponse {
@@ -33,9 +34,9 @@ public final class RelationRequesterReponse {
             final Timestamp readAt) {
         this.requestId = requestId.toString();
         this.requesterResponse = requesterResponse;
-        this.createdAt = createAt.toString();
+        this.createdAt = KstTime.iso(createAt);
         this.read = readAt != null;
-        this.readAt = readAt == null ? null : readAt.toString();
+        this.readAt = KstTime.iso(readAt);
     }
 
     public static ConstructorExpression<RelationRequesterReponse> of(final QRelation qRelation) {

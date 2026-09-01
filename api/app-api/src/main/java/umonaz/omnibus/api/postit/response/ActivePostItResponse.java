@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
+import umonaz.omnibus.utils.KstTime;
 
 @RequiredArgsConstructor
 @Builder
@@ -66,10 +67,7 @@ public final class ActivePostItResponse {
                 .hiddenRanges(postIt.getHiddenRanges().stream()
                         .map(HiddenRangeForPostItResponse::of)
                         .toList())
-                .createAt(
-                        Objects.isNull(postIt.getCreatedAt())
-                                ? null
-                                : postIt.getCreatedAt().toString())
+                .createAt(KstTime.iso(postIt.getCreatedAt()))
                 .build();
     }
 }

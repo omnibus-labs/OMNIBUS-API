@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.doodle.domain.model.entity.Doodles;
+import umonaz.omnibus.utils.KstTime;
 
 @Getter
 @Builder
@@ -26,7 +27,7 @@ public final class DoodlesResponse {
                 .doodleId(doodles.getId().toString())
                 .senderUserId(doodles.getAuthorUser().getId().toString())
                 .doodleResponses(DoodleContentResponse.of(doodles.getDoodleContents()))
-                .createdAt(doodles.getCreatedAt().toString())
+                .createdAt(KstTime.iso(doodles.getCreatedAt()))
                 .build();
     }
 }

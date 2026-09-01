@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.obituary.projection.ObituaryContactView;
+import umonaz.omnibus.utils.KstTime;
 
 /**
  * 주소록 항목 응답.
@@ -25,8 +26,11 @@ public final class ObituaryContactResponse {
      *
      * <p>{@code LocalDateTime#toString()} 은 초가 0 이면 초를 지운다("10:00:00" 이 아니라 "10:00"). 같은 API 가
      * 값에 따라 길이가 다른 문자열을 내보내면 클라이언트 파서가 한쪽에서만 깨진다. 자리를 고정한다.
+     *
+     * <p>값은 KST 벽시계다. 존을 포맷터가 들고 있어 JVM 기본 타임존이 무엇이든 같은 문자열이 나간다.
      */
-    private static final DateTimeFormatter CREATED_AT_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss");
+    private static final DateTimeFormatter CREATED_AT_FORMAT =
+            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss").withZone(KstTime.ZONE);
 
     @Schema(description = "부고 연락처 ID", example = "550e8400-e29b-41d4-a716-446655440000")
     private final String id;
@@ -67,7 +71,7 @@ public final class ObituaryContactResponse {
                 .createdAt(
                         Objects.isNull(contact.createdAt())
                                 ? null
-                                : CREATED_AT_FORMAT.format(contact.createdAt().toLocalDateTime()))
+                                : CREATED_AT_FORMAT.format(contact.createdAt().toInstant()))
                 .build();
     }
 }
