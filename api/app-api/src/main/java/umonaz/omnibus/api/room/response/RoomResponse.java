@@ -1,5 +1,6 @@
 package umonaz.omnibus.api.room.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 import java.util.Objects;
@@ -7,6 +8,7 @@ import java.util.function.Function;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import umonaz.omnibus.room.projection.RoomVisitCount;
 import umonaz.omnibus.room.rdb.core.constant.VisitPermission;
 import umonaz.omnibus.room.rdb.entity.Room;
 
@@ -34,7 +36,25 @@ public final class RoomResponse {
     @JsonProperty("props")
     private final List<CurrentPropResponse> currentProps;
 
+    /**
+     * 오늘 이 방을 본 사람 수(KST). 같은 사람이 같은 날 몇 번 들어와도 한 번이고, 주인 자신의 방문은 세지 않는다.
+     *
+     * <p>주인이 자기 방을 조회할 때만 실린다. 남의 방 조회 응답에서는 빠진다.
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private final Long todayVisitCount;
+
+    /** 누적 조회수. 오늘과 같은 규칙을 전 기간에 적용한 값이라 언제나 {@link #todayVisitCount} 보다 크거나 같다. */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private final Long totalVisitCount;
+
+    /** 남의 방 조회. 주인의 조회수는 싣지 않는다. */
     public static RoomResponse of(final Room room) {
+        return of(room, null);
+    }
+
+    /** 주인이 보는 자기 방. 슬라이드 메뉴의 Today / Total 이 함께 실린다. */
+    public static RoomResponse of(final Room room, final RoomVisitCount visitCount) {
         return RoomResponse.builder()
                 .roomId(nullOrHandle(room.getId(), (id) -> id.toString()))
                 .userName(room.getUser().getName())
@@ -54,6 +74,8 @@ public final class RoomResponse {
                 .currentProps(nullOrHandle(
                         room.getCurrentInterior(),
                         (currentInterior) -> CurrentPropResponse.of(currentInterior.getCurrentProps())))
+                .todayVisitCount(nullOrHandle(visitCount, RoomVisitCount::todayVisitCount))
+                .totalVisitCount(nullOrHandle(visitCount, RoomVisitCount::totalVisitCount))
                 .build();
     }
 
