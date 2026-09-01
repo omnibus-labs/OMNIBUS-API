@@ -5,14 +5,21 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
+import javax.imageio.ImageIO;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -62,8 +69,24 @@ class AssetControllerTest {
         SecurityContextHolder.clearContext();
     }
 
+    /**
+     * 진짜 PNG 바이트로 만든 업로드 파일.
+     *
+     * <p>앞서는 아무 바이트에 {@code image/png} 헤더만 붙여 썼다. 이제 MIME 은 헤더가 아니라 파일 내용으로 판정하므로, 그 픽스처로는
+     * {@code text/plain} 이 나온다. 검증이 실제 동작을 흉내 내려면 진짜 PNG 여야 한다.
+     */
     private static MockMultipartFile imageFile() {
-        return new MockMultipartFile("file", "profile.png", "image/png", "fake-image-bytes".getBytes());
+        return new MockMultipartFile("file", "profile.png", "image/png", pngBytes());
+    }
+
+    private static byte[] pngBytes() {
+        try {
+            final ByteArrayOutputStream out = new ByteArrayOutputStream();
+            ImageIO.write(new BufferedImage(4, 4, BufferedImage.TYPE_INT_ARGB), "png", out);
+            return out.toByteArray();
+        } catch (IOException e) {
+            throw new IllegalStateException("테스트용 PNG 를 만들지 못했습니다", e);
+        }
     }
 
     private static Asset uploadedAsset(final UUID uploaderId) {
@@ -109,7 +132,8 @@ class AssetControllerTest {
             assertThat(asset.isUploadedBy(loginUserId)).isTrue();
             assertThat(asset.isUploadedBy(UUID.randomUUID())).isFalse();
             assertThat(asset.isImage()).isTrue();
-            assertThat(asset.getFileSize()).isEqualTo("fake-image-bytes".length());
+            assertThat(asset.getContentType()).isEqualTo("image/png");
+            assertThat(asset.getFileSize()).isEqualTo(pngBytes().length);
         }
 
         @Test
@@ -162,6 +186,75 @@ class AssetControllerTest {
                     .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
 
             verifyNoInteractions(assetService);
+        }
+    }
+
+    @Nested
+    @DisplayName("GET /api/asset/{path} — 자산 조회")
+    class LoadImage {
+
+        private Asset storedAsset(final String contentType) {
+            return Asset.builder()
+                    .id(UUID.randomUUID())
+                    .contentType(contentType)
+                    .fileName("stored-name")
+                    .encryptFileName("encrypted-name")
+                    .uploaderId(loginUserId)
+                    .build();
+        }
+
+        @Test
+        @DisplayName("이미지는 판정된 Content-Type 으로 내려간다")
+        void load_image_streamsWithStoredContentType() throws Exception {
+            given(assetService.findAsset("encrypted-name")).willReturn(storedAsset("image/png"));
+            given(assetService.findImage(any(Asset.class))).willReturn(outputStream -> {});
+
+            mockMvc.perform(get("/api/asset/{path}", "encrypted-name"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Content-Type", "image/png"));
+        }
+
+        /**
+         * 업로드 관문이 닫히기 전에 저장된 행을 막는 자리다.
+         *
+         * <p>여기가 열리면 {@code text/html} 로 저장된 자산이 서비스 도메인에서 문서로 렌더링된다. 세션 쿠키가 같은 도메인에 있으므로
+         * 그대로 계정 탈취로 이어진다.
+         */
+        @Test
+        @DisplayName("이미지가 아닌 자산은 스트리밍하지 않는다")
+        void load_nonImage_rejected() throws Exception {
+            given(assetService.findAsset("encrypted-name")).willReturn(storedAsset("text/html"));
+
+            mockMvc.perform(get("/api/asset/{path}", "encrypted-name"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.error.errorCode").value("ASSET-004"));
+
+            verify(assetService, never()).findImage(any(Asset.class));
+        }
+
+        @Test
+        @DisplayName("content_type 이 비어 있는 옛 자산도 스트리밍하지 않는다")
+        void load_nullContentType_rejected() throws Exception {
+            given(assetService.findAsset("encrypted-name")).willReturn(storedAsset(null));
+
+            mockMvc.perform(get("/api/asset/{path}", "encrypted-name"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.errorCode").value("ASSET-004"));
+
+            verify(assetService, never()).findImage(any(Asset.class));
+        }
+
+        @Test
+        @DisplayName("응답이 문서로 해석되더라도 스크립트가 돌지 않도록 CSP 를 단다")
+        void load_image_carriesContentSecurityPolicy() throws Exception {
+            given(assetService.findAsset("encrypted-name")).willReturn(storedAsset("image/png"));
+            given(assetService.findImage(any(Asset.class))).willReturn(outputStream -> {});
+
+            mockMvc.perform(get("/api/asset/{path}", "encrypted-name"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Content-Security-Policy", "default-src 'none'; sandbox"))
+                    .andExpect(header().string("Content-Disposition", "inline"));
         }
     }
 }
