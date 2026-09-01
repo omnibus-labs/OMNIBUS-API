@@ -52,7 +52,7 @@ public class GetImageUseCase implements GetImageService {
                 }
             };
         } catch (Exception e) {
-            e.printStackTrace();
+            log.warn("자산 스트리밍 실패 - key={}", imageDetail.getFileName(), e);
             throw new AssetNotFoundException(AssetErrorCode.IMAGE_NOT_FOUND, " 해당 이미지를 찾을 수 없습니다.");
         }
     }
