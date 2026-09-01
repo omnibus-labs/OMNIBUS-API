@@ -21,6 +21,13 @@ public final class NiceAuthenticationToken extends AbstractAuthenticationToken
 
     private final String webTransactionId;
 
+    /**
+     * 로그인에 성공한 사용자의 인증 토큰.
+     *
+     * <p>{@code authorities} 는 반드시 넘겨야 한다. 앞서는 4-인자 {@code of(...)} 가 이 값을 받아 놓고
+     * 빌더에 싣지 않아, 최초 로그인 토큰의 권한이 늘 비어 있었다. 재발급 경로만 권한을 실었으므로
+     * 같은 사용자가 로그인 직후에는 권한이 없고 세션을 한 번 재발급하면 생기는 상태였다.
+     */
     @Builder
     public NiceAuthenticationToken(
             final Collection<? extends GrantedAuthority> authorities,
@@ -61,6 +68,7 @@ public final class NiceAuthenticationToken extends AbstractAuthenticationToken
             final String refreshToken,
             final UUID userId) {
         return NiceAuthenticationToken.builder()
+                .authorities(authorities)
                 .userId(userId)
                 .refreshToken(refreshToken)
                 .transactionId(niceAuthenticationToken.getTransactionId())
