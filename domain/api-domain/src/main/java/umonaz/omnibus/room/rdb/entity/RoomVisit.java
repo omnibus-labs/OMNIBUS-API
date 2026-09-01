@@ -22,6 +22,7 @@ import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.utils.KstTime;
 
 /**
  * 방 방문 기록. 「누가 · 누구 방을 · 며칠에」 한 행이다.
@@ -53,7 +54,7 @@ import umonaz.omnibus.users.domain.model.entity.Users;
 public class RoomVisit extends BasicTime {
 
     /** 조회수를 세는 하루의 기준. 앱이 「Today」로 표시하는 날과 같아야 한다. 노크의 무료 1회 초기화와도 같은 기준이다. */
-    public static final ZoneId VISIT_ZONE = ZoneId.of("Asia/Seoul");
+    public static final ZoneId VISIT_ZONE = KstTime.ZONE;
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
