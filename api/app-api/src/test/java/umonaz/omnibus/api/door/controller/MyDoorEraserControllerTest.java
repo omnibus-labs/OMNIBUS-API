@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import umonaz.omnibus.ad.facade.DoorAdFacade;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
+import umonaz.omnibus.doodle.service.DoodleService;
 import umonaz.omnibus.door.domain.model.constant.EraserSource;
 import umonaz.omnibus.door.exception.InsufficientFreeEraserException;
 import umonaz.omnibus.door.facade.DoorFacade;
@@ -42,7 +43,8 @@ class MyDoorEraserControllerTest {
     @BeforeEach
     void setUp() {
         doorFacade = mock(DoorFacade.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new MyDoorController(doorFacade, mock(DoorAdFacade.class)))
+        mockMvc = MockMvcBuilders.standaloneSetup(
+                        new MyDoorController(doorFacade, mock(DoorAdFacade.class), mock(DoodleService.class)))
                 .setCustomArgumentResolvers(new LoginTokenResolver())
                 .setControllerAdvice(new GlobalExceptionAdvice())
                 .build();
