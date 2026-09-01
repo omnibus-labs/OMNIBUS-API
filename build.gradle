@@ -91,6 +91,11 @@ subprojects {
 
 	tasks.named('test') {
 		useJUnitPlatform()
+
+		// 테스트 JVM 의 타임존을 CI 러너와 같은 UTC 로 고정한다.
+		// 개발 장비는 KST 라, 시각을 JVM 기본 타임존으로 만드는 픽스처가 로컬에서만 통과하고
+		// CI 에서 9시간 어긋나 깨졌다. 로컬과 CI 가 같은 기준으로 돌아야 그 자리를 여기서 잡는다.
+		systemProperty 'user.timezone', 'UTC'
 	}
 
 	// api로 끝나는 모듈에만 docs.gradle 파일 적용
