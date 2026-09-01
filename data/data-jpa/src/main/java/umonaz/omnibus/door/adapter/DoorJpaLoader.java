@@ -25,6 +25,7 @@ import org.springframework.data.domain.Pageable;
 import umonaz.omnibus.data.annotation.Loader;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.domain.model.constant.DoorSortBy;
+import umonaz.omnibus.door.exception.DoorNotFoundException;
 import umonaz.omnibus.door.port.out.DoorLoader;
 
 @Loader
@@ -32,6 +33,21 @@ import umonaz.omnibus.door.port.out.DoorLoader;
 public class DoorJpaLoader implements DoorLoader {
 
     private final JPAQueryFactory jpaQueryFactory;
+
+    @Override
+    public Door loadById(final UUID doorId) {
+        final Door found = jpaQueryFactory
+                .selectFrom(door)
+                .leftJoin(door.doodleImage, qDoodleImage)
+                .fetchJoin()
+                .where(door.id.eq(doorId))
+                .fetchOne();
+
+        if (Objects.isNull(found)) {
+            throw new DoorNotFoundException();
+        }
+        return found;
+    }
 
     @Override
     public Page<Door> loadWithPageAndSort(Pageable pageable, DoorSortBy doorSortBy) {

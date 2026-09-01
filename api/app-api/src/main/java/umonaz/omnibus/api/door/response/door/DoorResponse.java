@@ -10,7 +10,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.ad.domain.model.entity.DoorAd;
 import umonaz.omnibus.api.ad.response.DoorAdResponse;
-import umonaz.omnibus.api.doodles.response.DoodlesResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentHandleResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentPaintResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentSignResponse;
@@ -51,8 +50,17 @@ public final class DoorResponse {
     @JsonProperty("postits")
     private final List<PostItSummaryResponse> postitSummaryResponses;
 
-    @JsonProperty("doodles")
-    private final List<DoodlesResponse> doodlesResponses;
+    /**
+     * 문에 붙은 낙서 PNG 의 URL. 낙서가 없으면 null 이다.
+     *
+     * <p>예전에는 스트로크 배열({@code doodles[]})을 내려보냈다. 지우개가 「투명 스트로크를 하나 더
+     * 얹는」 것으로 표현되던 구조라 지울수록 응답이 커졌고, 클라이언트가 매번 전부 다시 그려야 했다.
+     * 지금은 합성이 끝난 PNG 한 장을 문 위에 얹는다.
+     *
+     * <p>Universe(우주맵) 목록에는 담지 않는다. 문 하나를 작게 그리는 화면이라 낙서가 보이지 않는데,
+     * 담으면 페이지 하나당 자산 조인이 그만큼 늘어난다. 프로필 이미지·전단지와 같은 이유다.
+     */
+    private final String doodleImageUrl;
 
     /**
      * 문에 붙어 있는 전단지. 붙은 순서대로 내려간다.
@@ -105,12 +113,7 @@ public final class DoorResponse {
                                         .map(PostItSummaryResponse::of)
                                         .toList()
                                 : Collections.emptyList())
-                .doodlesResponses(
-                        Objects.nonNull(door.getDoodles())
-                                ? door.getDoodles().stream()
-                                        .map(DoodlesResponse::of)
-                                        .toList()
-                                : Collections.emptyList())
+                .doodleImageUrl(doodleImageUrl(door))
                 .build();
     }
 
@@ -118,6 +121,7 @@ public final class DoorResponse {
         return baseBuilder(door, isInyeon)
                 // 피드 상단이 문 주인의 프로필을 그린다. 없으면 클라이언트가 인연 목록에서 URL 을 다시 찾아야 한다.
                 .profileImageUrl(profileImageUrl(door))
+                .doodleImageUrl(doodleImageUrl(door))
                 .advertisements(toAdResponses(doorAds))
                 .build();
     }
@@ -181,6 +185,17 @@ public final class DoorResponse {
         return Objects.isNull(door.getUser().getImage())
                 ? null
                 : door.getUser().getImage().getFullURI();
+    }
+
+    /**
+     * 문에 붙은 낙서 PNG 의 URL.
+     *
+     * <p>URL 은 자산이 들고 있다. 문에 복제해 두면 자산이 회수된 뒤에도 깨진 이미지를 가리킨다.
+     */
+    private static String doodleImageUrl(final Door door) {
+        return Objects.isNull(door.getDoodleImage())
+                ? null
+                : door.getDoodleImage().getFullURI();
     }
 
     private static List<DoorAdResponse> toAdResponses(final List<DoorAd> doorAds) {
