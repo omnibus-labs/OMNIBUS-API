@@ -23,7 +23,6 @@ import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
-import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
@@ -55,12 +54,6 @@ public class Door extends BasicTime {
     @Builder.Default
     @BatchSize(size = 20)
     private Set<PostIt> postits = new HashSet<>();
-
-    // 양방향
-    @OneToMany(fetch = FetchType.LAZY, mappedBy = "ownerDoor", cascade = CascadeType.ALL)
-    @Builder.Default
-    @BatchSize(size = 20)
-    private Set<Doodles> doodles = new HashSet<>();
 
     // decoration
     @OneToOne(mappedBy = "door", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
@@ -101,18 +94,6 @@ public class Door extends BasicTime {
     public Door setRelationShip(final PostIt postIt) {
         this.postits.add(postIt);
         postIt.setOwnerDoor(this);
-        return this;
-    }
-
-    public Door setRelationShip(final Doodles doodle) {
-        this.doodles.add(doodle);
-        doodle.setOwnerDoor(this);
-        return this;
-    }
-
-    public Door setRelationShip(final List<Doodles> doodles) {
-        this.doodles.addAll(doodles);
-        doodles.forEach(doodle -> doodle.setOwnerDoor(this));
         return this;
     }
 

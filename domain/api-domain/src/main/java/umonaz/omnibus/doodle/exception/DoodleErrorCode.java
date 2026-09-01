@@ -7,8 +7,10 @@ import umonaz.omnibus.error.ErrorCode;
 
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public enum DoodleErrorCode implements ErrorCode {
-    DOODLE_NOT_FOUND("DOODLE-001", "해당 낙서를 찾을 수 없습니다.", HttpStatus.BAD_REQUEST),
-    DOODLE_DELETE_FAILED("DOODLE-002", "낙서를 지우는 도중 오류가 발생했어요.", HttpStatus.INTERNAL_SERVER_ERROR),
+
+    // DOODLE-001(낙서 단건 조회 실패)·DOODLE-002(낙서 삭제 실패)는 낙서를 스트로크 단위로 다루던 시절의
+    // 코드다. 낙서가 문당 PNG 한 장이 되면서 단건이라는 개념이 사라져 함께 걷어 냈다.
+    // 번호는 재사용하지 않는다. 예전 코드를 특별 취급하는 클라이언트가 남아 있으면 조용히 오작동한다.
 
     /**
      * 올라온 파일이 낙서로 쓸 수 있는 PNG 가 아니다.

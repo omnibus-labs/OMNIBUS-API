@@ -4,14 +4,10 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import umonaz.omnibus.asset.domain.model.Asset;
-import umonaz.omnibus.doodle.domain.command.DoodleCommand;
-import umonaz.omnibus.doodle.domain.command.DoodleContentCommand;
 import umonaz.omnibus.doodle.domain.command.DoodleImageCommand;
-import umonaz.omnibus.doodle.domain.model.entity.Doodles;
 import umonaz.omnibus.doodle.port.in.DeleteDoodleImageService;
 import umonaz.omnibus.doodle.port.in.SaveDoodleImageService;
 import umonaz.omnibus.doodle.service.DoodleService;
-import umonaz.omnibus.doodle.usecase.RegisterDoodleUseCase;
 import umonaz.omnibus.door.facade.DoorFacade;
 import umonaz.omnibus.file.UploadFile;
 
@@ -20,23 +16,12 @@ import umonaz.omnibus.file.UploadFile;
 public class DoodleFacade implements DoodleService {
 
     // usecase
-    private final RegisterDoodleUseCase registerDoodleUseCase;
-
     private final SaveDoodleImageService saveDoodleImageService;
 
     private final DeleteDoodleImageService deleteDoodleImageService;
 
     // service
     private final DoorFacade doorFacade;
-
-    @Override
-    public Doodles createDoodle(String authorUserId, String ownerUserId, DoodleContentCommand doodlesCommand) {
-        return registerDoodleUseCase.register(DoodleCommand.builder()
-                .senderUserId(authorUserId)
-                .ownerUserId(ownerUserId)
-                .doodleContentCommand(doodlesCommand)
-                .build());
-    }
 
     @Override
     public Asset saveDoodleImage(final UUID doorId, final UUID uploaderId, final UploadFile image) {
