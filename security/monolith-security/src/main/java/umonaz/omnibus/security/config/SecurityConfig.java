@@ -23,6 +23,13 @@ import umonaz.omnibus.security.NiceAuthenticationProvider;
 @EnableWebSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
+
+    /** 로드밸런서가 부르는 생존 확인. 인증을 걸 수 없는 유일한 actuator 경로다. */
+    private static final String ACTUATOR_HEALTH = "/actuator/health";
+
+    /** 그 외 actuator 전부. 설정값·힙덤프·스레드덤프가 여기 걸린다. */
+    private static final String ACTUATOR_ALL = "/actuator/**";
+
     @Bean
     public WebSecurityCustomizer webSecurityCustomizer() {
         return web -> web.debug(false)
@@ -78,6 +85,25 @@ public class SecurityConfig {
                                 "/api/auth/reissue/token",
                                 "/error")
                         .permitAll()
+                        // 살아 있는지만 답한다. show-details 기본값이 never 라 본문은 {"status":"UP"} 뿐이다.
+                        // 로드밸런서·헬스체크는 세션을 들고 오지 않으므로 인증을 걸 수 없다.
+                        .requestMatchers(ACTUATOR_HEALTH)
+                        .permitAll()
+                        // 나머지 actuator 는 HTTP 로 열지 않는다.
+                        //
+                        // authenticated() 로 두면 「로그인한 사용자」가 곧 「전 설정값 열람 권한」이 된다.
+                        // 이 서비스는 누구나 본인인증만 하면 가입되고 코드베이스에 권한 등급이 없어,
+                        // /actuator/env 와 /actuator/heapdump 로 DB 비밀번호·NICE client-secret·
+                        // CI/DI pepper 키가 그대로 나간다.
+                        //
+                        // 노출 목록(management.endpoints.web.exposure.include)으로 막지 않는 이유는
+                        // 그 값이 배포 시 주입되는 application.yml 에 있어 이 저장소가 보증할 수 없기
+                        // 때문이다. 여기서 닫으면 그 파일이 무엇이든 결과가 같다.
+                        //
+                        // 운영 중 지표가 필요하면 컨테이너 안에서 보거나 management.server.port 로
+                        // 외부에 뜨지 않는 별도 포트에 올린다. 그때 이 규칙은 그대로 두면 된다.
+                        .requestMatchers(ACTUATOR_ALL)
+                        .denyAll()
                         .anyRequest()
                         .authenticated())
                 .build();
