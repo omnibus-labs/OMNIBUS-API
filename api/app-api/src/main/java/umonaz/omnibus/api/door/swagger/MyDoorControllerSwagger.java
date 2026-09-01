@@ -67,6 +67,8 @@ public interface MyDoorControllerSwagger {
             낙서 URL 은 그 요청의 body 에 넣지 않는다. 이 API 만 doodleImageUrl 을 바꾼다.
 
             이미지 규격과 오류는 POST /api/doodles/{doorId} 와 같다.
+            PNG(RGBA) · 가로 : 세로 = 3 : 5(권장 500 x 833) · 512KB 이하이며, 비율이 어긋나면
+            같은 낙서가 피드와 MY DOOR 에서 다른 모양으로 보인다.
 
             - `DOODLE-003` PNG 가 아니거나 512KB 를 넘음
             """)
