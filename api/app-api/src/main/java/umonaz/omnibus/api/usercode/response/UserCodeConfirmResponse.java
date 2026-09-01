@@ -1,12 +1,12 @@
 package umonaz.omnibus.api.usercode.response;
 
 import java.time.OffsetDateTime;
-import java.time.ZoneId;
 import java.util.Objects;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.users.domain.model.entity.Users;
+import umonaz.omnibus.utils.KstTime;
 
 /** 확정 응답. */
 @Getter
@@ -32,11 +32,7 @@ public final class UserCodeConfirmResponse {
 
     private static String toOffsetDateTime(final Users user) {
         return Objects.isNull(user.getUpdatedAt())
-                ? OffsetDateTime.now().toString()
-                : user.getUpdatedAt()
-                        .toLocalDateTime()
-                        .atZone(ZoneId.systemDefault())
-                        .toOffsetDateTime()
-                        .toString();
+                ? OffsetDateTime.now(KstTime.ZONE).toString()
+                : KstTime.iso(user.getUpdatedAt());
     }
 }

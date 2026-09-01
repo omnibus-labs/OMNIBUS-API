@@ -14,6 +14,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.sql.Timestamp;
+import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -36,6 +38,7 @@ import umonaz.omnibus.obituary.facade.ObituaryContactFacade;
 import umonaz.omnibus.obituary.projection.ObituaryContactView;
 import umonaz.omnibus.support.LoginTokenResolver;
 import umonaz.omnibus.users.exception.UserNotFoundException;
+import umonaz.omnibus.utils.KstTime;
 
 @DisplayName("ObituaryContactController")
 class ObituaryContactControllerTest {
@@ -68,8 +71,20 @@ class ObituaryContactControllerTest {
         SecurityContextHolder.clearContext();
     }
 
+    /**
+     * KST 벽시계로 읽히는 시각.
+     *
+     * <p>{@code Timestamp.valueOf} 는 JVM 기본 타임존의 벽시계를 순간으로 바꾼다. 그 값을 쓰면 픽스처가 실행 환경을
+     * 따라가, KST 머신에서는 통과하고 UTC 러너에서는 9시간 어긋난다. 순간을 존과 함께 못박아 어디서 돌든 같은 값이 되게 한다.
+     */
+    private static Timestamp kst(
+            final int year, final int month, final int day, final int hour, final int minute, final int second) {
+        return Timestamp.from(ZonedDateTime.of(LocalDateTime.of(year, month, day, hour, minute, second), KstTime.ZONE)
+                .toInstant());
+    }
+
     private ObituaryContactView phoneContact() {
-        return new ObituaryContactView(contactId, "이민준", "01012345678", null, Timestamp.valueOf("2026-03-14 09:00:00"));
+        return new ObituaryContactView(contactId, "이민준", "01012345678", null, kst(2026, 3, 14, 9, 0, 0));
     }
 
     private ObituaryContactView memberContact() {
@@ -78,7 +93,7 @@ class ObituaryContactControllerTest {
                 "김철수",
                 null,
                 new ObituaryContactView.Member(targetUserId, "EUGENE-0001"),
-                Timestamp.valueOf("2026-03-15 10:00:00"));
+                kst(2026, 3, 15, 10, 0, 0));
     }
 
     @Nested
