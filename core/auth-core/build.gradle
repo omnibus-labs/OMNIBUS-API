@@ -8,11 +8,6 @@ bootJar {
 
 dependencies {
 
-    // JWT — 공개 API 타입(Claims, Jwts)을 소비자 모듈에 전파
-    api 'io.jsonwebtoken:jjwt-api:0.12.6'
-    runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
-    runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
-
     implementation project(":data:data-jpa")
     implementation project(':domain:api-domain')
     implementation project(":domain:auth-domain")
