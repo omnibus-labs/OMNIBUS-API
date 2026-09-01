@@ -17,4 +17,8 @@ dependencies{
     implementation project(":domain:auth-domain")
     implementation project(":domain:api-domain")
     implementation project(":core:auth-core")
+
+    // 인가 규칙은 필터 체인을 실제로 태워야 검증된다. 규칙이 선언형이라 단위 테스트로는 잡히지 않는다.
+    testImplementation 'org.springframework.boot:spring-boot-starter-web'
+    testImplementation 'org.springframework.security:spring-security-test'
 }

@@ -1,10 +1,12 @@
 package umonaz.omnibus.file;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.UUID;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -54,5 +56,59 @@ class MultipartImageFileTest {
                 MultipartImageFile.of(new MockMultipartFile("file", "empty.png", "image/png", new byte[0]));
 
         assertThat(file.contentType()).doesNotStartWith("image/");
+    }
+
+    /**
+     * {@code uuidFileName} 은 그대로 S3 오브젝트 키가 된다({@code AssetWorker.uploadImage}).
+     *
+     * <p>여기에 클라이언트가 보낸 파일명이 섞이면 구분자로 버킷 안 임의 프리픽스에 객체를 만들 수 있고,
+     * 219자를 넘는 이름은 {@code asset.file_name}({@code varchar(255)}) 저장을 깨뜨린다.
+     */
+    @Test
+    @DisplayName("저장 키에 클라이언트가 보낸 파일명을 섞지 않는다")
+    void storageKeyExcludesClientFilename() throws IOException {
+        final MultipartImageFile file =
+                MultipartImageFile.of(new MockMultipartFile("file", "../../etc/passwd.png", "image/png", png()));
+
+        assertThat(file.uuidFileName())
+                .doesNotContain("passwd")
+                .doesNotContain("/")
+                .doesNotContain("..");
+    }
+
+    @Test
+    @DisplayName("저장 키가 길이 36의 UUID 한 개다 — 이름 길이로 컬럼을 넘길 수 없다")
+    void storageKeyIsBoundedUuid() throws IOException {
+        final String longName = "a".repeat(300) + ".png";
+
+        final MultipartImageFile file =
+                MultipartImageFile.of(new MockMultipartFile("file", longName, "image/png", png()));
+
+        assertThat(file.uuidFileName()).hasSize(36);
+        assertThatCode(() -> UUID.fromString(file.uuidFileName())).doesNotThrowAnyException();
+    }
+
+    @Test
+    @DisplayName("같은 파일을 두 번 올려도 키가 겹치지 않는다")
+    void storageKeyIsUniquePerUpload() throws IOException {
+        final byte[] same = png();
+
+        final MultipartImageFile first =
+                MultipartImageFile.of(new MockMultipartFile("file", "a.png", "image/png", same));
+        final MultipartImageFile second =
+                MultipartImageFile.of(new MockMultipartFile("file", "a.png", "image/png", same));
+
+        assertThat(first.uuidFileName()).isNotEqualTo(second.uuidFileName());
+        assertThat(first.encryptFileName()).isNotEqualTo(second.encryptFileName());
+    }
+
+    /** 원본 파일명 자체는 표시용으로 남는다. 키에서 뺐을 뿐 값을 버린 것이 아니다. */
+    @Test
+    @DisplayName("원본 파일명은 그대로 읽을 수 있다")
+    void keepsOriginalFilename() throws IOException {
+        final MultipartImageFile file =
+                MultipartImageFile.of(new MockMultipartFile("file", "profile.png", "image/png", png()));
+
+        assertThat(file.originalFilename()).isEqualTo("profile.png");
     }
 }
