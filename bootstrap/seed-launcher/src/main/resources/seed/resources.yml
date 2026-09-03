@@ -174,6 +174,10 @@ props:
     # 적어 놓은 순서가 곧 소품 탭 순서다(display_order). 벽·바닥도 같다.
     # swatchColor 는 색상 팔레트에 찍는 색이다. 없으면 앱이 소품 이미지를 원형으로 크롭해 쓰는데,
     # 그림에서 잘라낸 조각이라 색 구분이 안 된다. options 순서가 곧 앱의 colorIndex 다.
+    #
+    # 첫 자리(colorIndex 0)에는 반드시 defaultOption 을 둔다. 앱은 소품 탭 썸네일을 팔레트 첫 색으로
+    # 그리는데, 소품이 실제로 들고 있는 image 는 기본색(_0)이다. 둘이 어긋나면 썸네일과 방에 놓이는
+    # 그림의 색이 달라진다. 어겨도 조용히 지나가지 않도록 ResourceSpecLoader 가 로딩에서 막는다.
     - key: Address_Book
       image: book_0.png
       name: Address Book
@@ -200,8 +204,8 @@ props:
           type: color
           defaultOption: DEFAULT
           options:
-              - { name: BROWN, image: desk_chair_brown.png, swatchColor: "#CE9B63" }
               - { name: DEFAULT, image: desk_chair_0.png, swatchColor: "#363636" }
+              - { name: BROWN, image: desk_chair_brown.png, swatchColor: "#CE9B63" }
               - { name: WHITE, image: desk_chair_white.png, swatchColor: "#FAFAFA" }
               - { name: BEIGE, image: desk_chair_beige.png, swatchColor: "#FFF1DA" }
 
@@ -218,8 +222,8 @@ props:
           type: color
           defaultOption: DEFAULT
           options:
-              - { name: BROWN, image: book_shelf_brown.png, swatchColor: "#CE9B63" }
               - { name: DEFAULT, image: book_shelf_0.png, swatchColor: "#363636" }
+              - { name: BROWN, image: book_shelf_brown.png, swatchColor: "#CE9B63" }
               - { name: WHITE, image: book_shelf_white.png, swatchColor: "#FAFAFA" }
               - { name: BEIGE, image: book_shelf_beige.png, swatchColor: "#FFF1DA" }
 
@@ -281,8 +285,8 @@ props:
           type: color
           defaultOption: DEFAULT
           options:
-              - { name: MINT, image: clock_mint.png, swatchColor: "#CEE5D0" }
               - { name: DEFAULT, image: clock_0.png, swatchColor: "#363636" }
+              - { name: MINT, image: clock_mint.png, swatchColor: "#CEE5D0" }
 
 # 문에 붙는 전단지(광고지) 이미지.
 #
