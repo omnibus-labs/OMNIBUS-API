@@ -33,15 +33,15 @@ class PropCatalogTest {
     private static final List<String> TAB_ORDER =
             List.of("Address Book", "Desk & Chair", "Book Shelf", "Rug", "Floor Lamp", "Lamp", "Wall Clock");
 
-    /** 기획이 정한 색상 팔레트. 배열 위치가 곧 앱의 colorIndex 다. */
+    /** 기획이 정한 색상 팔레트. 배열 위치가 곧 앱의 colorIndex 이고, 첫 자리는 언제나 기본색이다. */
     private static final Map<String, List<String>> SWATCHES_BY_PROP = Map.of(
             "Address Book", List.of("#EF4546"),
-            "Desk & Chair", List.of("#CE9B63", "#363636", "#FAFAFA", "#FFF1DA"),
-            "Book Shelf", List.of("#CE9B63", "#363636", "#FAFAFA", "#FFF1DA"),
+            "Desk & Chair", List.of("#363636", "#CE9B63", "#FAFAFA", "#FFF1DA"),
+            "Book Shelf", List.of("#363636", "#CE9B63", "#FAFAFA", "#FFF1DA"),
             "Rug", List.of("#FFF1DA", "#4B2E29"),
             "Floor Lamp", List.of("#363636", "#FAFAFA", "#FFF1DA"),
             "Lamp", List.of("#7F8C8D"),
-            "Wall Clock", List.of("#CEE5D0", "#363636"));
+            "Wall Clock", List.of("#363636", "#CEE5D0"));
 
     private final ResourceSpec spec = new ResourceSpecLoader(new ClassPathResource("seed/resources.yml")).load();
 
@@ -83,6 +83,22 @@ class PropCatalogTest {
                             .boxed()
                             .toList());
         });
+    }
+
+    @Test
+    @DisplayName("팔레트 첫 자리가 기본 옵션이다 — 탭 썸네일과 방에 놓이는 색이 같아야 한다")
+    void props_defaultOptionSitsAtTheFrontOfThePalette() {
+        assertThat(propsWithVariant()).allSatisfy(prop -> assertThat(
+                        prop.getVariant().getOptions().getFirst().getName())
+                .isEqualTo(prop.getVariant().getDefaultOptionName()));
+    }
+
+    @Test
+    @DisplayName("팔레트 첫 색의 그림이 소품 대표 이미지와 같다 — 썸네일이 어긋나던 책상·책장·시계 교정")
+    void props_firstPaletteEntryUsesTheSameImageAsTheProp() {
+        assertThat(propsWithVariant()).allSatisfy(prop -> assertThat(
+                        fileName(prop.getVariant().getOptions().getFirst().getImage()))
+                .isEqualTo(fileName(prop.getImage())));
     }
 
     @Test

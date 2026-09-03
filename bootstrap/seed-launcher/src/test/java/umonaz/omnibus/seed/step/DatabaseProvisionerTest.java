@@ -211,9 +211,45 @@ class DatabaseProvisionerTest {
     void execute_persistsSwatchColorsInPlanningOrder() {
         databaseProvisioner.execute(spec, resources);
 
-        assertThat(swatchesOf("Book Shelf")).containsExactly("#CE9B63", "#363636", "#FAFAFA", "#FFF1DA");
-        assertThat(swatchesOf("Wall Clock")).containsExactly("#CEE5D0", "#363636");
+        assertThat(swatchesOf("Book Shelf")).containsExactly("#363636", "#CE9B63", "#FAFAFA", "#FFF1DA");
+        assertThat(swatchesOf("Wall Clock")).containsExactly("#363636", "#CEE5D0");
         assertThat(swatchesOf("Lamp")).containsExactly("#7F8C8D");
+    }
+
+    @Test
+    @DisplayName("팔레트 첫 자리에 기본 옵션이 저장된다 — 탭 썸네일과 방에 놓이는 색이 같아야 한다")
+    void execute_persistsTheDefaultOptionAtTheFrontOfThePalette() {
+        databaseProvisioner.execute(spec, resources);
+
+        assertThat(firstPaletteOptionOf("Desk & Chair")).isEqualTo("DEFAULT");
+        assertThat(firstPaletteOptionOf("Book Shelf")).isEqualTo("DEFAULT");
+        assertThat(firstPaletteOptionOf("Wall Clock")).isEqualTo("DEFAULT");
+
+        assertThat(
+                        jdbcTemplate.queryForList(
+                                """
+                        SELECT v.variant_default_option_name
+                          FROM interior i
+                          JOIN interior_variant v ON v.interior_variant_id = i.interior_variant_id
+                          JOIN interior_variant_option o ON o.interior_variant_id = v.interior_variant_id
+                         WHERE i.INTERIOR_TYPE = 'prop'
+                           AND o.option_sort_order = 0
+                           AND o.option_name <> v.variant_default_option_name
+                        """))
+                .isEmpty();
+    }
+
+    /** 팔레트 첫 자리(colorIndex 0)에 놓인 옵션 이름. */
+    private String firstPaletteOptionOf(final String propName) {
+        return jdbcTemplate.queryForObject(
+                """
+                SELECT o.option_name
+                  FROM interior i
+                  JOIN interior_variant_option o ON o.interior_variant_id = i.interior_variant_id
+                 WHERE i.name = ? AND o.option_sort_order = 0
+                """,
+                String.class,
+                propName);
     }
 
     @Test

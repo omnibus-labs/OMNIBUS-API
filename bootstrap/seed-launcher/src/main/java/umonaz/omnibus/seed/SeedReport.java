@@ -35,13 +35,14 @@ public class SeedReport {
     public void print(
             final int scannedImages,
             final int specImages,
+            final int sweptObjects,
             final Map<String, Integer> inserted,
             final Duration elapsed) {
 
         StringBuilder report = new StringBuilder("\n");
 
         header(report);
-        resources(report, scannedImages, specImages);
+        resources(report, scannedImages, specImages, sweptObjects);
         database(report, inserted);
         result(report, inserted, elapsed);
 
@@ -61,11 +62,14 @@ public class SeedReport {
         report.append("  ╰").append("─".repeat(WIDTH)).append("╯\n\n");
     }
 
-    private void resources(final StringBuilder report, final int scannedImages, final int specImages) {
+    private void resources(
+            final StringBuilder report, final int scannedImages, final int specImages, final int sweptObjects) {
+
         report.append("  RESOURCES\n");
         line(report, "폴더에서 찾은 이미지", scannedImages, "개");
         line(report, "버킷에 올린 이미지", scannedImages, "개");
         line(report, "명세가 참조하는 이미지", specImages, "개");
+        line(report, "버킷에서 지운 옛 오브젝트", sweptObjects, "개");
         report.append('\n');
     }
 
