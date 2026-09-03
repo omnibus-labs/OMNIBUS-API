@@ -39,6 +39,7 @@ public class ResourceSpecLoader {
         try (InputStream in = specFile.getInputStream()) {
             ResourceSpec spec = yamlMapper.readValue(in, ResourceSpec.class);
             verifyKeysUnique(spec);
+            verifyDefaultOptionComesFirst(spec);
             return spec;
         } catch (IOException e) {
             throw new SeedException("리소스 명세를 읽지 못했습니다: " + specFile.getFilename(), e);
@@ -87,6 +88,31 @@ public class ResourceSpecLoader {
         if (!duplicates.isEmpty()) {
             throw new SeedException("리소스 명세에 key 가 중복됐습니다: " + duplicates);
         }
+    }
+
+    /**
+     * 소품 색상 팔레트의 첫 자리는 기본 옵션이어야 한다.
+     *
+     * <p>앱은 소품 탭 썸네일을 팔레트 첫 색(colorIndex 0)으로 그리는데, 소품이 들고 있는 image 는 기본색이다. 첫 자리가 다른 색이면 탭에 뜨는 색과 방에
+     * 놓이는 그림의 색이 어긋난다. 실제로 책상·책장·시계 세 종이 이 상태였다.
+     */
+    private static void verifyDefaultOptionComesFirst(final ResourceSpec spec) {
+        List<String> misplaced = nullSafe(spec.props()).stream()
+                .filter(prop -> Objects.nonNull(prop.variant()))
+                .filter(prop -> !defaultComesFirst(prop.variant()))
+                .map(ResourceSpec.PropSpec::key)
+                .toList();
+
+        if (!misplaced.isEmpty()) {
+            throw new SeedException("소품의 기본 옵션이 색상 팔레트 첫 자리가 아닙니다: " + misplaced);
+        }
+    }
+
+    private static boolean defaultComesFirst(final ResourceSpec.VariantSpec variant) {
+        List<ResourceSpec.OptionSpec> options = nullSafe(variant.options());
+
+        return !options.isEmpty()
+                && Objects.equals(variant.defaultOption(), options.getFirst().name());
     }
 
     private static <T> List<String> keysOf(final List<T> items, final Function<T, String> key) {
