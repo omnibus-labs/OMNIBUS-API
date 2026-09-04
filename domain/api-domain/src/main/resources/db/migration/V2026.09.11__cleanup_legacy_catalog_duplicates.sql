@@ -147,20 +147,30 @@ SELECT `l`.`interior_id`, `c`.`interior_id`
 
 -- 그래도 이름으로 잇지 못한 벽·바닥("string")은 그 갈래의 첫 항목으로 보낸다.
 -- 첫 항목은 명세가 정한 노출 순서의 맨 앞이며, 벽은 베이지 · 바닥은 무늬 없음이다.
+-- 갈래별 첫 자리를 먼저 구한다. canonical_interior 를 한 문장에서 두 번 열 수 없어 단계를 나눈다.
+CREATE TEMPORARY TABLE `canonical_head_order` (
+    `interior_type` varchar(31) NOT NULL,
+    `first_order`   int         NOT NULL,
+    PRIMARY KEY (`interior_type`)
+);
+
+INSERT INTO `canonical_head_order` (`interior_type`, `first_order`)
+SELECT `interior_type`, MIN(`display_order`)
+  FROM `canonical_interior`
+ WHERE `interior_type` IN ('wall', 'floor')
+ GROUP BY `interior_type`;
+
 CREATE TEMPORARY TABLE `canonical_first_of_kind` (
     `interior_type` varchar(31) NOT NULL,
     `interior_id`   binary(16)  NOT NULL,
     PRIMARY KEY (`interior_type`)
 );
 
+-- 첫 자리가 여럿이면(정본에는 없지만) 아이디가 작은 쪽으로 정한다. 실행마다 같은 결과가 나와야 한다.
 INSERT INTO `canonical_first_of_kind` (`interior_type`, `interior_id`)
-SELECT `c`.`interior_type`, `c`.`interior_id`
+SELECT `c`.`interior_type`, MIN(`c`.`interior_id`)
   FROM `canonical_interior` `c`
-  JOIN (
-        SELECT `interior_type`, MIN(`display_order`) AS `first_order`
-          FROM `canonical_interior`
-         WHERE `interior_type` IN ('wall', 'floor')
-         GROUP BY `interior_type`) `head`
+  JOIN `canonical_head_order` `head`
     ON `head`.`interior_type` = `c`.`interior_type`
    AND `head`.`first_order` = `c`.`display_order`
  GROUP BY `c`.`interior_type`;
@@ -309,6 +319,7 @@ UPDATE `current_prop` `cp`
 DROP TEMPORARY TABLE `palette_reorder_target`;
 DROP TEMPORARY TABLE `legacy_variant_purge`;
 DROP TEMPORARY TABLE `canonical_first_of_kind`;
+DROP TEMPORARY TABLE `canonical_head_order`;
 DROP TEMPORARY TABLE `legacy_catalog_alias`;
 DROP TEMPORARY TABLE `canonical_decoration`;
 DROP TEMPORARY TABLE `legacy_decoration`;
