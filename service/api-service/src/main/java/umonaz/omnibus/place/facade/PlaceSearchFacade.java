@@ -11,6 +11,7 @@ import umonaz.omnibus.client.kakao.KakaoLocalApiException;
 import umonaz.omnibus.client.kakao.KakaoLocalClient;
 import umonaz.omnibus.place.exception.PlaceSearchRateLimitExceededException;
 import umonaz.omnibus.place.exception.PlaceSearchUnavailableException;
+import umonaz.omnibus.place.port.out.PlaceSearchCache;
 import umonaz.omnibus.place.port.out.PlaceSearchRateLimiter;
 import umonaz.omnibus.place.projection.PlaceView;
 
@@ -32,6 +33,9 @@ import umonaz.omnibus.place.projection.PlaceView;
  *
  * <p>주소 검색({@code address.json})은 쓰지 않는다. 그쪽은 「서울 강남구 역삼동」 같은 <b>주소</b>를 돌려주는데, 그것은 고를 수 있는 빈소가
  * 아니다. 도로명·지번을 쳐도 이 검색은 그 근처 장례식장을 준다.
+ *
+ * <p>같은 검색어의 답은 한 시간 보관해 두고 다시 쓴다({@link PlaceSearchCache}). 이 화면에서 사람들이 치는 말은 크게 겹치고
+ * — 대형 병원 이름과 시/도 이름이 대부분이다 — 장례식장 목록은 한 시간 안에 바뀌지 않는다.
  *
  * <p>{@code @Transactional} 이 없다. DB 를 만지지 않기 때문이다. 습관대로 붙이면 카카오 호출이 열린 트랜잭션 안에서 일어나, 외부 API 가
  * 늦어지는 동안 커넥션을 하나 붙잡고 있게 된다.
@@ -79,6 +83,7 @@ public class PlaceSearchFacade {
 
     private final KakaoLocalClient kakaoLocalClient;
     private final PlaceSearchRateLimiter placeSearchRateLimiter;
+    private final PlaceSearchCache placeSearchCache;
 
     /**
      * 검색어에 걸리는 장례식장을 찾는다.
@@ -102,7 +107,13 @@ public class PlaceSearchFacade {
             throw new PlaceSearchRateLimitExceededException();
         }
 
-        return searchFuneralHalls(toFuneralHallQuery(normalized));
+        // 호출량을 먼저 차감하고 보관분을 본다. 순서를 뒤집으면 같은 검색어를 반복하는 것만으로 한도를 무한히 피할 수 있다.
+        // 제한은 사람이 서버를 얼마나 부를 수 있는지를 정하고, 보관은 서버가 카카오를 얼마나 부르는지를 줄인다.
+        return placeSearchCache.find(normalized).orElseGet(() -> {
+            final List<PlaceView> found = searchFuneralHalls(toFuneralHallQuery(normalized));
+            placeSearchCache.put(normalized, found);
+            return found;
+        });
     }
 
     /**
