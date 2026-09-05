@@ -77,13 +77,13 @@ public class PlaceSearchFacade {
      *
      * <p>400 으로 막지 않고 빈 목록을 주는 것은 검색창의 상태이지 잘못된 요청이 아니어서다. 400 을 받으면 앱은 오류 문구를 띄워야 한다.
      *
-     * <p>호출량 차감은 검색어가 비지 않은 요청만 한다. 카카오를 부르지 않는 요청이 사람의 남은 검색 횟수를 깎으면, 검색어를 지웠다 다시 치는 것만으로
+     * <p>호출량 차감은 카카오를 실제로 부르는 요청만 한다. 부르지 않는 요청이 사람의 남은 검색 횟수를 깎으면, 검색어를 지웠다 다시 치는 것만으로
      * 한도가 줄어든다.
      */
     public List<PlaceView> search(final UUID loginUserId, final String query) {
         final String normalized = Objects.isNull(query) ? "" : query.trim();
 
-        if (normalized.isEmpty()) {
+        if (!isSearchable(normalized)) {
             return List.of();
         }
 
@@ -92,6 +92,22 @@ public class PlaceSearchFacade {
         }
 
         return searchFuneralHalls(toFuneralHallQuery(normalized));
+    }
+
+    /**
+     * 카카오에 물어볼 만한 검색어인가.
+     *
+     * <p>글자나 숫자가 하나도 없으면 묻지 않는다. 검색어에 「장례식장」을 붙여 보내므로, {@code !@#$%} 나 이모지만 친 요청은
+     * {@code !@#$% 장례식장} 이 되어 나가는데 <b>카카오가 앞의 부분을 무시하고 「장례식장」만 찾는다.</b> 그러면 아무 글자나 친 사람에게
+     * 전국 장례식장 15곳이 떠오르고, 그중 하나가 부고의 빈소로 실릴 수 있다.
+     *
+     * <p>공백만 있는 검색어를 막는 것과 같은 이유이자 같은 결과다 — 400 이 아니라 빈 목록이다. 검색창을 치는 도중의 상태이지 잘못된 요청이
+     * 아니다.
+     *
+     * <p>한글·영문·숫자를 가리지 않고 「글자냐」만 본다. 나라와 문자를 열거하면 빠뜨린 문자가 곧 검색이 되지 않는 사용자가 된다.
+     */
+    private static boolean isSearchable(final String query) {
+        return query.codePoints().anyMatch(Character::isLetterOrDigit);
     }
 
     /**
