@@ -146,6 +146,16 @@ class KakaoLocalClientTest {
     }
 
     @Test
+    @DisplayName("설정 객체를 문자열로 찍어도 키가 드러나지 않는다")
+    void masksRestApiKeyInToString() {
+        // record 의 자동 생성 toString() 은 모든 필드를 찍는다. 로그 한 줄에 키가 통째로 남는 길이다.
+        assertThat(properties("super-secret-key").toString())
+                .doesNotContain("super-secret-key")
+                .contains("****");
+        assertThat(properties("  ").toString()).contains("(unset)");
+    }
+
+    @Test
     @DisplayName("응답 건수를 15건으로 묶는다")
     void limitsResultSize() {
         server.expect(queryParam("size", "15")).andRespond(withSuccess(EMPTY_RESULT, MediaType.APPLICATION_JSON));

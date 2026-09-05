@@ -44,6 +44,19 @@ public record KakaoLocalProperties(String restApiKey, String baseUrl, Duration c
     }
 
     /**
+     * 키를 가린 문자열 표현.
+     *
+     * <p>record 는 {@code toString()} 을 모든 필드로 자동 생성한다. 누군가 이 설정 객체를 로그에 한 줄 찍는 순간 REST 키가
+     * 그대로 남고, 자동 생성이라 그 자리를 코드에서 눈으로 찾기 어렵다. 실제로 지금 로그에 찍는 곳은 없지만, 없어서 안전한 것과 찍어도 안전한 것은
+     * 다르다.
+     */
+    @Override
+    public String toString() {
+        return "KakaoLocalProperties[restApiKey=%s, baseUrl=%s, connectTimeout=%s, readTimeout=%s]"
+                .formatted(hasRestApiKey() ? "****" : "(unset)", baseUrl, connectTimeout, readTimeout);
+    }
+
+    /**
      * {@code Authorization} 헤더 값.
      *
      * <p>키를 문자열로 꺼내 쓰는 자리를 여기 하나로 모은다. 호출하는 쪽이 키 자체를 만질 일이 없어야 실수로 로그나 예외 메시지에 실리지 않는다.
