@@ -240,8 +240,18 @@ public class DoorFacade {
         return currentDoorDecoration;
     }
 
+    /**
+     * 요청에 실린 표지판 목록을 문에 붙일 형태로 바꾼다. 목록 그대로가 저장될 전부이므로, 여기 없는 표지판은 고아 제거로 지워진다.
+     *
+     * <p>빈 목록이면 조회를 건너뛴다. 표지판을 전부 떼는 요청이 여기까지 오는데, 그대로 두면 {@code in ()} 이 붙은 질의가
+     * 나가 데이터베이스에 따라 문법 오류가 된다. 결과가 빈 목록인 것은 어느 쪽이든 같다.
+     */
     public List<CurrentSign> findCurrentSigns(
             final Set<CurrentSignParam> currentSignRequests, final CurrentDoorDecoration currentDoorDecoration) {
+        if (currentSignRequests.isEmpty()) {
+            return List.of();
+        }
+
         Map<UUID, CurrentSignSetting> currentSigns = currentSignRequests.stream()
                 .collect(Collectors.toMap(
                         currentSignRequest -> UUID.fromString(currentSignRequest.signId()),
