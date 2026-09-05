@@ -75,38 +75,48 @@ class PlaceSearchControllerTest {
         return (PlaceSearchController) processor.postProcessAfterInitialization(controller, "placeSearchController");
     }
 
+    /** 실제로 내려가는 모양. 장소 검색은 행정구역 조각을 주지 않아 그 자리가 모두 {@code null} 이다. */
     private static PlaceView place() {
         return new PlaceView(
-                "서울 강남구 테헤란로 123",
-                "서울 강남구 역삼동 648-23",
-                "여삼빌딩",
-                "역삼동",
-                "테헤란로",
-                "123",
-                "서울",
-                "강남구",
-                "127.031393491745",
-                "37.4995539438207");
+                "서울 서초구 반포대로 222",
+                "서울 서초구 반포동 505",
+                "서울성모장례식장",
+                null,
+                null,
+                null,
+                null,
+                null,
+                "127.00576775147866",
+                "37.50235037210789");
     }
 
     @Test
-    @DisplayName("앱의 Place 모델 필드를 그대로 내려준다")
+    @DisplayName("장례식장 이름과 주소·좌표를 앱의 Place 모델로 내려준다")
     void respondsPlaceFields() throws Exception {
         given(placeSearchFacade.search(any(), any())).willReturn(List.of(place()));
 
-        mockMvc.perform(get("/api/places/search").param("query", "테헤란로 123"))
+        mockMvc.perform(get("/api/places/search").param("query", "서울성모병원"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true))
-                .andExpect(jsonPath("$.data[0].roadAddress").value("서울 강남구 테헤란로 123"))
-                .andExpect(jsonPath("$.data[0].jibunAddress").value("서울 강남구 역삼동 648-23"))
-                .andExpect(jsonPath("$.data[0].buildingName").value("여삼빌딩"))
-                .andExpect(jsonPath("$.data[0].dongmyun").value("역삼동"))
-                .andExpect(jsonPath("$.data[0].roadName").value("테헤란로"))
-                .andExpect(jsonPath("$.data[0].buildingNumber").value("123"))
-                .andExpect(jsonPath("$.data[0].sido").value("서울"))
-                .andExpect(jsonPath("$.data[0].sigungu").value("강남구"))
-                .andExpect(jsonPath("$.data[0].x").value("127.031393491745"))
-                .andExpect(jsonPath("$.data[0].y").value("37.4995539438207"));
+                .andExpect(jsonPath("$.data[0].buildingName").value("서울성모장례식장"))
+                .andExpect(jsonPath("$.data[0].roadAddress").value("서울 서초구 반포대로 222"))
+                .andExpect(jsonPath("$.data[0].jibunAddress").value("서울 서초구 반포동 505"))
+                .andExpect(jsonPath("$.data[0].x").value("127.00576775147866"))
+                .andExpect(jsonPath("$.data[0].y").value("37.50235037210789"));
+    }
+
+    @Test
+    @DisplayName("행정구역·도로명·건물번호 자리는 null 로 내려간다")
+    void respondsNullRegionFields() throws Exception {
+        // 앱이 「없다」를 알아야 그 줄을 그리지 않는다. 서버가 주소를 잘라 지어내지 않기로 한 결과다.
+        given(placeSearchFacade.search(any(), any())).willReturn(List.of(place()));
+
+        mockMvc.perform(get("/api/places/search").param("query", "서울성모병원"))
+                .andExpect(jsonPath("$.data[0].sido").doesNotExist())
+                .andExpect(jsonPath("$.data[0].sigungu").doesNotExist())
+                .andExpect(jsonPath("$.data[0].dongmyun").doesNotExist())
+                .andExpect(jsonPath("$.data[0].roadName").doesNotExist())
+                .andExpect(jsonPath("$.data[0].buildingNumber").doesNotExist());
     }
 
     @Test
@@ -144,9 +154,9 @@ class PlaceSearchControllerTest {
     void passesQueryThrough() throws Exception {
         given(placeSearchFacade.search(any(), any())).willReturn(List.of());
 
-        mockMvc.perform(get("/api/places/search").param("query", "역삼동"));
+        mockMvc.perform(get("/api/places/search").param("query", "삼성서울병원"));
 
-        verify(placeSearchFacade).search(loginUserId, "역삼동");
+        verify(placeSearchFacade).search(loginUserId, "삼성서울병원");
     }
 
     @Test
@@ -156,7 +166,7 @@ class PlaceSearchControllerTest {
                 .given(placeSearchFacade)
                 .search(any(), any());
 
-        mockMvc.perform(get("/api/places/search").param("query", "테헤란로 123"))
+        mockMvc.perform(get("/api/places/search").param("query", "삼성서울병원"))
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.error.errorCode").value("PLACE-001"))
@@ -170,7 +180,7 @@ class PlaceSearchControllerTest {
                 .given(placeSearchFacade)
                 .search(any(), any());
 
-        mockMvc.perform(get("/api/places/search").param("query", "테헤란로 123"))
+        mockMvc.perform(get("/api/places/search").param("query", "삼성서울병원"))
                 .andExpect(status().isTooManyRequests())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.error.errorCode").value("PLACE-002"));
@@ -184,7 +194,7 @@ class PlaceSearchControllerTest {
                 .given(placeSearchFacade)
                 .search(any(), any());
 
-        mockMvc.perform(get("/api/places/search").param("query", "테헤란로 123"))
+        mockMvc.perform(get("/api/places/search").param("query", "삼성서울병원"))
                 .andExpect(jsonPath("$.error.message").value(not(containsString("kakao"))))
                 .andExpect(jsonPath("$.error.data").doesNotExist());
     }
