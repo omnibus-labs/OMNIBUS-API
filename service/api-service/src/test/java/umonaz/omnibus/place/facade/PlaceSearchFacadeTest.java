@@ -107,6 +107,28 @@ class PlaceSearchFacadeTest {
         }
 
         @Test
+        @DisplayName("한 글자 검색어로는 카카오를 부르지 않는다")
+        void doesNotCallKakaoForSingleCharacterQuery() {
+            // 실측에서 한 글자 검색어 여덟 개 중 여섯 개가 0건이었다. 앱은 첫 글자에서도 요청을 보낸다.
+            assertThat(placeSearchFacade.search(loginUserId, "삼")).isEmpty();
+            assertThat(placeSearchFacade.search(loginUserId, "서")).isEmpty();
+            assertThat(placeSearchFacade.search(loginUserId, " 성 ")).isEmpty();
+
+            then(kakaoLocalClient).should(never()).searchKeyword(any());
+            then(placeSearchRateLimiter).should(never()).tryConsume(any());
+        }
+
+        @Test
+        @DisplayName("두 글자부터 검색한다")
+        void callsKakaoFromTwoCharacters() {
+            given(kakaoLocalClient.searchKeyword(any())).willReturn(response());
+
+            placeSearchFacade.search(loginUserId, "삼성");
+
+            then(kakaoLocalClient).should().searchKeyword("삼성 장례식장");
+        }
+
+        @Test
         @DisplayName("한글·영문·숫자가 하나라도 있으면 검색한다")
         void callsKakaoWhenQueryHasAnyLetterOrDigit() {
             // 문자를 열거해 허용하면 빠뜨린 문자가 곧 검색이 되지 않는 사용자가 된다.
