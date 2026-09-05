@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -108,8 +109,14 @@ class UserRoomFetchRepositoryTest {
                 .build());
         CurrentInterior currentInterior =
                 entityManager.find(Users.class, owner.getId()).getRoom().getCurrentInterior();
-        currentInterior.setRelationShip(List.of(CurrentProp.of(
-                added, currentInterior, CurrentPropSetting.builder().build())));
+        // 저장 요청이 실어 보내는 것은 방에 놓일 소품의 「전부」다. 이미 놓인 소품을 함께 넘겨야 그대로 남는다.
+        currentInterior.setRelationShip(Stream.concat(
+                        currentInterior.getCurrentProps().stream(),
+                        Stream.of(CurrentProp.of(
+                                added,
+                                currentInterior,
+                                CurrentPropSetting.builder().build())))
+                .toList());
         entityManager.flush();
         entityManager.clear();
 
