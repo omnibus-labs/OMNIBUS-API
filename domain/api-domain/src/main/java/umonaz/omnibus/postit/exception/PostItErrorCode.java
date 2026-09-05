@@ -12,7 +12,19 @@ public enum PostItErrorCode implements ErrorCode {
     POSTIT_INVALID_REQUEST("postIt-004", "잘못된 요청입니다.", HttpStatus.BAD_REQUEST),
     OWNER_ONLY_NOT_ENTITLED("postIt-005", "「문 주인에게만 공개」는 인연이거나 별도 구매가 필요합니다.", HttpStatus.FORBIDDEN),
     POSITION_EDIT_FORBIDDEN("postIt-006", "포스트잇 위치는 문 주인만 옮길 수 있습니다.", HttpStatus.FORBIDDEN),
-    OWNER_CAN_EDIT_POSITION_ONLY("postIt-007", "문 주인은 포스트잇 위치만 수정할 수 있습니다.", HttpStatus.FORBIDDEN);
+    OWNER_CAN_EDIT_POSITION_ONLY("postIt-007", "문 주인은 포스트잇 위치만 수정할 수 있습니다.", HttpStatus.FORBIDDEN),
+
+    /**
+     * 차단 관계인 상대의 문에 포스트잇을 붙이려 했다.
+     *
+     * <p>차단은 어느 쪽이 걸었든 접촉을 끊는다. 내가 차단한 사람의 문에 붙이는 것도, 나를 차단한 사람의
+     * 문에 붙이는 것도 같은 코드로 돌려보낸다. 어느 방향인지 알려 주면 「상대가 나를 차단했다」는 사실이
+     * 부착 시도 한 번으로 확인되는 통로가 된다. 낙서(DOODLE-004)와 같은 판정·같은 문구다.
+     *
+     * <p>404 가 아니라 403 이다. 문은 피드·검색에 이미 드러나 있어 존재를 숨겨서 얻을 것이 없고,
+     * 404 로 돌려보내면 앱이 「사라진 문」으로 보고 목록을 새로 고친다.
+     */
+    POSTIT_BLOCKED("postIt-008", "차단한 상대이거나 나를 차단한 상대의 문에는 포스트잇을 붙일 수 없어요.", HttpStatus.FORBIDDEN);
 
     private final String code;
     private final String message;
