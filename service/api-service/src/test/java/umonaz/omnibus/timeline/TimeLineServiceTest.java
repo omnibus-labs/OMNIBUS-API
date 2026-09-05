@@ -14,6 +14,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import umonaz.omnibus.asset.port.out.AssetLoader;
 import umonaz.omnibus.timeline.exception.TimeLineNotFoundException;
 import umonaz.omnibus.timeline.mapper.TimeLineMapper;
 import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
@@ -36,6 +37,9 @@ class TimeLineServiceTest {
 
     @Mock
     private TimeLineMapper timeLineMapper;
+
+    @Mock
+    private AssetLoader assetLoader;
 
     @InjectMocks
     private TimeLineService timeLineService;
