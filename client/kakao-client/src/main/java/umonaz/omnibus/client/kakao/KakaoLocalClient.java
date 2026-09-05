@@ -1,5 +1,6 @@
 package umonaz.omnibus.client.kakao;
 
+import java.util.Map;
 import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -15,8 +16,8 @@ import umonaz.omnibus.client.kakao.config.KakaoLocalClientConfig;
  * <p>REST API 키를 아는 유일한 자리다. 키는 {@link KakaoLocalClientConfig} 가 {@code RestClient} 의 기본 헤더에 한 번 박아
  * 두므로 이 클래스도 값 자체를 만지지 않는다. 만질 일이 없으면 로그·예외 메시지에 실릴 일도 없다.
  *
- * <p>검색어는 항상 {@code queryParam} 으로 넘긴다. 문자열을 이어 붙여 URL 을 만들면 {@code &size=100} 같은 값을 검색어에 섞어
- * 카카오에 보내는 파라미터를 호출자가 바꿔 칠 수 있다.
+ * <p>검색어는 항상 URI 변수로 넘긴다. 문자열을 이어 붙여 URL 을 만들면 {@code &size=100} 같은 값을 검색어에 섞어 카카오에 보내는
+ * 파라미터를 호출자가 바꿔 칠 수 있고, 값을 그 자리에 바로 적으면 중괄호가 든 검색어가 URI 템플릿으로 해석돼 터진다.
  */
 @Component
 @Slf4j
@@ -31,6 +32,20 @@ public class KakaoLocalClient {
      * 호출자 입장에서 예측 가능한 편이 낫다.
      */
     private static final int SEARCH_SIZE = 15;
+
+    /**
+     * 검색어를 실어 보낼 URI 변수 이름과 자리.
+     *
+     * <p>값을 {@code queryParam("query", 검색어)} 로 그 자리에 바로 적으면 안 된다. 적힌 문자열이 다시 URI 템플릿으로 읽혀,
+     * 중괄호가 든 검색어({@code ${jndi:ldap://x}}, {@code {}})가 「값을 채워야 할 변수」로 해석되고 채울 값이 없어
+     * {@code IllegalArgumentException} 으로 터진다. 사용자가 여는 중괄호 한 글자만 쳐도 500 이 나가던 자리다.
+     *
+     * <p>변수로 넘기면 값은 채워 넣을 대상일 뿐 다시 템플릿으로 읽히지 않는다. 인코딩은 그대로 걸려, 검색어에 섞인
+     * {@code &} 와 {@code =} 는 여전히 {@code %26} {@code %3D} 로 나간다.
+     */
+    private static final String QUERY_VARIABLE_NAME = "query";
+
+    private static final String QUERY_TEMPLATE_VARIABLE = "{" + QUERY_VARIABLE_NAME + "}";
 
     private final RestClient restClient;
     private final KakaoLocalProperties kakaoLocalProperties;
@@ -64,9 +79,9 @@ public class KakaoLocalClient {
                     .get()
                     .uri(uriBuilder -> uriBuilder
                             .path(path)
-                            .queryParam("query", query)
+                            .queryParam("query", QUERY_TEMPLATE_VARIABLE)
                             .queryParam("size", SEARCH_SIZE)
-                            .build())
+                            .build(Map.of(QUERY_VARIABLE_NAME, query)))
                     .retrieve()
                     .body(responseType);
 
