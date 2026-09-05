@@ -69,12 +69,26 @@ public class Prop extends Interior {
         return this;
     }
 
+    /**
+     * 소품에 색상 옵션 한 벌을 붙인다. 색상 변형이 아직 없으면 여기서 만든다.
+     *
+     * <p>팔레트 자리를 지정하지 않은 옵션은 맨 뒤에 붙인다. 예전에는 자리를 비운 채 저장했다. 앱은 팔레트의 배열
+     * 위치(colorIndex)로 색을 고르고 첫 자리를 소품 탭 썸네일로 쓰는데, 비워 두면 새로 등록한 색이 0 번을 차지해
+     * 기본색을 밀어낸다. {@code option_sort_order} 가 {@code NOT NULL} 이라 저장 자체가 실패하기도 한다.
+     *
+     * <p>이미 자리가 정해진 옵션은 건드리지 않는다. 시드는 명세에 적힌 순서를 그대로 실어 보낸다.
+     */
     public Prop setRelationShip(final Asset image, final Option option) {
         if (Objects.isNull(this.variant)) {
             this.variant = InteriorVariant.builder().prop(this).build();
         }
 
         option.setOptionId(this.variant, image);
+
+        if (Objects.isNull(option.getSortOrder())) {
+            option.setSortOrder(this.variant.nextPaletteSlot());
+        }
+
         this.variant.getOptions().add(option);
 
         return this;
