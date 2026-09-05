@@ -8,6 +8,7 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 
 import java.util.List;
 import java.util.UUID;
@@ -90,6 +91,32 @@ class PlaceSearchFacadeTest {
             assertThat(placeSearchFacade.search(loginUserId, null)).isEmpty();
 
             then(kakaoLocalClient).should(never()).searchKeyword(any());
+        }
+
+        @Test
+        @DisplayName("글자·숫자가 하나도 없는 검색어는 카카오를 부르지 않는다")
+        void doesNotCallKakaoForQueryWithoutLetters() {
+            // 「!@#$% 장례식장」으로 나가면 카카오가 앞부분을 무시하고 「장례식장」만 찾아,
+            // 아무 글자나 친 사람에게 전국 장례식장 15곳이 떠오른다. 그중 하나가 빈소로 실릴 수 있다.
+            assertThat(placeSearchFacade.search(loginUserId, "!@#$%^&*()")).isEmpty();
+            assertThat(placeSearchFacade.search(loginUserId, "😀🙏")).isEmpty();
+            assertThat(placeSearchFacade.search(loginUserId, "...---...")).isEmpty();
+
+            then(kakaoLocalClient).should(never()).searchKeyword(any());
+            then(placeSearchRateLimiter).should(never()).tryConsume(any());
+        }
+
+        @Test
+        @DisplayName("한글·영문·숫자가 하나라도 있으면 검색한다")
+        void callsKakaoWhenQueryHasAnyLetterOrDigit() {
+            // 문자를 열거해 허용하면 빠뜨린 문자가 곧 검색이 되지 않는 사용자가 된다.
+            given(kakaoLocalClient.searchKeyword(any())).willReturn(response());
+
+            placeSearchFacade.search(loginUserId, "!!!서울!!!");
+            placeSearchFacade.search(loginUserId, "SNUH");
+            placeSearchFacade.search(loginUserId, "06133");
+
+            then(kakaoLocalClient).should(times(3)).searchKeyword(any());
         }
 
         @Test
