@@ -2,6 +2,7 @@ package umonaz.omnibus.place.facade;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
@@ -9,7 +10,9 @@ import umonaz.omnibus.client.kakao.KakaoAddressSearchResponse;
 import umonaz.omnibus.client.kakao.KakaoKeywordSearchResponse;
 import umonaz.omnibus.client.kakao.KakaoLocalApiException;
 import umonaz.omnibus.client.kakao.KakaoLocalClient;
+import umonaz.omnibus.place.exception.PlaceSearchRateLimitExceededException;
 import umonaz.omnibus.place.exception.PlaceSearchUnavailableException;
+import umonaz.omnibus.place.port.out.PlaceSearchRateLimiter;
 import umonaz.omnibus.place.projection.PlaceView;
 
 /**
@@ -29,6 +32,7 @@ import umonaz.omnibus.place.projection.PlaceView;
 public class PlaceSearchFacade {
 
     private final KakaoLocalClient kakaoLocalClient;
+    private final PlaceSearchRateLimiter placeSearchRateLimiter;
 
     /**
      * 검색어에 걸리는 빈소 후보를 찾는다.
@@ -37,12 +41,19 @@ public class PlaceSearchFacade {
      * 나간다. 그때마다 카카오 할당량을 쓰는 것은 아깝고, 결과도 어차피 비어 있다.
      *
      * <p>400 으로 막지 않고 빈 목록을 주는 것은 검색창의 상태이지 잘못된 요청이 아니어서다. 400 을 받으면 앱은 오류 문구를 띄워야 한다.
+     *
+     * <p>호출량 차감은 검색어가 비지 않은 요청만 한다. 카카오를 부르지 않는 요청이 사람의 남은 검색 횟수를 깎으면, 검색어를 지웠다 다시 치는 것만으로
+     * 한도가 줄어든다.
      */
-    public List<PlaceView> search(final String query) {
+    public List<PlaceView> search(final UUID loginUserId, final String query) {
         final String normalized = Objects.isNull(query) ? "" : query.trim();
 
         if (normalized.isEmpty()) {
             return List.of();
+        }
+
+        if (!placeSearchRateLimiter.tryConsume(loginUserId)) {
+            throw new PlaceSearchRateLimitExceededException();
         }
 
         final List<PlaceView> addressMatches = searchAddress(normalized);

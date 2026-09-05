@@ -6,9 +6,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 
 import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -20,7 +23,9 @@ import umonaz.omnibus.client.kakao.KakaoAddressSearchResponse;
 import umonaz.omnibus.client.kakao.KakaoKeywordSearchResponse;
 import umonaz.omnibus.client.kakao.KakaoLocalApiException;
 import umonaz.omnibus.client.kakao.KakaoLocalClient;
+import umonaz.omnibus.place.exception.PlaceSearchRateLimitExceededException;
 import umonaz.omnibus.place.exception.PlaceSearchUnavailableException;
+import umonaz.omnibus.place.port.out.PlaceSearchRateLimiter;
 import umonaz.omnibus.place.projection.PlaceView;
 
 @ExtendWith(MockitoExtension.class)
@@ -30,8 +35,18 @@ class PlaceSearchFacadeTest {
     @Mock
     private KakaoLocalClient kakaoLocalClient;
 
+    @Mock
+    private PlaceSearchRateLimiter placeSearchRateLimiter;
+
     @InjectMocks
     private PlaceSearchFacade placeSearchFacade;
+
+    private final UUID loginUserId = UUID.randomUUID();
+
+    @BeforeEach
+    void allowByDefault() {
+        lenient().when(placeSearchRateLimiter.tryConsume(any())).thenReturn(true);
+    }
 
     private static KakaoAddressSearchResponse addressResponse(final KakaoAddressSearchResponse.Document... documents) {
         return new KakaoAddressSearchResponse(List.of(documents));
@@ -75,9 +90,9 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("공백뿐인 검색어는 카카오를 부르지 않고 빈 목록을 준다")
         void doesNotCallKakaoForBlankQuery() {
-            assertThat(placeSearchFacade.search("   ")).isEmpty();
-            assertThat(placeSearchFacade.search("")).isEmpty();
-            assertThat(placeSearchFacade.search(null)).isEmpty();
+            assertThat(placeSearchFacade.search(loginUserId, "   ")).isEmpty();
+            assertThat(placeSearchFacade.search(loginUserId, "")).isEmpty();
+            assertThat(placeSearchFacade.search(loginUserId, null)).isEmpty();
 
             then(kakaoLocalClient).should(never()).searchAddress(any());
         }
@@ -87,7 +102,7 @@ class PlaceSearchFacadeTest {
         void trimsQuery() {
             given(kakaoLocalClient.searchAddress("테헤란로 123")).willReturn(addressResponse(roadDocument()));
 
-            placeSearchFacade.search("  테헤란로 123  ");
+            placeSearchFacade.search(loginUserId, "  테헤란로 123  ");
 
             then(kakaoLocalClient).should().searchAddress("테헤란로 123");
         }
@@ -98,7 +113,7 @@ class PlaceSearchFacadeTest {
             given(kakaoLocalClient.searchAddress(any())).willReturn(addressResponse());
             given(kakaoLocalClient.searchKeyword(any())).willReturn(keywordResponse());
 
-            assertThat(placeSearchFacade.search("없는주소")).isEmpty();
+            assertThat(placeSearchFacade.search(loginUserId, "없는주소")).isEmpty();
         }
     }
 
@@ -112,7 +127,7 @@ class PlaceSearchFacadeTest {
             // 두 번째 호출이 항상 나가면 검색 한 번에 카카오 할당량이 두 배로 든다.
             given(kakaoLocalClient.searchAddress(any())).willReturn(addressResponse(roadDocument()));
 
-            placeSearchFacade.search("테헤란로 123");
+            placeSearchFacade.search(loginUserId, "테헤란로 123");
 
             then(kakaoLocalClient).should(never()).searchKeyword(any());
         }
@@ -124,7 +139,8 @@ class PlaceSearchFacadeTest {
             given(kakaoLocalClient.searchAddress(any())).willReturn(addressResponse());
             given(kakaoLocalClient.searchKeyword("서울성모병원 장례식장")).willReturn(keywordResponse(funeralHallDocument()));
 
-            final PlaceView place = placeSearchFacade.search("서울성모병원 장례식장").getFirst();
+            final PlaceView place =
+                    placeSearchFacade.search(loginUserId, "서울성모병원 장례식장").getFirst();
 
             assertThat(place.buildingName()).isEqualTo("서울성모장례식장");
             assertThat(place.roadAddress()).isEqualTo("서울 서초구 반포대로 222");
@@ -139,7 +155,8 @@ class PlaceSearchFacadeTest {
             given(kakaoLocalClient.searchAddress(any())).willReturn(addressResponse());
             given(kakaoLocalClient.searchKeyword(any())).willReturn(keywordResponse(funeralHallDocument()));
 
-            final PlaceView place = placeSearchFacade.search("서울성모병원 장례식장").getFirst();
+            final PlaceView place =
+                    placeSearchFacade.search(loginUserId, "서울성모병원 장례식장").getFirst();
 
             assertThat(place.sido()).isNull();
             assertThat(place.sigungu()).isNull();
@@ -158,7 +175,8 @@ class PlaceSearchFacadeTest {
         void mapsRoadAddressDocument() {
             given(kakaoLocalClient.searchAddress(any())).willReturn(addressResponse(roadDocument()));
 
-            final PlaceView place = placeSearchFacade.search("테헤란로 123").getFirst();
+            final PlaceView place =
+                    placeSearchFacade.search(loginUserId, "테헤란로 123").getFirst();
 
             assertThat(place.roadAddress()).isEqualTo("서울 강남구 테헤란로 123");
             assertThat(place.jibunAddress()).isEqualTo("서울 강남구 역삼동 648-23");
@@ -177,7 +195,7 @@ class PlaceSearchFacadeTest {
         void fallsBackToJibunFields() {
             given(kakaoLocalClient.searchAddress(any())).willReturn(addressResponse(jibunOnlyDocument()));
 
-            final PlaceView place = placeSearchFacade.search("역삼동").getFirst();
+            final PlaceView place = placeSearchFacade.search(loginUserId, "역삼동").getFirst();
 
             assertThat(place.roadAddress()).isNull();
             assertThat(place.jibunAddress()).isEqualTo("서울 강남구 역삼동");
@@ -200,7 +218,10 @@ class PlaceSearchFacadeTest {
                             new KakaoAddressSearchResponse.RoadAddress(
                                     "서울 서초구 반포대로 222", "서울", "서초구", "반포동", "반포대로", "222", "4", ""))));
 
-            assertThat(placeSearchFacade.search("반포대로 222").getFirst().buildingNumber())
+            assertThat(placeSearchFacade
+                            .search(loginUserId, "반포대로 222")
+                            .getFirst()
+                            .buildingNumber())
                     .isEqualTo("222-4");
         }
 
@@ -217,11 +238,48 @@ class PlaceSearchFacadeTest {
                             new KakaoAddressSearchResponse.RoadAddress(
                                     "서울 강남구 테헤란로 1", "서울", "강남구", "", "테헤란로", "", "", ""))));
 
-            final PlaceView place = placeSearchFacade.search("역삼동").getFirst();
+            final PlaceView place = placeSearchFacade.search(loginUserId, "역삼동").getFirst();
 
             assertThat(place.buildingName()).isNull();
             assertThat(place.buildingNumber()).isNull();
             assertThat(place.dongmyun()).isNull();
+        }
+    }
+
+    @Nested
+    @DisplayName("호출량 제한")
+    class RateLimit {
+
+        @Test
+        @DisplayName("한도를 넘긴 사용자는 PLACE-002 로 막고 카카오까지 가지 않는다")
+        void rejectsOverLimit() {
+            given(placeSearchRateLimiter.tryConsume(loginUserId)).willReturn(false);
+
+            assertThatThrownBy(() -> placeSearchFacade.search(loginUserId, "테헤란로 123"))
+                    .isInstanceOf(PlaceSearchRateLimitExceededException.class);
+
+            then(kakaoLocalClient).should(never()).searchAddress(any());
+        }
+
+        @Test
+        @DisplayName("검색어가 비어 카카오를 부르지 않는 요청은 한도를 깎지 않는다")
+        void doesNotConsumeForBlankQuery() {
+            // 깎으면 검색어를 지웠다 다시 치는 것만으로 남은 횟수가 줄어든다.
+            placeSearchFacade.search(loginUserId, "   ");
+
+            then(placeSearchRateLimiter).should(never()).tryConsume(any());
+        }
+
+        @Test
+        @DisplayName("검색 한 번에 한 번만 차감한다")
+        void consumesOncePerSearch() {
+            // 이름 검색으로 되짚는 경우에도 사용자가 한 번 친 검색은 한 번이다.
+            given(kakaoLocalClient.searchAddress(any())).willReturn(addressResponse());
+            given(kakaoLocalClient.searchKeyword(any())).willReturn(keywordResponse(funeralHallDocument()));
+
+            placeSearchFacade.search(loginUserId, "서울성모병원 장례식장");
+
+            then(placeSearchRateLimiter).should().tryConsume(loginUserId);
         }
     }
 
@@ -236,7 +294,7 @@ class PlaceSearchFacadeTest {
                     .given(kakaoLocalClient)
                     .searchAddress(any());
 
-            assertThatThrownBy(() -> placeSearchFacade.search("테헤란로 123"))
+            assertThatThrownBy(() -> placeSearchFacade.search(loginUserId, "테헤란로 123"))
                     .isInstanceOf(PlaceSearchUnavailableException.class);
         }
 
@@ -248,7 +306,7 @@ class PlaceSearchFacadeTest {
                     .given(kakaoLocalClient)
                     .searchKeyword(any());
 
-            assertThatThrownBy(() -> placeSearchFacade.search("서울성모병원 장례식장"))
+            assertThatThrownBy(() -> placeSearchFacade.search(loginUserId, "서울성모병원 장례식장"))
                     .isInstanceOf(PlaceSearchUnavailableException.class);
         }
 
@@ -259,7 +317,7 @@ class PlaceSearchFacadeTest {
                     .given(kakaoLocalClient)
                     .searchAddress(any());
 
-            assertThatThrownBy(() -> placeSearchFacade.search("테헤란로 123"))
+            assertThatThrownBy(() -> placeSearchFacade.search(loginUserId, "테헤란로 123"))
                     .hasMessage("주소 검색에 실패했습니다. 잠시 후 다시 시도해 주세요.");
         }
     }
