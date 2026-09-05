@@ -77,6 +77,19 @@ class KakaoLocalClientTest {
     }
 
     @Test
+    @DisplayName("중괄호가 든 검색어도 터지지 않는다")
+    void sendsQueryContainingCurlyBraces() {
+        // 값을 URL 에 그 자리에 적으면 다시 URI 템플릿으로 읽혀, 채울 값이 없다며 IllegalArgumentException 이 난다.
+        // 사용자가 「{」 한 글자만 쳐도 500 이 나가던 자리다.
+        server.expect(queryParam("query", "%24%7Bjndi%3Aldap%3A%2F%2Fx%7D"))
+                .andRespond(withSuccess(EMPTY_RESULT, MediaType.APPLICATION_JSON));
+
+        kakaoLocalClient.searchKeyword("${jndi:ldap://x}");
+
+        server.verify();
+    }
+
+    @Test
     @DisplayName("카카오 로컬 키워드 검색 경로로 나간다")
     void callsKeywordSearchPath() {
         server.expect(requestTo(containsString("/v2/local/search/keyword.json")))
