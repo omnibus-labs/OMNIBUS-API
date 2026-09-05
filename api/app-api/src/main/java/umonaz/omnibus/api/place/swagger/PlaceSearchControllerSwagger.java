@@ -31,6 +31,9 @@ public interface PlaceSearchControllerSwagger {
                     + "카카오 장소 검색이 주소를 완성된 문자열로만 주고 시/도·도로명 같은 조각을 따로 주지 않습니다. "
                     + "주소를 잘라 채우지 않는 이유는 「경기 성남시 분당구」처럼 시/군/구가 두 낱말인 주소에서 바로 어긋나기 때문입니다. "
                     + "화면에는 roadAddress(도로명)와 jibunAddress(지번)를 쓰시면 됩니다. "
+                    + "다만 roadAddress 는 3% 가량(실측 230곳 중 7곳) 비어 옵니다. 도로명이 부여되지 않은 건물이 있습니다. "
+                    + "buildingName·jibunAddress·x·y 는 실측 전수에서 비지 않았으므로, 주소는 roadAddress 가 없으면 "
+                    + "jibunAddress 로 그리는 편이 안전합니다. "
                     + "사용자당 분당 60회까지 부를 수 있습니다. 넘기면 429(PLACE-002)이며, 검색어가 비어 빈 배열을 받는 요청은 차감하지 않습니다.",
             summary = "빈소(장례식장) 검색")
     @ApiResponses({

@@ -1,3 +1,0 @@
-                    + "다만 roadAddress 는 3% 가량(실측 230곳 중 7곳) 비어 옵니다. 도로명이 부여되지 않은 건물이 있습니다. "
-                    + "buildingName·jibunAddress·x·y 는 실측 전수에서 비지 않았으므로, 주소는 roadAddress 가 없으면 "
-                    + "jibunAddress 로 그리는 편이 안전합니다. "
