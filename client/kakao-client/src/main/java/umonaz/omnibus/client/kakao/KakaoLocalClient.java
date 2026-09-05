@@ -22,7 +22,6 @@ import umonaz.omnibus.client.kakao.config.KakaoLocalClientConfig;
 @Slf4j
 public class KakaoLocalClient {
 
-    private static final String ADDRESS_SEARCH_PATH = "/v2/local/search/address.json";
     private static final String KEYWORD_SEARCH_PATH = "/v2/local/search/keyword.json";
 
     /**
@@ -43,12 +42,12 @@ public class KakaoLocalClient {
         this.kakaoLocalProperties = kakaoLocalProperties;
     }
 
-    /** 도로명·지번 주소로 찾는다. 「테헤란로 123」, 「역삼동」. */
-    public KakaoAddressSearchResponse searchAddress(final String query) {
-        return get(ADDRESS_SEARCH_PATH, query, KakaoAddressSearchResponse.class);
-    }
-
-    /** 장소 이름으로 찾는다. 「서울성모병원 장례식장」처럼 주소가 아닌 말이 들어왔을 때 쓴다. */
+    /**
+     * 장소 이름으로 찾는다. 「서울성모병원 장례식장」, 「부산 장례식장」.
+     *
+     * <p>주소 검색({@code address.json})은 두지 않는다. 그쪽은 주소 문자열을 돌려주는데 이 서비스가 고르게 하려는 것은 장소이고, 장소
+     * 이름은 주소가 아니라 주소 검색으로는 한 곳도 걸리지 않는다.
+     */
     public KakaoKeywordSearchResponse searchKeyword(final String query) {
         return get(KEYWORD_SEARCH_PATH, query, KakaoKeywordSearchResponse.class);
     }

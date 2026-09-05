@@ -57,7 +57,7 @@ class KakaoLocalClientTest {
         server.expect(header(HttpHeaders.AUTHORIZATION, "KakaoAK " + REST_API_KEY))
                 .andRespond(withSuccess(EMPTY_RESULT, MediaType.APPLICATION_JSON));
 
-        kakaoLocalClient.searchAddress("테헤란로 123");
+        kakaoLocalClient.searchKeyword("테헤란로 123");
 
         server.verify();
     }
@@ -71,14 +71,14 @@ class KakaoLocalClientTest {
                 .andExpect(queryParam("size", "15"))
                 .andRespond(withSuccess(EMPTY_RESULT, MediaType.APPLICATION_JSON));
 
-        kakaoLocalClient.searchAddress("gangnam&size=100");
+        kakaoLocalClient.searchKeyword("gangnam&size=100");
 
         server.verify();
     }
 
     @Test
-    @DisplayName("주소 검색과 이름 검색이 서로 다른 경로로 나간다")
-    void callsDistinctPaths() {
+    @DisplayName("카카오 로컬 키워드 검색 경로로 나간다")
+    void callsKeywordSearchPath() {
         server.expect(requestTo(containsString("/v2/local/search/keyword.json")))
                 .andRespond(withSuccess(EMPTY_RESULT, MediaType.APPLICATION_JSON));
 
@@ -92,7 +92,7 @@ class KakaoLocalClientTest {
     void readsEmptyResultAsEmptyList() {
         server.expect(requestTo(any(String.class))).andRespond(withSuccess(EMPTY_RESULT, MediaType.APPLICATION_JSON));
 
-        assertThat(kakaoLocalClient.searchAddress("없는주소").documents()).isEmpty();
+        assertThat(kakaoLocalClient.searchKeyword("없는장례식장").documents()).isEmpty();
     }
 
     @Test
@@ -100,7 +100,7 @@ class KakaoLocalClientTest {
     void translatesServerError() {
         server.expect(requestTo(any(String.class))).andRespond(withServerError());
 
-        assertThatThrownBy(() -> kakaoLocalClient.searchAddress("테헤란로 123")).isInstanceOf(KakaoLocalApiException.class);
+        assertThatThrownBy(() -> kakaoLocalClient.searchKeyword("테헤란로 123")).isInstanceOf(KakaoLocalApiException.class);
     }
 
     @Test
@@ -111,7 +111,7 @@ class KakaoLocalClientTest {
                         .body("{\"errorType\":\"AccessDeniedError\",\"message\":\"invalid app key\"}")
                         .contentType(MediaType.APPLICATION_JSON));
 
-        assertThatThrownBy(() -> kakaoLocalClient.searchAddress("테헤란로 123"))
+        assertThatThrownBy(() -> kakaoLocalClient.searchKeyword("테헤란로 123"))
                 .isInstanceOf(KakaoLocalApiException.class)
                 .hasMessageNotContaining("invalid app key");
     }
@@ -122,7 +122,7 @@ class KakaoLocalClientTest {
         // 부르는 쪽이 null 을 받아 그 자리에서 NPE 로 터지지 않게 여기서 끊는다.
         server.expect(requestTo(any(String.class))).andRespond(withSuccess().contentType(MediaType.APPLICATION_JSON));
 
-        assertThatThrownBy(() -> kakaoLocalClient.searchAddress("테헤란로 123")).isInstanceOf(KakaoLocalApiException.class);
+        assertThatThrownBy(() -> kakaoLocalClient.searchKeyword("테헤란로 123")).isInstanceOf(KakaoLocalApiException.class);
     }
 
     @Test
@@ -130,7 +130,7 @@ class KakaoLocalClientTest {
     void doesNotCallWithoutRestApiKey() {
         final KakaoLocalClient unconfigured = client(properties("   "));
 
-        assertThatThrownBy(() -> unconfigured.searchAddress("테헤란로 123")).isInstanceOf(KakaoLocalApiException.class);
+        assertThatThrownBy(() -> unconfigured.searchKeyword("테헤란로 123")).isInstanceOf(KakaoLocalApiException.class);
 
         // 요청이 한 건도 나가지 않아야 한다. 나갔다면 401 을 받으러 다녀오는 셈이다.
         server.verify();
@@ -142,7 +142,7 @@ class KakaoLocalClientTest {
         final KakaoLocalClient configured = client(properties("super-secret-key"));
         server.expect(requestTo(any(String.class))).andRespond(withServerError());
 
-        assertThatThrownBy(() -> configured.searchAddress("테헤란로 123")).hasMessageNotContaining("super-secret-key");
+        assertThatThrownBy(() -> configured.searchKeyword("테헤란로 123")).hasMessageNotContaining("super-secret-key");
     }
 
     @Test
