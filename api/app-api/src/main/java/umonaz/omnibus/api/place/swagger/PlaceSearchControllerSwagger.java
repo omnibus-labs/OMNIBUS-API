@@ -7,8 +7,10 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import java.util.UUID;
 import umonaz.omnibus.api.place.response.PlaceResponse;
 import umonaz.omnibus.response.ApiEntity;
+import umonaz.omnibus.support.LoginToken;
 
 @Tag(name = "places", description = "빈소 위치 검색 API")
 public interface PlaceSearchControllerSwagger {
@@ -24,16 +26,19 @@ public interface PlaceSearchControllerSwagger {
                     + "결과는 최대 15건이며 페이지네이션은 없습니다. "
                     + "buildingName 에는 주소 검색이면 건물명이, 이름 검색이면 장소 이름이 들어갑니다. "
                     + "roadAddress·buildingName 등 대부분의 필드는 null 일 수 있습니다. 지번 단위로만 존재하는 곳에는 도로명이 없습니다. "
-                    + "시/도(sido)는 카카오 표기를 그대로 쓰므로 네이버 Geocoding 이 주던 「서울특별시」가 아니라 「서울」로 내려옵니다.",
+                    + "시/도(sido)는 카카오 표기를 그대로 쓰므로 네이버 Geocoding 이 주던 「서울특별시」가 아니라 「서울」로 내려옵니다. "
+                    + "사용자당 분당 60회까지 부를 수 있습니다. 넘기면 429(PLACE-002)이며, 검색어가 비어 빈 배열을 받는 요청은 차감하지 않습니다.",
             summary = "빈소 위치(주소) 검색")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "조회 성공. 걸리는 곳이 없으면 빈 배열"),
         @ApiResponse(responseCode = "400", description = "query 파라미터가 없거나 80자를 넘음"),
         @ApiResponse(responseCode = "401", description = "인증 필요"),
+        @ApiResponse(responseCode = "429", description = "PLACE-002 — 분당 호출 한도 초과"),
         @ApiResponse(responseCode = "503", description = "PLACE-001 — 카카오 로컬 API 를 부를 수 없음")
     })
     public ApiEntity<List<PlaceResponse>> requestSearchPlaces(
             @Parameter(description = "검색어. 도로명 주소 또는 지번 주소", example = "테헤란로 123")
                     @Size(max = 80, message = "검색어는 80자 이하여야 합니다.")
-                    String query);
+                    String query,
+            @Parameter(hidden = true) @LoginToken UUID loginUserId);
 }

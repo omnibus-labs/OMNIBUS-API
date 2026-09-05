@@ -13,29 +13,50 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.List;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.MethodValidationPostProcessor;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
+import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
+import umonaz.omnibus.place.exception.PlaceSearchRateLimitExceededException;
 import umonaz.omnibus.place.exception.PlaceSearchUnavailableException;
 import umonaz.omnibus.place.facade.PlaceSearchFacade;
 import umonaz.omnibus.place.projection.PlaceView;
+import umonaz.omnibus.support.LoginTokenResolver;
 
 @DisplayName("PlaceSearchController")
 class PlaceSearchControllerTest {
 
     private MockMvc mockMvc;
     private PlaceSearchFacade placeSearchFacade;
+    private UUID loginUserId;
 
     @BeforeEach
     void setUp() {
         placeSearchFacade = mock(PlaceSearchFacade.class);
         mockMvc = MockMvcBuilders.standaloneSetup(validated(new PlaceSearchController(placeSearchFacade)))
+                .setCustomArgumentResolvers(new LoginTokenResolver())
                 .setControllerAdvice(new GlobalExceptionAdvice())
                 .build();
+
+        loginUserId = UUID.randomUUID();
+
+        final NiceAuthenticationToken authentication = NiceAuthenticationToken.of(List.of(), loginUserId, "token");
+        final SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(authentication);
+        SecurityContextHolder.setContext(context);
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
     }
 
     /**
@@ -71,7 +92,7 @@ class PlaceSearchControllerTest {
     @Test
     @DisplayName("앱의 Place 모델 필드를 그대로 내려준다")
     void respondsPlaceFields() throws Exception {
-        given(placeSearchFacade.search(any())).willReturn(List.of(place()));
+        given(placeSearchFacade.search(any(), any())).willReturn(List.of(place()));
 
         mockMvc.perform(get("/api/places/search").param("query", "테헤란로 123"))
                 .andExpect(status().isOk())
@@ -92,7 +113,7 @@ class PlaceSearchControllerTest {
     @DisplayName("검색어가 공백뿐이어도 400 이 아니라 빈 배열을 내려준다")
     void respondsEmptyArrayForBlankQuery() throws Exception {
         // 검색창을 지우는 중인 상태이지 잘못된 요청이 아니다. 400 을 받으면 앱이 오류 문구를 띄워야 한다.
-        given(placeSearchFacade.search(any())).willReturn(List.of());
+        given(placeSearchFacade.search(any(), any())).willReturn(List.of());
 
         mockMvc.perform(get("/api/places/search").param("query", "   "))
                 .andExpect(status().isOk())
@@ -119,13 +140,13 @@ class PlaceSearchControllerTest {
     }
 
     @Test
-    @DisplayName("검색어를 그대로 넘긴다")
+    @DisplayName("로그인 사용자와 검색어를 그대로 넘긴다")
     void passesQueryThrough() throws Exception {
-        given(placeSearchFacade.search(any())).willReturn(List.of());
+        given(placeSearchFacade.search(any(), any())).willReturn(List.of());
 
         mockMvc.perform(get("/api/places/search").param("query", "역삼동"));
 
-        verify(placeSearchFacade).search("역삼동");
+        verify(placeSearchFacade).search(loginUserId, "역삼동");
     }
 
     @Test
@@ -133,7 +154,7 @@ class PlaceSearchControllerTest {
     void respondsServiceUnavailable() throws Exception {
         willThrow(new PlaceSearchUnavailableException())
                 .given(placeSearchFacade)
-                .search(any());
+                .search(any(), any());
 
         mockMvc.perform(get("/api/places/search").param("query", "테헤란로 123"))
                 .andExpect(status().isServiceUnavailable())
@@ -143,12 +164,25 @@ class PlaceSearchControllerTest {
     }
 
     @Test
+    @DisplayName("분당 한도를 넘기면 429 PLACE-002 로 내려준다")
+    void respondsTooManyRequests() throws Exception {
+        willThrow(new PlaceSearchRateLimitExceededException())
+                .given(placeSearchFacade)
+                .search(any(), any());
+
+        mockMvc.perform(get("/api/places/search").param("query", "테헤란로 123"))
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.error.errorCode").value("PLACE-002"));
+    }
+
+    @Test
     @DisplayName("실패 응답에 카카오가 준 상태·본문을 싣지 않는다")
     void doesNotLeakUpstreamDetail() throws Exception {
         // 프록시가 위쪽 응답을 그대로 비추면 키가 잘못됐는지 할당량이 찼는지가 밖에서 읽힌다.
         willThrow(new PlaceSearchUnavailableException())
                 .given(placeSearchFacade)
-                .search(any());
+                .search(any(), any());
 
         mockMvc.perform(get("/api/places/search").param("query", "테헤란로 123"))
                 .andExpect(jsonPath("$.error.message").value(not(containsString("kakao"))))
