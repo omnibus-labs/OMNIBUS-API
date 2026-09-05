@@ -3,8 +3,8 @@
 | 항목 | 내용 |
 |---|---|
 | 문서 번호 | OMNIBUS-SPEC-ERR-001 |
-| 버전 | v1.5 |
-| 작성일 | 2026-08-31 |
+| 버전 | v1.6 |
+| 작성일 | 2026-09-05 |
 | 상태 | ACTIVE |
 
 ---
@@ -28,6 +28,7 @@ interface ErrorCode
 
 | 버전 | 날짜 | 변경 내용 |
 |---|---|---|
+| v1.6 | 2026-09-05 | `PlaceErrorCode`(빈소 위치 검색) 추가 |
 | v1.5 | 2026-08-31 | `DoorErrorCode` 에 무료 지우개 차감 코드(`DOOR_INSUFFICIENT_FREE_ERASER`, `DOOR_INVALID_ERASER_SOURCE`) 추가 |
 | v1.4 | 2026-08-30 | `RoomErrorCode` 에 타인 방 입장 거부 코드(`FORBIDDEN_NOT_INYEON`, `FORBIDDEN_PRIVATE`) 추가 |
 | v1.3 | 2026-08-29 | `KnockErrorCode`(노크·방문 허가) 추가 |
@@ -57,6 +58,7 @@ interface ErrorCode
 | `ASSET` | 에셋(이미지) | `AssetErrorCode` |
 | `OBITUARY-CONTACT` | 부고 연락처(주소록) | `ObituaryContactErrorCode` |
 | `KNOCK` | 노크·방문 허가 | `KnockErrorCode` |
+| `PLACE` | 빈소 위치 검색 | `PlaceErrorCode` |
 | `ASSET-WORKER` | 에셋 워커 | `AssetWorkerErrorCode` |
 
 ---
@@ -337,3 +339,31 @@ interface ErrorCode
 > `KNOCK-006` 은 다른 사용자나 다른 대상에게 이미 쓴 `paymentId` 로 노크할 때 반환됩니다.
 > 같은 사용자가 같은 대상에게 같은 `paymentId` 로 다시 요청하는 것은 재시도로 보고
 > 먼저 만든 노크를 그대로 돌려줍니다(멱등). `uk_knocks_payment` 유니크 키가 동시 요청 경합까지 막습니다.
+
+---
+
+### PLACE — 빈소 위치 검색 (부고 작성 > 빈소 위치)
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.place.PlaceErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `PLACE-001` | `SEARCH_UNAVAILABLE` | 주소 검색에 실패했습니다. 잠시 후 다시 시도해 주세요. | 503 |
+| `PLACE-002` | `SEARCH_RATE_LIMIT_EXCEEDED` | 주소 검색 요청이 너무 잦습니다. 잠시 후 다시 시도해 주세요. | 429 |
+
+> 「검색 결과가 없다」는 에러가 아닙니다. `GET /api/places/search` 가 200 과 함께 빈 배열을
+> 내려줍니다. 없는 것을 에러로 만들면 앱이 「그런 곳이 없다」와 「검색에 실패했다」를 같은 화면으로
+> 그리게 됩니다.
+>
+> 검색어가 비었거나 공백뿐인 경우도 에러가 아닙니다. 검색창을 지우는 중인 상태이지 잘못된 요청이
+> 아니므로 200 + 빈 배열입니다. 반대로 `query` 파라미터 자체가 없거나 80자를 넘으면 컨트롤러의
+> Bean Validation 이 400 으로 막고, 전용 코드를 두지 않습니다.
+>
+> `PLACE-001` 은 카카오 로컬 API 를 부를 수 없었을 때입니다. 500 이 아닌 이유는 우리 서버의 결함이
+> 아니라 밖의 사정이고 다시 부르면 될 수 있기 때문입니다. 500 을 받으면 앱은 서버 장애로 보고 재시도를
+> 포기합니다. 카카오 4xx·5xx·타임아웃 중 무엇이었는지는 코드를 나누지 않습니다. 앱이 할 수 있는 일이
+> 같고, 나누면 그 구분이 외부 응답을 그대로 비추는 통로가 됩니다.
+>
+> `PLACE-002` 는 사용자당 분당 60회 상한을 넘긴 경우입니다. 403 이 아니라 429 인 것은 권한이 없어서가
+> 아니라 지금이 아니어서 막힌 것이기 때문입니다. 남은 횟수나 다시 부를 수 있는 시각은 응답에 싣지
+> 않습니다. 상한을 정확히 알려 주면 그 선에 딱 맞춰 계속 긁는 것이 쉬워집니다.
