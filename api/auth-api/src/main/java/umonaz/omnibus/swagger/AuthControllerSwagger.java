@@ -7,9 +7,8 @@ import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.UUID;
-
 import jakarta.validation.Valid;
+import java.util.UUID;
 import org.springframework.security.core.Authentication;
 import umonaz.omnibus.request.ReissueTokenRequest;
 import umonaz.omnibus.response.ApiEntity;
