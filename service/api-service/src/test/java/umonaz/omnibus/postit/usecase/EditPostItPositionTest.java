@@ -65,7 +65,7 @@ class EditPostItPositionTest {
         editPostItUseCase = new EditPostItUseCase(
                 postitLoader,
                 postitMapper,
-                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker));
+                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker, true));
         postItId = UUID.randomUUID();
         authorId = UUID.randomUUID();
         ownerId = UUID.randomUUID();
