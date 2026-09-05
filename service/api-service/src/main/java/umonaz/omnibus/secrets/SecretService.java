@@ -45,10 +45,7 @@ public class SecretService {
         secret.assignUser(user);
         secretsRepository.save(secret);
 
-        Set<String> assetIds = secretsRequest.assetIds();
-        if (Objects.nonNull(assetIds) && !assetIds.isEmpty()) {
-            secret.assignImages(loadOwnedImages(assetIds, user.getId()));
-        }
+        attachImages(secret, secretsRequest.assetIds(), user.getId());
 
         return secret;
     }
@@ -58,12 +55,22 @@ public class SecretService {
         Secrets secret = findSecrets(id, userId);
         secretsMapper.patchMap(secret, secretsRequest);
 
-        if (Objects.nonNull(secretsRequest.assetIds())
-                && !secretsRequest.assetIds().isEmpty()) {
-            secret.assignImages(loadOwnedImages(secretsRequest.assetIds(), userId));
-        }
+        attachImages(secret, secretsRequest.assetIds(), userId);
 
         return secret;
+    }
+
+    /**
+     * 요청에 실린 목록을 이 비밀에 붙는 이미지의 전부로 삼는다.
+     *
+     * <p>앞서는 빈 목록을 「안 보냈다」와 같이 다뤘다. 그래서 이미지 없이 텍스트만 남기는 저장이 이미지를 그대로 둔 채 끝났고, 붙어 있던 이미지를 모두 뗀
+     * 수정도 반영되지 않았다. 필드를 보내지 않는 것이 부분 수정이고, 빈 배열은 「이 목록을 비운다」는 지시다. {@code null} 인지만 본다.
+     */
+    private void attachImages(final Secrets secret, final Set<String> assetIds, final UUID userId) {
+        if (Objects.isNull(assetIds)) {
+            return;
+        }
+        secret.assignImages(loadOwnedImages(assetIds, userId));
     }
 
     /**
@@ -73,8 +80,14 @@ public class SecretService {
      * 검사를 하고 있어({@code EditMyProfileUseCase}) 같은 규칙을 여기에도 맞춘다.
      *
      * <p>조회되지 않은 id 는 따로 세지 않는다. 존재하지 않는 id 와 남의 id 를 응답으로 구분해 주면 그 자체가 자산 존재 여부를 알려 주는 통로가 된다.
+     *
+     * <p>빈 목록이면 조회하지 않는다. 아이디가 하나도 없는 {@code in ()} 질의는 DB 에 따라 문법 오류가 되고, 결과가 빈 목록인 것은 어느 쪽이든 같다.
      */
     private List<Asset> loadOwnedImages(final Set<String> assetIds, final UUID userId) {
+        if (assetIds.isEmpty()) {
+            return List.of();
+        }
+
         final List<Asset> assets = assetRepository.findByIdIn(
                 assetIds.stream().map(UUID::fromString).toList());
 
