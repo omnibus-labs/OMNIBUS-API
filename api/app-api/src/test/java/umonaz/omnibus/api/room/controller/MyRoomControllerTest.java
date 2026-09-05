@@ -110,7 +110,7 @@ class MyRoomControllerTest {
         // 보내지 않은 꾸미기 필드는 비어 있어야 기존 값이 유지된다.
         assertThat(command.existsCurrentWall()).isFalse();
         assertThat(command.existsCurrentFloor()).isFalse();
-        assertThat(command.existsCurrentSign()).isFalse();
+        assertThat(command.existsCurrentProps()).isFalse();
     }
 
     @Test
