@@ -2,6 +2,7 @@ package umonaz.omnibus.api.door.request.door;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import jakarta.validation.Valid;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -12,11 +13,18 @@ import umonaz.omnibus.api.door.request.door.nested.CurrentPaintRequest;
 import umonaz.omnibus.api.door.request.door.nested.CurrentSignRequest;
 import umonaz.omnibus.door.domain.command.DoorCommand;
 
+/**
+ * 문 꾸미기 저장 요청.
+ *
+ * <p>중첩 필드에 {@code @Valid} 를 단 것은 그것이 없으면 {@code paintId} · {@code handleId} · {@code signId} 에 걸어 둔
+ * 검증이 한 번도 실행되지 않기 때문이다. Bean Validation 은 중첩 객체로 스스로 내려가지 않는다. 그래서 UUID 형식이
+ * 아닌 아이디가 그대로 통과해 {@code UUID.fromString} 에서 터졌고, 사용자에게는 400 이 아니라 500 으로 보였다.
+ */
 @Builder
 public record DoorRequest(
-        @JsonProperty("currentPaint") CurrentPaintRequest currentPaintRequest,
-        @JsonProperty("currentHandle") CurrentHandleRequest currentHandleRequest,
-        @JsonDeserialize(as = LinkedHashSet.class) @JsonProperty("currentSign")
+        @Valid @JsonProperty("currentPaint") CurrentPaintRequest currentPaintRequest,
+        @Valid @JsonProperty("currentHandle") CurrentHandleRequest currentHandleRequest,
+        @Valid @JsonDeserialize(as = LinkedHashSet.class) @JsonProperty("currentSign")
                 Set<CurrentSignRequest> currentSignRequest) {
 
     /**

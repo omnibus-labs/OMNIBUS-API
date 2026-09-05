@@ -2,6 +2,7 @@ package umonaz.omnibus.api.door.request.door.nested;
 
 import static umonaz.omnibus.common.CrudGroup.*;
 
+import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 import java.util.Objects;
 import lombok.Builder;
@@ -13,9 +14,9 @@ import umonaz.omnibus.validator.ValidUUID;
 public record CurrentSignRequest(
         @ExistDoorDecoration(
                         message = "해당 ID가 존재하지 않습니다",
-                        groups = {Create.class, Update.class})
-                @ValidUUID
-                String signId,
+                        groups = {Create.class, Update.class, Patch.class})
+                @ValidUUID(groups = {Create.class, Update.class, Patch.class})
+                @NotNull(message = "표지판 ID는 필수입니다", groups = Patch.class) String signId,
         Map<String, Object> settings) {
 
     public CurrentSignParam toParam() {
