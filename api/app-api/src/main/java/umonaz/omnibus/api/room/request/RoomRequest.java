@@ -2,6 +2,7 @@ package umonaz.omnibus.api.room.request;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import jakarta.validation.Valid;
 import java.util.LinkedHashSet;
 import java.util.Objects;
 import java.util.Set;
@@ -14,11 +15,17 @@ import umonaz.omnibus.api.room.request.nested.CurrentWallRequest;
 import umonaz.omnibus.room.rdb.command.RoomCommand;
 import umonaz.omnibus.room.rdb.core.constant.VisitPermission;
 
+/**
+ * 방 꾸미기 저장 요청.
+ *
+ * <p>중첩 필드의 {@code @Valid} 는 {@code wallId} · {@code floorId} · {@code propId} 검증을 실제로 돌게 한다.
+ * {@code PATCH /api/mydoor} 와 같은 이유다 — 없으면 형식이 틀린 아이디가 그대로 지나가 500 이 된다.
+ */
 @Builder
 public record RoomRequest(
-        @JsonProperty(value = "caseWall") CurrentWallRequest wallRequest,
-        @JsonProperty(value = "caseFloor") CurrentFloorRequest floorRequest,
-        @JsonProperty(value = "caseProp") @JsonDeserialize(as = LinkedHashSet.class)
+        @Valid @JsonProperty(value = "caseWall") CurrentWallRequest wallRequest,
+        @Valid @JsonProperty(value = "caseFloor") CurrentFloorRequest floorRequest,
+        @Valid @JsonProperty(value = "caseProp") @JsonDeserialize(as = LinkedHashSet.class)
                 Set<CurrentPropRequest> currentPropRequests,
         VisitPermission visitPermission) {
 

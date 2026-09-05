@@ -12,8 +12,8 @@ import umonaz.omnibus.validator.ValidUUID;
 public record CurrentHandleRequest(
         @ExistDoorDecoration(
                         message = "해당 ID가 존재하지 않습니다",
-                        groups = {Create.class, Update.class})
-                @ValidUUID
+                        groups = {Create.class, Update.class, Patch.class})
+                @ValidUUID(groups = {Create.class, Update.class, Patch.class})
                 String handleId,
         Map<String, Object> settings) {
 

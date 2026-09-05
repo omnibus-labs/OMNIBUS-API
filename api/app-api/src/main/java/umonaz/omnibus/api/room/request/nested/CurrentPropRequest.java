@@ -2,6 +2,7 @@ package umonaz.omnibus.api.room.request.nested;
 
 import static umonaz.omnibus.common.CrudGroup.*;
 
+import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 import lombok.Builder;
 import umonaz.omnibus.global.annotation.ExistInterior;
@@ -12,9 +13,9 @@ import umonaz.omnibus.validator.ValidUUID;
 public record CurrentPropRequest(
         @ExistInterior(
                         message = "해당 ID가 존재하지 않습니다",
-                        groups = {Create.class, Update.class})
-                @ValidUUID
-                String propId,
+                        groups = {Create.class, Update.class, Patch.class})
+                @ValidUUID(groups = {Create.class, Update.class, Patch.class})
+                @NotNull(message = "소품 ID는 필수입니다", groups = Patch.class) String propId,
         Map<String, Object> settings) {
 
     public CurrentPropParam toParam() {
