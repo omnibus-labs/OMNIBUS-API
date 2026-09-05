@@ -3,14 +3,15 @@ package umonaz.omnibus.api.secrets.request;
 import static umonaz.omnibus.common.CrudGroup.*;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import lombok.Builder;
 import umonaz.omnibus.api.secrets.request.nested.PositionRequest;
 import umonaz.omnibus.secrets.rdb.command.SecretsCommand;
 import umonaz.omnibus.secrets.rdb.core.constant.SecretsType;
 
+@Builder
 public record SecretsRequest(
         String text,
         @NotNull(
@@ -25,9 +26,18 @@ public record SecretsRequest(
                             Create.class,
                         })
                 PositionRequest position,
-        @JsonDeserialize(as = LinkedHashSet.class)
-                @NotEmpty(message = "값이 빈 값입니다.", groups = Create.class)
-                @NotNull(message = "값이 포함되어야 합니다.", groups = Create.class) Set<String> assetIds) {
+        /**
+         * 비밀에 붙일 이미지. 이미지 없이 텍스트만 남기는 것이 정상 사용이라 필수가 아니다.
+         *
+         * <p>앞서는 {@code @NotNull} · {@code @NotEmpty} 가 걸려 있어 {@code "assetIds": []} 가 400 이었다. 서비스는 처음부터 빈
+         * 목록을 지원하고 있었고({@code SecretService#createSecrets}), 같은 모양인 이야기 저장({@code POST /api/timeline})도 이미지 없이
+         * 통과한다. 검증만 앱·서비스와 어긋나 있었다.
+         *
+         * <p>보내지 않은 것과 빈 배열은 다르다 — 전자는 「이 필드는 건드리지 않는다」, 후자는 「붙은 이미지를 비운다」다. 두 뜻을 서비스가 가려 읽으므로
+         * 여기서 하나로 접지 않는다.
+         */
+        @JsonDeserialize(as = LinkedHashSet.class) // 앱이 보낸 순서 유지
+                Set<String> assetIds) {
 
     public SecretsCommand toCommand() {
         return SecretsCommand.builder()
