@@ -11,6 +11,7 @@ import static org.springframework.test.web.client.response.MockRestResponseCreat
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 import static org.springframework.test.web.client.response.MockRestResponseCreators.withUnauthorizedRequest;
 
+import java.time.Duration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -166,6 +167,17 @@ class KakaoLocalClientTest {
                 .doesNotContain("super-secret-key")
                 .contains("****");
         assertThat(properties("  ").toString()).contains("(unset)");
+    }
+
+    @Test
+    @DisplayName("설정을 주지 않으면 주소·타임아웃 기본값이 채워진다")
+    void fillsDefaults() {
+        // application.yml 이 gitignore 라 실제 배포에는 키 하나만 들어온다. 나머지가 null 이면 그 자리에서 터진다.
+        final KakaoLocalProperties defaults = properties(REST_API_KEY);
+
+        assertThat(defaults.baseUrl()).isEqualTo("https://dapi.kakao.com");
+        assertThat(defaults.connectTimeout()).isEqualTo(Duration.ofSeconds(1));
+        assertThat(defaults.readTimeout()).isEqualTo(Duration.ofMillis(1500));
     }
 
     @Test

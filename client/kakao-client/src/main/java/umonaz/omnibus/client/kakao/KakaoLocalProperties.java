@@ -22,16 +22,23 @@ public record KakaoLocalProperties(String restApiKey, String baseUrl, Duration c
 
     private static final String DEFAULT_BASE_URL = "https://dapi.kakao.com";
 
-    /** 연결까지 2초. 카카오가 응답하지 않을 때 앱의 검색창을 오래 붙잡아 두지 않는다. */
-    private static final Duration DEFAULT_CONNECT_TIMEOUT = Duration.ofSeconds(2);
+    /** 연결까지 1초. 국내 API 이고, 연결이 1초 안에 되지 않으면 그날은 되지 않는다. */
+    private static final Duration DEFAULT_CONNECT_TIMEOUT = Duration.ofSeconds(1);
 
     /**
-     * 응답까지 3초.
+     * 응답까지 1.5초.
      *
      * <p>상한을 두지 않으면 카카오가 늦어질 때 서블릿 스레드가 그만큼 묶인다. 검색은 사용자가 타자를 칠 때마다 들어오는 요청이라, 한 번 밀리기 시작하면
      * 밀린 요청이 스레드 풀을 채우고 이 API 와 무관한 화면까지 함께 멈춘다.
+     *
+     * <p>값은 실측해서 정했다(2026-09-05, 40회). 카카오 응답은 p50 120ms, p99 176ms, 최대 176ms 였다. 1.5초는 그
+     * 최대값의 여덟 배가 넘어 정상 요청을 자를 여지가 없으면서, 카카오가 응답을 멈췄을 때 <b>요청 하나가 스레드를 붙잡는 시간</b>을 그만큼으로
+     * 묶는다.
+     *
+     * <p>이 값이 곧 장애 시 흡수량이다. 톰캣 기본 200 스레드 기준 3초면 초당 67건, 1.5초면 초당 133건까지 카카오가 죽은 채로도
+     * 다른 API 가 함께 멈추지 않는다. 정상 트래픽에 손해가 없으므로 짧은 쪽을 골랐다.
      */
-    private static final Duration DEFAULT_READ_TIMEOUT = Duration.ofSeconds(3);
+    private static final Duration DEFAULT_READ_TIMEOUT = Duration.ofMillis(1500);
 
     public KakaoLocalProperties {
         baseUrl = StringUtils.hasText(baseUrl) ? baseUrl : DEFAULT_BASE_URL;
