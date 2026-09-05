@@ -22,6 +22,7 @@ dependencies {
     implementation project(":domain:auth-domain")
 
     implementation project(":client:s3-client")
+    implementation project(":client:kakao-client")
     implementation project(":event:event-publisher")
     implementation project(":event:asset-event")
     implementation project(":event:ad-event")
