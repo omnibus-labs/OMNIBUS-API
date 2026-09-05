@@ -15,6 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import umonaz.omnibus.api.secrets.request.nested.PositionRequest;
 import umonaz.omnibus.common.CrudGroup.Create;
+import umonaz.omnibus.common.CrudGroup.Patch;
 import umonaz.omnibus.secrets.rdb.core.constant.SecretsType;
 
 /**
@@ -43,6 +44,12 @@ class SecretsRequestValidationTest {
 
     private Set<String> 등록을_검증한다(final SecretsRequest request) {
         return validator.validate(request, Create.class).stream()
+                .map(SecretsRequestValidationTest::describe)
+                .collect(Collectors.toSet());
+    }
+
+    private Set<String> 수정을_검증한다(final SecretsRequest request) {
+        return validator.validate(request, Patch.class).stream()
                 .map(SecretsRequestValidationTest::describe)
                 .collect(Collectors.toSet());
     }
@@ -86,5 +93,36 @@ class SecretsRequestValidationTest {
                 SecretsRequest.builder().text("비밀 메모").assetIds(Set.of()).build());
 
         assertThat(violations).containsExactlyInAnyOrder("type 값이 포함되어야 합니다.", "position 값이 포함되어야 합니다.");
+    }
+
+    @Test
+    @DisplayName("UUID 형식이 아닌 자산 아이디를 잡아낸다 — 서비스까지 흘러가 500 이 되지 않는다")
+    void 형식이_틀린_아이디를_막는다() {
+        assertThat(등록을_검증한다(텍스트_비밀().assetIds(Set.of("not-a-uuid")).build()))
+                .containsExactly("assetIds 올바른 UUID 형식이 아닙니다.");
+    }
+
+    /**
+     * 컨트롤러가 {@code @Validated(Patch.class)} 로 검증하므로, 제약이 {@code Create} 그룹에만 있으면 수정 경로에서는 아무것도 검사하지 않는다.
+     */
+    @Test
+    @DisplayName("같은 검증이 수정 경로에서도 돈다")
+    void 수정에서도_형식을_본다() {
+        assertThat(수정을_검증한다(
+                        SecretsRequest.builder().assetIds(Set.of("not-a-uuid")).build()))
+                .containsExactly("assetIds 올바른 UUID 형식이 아닙니다.");
+    }
+
+    @Test
+    @DisplayName("수정은 아무 필드도 보내지 않아도 통과한다 — 부분 수정이다")
+    void 수정은_빈_요청도_통과한다() {
+        assertThat(수정을_검증한다(SecretsRequest.builder().build())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("컬럼 길이를 넘는 글을 잡아낸다 — 저장하는 순간 터져 500 이 되지 않는다")
+    void 너무_긴_글을_막는다() {
+        assertThat(등록을_검증한다(텍스트_비밀().text("가".repeat(256)).build())).containsExactly("text 비밀 내용은 255자 이하여야 합니다.");
+        assertThat(등록을_검증한다(텍스트_비밀().text("가".repeat(255)).build())).isEmpty();
     }
 }
