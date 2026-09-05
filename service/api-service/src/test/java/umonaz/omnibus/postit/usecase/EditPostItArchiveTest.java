@@ -46,7 +46,7 @@ class EditPostItArchiveTest {
         editPostItUseCase = new EditPostItUseCase(
                 postitLoader,
                 postitMapper,
-                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker));
+                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker, true));
         postItId = UUID.randomUUID();
         doorId = UUID.randomUUID();
     }

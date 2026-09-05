@@ -2,6 +2,7 @@ package umonaz.omnibus.postit.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -49,13 +50,22 @@ class EditPostItVisibilityTest {
 
     @BeforeEach
     void setUp() {
-        editPostItUseCase = new EditPostItUseCase(
-                postitLoader,
-                postitMapper,
-                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker));
         postItId = UUID.randomUUID();
         authorId = UUID.randomUUID();
         ownerId = UUID.randomUUID();
+        editPostItUseCase = useCaseWith(true);
+    }
+
+    /**
+     * 권한 검증 스위치({@code omnibus.postit.owner-only.require-entitlement})를 켜거나 끈 유즈케이스.
+     *
+     * <p>켠 쪽이 기본이라 {@code setUp} 에서 만들어 두고, 끈 쪽은 완화 정책을 확인하는 테스트에서만 새로 만든다.
+     */
+    private EditPostItUseCase useCaseWith(final boolean requireEntitlement) {
+        return new EditPostItUseCase(
+                postitLoader,
+                postitMapper,
+                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker, requireEntitlement));
     }
 
     private PostIt storedPostIt(final boolean visibleToPublic, final boolean authorIsPremium) {
@@ -146,6 +156,36 @@ class EditPostItVisibilityTest {
                 .isInstanceOf(OwnerOnlyVisibilityNotAllowedException.class);
 
         verify(postitMapper, never()).patchMap(stored, command(false));
+    }
+
+    @Test
+    @DisplayName("검증을 끄면 비인연·유료 권한 없이도 「문 주인에게만 공개」로 바꿀 수 있다")
+    void entitlementCheckDisabled_allowsSwitchToOwnerOnly() {
+        PostIt stored = storedPostIt(true, false);
+        given(postitLoader.loadEditableById(postItId, authorId)).willReturn(stored);
+
+        useCaseWith(false).patch(postItId, authorId, command(false));
+
+        verify(postitMapper).patchMap(stored, command(false));
+        verify(relationLoader, never()).existsAcceptedBetween(authorId, ownerId);
+    }
+
+    @Test
+    @DisplayName("문 주인을 특정할 수 없는 포스트잇은 「문 주인에게만 공개」로 바꿀 수 없다")
+    void doorWithoutOwner_cannotSwitchToOwnerOnly() {
+        PostIt stored = PostIt.builder()
+                .id(postItId)
+                .ownerDoor(Door.builder().id(UUID.randomUUID()).build())
+                .authorUser(Users.builder().id(authorId).name("작성자").build())
+                .visibleToPublic(true)
+                .build();
+        given(postitLoader.loadEditableById(postItId, authorId)).willReturn(stored);
+
+        assertThatThrownBy(() -> editPostItUseCase.patch(postItId, authorId, command(false)))
+                .isInstanceOf(OwnerOnlyVisibilityNotAllowedException.class);
+
+        verify(relationLoader, never()).existsAcceptedBetween(any(), any());
+        verify(postitMapper, never()).patchMap(any(), any());
     }
 
     @Test
