@@ -66,6 +66,17 @@ public class PlaceSearchFacade {
     /** 검색어에 붙일 말. */
     private static final String FUNERAL_HALL_SUFFIX = " 장례식장";
 
+    /**
+     * 카카오를 부르기 시작하는 검색어 길이.
+     *
+     * <p>한 글자로는 찾을 수 없다. 실측에서 한 글자 검색어 여덟 개 중 여섯 개가 0건이었고(「부」·「대」·「인」·「장」·「병」·「가」),
+     * 결과가 나온 둘도 그 글자를 노린 곳이 아니라 어쩌다 이름에 든 곳이었다. 두 글자부터는 여덟 개 모두 쓸 만한 결과가 나왔다.
+     *
+     * <p>앱은 타자 한 번마다(500ms 디바운스) 요청을 보내므로 첫 글자에서도 한 번 나간다. 그 한 번은 결과가 없을 것이 거의 확실한데
+     * 카카오 할당량은 그대로 쓴다. 「삼성서울병원」을 치는 동안 나가는 여섯 번 중 한 번이 여기서 줄어든다.
+     */
+    private static final int MINIMUM_QUERY_LENGTH = 2;
+
     private final KakaoLocalClient kakaoLocalClient;
     private final PlaceSearchRateLimiter placeSearchRateLimiter;
 
@@ -97,7 +108,9 @@ public class PlaceSearchFacade {
     /**
      * 카카오에 물어볼 만한 검색어인가.
      *
-     * <p>글자나 숫자가 하나도 없으면 묻지 않는다. 검색어에 「장례식장」을 붙여 보내므로, {@code !@#$%} 나 이모지만 친 요청은
+     * <p>두 글자가 되기 전에는 묻지 않는다. 검색창을 치는 도중의 상태다.
+     *
+     * <p>글자나 숫자가 하나도 없어도 묻지 않는다. 검색어에 「장례식장」을 붙여 보내므로, {@code !@#$%} 나 이모지만 친 요청은
      * {@code !@#$% 장례식장} 이 되어 나가는데 <b>카카오가 앞의 부분을 무시하고 「장례식장」만 찾는다.</b> 그러면 아무 글자나 친 사람에게
      * 전국 장례식장 15곳이 떠오르고, 그중 하나가 부고의 빈소로 실릴 수 있다.
      *
@@ -107,7 +120,8 @@ public class PlaceSearchFacade {
      * <p>한글·영문·숫자를 가리지 않고 「글자냐」만 본다. 나라와 문자를 열거하면 빠뜨린 문자가 곧 검색이 되지 않는 사용자가 된다.
      */
     private static boolean isSearchable(final String query) {
-        return query.codePoints().anyMatch(Character::isLetterOrDigit);
+        return query.codePointCount(0, query.length()) >= MINIMUM_QUERY_LENGTH
+                && query.codePoints().anyMatch(Character::isLetterOrDigit);
     }
 
     /**
