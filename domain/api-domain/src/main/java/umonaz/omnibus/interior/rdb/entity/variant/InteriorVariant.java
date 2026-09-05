@@ -13,6 +13,7 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -54,4 +55,21 @@ public class InteriorVariant extends BasicTime {
     @OrderBy("sortOrder ASC")
     @BatchSize(size = 10)
     private List<Option> options = new ArrayList<Option>();
+
+    /**
+     * 팔레트의 다음 빈 자리.
+     *
+     * <p>색을 새로 등록하면 기존 색 뒤에 붙는다. 개수가 아니라 최댓값 다음을 쓰는 것은 중간의 색을 지운 팔레트에서도
+     * 자리가 겹치지 않게 하기 위해서다. 자리가 겹치면 둘 사이의 순서가 보장되지 않아, 앱이 팔레트 위치로 고르는 색이
+     * 조회할 때마다 달라진다.
+     */
+    public int nextPaletteSlot() {
+        return options.stream()
+                        .map(Option::getSortOrder)
+                        .filter(Objects::nonNull)
+                        .mapToInt(Integer::intValue)
+                        .max()
+                        .orElse(-1)
+                + 1;
+    }
 }
