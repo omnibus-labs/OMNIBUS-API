@@ -1,5 +1,6 @@
 package umonaz.omnibus.client.kakao;
 
+import java.util.Objects;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
@@ -60,7 +61,7 @@ public class KakaoLocalClient {
         }
 
         try {
-            return restClient
+            final T body = restClient
                     .get()
                     .uri(uriBuilder -> uriBuilder
                             .path(path)
@@ -69,6 +70,14 @@ public class KakaoLocalClient {
                             .build())
                     .retrieve()
                     .body(responseType);
+
+            if (Objects.isNull(body)) {
+                // 200 인데 본문이 없다. 검색 API 에서는 정상이 아니라, 「결과 없음」과 구분해 실패로 다룬다.
+                // 여기서 막지 않으면 부르는 쪽이 null 을 받아 그 자리에서 NPE 로 터진다.
+                throw new KakaoLocalApiException("kakao local api responded with an empty body");
+            }
+
+            return body;
         } catch (final HttpStatusCodeException e) {
             // 상태 코드만 적는다. getMessage() 에는 카카오 응답 본문이 붙어 있어 그대로 남기면 무엇이 실릴지 이 코드가 보증할 수 없다.
             log.error("[KakaoLocal] {} 호출이 {} 로 실패했습니다.", path, e.getStatusCode());
