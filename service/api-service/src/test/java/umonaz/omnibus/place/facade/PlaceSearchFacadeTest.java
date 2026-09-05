@@ -3,6 +3,8 @@ package umonaz.omnibus.place.facade;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.BDDMockito.willThrow;
@@ -11,6 +13,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,6 +28,7 @@ import umonaz.omnibus.client.kakao.KakaoLocalApiException;
 import umonaz.omnibus.client.kakao.KakaoLocalClient;
 import umonaz.omnibus.place.exception.PlaceSearchRateLimitExceededException;
 import umonaz.omnibus.place.exception.PlaceSearchUnavailableException;
+import umonaz.omnibus.place.port.out.PlaceSearchCache;
 import umonaz.omnibus.place.port.out.PlaceSearchRateLimiter;
 import umonaz.omnibus.place.projection.PlaceView;
 
@@ -54,6 +58,9 @@ class PlaceSearchFacadeTest {
     @Mock
     private PlaceSearchRateLimiter placeSearchRateLimiter;
 
+    @Mock
+    private PlaceSearchCache placeSearchCache;
+
     @InjectMocks
     private PlaceSearchFacade placeSearchFacade;
 
@@ -62,6 +69,7 @@ class PlaceSearchFacadeTest {
     @BeforeEach
     void allowByDefault() {
         lenient().when(placeSearchRateLimiter.tryConsume(any())).thenReturn(true);
+        lenient().when(placeSearchCache.find(any())).thenReturn(Optional.empty());
     }
 
     private static KakaoKeywordSearchResponse response(final KakaoKeywordSearchResponse.Document... documents) {
@@ -348,6 +356,79 @@ class PlaceSearchFacadeTest {
             placeSearchFacade.search(loginUserId, "시민");
 
             then(placeSearchRateLimiter).should().tryConsume(loginUserId);
+        }
+    }
+
+    @Nested
+    @DisplayName("결과 보관")
+    class Caching {
+
+        @Test
+        @DisplayName("보관해 둔 답이 있으면 카카오를 부르지 않는다")
+        void servesFromCache() {
+            given(placeSearchCache.find("삼성서울병원"))
+                    .willReturn(Optional.of(List.of(new PlaceView(
+                            "서울 강남구 일원로 81",
+                            "서울 강남구 일원동 50",
+                            "삼성서울병원 장례식장",
+                            null,
+                            null,
+                            null,
+                            null,
+                            null,
+                            "127.089",
+                            "37.489"))));
+
+            assertThat(namesFor("삼성서울병원")).containsExactly("삼성서울병원 장례식장");
+
+            then(kakaoLocalClient).should(never()).searchKeyword(any());
+        }
+
+        @Test
+        @DisplayName("보관분을 써도 호출량은 차감한다")
+        void consumesEvenOnCacheHit() {
+            // 순서를 뒤집으면 같은 검색어를 반복하는 것만으로 한도를 무한히 피할 수 있다.
+            given(placeSearchCache.find(any())).willReturn(Optional.of(List.of()));
+
+            placeSearchFacade.search(loginUserId, "삼성서울병원");
+
+            then(placeSearchRateLimiter).should().tryConsume(loginUserId);
+        }
+
+        @Test
+        @DisplayName("카카오에서 받아 온 답을 보관한다")
+        void storesFreshResult() {
+            given(kakaoLocalClient.searchKeyword(any())).willReturn(response(document("삼성서울병원 장례식장", FUNERAL_HALL)));
+
+            placeSearchFacade.search(loginUserId, "  삼성서울병원  ");
+
+            // 앞뒤 공백을 걷어낸 검색어로 보관해야 「삼성서울병원 」이 따로 쌓이지 않는다.
+            then(placeSearchCache).should().put(eq("삼성서울병원"), anyList());
+        }
+
+        @Test
+        @DisplayName("걸리는 곳이 없다는 답도 보관한다")
+        void storesEmptyResult() {
+            // 오타나 엉뚱한 검색어가 반복될 때도 카카오까지 가지 않게 한다.
+            given(kakaoLocalClient.searchKeyword(any())).willReturn(response());
+
+            placeSearchFacade.search(loginUserId, "없는장례식장zzzz");
+
+            then(placeSearchCache).should().put("없는장례식장zzzz", List.of());
+        }
+
+        @Test
+        @DisplayName("카카오가 실패하면 보관하지 않는다")
+        void doesNotStoreFailure() {
+            // 장애를 한 시간 동안 되풀이해 보여 주게 된다.
+            willThrow(new KakaoLocalApiException("kakao local api call failed"))
+                    .given(kakaoLocalClient)
+                    .searchKeyword(any());
+
+            assertThatThrownBy(() -> placeSearchFacade.search(loginUserId, "삼성서울병원"))
+                    .isInstanceOf(PlaceSearchUnavailableException.class);
+
+            then(placeSearchCache).should(never()).put(any(), any());
         }
     }
 
