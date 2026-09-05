@@ -3,6 +3,8 @@ package umonaz.omnibus.timeline;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -12,6 +14,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.domain.Sort.Order;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import umonaz.omnibus.asset.domain.model.Asset;
+import umonaz.omnibus.asset.domain.policy.AssetAttachPolicy;
+import umonaz.omnibus.asset.port.out.AssetLoader;
 import umonaz.omnibus.timeline.exception.TimeLineNotFoundException;
 import umonaz.omnibus.timeline.mapper.TimeLineMapper;
 import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
@@ -26,6 +31,7 @@ public class TimeLineService {
 
     private final TimeLineRepository timeLineRepository;
     private final TimeLineMapper timeLineMapper;
+    private final AssetLoader assetLoader;
 
     @Transactional(readOnly = true)
     public List<TimeLine> findTimeLines(final UUID userId) {
@@ -73,6 +79,7 @@ public class TimeLineService {
     public TimeLine createTimeLine(final Users user, final TimeLineCommand timeLineRequest) {
         final TimeLine timeLine = timeLineMapper.map(timeLineRequest);
         timeLine.assignUser(user);
+        attachImages(timeLine, timeLineRequest.assets(), user.getId());
         return timeLineRepository.save(timeLine);
     }
 
@@ -107,6 +114,7 @@ public class TimeLineService {
     public TimeLine updateTimeLine(final UUID userId, final String id, final TimeLineCommand timeLineRequest) {
         TimeLine timeLine = findTimeLine(userId, id);
         timeLineMapper.putMap(timeLine, timeLineRequest);
+        attachImages(timeLine, timeLineRequest.assets(), userId);
         return timeLine;
     }
 
@@ -114,7 +122,34 @@ public class TimeLineService {
     public TimeLine patchTimeLine(final UUID userId, final String id, final TimeLineCommand timeLineRequest) {
         TimeLine timeLine = findTimeLine(userId, id);
         timeLineMapper.patchMap(timeLine, timeLineRequest);
+        attachImages(timeLine, timeLineRequest.assets(), userId);
         return timeLine;
+    }
+
+    /**
+     * 요청에 실린 목록을 이 이야기에 붙는 이미지의 전부로 삼는다.
+     *
+     * <p>앞서 이 일은 {@code TimeLineMapper} 의 {@code @AfterMapping} 훅이 했다. 그 자리에는 요청한 사용자가 없어 소유자를 볼 수 없었고,
+     * 자산 id 만 알면 남이 올린 사진이 그대로 이야기에 붙었다. 붙은 사진은 이야기 조회 응답으로 그대로 내려간다. 같은 검사가 비밀 저장
+     * ({@code SecretService})과 프로필 이미지 교체({@code EditMyProfileUseCase})에는 이미 있었다.
+     *
+     * <p>빈 목록은 「안 보냈다」가 아니라 「이 목록을 비운다」는 지시다. {@code null} 인지만 보는 것은 비밀 쪽과 같은 규칙이다.
+     */
+    private void attachImages(final TimeLine timeLine, final Set<String> assetIds, final UUID userId) {
+        if (Objects.isNull(assetIds)) {
+            return;
+        }
+        timeLine.attachAssets(loadOwnedImages(assetIds, userId));
+    }
+
+    /** 빈 목록이면 조회하지 않는다. 아이디가 하나도 없는 {@code in ()} 질의는 DB 에 따라 문법 오류가 된다. */
+    private List<Asset> loadOwnedImages(final Set<String> assetIds, final UUID userId) {
+        if (assetIds.isEmpty()) {
+            return List.of();
+        }
+
+        return AssetAttachPolicy.validateOwnedImages(
+                assetLoader.loadByIds(assetIds.stream().map(UUID::fromString).toList()), userId);
     }
 
     @Transactional
