@@ -8,8 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.asset.domain.model.Asset;
-import umonaz.omnibus.asset.exception.AssetNotImageException;
-import umonaz.omnibus.asset.exception.AssetNotOwnedException;
+import umonaz.omnibus.asset.domain.policy.AssetAttachPolicy;
 import umonaz.omnibus.asset.repository.AssetRepository;
 import umonaz.omnibus.secrets.exception.SecretNotFoundException;
 import umonaz.omnibus.secrets.mapper.SecretsMapper;
@@ -74,12 +73,11 @@ public class SecretService {
     }
 
     /**
-     * 비밀에 붙일 자산을 읽는다. 본인이 올린 이미지가 아니면 거절한다.
+     * 비밀에 붙일 자산을 읽는다. 판정은 {@link AssetAttachPolicy} 가 한다.
      *
-     * <p>앞서는 id 목록을 그대로 조회해 붙였다. 자산 id 만 알면 남이 올린 파일을 자기 비밀에 매달 수 있었다는 뜻이다. 프로필 이미지 교체가 이미 같은
-     * 검사를 하고 있어({@code EditMyProfileUseCase}) 같은 규칙을 여기에도 맞춘다.
-     *
-     * <p>조회되지 않은 id 는 따로 세지 않는다. 존재하지 않는 id 와 남의 id 를 응답으로 구분해 주면 그 자체가 자산 존재 여부를 알려 주는 통로가 된다.
+     * <p>앞서는 id 목록을 그대로 조회해 붙였다. 자산 id 만 알면 남이 올린 파일을 자기 비밀에 매달 수 있었다는 뜻이다. 같은 검사가 프로필 이미지 교체
+     * ({@code EditMyProfileUseCase})에도 있어 여기에 한 번 더 적혀 있었는데, 이야기 저장에는 빠져 있었다. 세 번째 사본을 만들지 않도록 규칙은
+     * 도메인 정책으로 옮기고 여기서는 부른다.
      *
      * <p>빈 목록이면 조회하지 않는다. 아이디가 하나도 없는 {@code in ()} 질의는 DB 에 따라 문법 오류가 되고, 결과가 빈 목록인 것은 어느 쪽이든 같다.
      */
@@ -88,19 +86,10 @@ public class SecretService {
             return List.of();
         }
 
-        final List<Asset> assets = assetRepository.findByIdIn(
-                assetIds.stream().map(UUID::fromString).toList());
-
-        for (Asset asset : assets) {
-            if (!asset.isUploadedBy(userId)) {
-                throw new AssetNotOwnedException();
-            }
-            if (!asset.isImage()) {
-                throw new AssetNotImageException();
-            }
-        }
-
-        return assets;
+        return AssetAttachPolicy.validateOwnedImages(
+                assetRepository.findByIdIn(
+                        assetIds.stream().map(UUID::fromString).toList()),
+                userId);
     }
 
     @Transactional
