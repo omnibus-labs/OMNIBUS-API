@@ -139,6 +139,10 @@ include "client:nice-client"
 
 findProject(':client:nice-client')?.name = 'nice-client'
 
+include "client:kakao-client"
+
+findProject(':client:kakao-client')?.name = 'kakao-client'
+
 //event modules
 include "event:event-publisher"
 
