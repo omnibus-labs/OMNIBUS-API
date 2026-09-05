@@ -26,6 +26,7 @@ import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementChecker;
 import umonaz.omnibus.postit.port.out.PostItSaver;
 import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.relation.port.out.RelationLoader;
+import umonaz.omnibus.userblock.repository.UserBlockRepository;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.domain.model.vo.PrimarySetting;
 import umonaz.omnibus.users.port.out.UserLoader;
@@ -45,6 +46,9 @@ class RegisterPostItUseCaseTest {
 
     @Mock
     private OwnerOnlyEntitlementChecker ownerOnlyEntitlementChecker;
+
+    @Mock
+    private UserBlockRepository userBlockRepository;
 
     private RegisterPostItUseCase registerPostItUseCase;
 
@@ -67,7 +71,8 @@ class RegisterPostItUseCaseTest {
         return new RegisterPostItUseCase(
                 postitSaver,
                 userLoader,
-                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker, requireEntitlement));
+                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker, requireEntitlement),
+                userBlockRepository);
     }
 
     private Users author(final boolean premium) {
