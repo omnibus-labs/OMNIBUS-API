@@ -26,7 +26,14 @@ public class DoorAdFacade {
         return getDoorAdService.findActiveByDoorId(doorId);
     }
 
+    /**
+     * 전단지를 지운다.
+     *
+     * <p>명령을 풀지 않고 그대로 넘긴다. 예전에는 {@code deleteSource} 하나만 꺼내 넘겼고, 그래서 함께 온
+     * {@code rewardedAdCompleted} 가 여기서 조용히 사라졌다. 보상형 광고 검증(SSV)이 붙으면서 넘겨야 할
+     * 값이 하나 더 늘었으므로, 같은 일이 반복되지 않도록 통째로 전달한다.
+     */
     public DoorAd deleteAd(final UUID doorAdId, final UUID loginUserId, final DoorAdDeleteCommand command) {
-        return deleteDoorAdService.delete(doorAdId, loginUserId, command.deleteSource());
+        return deleteDoorAdService.delete(doorAdId, loginUserId, command);
     }
 }

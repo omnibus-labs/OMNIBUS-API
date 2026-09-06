@@ -32,6 +32,18 @@ public class SecurityConfig {
     private static final String ACTUATOR_ALL = "/actuator/**";
 
     /**
+     * AdMob 보상형 광고 서버 사이드 검증(SSV) 콜백.
+     *
+     * <p>Google 서버가 부르는 경로라 로그인 토큰을 붙일 수 없다. 인증은 요청에 실린 서명이 대신한다 —
+     * 컨트롤러가 Google 공개키로 ECDSA 검증을 하고, 통과하지 못한 요청은 아무것도 하지 않는다.
+     *
+     * <p>여기서 열어 주는 것은 <b>이 경로 하나뿐</b>이고, 그 뒤에서 일어나는 일은 「Google 이 서명한 사실을
+     * 기록한다」가 전부다. 기록은 전단지 삭제를 <i>허용</i>하는 쪽으로만 쓰이며, 검증에 실패한 요청은 행조차
+     * 남기지 않는다. 인증 없이 열린 경로가 남길 수 있는 흔적을 그렇게 묶어 둔다.
+     */
+    private static final String ADMOB_SSV = "/api/admob/rewarded/ssv";
+
+    /**
      * 관리자 권한 문자열.
      *
      * <p>{@code Role.getAuthorities()} 가 {@code ROLE_} 접두사 없이 {@code "ADMIN"} 을 그대로 내므로
@@ -108,6 +120,9 @@ public class SecurityConfig {
                         // 살아 있는지만 답한다. show-details 기본값이 never 라 본문은 {"status":"UP"} 뿐이다.
                         // 로드밸런서·헬스체크는 세션을 들고 오지 않으므로 인증을 걸 수 없다.
                         .requestMatchers(ACTUATOR_HEALTH)
+                        .permitAll()
+                        // Google 서버가 부르는 SSV 콜백. 토큰을 붙일 수 없어 서명이 인증을 대신한다.
+                        .requestMatchers(HttpMethod.GET, ADMOB_SSV)
                         .permitAll()
                         // 나머지 actuator 는 HTTP 로 열지 않는다.
                         //
