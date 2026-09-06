@@ -22,7 +22,7 @@ import umonaz.omnibus.postit.domain.command.param.PositionParam;
 import umonaz.omnibus.postit.domain.model.constant.Color;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.exception.OwnerOnlyVisibilityNotAllowedException;
-import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementChecker;
+import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementConsumer;
 import umonaz.omnibus.postit.port.out.PostItSaver;
 import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.relation.port.out.RelationLoader;
@@ -45,7 +45,7 @@ class RegisterPostItUseCaseTest {
     private RelationLoader relationLoader;
 
     @Mock
-    private OwnerOnlyEntitlementChecker ownerOnlyEntitlementChecker;
+    private OwnerOnlyEntitlementConsumer ownerOnlyEntitlementConsumer;
 
     @Mock
     private UserBlockRepository userBlockRepository;
@@ -71,7 +71,7 @@ class RegisterPostItUseCaseTest {
         return new RegisterPostItUseCase(
                 postitSaver,
                 userLoader,
-                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker, requireEntitlement),
+                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementConsumer, requireEntitlement),
                 userBlockRepository);
     }
 
@@ -113,7 +113,7 @@ class RegisterPostItUseCaseTest {
 
         assertThat(result.getVisibleToPublic()).isTrue();
         verify(relationLoader, never()).existsAcceptedBetween(any(), any());
-        verify(ownerOnlyEntitlementChecker, never()).hasOwnerOnlyVisibilityEntitlement(any());
+        verify(ownerOnlyEntitlementConsumer, never()).consumeOwnerOnlyVisibilityEntitlement(any());
     }
 
     @Test
@@ -136,7 +136,7 @@ class RegisterPostItUseCaseTest {
         PostIt result = registerPostItUseCase.register(authorId, ownerId, command(false));
 
         assertThat(result.getVisibleToPublic()).isFalse();
-        verify(ownerOnlyEntitlementChecker, never()).hasOwnerOnlyVisibilityEntitlement(any());
+        verify(ownerOnlyEntitlementConsumer, never()).consumeOwnerOnlyVisibilityEntitlement(any());
     }
 
     @Test
@@ -144,7 +144,7 @@ class RegisterPostItUseCaseTest {
     void ownerOnly_nonRelationWithEntitlement_succeeds() {
         givenUsers(author(true));
         given(relationLoader.existsAcceptedBetween(authorId, ownerId)).willReturn(false);
-        given(ownerOnlyEntitlementChecker.hasOwnerOnlyVisibilityEntitlement(any()))
+        given(ownerOnlyEntitlementConsumer.consumeOwnerOnlyVisibilityEntitlement(any()))
                 .willReturn(true);
 
         PostIt result = registerPostItUseCase.register(authorId, ownerId, command(false));
@@ -161,7 +161,7 @@ class RegisterPostItUseCaseTest {
 
         assertThat(result.getVisibleToPublic()).isFalse();
         verify(relationLoader, never()).existsAcceptedBetween(any(), any());
-        verify(ownerOnlyEntitlementChecker, never()).hasOwnerOnlyVisibilityEntitlement(any());
+        verify(ownerOnlyEntitlementConsumer, never()).consumeOwnerOnlyVisibilityEntitlement(any());
     }
 
     @Test
@@ -169,7 +169,7 @@ class RegisterPostItUseCaseTest {
     void ownerOnly_nonRelationWithoutEntitlement_throws() {
         given(userLoader.loadByIds(anyList())).willReturn(List.of(author(false), ownerWithDoor()));
         given(relationLoader.existsAcceptedBetween(authorId, ownerId)).willReturn(false);
-        given(ownerOnlyEntitlementChecker.hasOwnerOnlyVisibilityEntitlement(any()))
+        given(ownerOnlyEntitlementConsumer.consumeOwnerOnlyVisibilityEntitlement(any()))
                 .willReturn(false);
 
         assertThatThrownBy(() -> registerPostItUseCase.register(authorId, ownerId, command(false)))

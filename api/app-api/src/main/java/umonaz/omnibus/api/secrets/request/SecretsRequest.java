@@ -3,6 +3,7 @@ package umonaz.omnibus.api.secrets.request;
 import static umonaz.omnibus.common.CrudGroup.*;
 
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.LinkedHashSet;
@@ -32,7 +33,10 @@ public record SecretsRequest(
                             Create.class,
                         })
                 SecretsType type,
-        @NotNull(
+        // @Valid 가 있어야 PositionRequest 안의 제약(필수·좌표 범위)이 함께 검사된다.
+        // 없으면 중첩 객체는 통째로 건너뛰어 dx/dy 가 비어 있거나 방 밖인 값도 그대로 통과한다.
+        @Valid
+                @NotNull(
                         message = "값이 포함되어야 합니다.",
                         groups = {
                             Create.class,

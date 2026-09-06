@@ -24,7 +24,16 @@ public enum PostItErrorCode implements ErrorCode {
      * <p>404 가 아니라 403 이다. 문은 피드·검색에 이미 드러나 있어 존재를 숨겨서 얻을 것이 없고,
      * 404 로 돌려보내면 앱이 「사라진 문」으로 보고 목록을 새로 고친다.
      */
-    POSTIT_BLOCKED("postIt-008", "차단한 상대이거나 나를 차단한 상대의 문에는 포스트잇을 붙일 수 없어요.", HttpStatus.FORBIDDEN);
+    POSTIT_BLOCKED("postIt-008", "차단한 상대이거나 나를 차단한 상대의 문에는 포스트잇을 붙일 수 없어요.", HttpStatus.FORBIDDEN),
+
+    /**
+     * 다른 사용자가 이미 쓴 결제 식별자로 「문 주인에게만 공개」 권한을 적립하려 했다.
+     *
+     * <p>같은 사용자가 같은 식별자로 다시 보내는 것은 결제 후 응답을 못 받은 앱의 재시도로 보고
+     * 적립 없이 현재 잔여 횟수를 그대로 돌려준다(멱등). 남의 결제 식별자만 여기서 거절한다.
+     * 그대로 통과시키면 결제 한 건이 여러 사람의 권한이 된다. 노크의 KNOCK-006 과 같은 판정이다.
+     */
+    OWNER_ONLY_PAYMENT_ALREADY_USED("postIt-009", "이미 사용된 결제 정보입니다.", HttpStatus.CONFLICT);
 
     private final String code;
     private final String message;

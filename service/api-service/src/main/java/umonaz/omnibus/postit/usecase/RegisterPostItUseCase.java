@@ -52,7 +52,8 @@ public class RegisterPostItUseCase implements RegisterPostItService {
 
         verifyNotBlocked(authorUserId, ownerUserId);
 
-        ownerOnlyVisibilityValidator.validate(postitCommand.visibleToPublic(), authorUser, authorUserId, ownerUserId);
+        ownerOnlyVisibilityValidator.validateAndConsume(
+                postitCommand.visibleToPublic(), authorUser, authorUserId, ownerUserId);
 
         PostIt postIt = postitCommand.toEntity();
 
