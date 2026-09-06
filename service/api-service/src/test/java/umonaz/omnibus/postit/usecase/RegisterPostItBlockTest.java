@@ -22,7 +22,7 @@ import umonaz.omnibus.postit.domain.command.param.PositionParam;
 import umonaz.omnibus.postit.domain.model.constant.Color;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.exception.PostItBlockedException;
-import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementChecker;
+import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementConsumer;
 import umonaz.omnibus.postit.port.out.PostItSaver;
 import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.relation.port.out.RelationLoader;
@@ -44,7 +44,7 @@ class RegisterPostItBlockTest {
     private RelationLoader relationLoader;
 
     @Mock
-    private OwnerOnlyEntitlementChecker ownerOnlyEntitlementChecker;
+    private OwnerOnlyEntitlementConsumer ownerOnlyEntitlementConsumer;
 
     @Mock
     private UserBlockRepository userBlockRepository;
@@ -61,7 +61,7 @@ class RegisterPostItBlockTest {
         registerPostItUseCase = new RegisterPostItUseCase(
                 postitSaver,
                 userLoader,
-                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker, false),
+                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementConsumer, false),
                 userBlockRepository);
     }
 
