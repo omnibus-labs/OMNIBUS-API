@@ -143,6 +143,10 @@ include "client:kakao-client"
 
 findProject(':client:kakao-client')?.name = 'kakao-client'
 
+include "client:admob-client"
+
+findProject(':client:admob-client')?.name = 'admob-client'
+
 //event modules
 include "event:event-publisher"
 
