@@ -19,7 +19,7 @@ import umonaz.omnibus.postit.domain.command.PostItCommand;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.exception.OwnerOnlyVisibilityNotAllowedException;
 import umonaz.omnibus.postit.mapper.PostItMapper;
-import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementChecker;
+import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementConsumer;
 import umonaz.omnibus.postit.port.out.PostItLoader;
 import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.relation.port.out.RelationLoader;
@@ -40,7 +40,7 @@ class EditPostItVisibilityTest {
     private RelationLoader relationLoader;
 
     @Mock
-    private OwnerOnlyEntitlementChecker ownerOnlyEntitlementChecker;
+    private OwnerOnlyEntitlementConsumer ownerOnlyEntitlementConsumer;
 
     private EditPostItUseCase editPostItUseCase;
 
@@ -65,7 +65,7 @@ class EditPostItVisibilityTest {
         return new EditPostItUseCase(
                 postitLoader,
                 postitMapper,
-                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker, requireEntitlement));
+                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementConsumer, requireEntitlement));
     }
 
     private PostIt storedPostIt(final boolean visibleToPublic, final boolean authorIsPremium) {
@@ -135,7 +135,7 @@ class EditPostItVisibilityTest {
         PostIt stored = storedPostIt(true, true);
         given(postitLoader.loadEditableById(postItId, authorId)).willReturn(stored);
         given(relationLoader.existsAcceptedBetween(authorId, ownerId)).willReturn(false);
-        given(ownerOnlyEntitlementChecker.hasOwnerOnlyVisibilityEntitlement(stored.getAuthorUser()))
+        given(ownerOnlyEntitlementConsumer.consumeOwnerOnlyVisibilityEntitlement(stored.getAuthorUser()))
                 .willReturn(true);
 
         editPostItUseCase.patch(postItId, authorId, command(false));
@@ -149,7 +149,7 @@ class EditPostItVisibilityTest {
         PostIt stored = storedPostIt(true, false);
         given(postitLoader.loadEditableById(postItId, authorId)).willReturn(stored);
         given(relationLoader.existsAcceptedBetween(authorId, ownerId)).willReturn(false);
-        given(ownerOnlyEntitlementChecker.hasOwnerOnlyVisibilityEntitlement(stored.getAuthorUser()))
+        given(ownerOnlyEntitlementConsumer.consumeOwnerOnlyVisibilityEntitlement(stored.getAuthorUser()))
                 .willReturn(false);
 
         assertThatThrownBy(() -> editPostItUseCase.patch(postItId, authorId, command(false)))
