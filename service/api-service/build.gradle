@@ -11,6 +11,10 @@ dependencies {
     //spring boot web
     implementation 'org.springframework.boot:spring-boot-starter-web'
 
+    // 유료 권한 적립 -> 소비 흐름을 실제 DB 로 확인하는 @DataJpaTest 용.
+    // 스키마·H2 설정은 data-jpa 의 application-test.yml 을 그대로 쓴다.
+    testRuntimeOnly 'com.h2database:h2'
+
     // MapStruct
 	implementation 'org.mapstruct:mapstruct:1.6.3'
 	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
