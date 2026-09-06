@@ -211,8 +211,8 @@ class DatabaseProvisionerTest {
     void execute_persistsSwatchColorsInPlanningOrder() {
         databaseProvisioner.execute(spec, resources);
 
-        assertThat(swatchesOf("Book Shelf")).containsExactly("#363636", "#CE9B63", "#FAFAFA", "#FFF1DA");
-        assertThat(swatchesOf("Wall Clock")).containsExactly("#363636", "#CEE5D0");
+        assertThat(swatchesOf("Book Shelf")).containsExactly("#CE9B63", "#363636", "#FAFAFA", "#FFF1DA");
+        assertThat(swatchesOf("Wall Clock")).containsExactly("#CEE5D0", "#363636");
         assertThat(swatchesOf("Lamp")).containsExactly("#7F8C8D");
     }
 
@@ -221,9 +221,9 @@ class DatabaseProvisionerTest {
     void execute_persistsTheDefaultOptionAtTheFrontOfThePalette() {
         databaseProvisioner.execute(spec, resources);
 
-        assertThat(firstPaletteOptionOf("Desk & Chair")).isEqualTo("DEFAULT");
-        assertThat(firstPaletteOptionOf("Book Shelf")).isEqualTo("DEFAULT");
-        assertThat(firstPaletteOptionOf("Wall Clock")).isEqualTo("DEFAULT");
+        assertThat(firstPaletteOptionOf("Desk & Chair")).isEqualTo("BROWN");
+        assertThat(firstPaletteOptionOf("Book Shelf")).isEqualTo("BROWN");
+        assertThat(firstPaletteOptionOf("Wall Clock")).isEqualTo("MINT");
 
         assertThat(
                         jdbcTemplate.queryForList(
@@ -235,6 +235,30 @@ class DatabaseProvisionerTest {
                          WHERE i.INTERIOR_TYPE = 'prop'
                            AND o.option_sort_order = 0
                            AND o.option_name <> v.variant_default_option_name
+                        """))
+                .isEmpty();
+    }
+
+    /**
+     * 소품 행이 들고 있는 그림이 팔레트 첫 색의 그림과 같은지 본다.
+     *
+     * <p>탭 썸네일과 방 응답의 {@code imageUrl} 은 이 컬럼 하나에서 나온다. 이름만 맞추고 그림을 옮기지 않으면 팔레트는 갈색이 첫 자리인데 썸네일은
+     * 검정으로 남는다. 실제로 그 상태였다.
+     */
+    @Test
+    @DisplayName("소품 대표 이미지가 팔레트 첫 색의 그림으로 저장된다 — 썸네일과 팔레트가 같은 색을 가리킨다")
+    void execute_persistsThePropImageOfTheFirstPaletteColor() {
+        databaseProvisioner.execute(spec, resources);
+
+        assertThat(
+                        jdbcTemplate.queryForList(
+                                """
+                        SELECT i.name
+                          FROM interior i
+                          JOIN interior_variant_option o ON o.interior_variant_id = i.interior_variant_id
+                         WHERE i.INTERIOR_TYPE = 'prop'
+                           AND o.option_sort_order = 0
+                           AND o.image_id <> i.image_id
                         """))
                 .isEmpty();
     }
