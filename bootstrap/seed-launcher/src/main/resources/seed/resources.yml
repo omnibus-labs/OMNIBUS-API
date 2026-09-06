@@ -175,9 +175,13 @@ props:
     # swatchColor 는 색상 팔레트에 찍는 색이다. 없으면 앱이 소품 이미지를 원형으로 크롭해 쓰는데,
     # 그림에서 잘라낸 조각이라 색 구분이 안 된다. options 순서가 곧 앱의 colorIndex 다.
     #
-    # 첫 자리(colorIndex 0)에는 반드시 defaultOption 을 둔다. 앱은 소품 탭 썸네일을 팔레트 첫 색으로
-    # 그리는데, 소품이 실제로 들고 있는 image 는 기본색(_0)이다. 둘이 어긋나면 썸네일과 방에 놓이는
-    # 그림의 색이 달라진다. 어겨도 조용히 지나가지 않도록 ResourceSpecLoader 가 로딩에서 막는다.
+    # 첫 자리(colorIndex 0)에는 반드시 defaultOption 을 두고, 소품의 image 도 그 색의 그림으로 둔다.
+    # 앱은 소품 탭 썸네일과 방에 놓이는 그림을 팔레트 첫 색으로 그린다. 셋 중 하나라도 어긋나면
+    # 탭에 뜨는 색과 실제로 놓이는 색이 달라진다. ResourceSpecLoader 가 로딩에서 막는다.
+    #
+    # 옵션 이름 DEFAULT 는 「기본색」이 아니라 **_0 그림을 쓰는 색**을 가리키는 옛 이름이다.
+    # 책상·책선반·시계는 기획이 정한 첫 색이 _0 그림이 아니라서, DEFAULT 가 첫 자리에 있지 않다.
+    # 이름을 바꾸지 않은 것은 앱이 이미 저장해 둔 selectedColorName 값이라서다.
     - key: Address_Book
       image: book_0.png
       name: Address Book
@@ -192,8 +196,9 @@ props:
           options:
               - { name: DEFAULT, image: book_0.png, swatchColor: "#EF4546" }
 
+    # 기획(tab2_책상)의 첫 색은 갈색이다. 썸네일도 갈색 책상이라 image 를 갈색으로 둔다.
     - key: DESK_CHAIR
-      image: desk_chair_0.png
+      image: desk_chair_brown.png
       name: Desk & Chair
       width: 0.394
       aspectRatio: 1.0548
@@ -202,16 +207,17 @@ props:
       variant:
           key: DESK_CHAIR_INTERIOR_VARIANT
           type: color
-          defaultOption: DEFAULT
+          defaultOption: BROWN
           options:
-              - { name: DEFAULT, image: desk_chair_0.png, swatchColor: "#363636" }
               - { name: BROWN, image: desk_chair_brown.png, swatchColor: "#CE9B63" }
+              - { name: DEFAULT, image: desk_chair_0.png, swatchColor: "#363636" }
               - { name: WHITE, image: desk_chair_white.png, swatchColor: "#FAFAFA" }
               - { name: BEIGE, image: desk_chair_beige.png, swatchColor: "#FFF1DA" }
 
     # aspectRatio 는 가로 / 세로다. 2.2087 로 잘못 들어가 있어 앱에서 로컬 에셋보다 작게 그려졌다.
+    # 기획(tab3_책선반)의 첫 색은 갈색이다.
     - key: BOOK_SHELF
-      image: book_shelf_0.png
+      image: book_shelf_brown.png
       name: Book Shelf
       width: 0.2159
       aspectRatio: 0.7833
@@ -220,10 +226,10 @@ props:
       variant:
           key: BOOK_SHELF_INTERIOR_VARIANT
           type: color
-          defaultOption: DEFAULT
+          defaultOption: BROWN
           options:
-              - { name: DEFAULT, image: book_shelf_0.png, swatchColor: "#363636" }
               - { name: BROWN, image: book_shelf_brown.png, swatchColor: "#CE9B63" }
+              - { name: DEFAULT, image: book_shelf_0.png, swatchColor: "#363636" }
               - { name: WHITE, image: book_shelf_white.png, swatchColor: "#FAFAFA" }
               - { name: BEIGE, image: book_shelf_beige.png, swatchColor: "#FFF1DA" }
 
@@ -273,8 +279,9 @@ props:
           options:
               - { name: DEFAULT, image: lamp_0.png, swatchColor: "#7F8C8D" }
 
+    # 기획(tab7_시계)의 첫 색은 민트다.
     - key: WALL_CLOCK
-      image: clock_0.png
+      image: clock_mint.png
       name: Wall Clock
       width: 0.0801
       aspectRatio: 0.8
@@ -283,10 +290,10 @@ props:
       variant:
           key: CLOCK_INTERIOR_VARIANT
           type: color
-          defaultOption: DEFAULT
+          defaultOption: MINT
           options:
-              - { name: DEFAULT, image: clock_0.png, swatchColor: "#363636" }
               - { name: MINT, image: clock_mint.png, swatchColor: "#CEE5D0" }
+              - { name: DEFAULT, image: clock_0.png, swatchColor: "#363636" }
 
 # 문에 붙는 전단지(광고지) 이미지.
 #

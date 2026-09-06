@@ -13,6 +13,8 @@ import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -172,6 +174,114 @@ class DecorationPatchValidationTest {
             assertThat(검증한다(RoomRequest.builder().currentPropRequests(Set.of()).build()))
                     .isEmpty();
         }
+
+        @Test
+        @DisplayName("앱이 실제로 보내는 소품 설정은 그대로 통과한다")
+        void 실제_설정은_통과한다() {
+            assertThat(검증한다(RoomRequest.builder()
+                            .currentPropRequests(Set.of(소품(Map.of(
+                                    "name",
+                                    "Desk & Chair",
+                                    "selectedColorName",
+                                    "BROWN",
+                                    "colorIndex",
+                                    0,
+                                    "isFlipped",
+                                    false,
+                                    "position",
+                                    Map.of("dx", 0.5, "dy", 0.5)))))
+                            .build()))
+                    .isEmpty();
+        }
+    }
+
+    /**
+     * 설정 맵은 서버가 뜻을 읽지 않고 JSON 컬럼에 넣었다가 조회에서 그대로 돌려주는 값이다. 형식을 강제할 수는 없어도 크기는 막아야 한다. 막지 않으면
+     * 가입한 사용자 누구나 자기 방 하나로 저장소와 응답 크기를 원하는 만큼 부풀릴 수 있고, 그 방은 방문자에게도 그대로 내려간다.
+     */
+    @Nested
+    @DisplayName("방 소품 — 설정 크기")
+    class RoomPropSettings {
+
+        private static final String TOO_BIG = "소품 설정 값이 허용된 크기를 넘었습니다";
+
+        private Set<String> 검증한다(final Map<String, Object> settings) {
+            return messagesOf(validator.validate(
+                    RoomRequest.builder()
+                            .currentPropRequests(Set.of(소품(settings)))
+                            .build(),
+                    Patch.class));
+        }
+
+        @Test
+        @DisplayName("키를 잔뜩 실은 설정을 막는다")
+        void 키가_너무_많으면_막는다() {
+            Map<String, Object> settings = new HashMap<>();
+            for (int index = 0; index < 200; index++) {
+                settings.put("key" + index, index);
+            }
+
+            assertThat(검증한다(settings)).contains(TOO_BIG);
+        }
+
+        @Test
+        @DisplayName("긴 문자열 하나만으로도 막는다 — 키 개수만 세면 빠져나간다")
+        void 문자열이_너무_길면_막는다() {
+            assertThat(검증한다(Map.of("name", "가".repeat(10_000)))).contains(TOO_BIG);
+        }
+
+        @Test
+        @DisplayName("깊게 감싼 설정을 막는다 — 넓지 않아도 깊으면 응답을 부풀린다")
+        void 너무_깊으면_막는다() {
+            Map<String, Object> nested = Map.of("leaf", 1);
+            for (int depth = 0; depth < 20; depth++) {
+                nested = Map.of("wrap", nested);
+            }
+
+            assertThat(검증한다(nested)).contains(TOO_BIG);
+        }
+
+        @Test
+        @DisplayName("배열에 숨긴 값도 함께 센다 — 맵만 세면 배열로 빠져나간다")
+        void 배열도_센다() {
+            assertThat(검증한다(Map.of(
+                            "history",
+                            java.util.stream.IntStream.range(0, 500).boxed().toList())))
+                    .contains(TOO_BIG);
+        }
+
+        @Test
+        @DisplayName("설정을 보내지 않은 소품은 그대로 통과한다")
+        void 설정이_없으면_통과한다() {
+            assertThat(messagesOf(validator.validate(
+                            RoomRequest.builder()
+                                    .currentPropRequests(Set.of(소품(null)))
+                                    .build(),
+                            Patch.class)))
+                    .isEmpty();
+        }
+
+        @Test
+        @DisplayName("소품 목록 자체가 길면 막는다 — 아이디마다 카탈로그를 한 번씩 조회한다")
+        void 소품이_너무_많으면_막는다() {
+            Set<CurrentPropRequest> tooMany = java.util.stream.IntStream.range(0, 200)
+                    .mapToObj(index -> CurrentPropRequest.builder()
+                            .propId(KNOWN_ID.toString())
+                            .settings(Map.of("order", index))
+                            .build())
+                    .collect(Collectors.toSet());
+
+            assertThat(messagesOf(validator.validate(
+                            RoomRequest.builder().currentPropRequests(tooMany).build(), Patch.class)))
+                    .contains("한 번에 놓을 수 있는 소품은 50개까지입니다");
+        }
+    }
+
+    private static CurrentPropRequest 소품(final Map<String, Object> settings) {
+        return CurrentPropRequest.builder()
+                .propId(KNOWN_ID.toString())
+                .settings(settings)
+                .build();
     }
 
     private static Set<String> messagesOf(final Set<? extends ConstraintViolation<?>> violations) {
