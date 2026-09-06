@@ -128,11 +128,47 @@ class ResourceSpecLoaderTest {
     }
 
     @Test
+    @DisplayName("소품의 대표 이미지가 팔레트 첫 색의 그림과 다르면 실패한다 — 이름만 맞아도 색은 어긋날 수 있다")
+    void load_propImageNotTheFirstPaletteColor_throws() {
+        ResourceSpecLoader broken = new ResourceSpecLoader(
+                yaml(
+                        """
+                props:
+                    - key: WALL_CLOCK
+                      image: clock_0.png
+                      name: Wall Clock
+                      width: 0.0801
+                      aspectRatio: 0.8
+                      position: { dx: 0.86, dy: 0.18 }
+                      layerOrder: 2
+                      variant:
+                          key: CLOCK_INTERIOR_VARIANT
+                          type: color
+                          defaultOption: MINT
+                          options:
+                              - { name: MINT, image: clock_mint.png, swatchColor: "#CEE5D0" }
+                              - { name: DEFAULT, image: clock_0.png, swatchColor: "#363636" }
+                """));
+
+        assertThatThrownBy(broken::load)
+                .isInstanceOf(SeedException.class)
+                .hasMessageContaining("대표 이미지")
+                .hasMessageContaining("WALL_CLOCK");
+    }
+
+    @Test
     @DisplayName("실제 명세의 모든 소품이 기본 옵션을 팔레트 첫 자리에 둔다")
     void load_realSpec_everyPropPutsItsDefaultOptionFirst() {
         assertThat(loader.load().props()).allSatisfy(prop -> assertThat(
                         prop.variant().options().getFirst().name())
                 .isEqualTo(prop.variant().defaultOption()));
+    }
+
+    @Test
+    @DisplayName("실제 명세의 모든 소품이 팔레트 첫 색의 그림을 대표 이미지로 쓴다")
+    void load_realSpec_everyPropImageIsItsFirstPaletteColor() {
+        assertThat(loader.load().props()).allSatisfy(prop -> assertThat(prop.image())
+                .isEqualTo(prop.variant().options().getFirst().image()));
     }
 
     private static ByteArrayResource yaml(final String content) {
