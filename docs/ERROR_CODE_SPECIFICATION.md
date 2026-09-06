@@ -196,6 +196,24 @@ interface ErrorCode
 | `postIt-003` | `ATTACH_TARGET_DOOR_NOT_FOUND` | 포스트잇을 붙일 대상 문을 찾을 수 없습니다. | 400 |
 | `postIt-004` | `POSTIT_INVALID_REQUEST` | 잘못된 요청입니다. | 400 |
 | `postIt-005` | `OWNER_ONLY_NOT_ENTITLED` | 「문 주인에게만 공개」는 인연이거나 별도 구매가 필요합니다. | 403 |
+| `postIt-006` | `POSITION_EDIT_FORBIDDEN` | 포스트잇 위치는 문 주인만 옮길 수 있습니다. | 403 |
+| `postIt-007` | `OWNER_CAN_EDIT_POSITION_ONLY` | 문 주인은 포스트잇 위치만 수정할 수 있습니다. | 403 |
+| `postIt-008` | `POSTIT_BLOCKED` | 차단한 상대이거나 나를 차단한 상대의 문에는 포스트잇을 붙일 수 없어요. | 403 |
+| `postIt-009` | `OWNER_ONLY_PAYMENT_ALREADY_USED` | 이미 사용된 결제 정보입니다. | 409 |
+
+> `postIt-005` 는 비인연이 「문 주인에게만 공개」(`visibleToPublic: false`)로 쓰려 하는데 유료 권한이
+> 없을 때 반환됩니다. 인연이면 무료라 이 코드가 나오지 않습니다. 앱은 이 코드를 받으면 구매
+> 다이얼로그를 띄우고, `POST /api/postIt/owner-only/purchase` 로 권한을 적립한 뒤 같은 요청을 다시
+> 보냅니다. 권한은 **1회 소비형**이라 저장이 성공하면 하나가 차감되므로, 같은 흐름을 다시 타려면 다시
+> 구매해야 합니다. 작성 전 확인은 `GET /api/postIt/owner-only/eligibility` 를 씁니다.
+>
+> 「전체 공개 → 문 주인에게만 공개」로 바꾸는 PATCH 도 같은 코드·같은 차감입니다. 이미 비공개인
+> 포스트잇의 내용만 고치는 수정은 권한을 다시 보지 않으므로 차감되지 않습니다.
+>
+> `postIt-009` 는 다른 사용자가 이미 쓴 `paymentId` 로 권한을 적립하려 할 때 반환됩니다.
+> 같은 사용자가 같은 `paymentId` 로 다시 요청하는 것은 재시도로 보고 적립 없이 현재 잔여를
+> 그대로 돌려줍니다(멱등, `granted: false`). `uk_postit_owner_only_payment` 유니크 키가 동시 요청
+> 경합까지 막습니다. 노크의 `KNOCK-006` 과 같은 판정입니다.
 
 ---
 

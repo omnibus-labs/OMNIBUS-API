@@ -15,7 +15,7 @@ import umonaz.omnibus.postit.domain.model.constant.Status;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.exception.PostItNotFoundException;
 import umonaz.omnibus.postit.mapper.PostItMapper;
-import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementChecker;
+import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementConsumer;
 import umonaz.omnibus.postit.port.out.PostItLoader;
 import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.relation.port.out.RelationLoader;
@@ -34,7 +34,7 @@ class EditPostItArchiveTest {
     private RelationLoader relationLoader;
 
     @Mock
-    private OwnerOnlyEntitlementChecker ownerOnlyEntitlementChecker;
+    private OwnerOnlyEntitlementConsumer ownerOnlyEntitlementConsumer;
 
     private EditPostItUseCase editPostItUseCase;
 
@@ -46,7 +46,7 @@ class EditPostItArchiveTest {
         editPostItUseCase = new EditPostItUseCase(
                 postitLoader,
                 postitMapper,
-                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker, true));
+                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementConsumer, true));
         postItId = UUID.randomUUID();
         doorId = UUID.randomUUID();
     }

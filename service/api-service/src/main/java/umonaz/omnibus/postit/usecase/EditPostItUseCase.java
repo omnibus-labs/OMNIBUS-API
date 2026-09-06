@@ -79,11 +79,15 @@ public class EditPostItUseCase implements EditPostItService {
     }
 
     /**
-     * 전체 공개 -> 「문 주인에게만 공개」로 바꾸는 경우에만 생성과 동일한 권한을 검증한다.
+     * 전체 공개 -> 「문 주인에게만 공개」로 바꾸는 경우에만 생성과 동일한 권한을 검증하고 차감한다.
      *
-     * <p>이미 비공개인 포스트잇에 같은 값이 다시 와도 검증하지 않는다.
-     * 다른 필드만 수정하려는 요청이 그 사이 만료된 권한 때문에 막히면 안 되기 때문이다.
+     * <p>이미 비공개인 포스트잇에 같은 값이 다시 와도 검증하지 않는다. 다른 필드만 수정하려는 요청이 그 사이
+     * 소진된 권한 때문에 막히면 안 되고, 무엇보다 <b>내용만 고칠 때마다 크레딧이 한 번씩 빠지면</b> 안 된다.
+     * 값을 내는 것은 「비공개로 바꾸는 행위」 한 번이지 그 뒤의 수정이 아니다.
      * (요청에 값이 없으면 null 이고, 이때도 기존 값이 유지되므로 검증 대상이 아니다.)
+     *
+     * <p>비공개 -> 전체 공개로 되돌린 뒤 다시 비공개로 바꾸면 그때는 한 번 더 낸다. 그 시점에는 실제로
+     * 「전체 공개인 포스트잇을 비공개로 바꾸는」 요청이라, 생성과 구분할 이유가 없다.
      */
     private void validateVisibilityChange(final PostIt postIt, final PostItCommand command) {
         if (!Boolean.FALSE.equals(command.visibleToPublic())) {
@@ -94,7 +98,7 @@ public class EditPostItUseCase implements EditPostItService {
             return;
         }
 
-        ownerOnlyVisibilityValidator.validate(
+        ownerOnlyVisibilityValidator.validateAndConsume(
                 command.visibleToPublic(),
                 postIt.getAuthorUser(),
                 postIt.getAuthorUser().getId(),
