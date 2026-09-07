@@ -28,6 +28,7 @@ interface ErrorCode
 
 | 버전 | 날짜 | 변경 내용 |
 |---|---|---|
+| v1.7 | 2026-09-06 | `AdErrorCode`(전단지) 문서화 + AdMob SSV 보상형 광고 검증 코드(`AD-005` ~ `AD-010`) 추가 |
 | v1.6 | 2026-09-05 | `PlaceErrorCode`(빈소 위치 검색) 추가 |
 | v1.5 | 2026-08-31 | `DoorErrorCode` 에 무료 지우개 차감 코드(`DOOR_INSUFFICIENT_FREE_ERASER`, `DOOR_INVALID_ERASER_SOURCE`) 추가 |
 | v1.4 | 2026-08-30 | `RoomErrorCode` 에 타인 방 입장 거부 코드(`FORBIDDEN_NOT_INYEON`, `FORBIDDEN_PRIVATE`) 추가 |
@@ -59,6 +60,7 @@ interface ErrorCode
 | `OBITUARY-CONTACT` | 부고 연락처(주소록) | `ObituaryContactErrorCode` |
 | `KNOCK` | 노크·방문 허가 | `KnockErrorCode` |
 | `PLACE` | 빈소 위치 검색 | `PlaceErrorCode` |
+| `AD` | 전단지(광고지)·보상형 광고 | `AdErrorCode` |
 | `ASSET-WORKER` | 에셋 워커 | `AssetWorkerErrorCode` |
 
 ---
@@ -385,3 +387,55 @@ interface ErrorCode
 > `PLACE-002` 는 사용자당 분당 60회 상한을 넘긴 경우입니다. 403 이 아니라 429 인 것은 권한이 없어서가
 > 아니라 지금이 아니어서 막힌 것이기 때문입니다. 남은 횟수나 다시 부를 수 있는 시각은 응답에 싣지
 > 않습니다. 상한을 정확히 알려 주면 그 선에 딱 맞춰 계속 긁는 것이 쉬워집니다.
+
+---
+
+### AD — 전단지(광고지)·보상형 광고
+
+> **위치** `omnibus-domain/api-domain` · `umonaz.omnibus.ad.exception.AdErrorCode`
+
+| 코드 | 상수명 | 메시지 | HTTP |
+|---|---|---|---|
+| `AD-001` | `NOT_FOUND_DOOR_AD` | 해당 전단지를 찾을 수 없습니다. | 404 |
+| `AD-002` | `DOOR_AD_ALREADY_DELETED` | 이미 삭제된 전단지입니다. | 409 |
+| `AD-003` | `NO_SELECTABLE_AD_IMAGE` | 부착할 수 있는 전단지 이미지가 없습니다. | 500 |
+| `AD-004` | `INVALID_DELETE_SOURCE` | 지원하지 않는 삭제 경로입니다. | 400 |
+| `AD-005` | `REWARD_TRANSACTION_REQUIRED` | 전단지를 지우려면 보상형 광고 시청 기록이 필요합니다. | 400 |
+| `AD-006` | `REWARD_TRANSACTION_NOT_FOUND` | 보상형 광고 시청 기록을 찾을 수 없습니다. | 404 |
+| `AD-007` | `REWARD_TRANSACTION_NOT_OWNED` | 본인의 보상형 광고 시청 기록이 아닙니다. | 403 |
+| `AD-008` | `REWARD_TRANSACTION_AD_MISMATCH` | 다른 전단지를 위한 보상형 광고 시청 기록입니다. | 403 |
+| `AD-009` | `REWARD_TRANSACTION_ALREADY_USED` | 이미 사용된 보상형 광고 시청 기록입니다. | 409 |
+| `AD-010` | `SSV_SIGNATURE_INVALID` | 보상형 광고 검증 서명이 올바르지 않습니다. | 403 |
+
+> `AD-005` ~ `AD-010` 은 AdMob 서버 사이드 검증(SSV)이 붙으면서 생겼습니다. 전단지 삭제는
+> `DELETE /api/door/ads/{adId}` 이고, 앱은 보상형 광고를 끝까지 본 뒤 body 에
+> `rewardTransactionId`(Google SSV 의 `transaction_id`)를 실어 보냅니다.
+> **Google 이 서명해 보낸 기록 하나당 전단지 하나**입니다.
+>
+> `AD-005` 는 `rewardTransactionId` 가 없을 때입니다. 서버 설정 `omnibus.ad.ssv.required` 가
+> 켜져 있을 때만 발생하며, 기본값이 켜짐이라 설정을 주지 않은 환경은 필수입니다.
+> local·dev 는 `OMNIBUS_AD_SSV_REQUIRED=false` 로 끕니다.
+>
+> `AD-006` 은 위조뿐 아니라 **정상 흐름에서도** 나옵니다. Google 콜백
+> (`GET /api/admob/rewarded/ssv`)이 앱의 삭제 요청보다 늦게 도착하면 그 사이가 이 상태입니다.
+> 서버는 둘을 구분할 수 없으므로 같게 답하고, 앱이 잠시 뒤 같은 요청을 다시 보냅니다.
+>
+> `AD-007` · `AD-008` 은 리워드가 **사용자와 전단지에 함께 묶이기** 때문입니다. 앱이 광고를 띄울 때
+> `customData` 에 `{"doorAdId":"...","deleteSource":"..."}` 를 넣고 Google 이 그대로 돌려주므로,
+> 그 값이 삭제 대상과 다르면 이 리워드로는 지울 수 없습니다. 확인하지 않으면 리워드 하나로 아무
+> 전단지나 고를 수 있습니다.
+>
+> 판정 순서는 서명(`AD-010`) → 본인(`AD-007`) → 대상 전단지(`AD-008`) → 이미 사용(`AD-009`) 입니다.
+> 본인 확인을 사용 여부보다 먼저 보는 것은, 남의 `transaction_id` 를 넣어 본 사람에게 그 리워드가 이미
+> 쓰였는지 알려 주지 않기 위해서입니다(`KNOCK-005` 와 같은 이유).
+>
+> `AD-009` 는 같은 `transaction_id` 로 두 번 지우려 할 때입니다. 반대로 **삭제가 실패하면 리워드도
+> 소비되지 않으므로**(같은 트랜잭션) 같은 값으로 다시 시도할 수 있습니다.
+>
+> `AD-010` 은 SSV 콜백의 서명 검증 실패입니다. 서명 검증에 실패한 콜백은 **저장하지 않습니다** —
+> 이 엔드포인트는 인증이 없어 누구나 부를 수 있고, 실패한 것까지 남기면 아무나 기록을 무한히
+> 불릴 수 있기 때문입니다. 그래서 그 `transaction_id` 로 삭제를 시도하면 `AD-006` 입니다.
+>
+> **Google 공개키를 받아 오지 못해 검증 자체를 못 한 경우는 `AD-010` 이 아니라 5xx** 입니다.
+> 「서명이 틀렸다」와 「판정할 수 없었다」를 같게 다루면 네트워크가 잠깐 끊긴 사이에 들어온 정상
+> 콜백이 위조로 기록되고, 4xx 로 답하면 Google 이 다시 보내지 않습니다.

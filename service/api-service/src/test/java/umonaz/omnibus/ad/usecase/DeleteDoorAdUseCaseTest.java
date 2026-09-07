@@ -15,6 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import umonaz.omnibus.ad.domain.command.DoorAdDeleteCommand;
 import umonaz.omnibus.ad.domain.model.constant.DeleteSource;
 import umonaz.omnibus.ad.domain.model.constant.DoorAdStatus;
 import umonaz.omnibus.ad.domain.model.entity.AdImage;
@@ -23,6 +24,7 @@ import umonaz.omnibus.ad.domain.model.vo.AdPosition;
 import umonaz.omnibus.ad.exception.DoorAdAlreadyDeletedException;
 import umonaz.omnibus.ad.port.out.DoorAdLoader;
 import umonaz.omnibus.ad.port.out.DoorAdSaver;
+import umonaz.omnibus.ad.validator.RewardedAdVerificationGuard;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.event.FlyerDeletedEvent;
 import umonaz.omnibus.event.publisher.EventPublisher;
@@ -38,6 +40,7 @@ class DeleteDoorAdUseCaseTest {
     private DoorAdSaver doorAdSaver;
     private UserLoader userLoader;
     private EventPublisher eventPublisher;
+    private RewardedAdVerificationGuard rewardedAdVerificationGuard;
     private DeleteDoorAdUseCase useCase;
 
     private Door door;
@@ -51,7 +54,11 @@ class DeleteDoorAdUseCaseTest {
         doorAdSaver = mock(DoorAdSaver.class);
         userLoader = mock(UserLoader.class);
         eventPublisher = mock(EventPublisher.class);
-        useCase = new DeleteDoorAdUseCase(doorAdLoader, doorAdSaver, userLoader, eventPublisher);
+        // 보상형 광고 검증은 RewardedAdVerificationGuardTest 가 따로 본다.
+        // 여기서는 「통과했을 때 삭제 이력이 어떻게 남는가」만 확인하므로 목으로 세운다.
+        rewardedAdVerificationGuard = mock(RewardedAdVerificationGuard.class);
+        useCase = new DeleteDoorAdUseCase(
+                doorAdLoader, doorAdSaver, userLoader, eventPublisher, rewardedAdVerificationGuard);
 
         door = Door.builder().id(UUID.randomUUID()).build();
         doorOwner = user(true);
@@ -78,7 +85,7 @@ class DeleteDoorAdUseCaseTest {
         void 실행자와_문주인을_남긴다() {
             given(userLoader.loadById(visitor.getId())).willReturn(visitor);
 
-            DoorAd deleted = useCase.delete(doorAd.getId(), visitor.getId(), DeleteSource.FEED);
+            DoorAd deleted = useCase.delete(doorAd.getId(), visitor.getId(), command(DeleteSource.FEED));
 
             assertThat(deleted.getStatus()).isEqualTo(DoorAdStatus.DELETED);
             assertThat(deleted.getDeletedBy()).isEqualTo(visitor);
@@ -94,7 +101,7 @@ class DeleteDoorAdUseCaseTest {
         void 방문자도_삭제가능() {
             given(userLoader.loadById(visitor.getId())).willReturn(visitor);
 
-            assertThat(useCase.delete(doorAd.getId(), visitor.getId(), DeleteSource.FEED))
+            assertThat(useCase.delete(doorAd.getId(), visitor.getId(), command(DeleteSource.FEED)))
                     .isNotNull();
         }
 
@@ -106,7 +113,7 @@ class DeleteDoorAdUseCaseTest {
 
             UUID doorAdId = doorAd.getId();
             UUID visitorId = visitor.getId();
-            assertThatThrownBy(() -> useCase.delete(doorAdId, visitorId, DeleteSource.FEED))
+            assertThatThrownBy(() -> useCase.delete(doorAdId, visitorId, command(DeleteSource.FEED)))
                     .isInstanceOf(DoorAdAlreadyDeletedException.class);
 
             assertThat(doorAd.getDeletedBy()).isEqualTo(doorOwner);
@@ -123,7 +130,7 @@ class DeleteDoorAdUseCaseTest {
         void 발행() {
             given(userLoader.loadById(visitor.getId())).willReturn(visitor);
 
-            useCase.delete(doorAd.getId(), visitor.getId(), DeleteSource.FEED);
+            useCase.delete(doorAd.getId(), visitor.getId(), command(DeleteSource.FEED));
 
             ArgumentCaptor<FlyerDeletedEvent> captor = ArgumentCaptor.forClass(FlyerDeletedEvent.class);
             verify(eventPublisher).publish(captor.capture());
@@ -141,7 +148,7 @@ class DeleteDoorAdUseCaseTest {
         void 본인삭제_생략() {
             given(userLoader.loadById(doorOwner.getId())).willReturn(doorOwner);
 
-            useCase.delete(doorAd.getId(), doorOwner.getId(), DeleteSource.MY_DOOR);
+            useCase.delete(doorAd.getId(), doorOwner.getId(), command(DeleteSource.MY_DOOR));
 
             verifyNoInteractions(eventPublisher);
         }
@@ -154,7 +161,7 @@ class DeleteDoorAdUseCaseTest {
             given(doorAdLoader.loadById(adOnQuietDoor.getId())).willReturn(adOnQuietDoor);
             given(userLoader.loadById(visitor.getId())).willReturn(visitor);
 
-            useCase.delete(adOnQuietDoor.getId(), visitor.getId(), DeleteSource.FEED);
+            useCase.delete(adOnQuietDoor.getId(), visitor.getId(), command(DeleteSource.FEED));
 
             verifyNoInteractions(eventPublisher);
         }
@@ -167,10 +174,14 @@ class DeleteDoorAdUseCaseTest {
             given(doorAdLoader.loadById(adOnLegacyDoor.getId())).willReturn(adOnLegacyDoor);
             given(userLoader.loadById(visitor.getId())).willReturn(visitor);
 
-            useCase.delete(adOnLegacyDoor.getId(), visitor.getId(), DeleteSource.FEED);
+            useCase.delete(adOnLegacyDoor.getId(), visitor.getId(), command(DeleteSource.FEED));
 
             verifyNoInteractions(eventPublisher);
         }
+    }
+
+    private static DoorAdDeleteCommand command(final DeleteSource deleteSource) {
+        return new DoorAdDeleteCommand(deleteSource, "ssv-transaction-1", null);
     }
 
     private static Users user(final boolean flyerDeletedNotification) {
