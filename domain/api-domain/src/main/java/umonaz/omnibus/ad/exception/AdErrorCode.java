@@ -12,17 +12,18 @@ public enum AdErrorCode implements ErrorCode {
     INVALID_DELETE_SOURCE("AD-004", "지원하지 않는 삭제 경로입니다.", HttpStatus.BAD_REQUEST),
 
     /**
-     * 보상형 광고 리워드 없이 전단지를 지우려 했다.
-     *
-     * <p>{@code omnibus.ad.ssv.required} 가 켜져 있을 때만 발생한다. 끄면(local·dev) 리워드 없이도 지워진다.
-     */
-    REWARD_TRANSACTION_REQUIRED("AD-005", "전단지를 지우려면 보상형 광고 시청 기록이 필요합니다.", HttpStatus.BAD_REQUEST),
-
-    /**
-     * 그 {@code transaction_id} 로 받은 SSV 콜백이 없다.
+     * 쓸 수 있는 보상형 광고 시청 기록이 없다.
      *
      * <p>정상 흐름에서도 나온다. Google 콜백이 앱의 삭제 요청보다 늦게 도착하면 그 사이가 이 상태다.
      * 위조와 구분되지 않으므로 서버는 같게 답하고, 앱이 잠시 뒤 다시 시도한다.
+     *
+     * <p>광고를 아예 보지 않고 지우려 한 경우도 여기로 온다. {@code omnibus.ad.ssv.required} 가 켜져 있을 때만
+     * 발생하며, 끄면(local·dev) 리워드 없이도 지워진다. 「안 봤다」와 「아직 안 왔다」를 나눠 알려 주지 않는
+     * 것은, 나누면 남의 리워드가 있는지를 밖에서 떠볼 수 있기 때문이다.
+     *
+     * <p>{@code AD-005} 는 「{@code rewardTransactionId} 누락」이었다. 앱이 그 값을 알 수 없다는 사실이
+     * 확인되어 서버가 사용자·전단지로 리워드를 찾도록 바뀌었고, 그 코드는 더 이상 발생하지 않는다. 번호는
+     * 다시 쓰지 않는다 — 같은 번호가 시기에 따라 다른 뜻이면 지난 로그를 읽을 수 없다.
      */
     REWARD_TRANSACTION_NOT_FOUND("AD-006", "보상형 광고 시청 기록을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
 
