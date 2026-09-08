@@ -2,13 +2,16 @@ package umonaz.omnibus.ad.validator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,7 +21,6 @@ import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
 import umonaz.omnibus.ad.exception.RewardTransactionAdMismatchException;
 import umonaz.omnibus.ad.exception.RewardTransactionNotFoundException;
 import umonaz.omnibus.ad.exception.RewardTransactionNotOwnedException;
-import umonaz.omnibus.ad.exception.RewardTransactionRequiredException;
 import umonaz.omnibus.ad.port.out.RewardedAdVerificationLoader;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
@@ -55,38 +57,62 @@ class RewardedAdVerificationGuardTest {
     }
 
     @Nested
-    @DisplayName("검증을 켠 환경 (기본값)")
-    class SsvRequired {
+    @DisplayName("앱의 정상 흐름 — transaction_id 없이 온다")
+    class WithoutTransactionId {
 
         @Test
-        @DisplayName("본인의 리워드로 지목된 전단지를 지우면 통과하고 리워드가 소비된다")
-        void validRewardIsConsumed() {
-            RewardedAdVerification verification = verification();
-            given(loader.loadForConsumeByTransactionId(TRANSACTION_ID)).willReturn(verification);
+        @DisplayName("사용자와 전단지로 리워드를 찾아 소비한다 — 앱은 transaction_id 를 알 수 없다")
+        void rewardIsFoundByDoorAd() {
+            given(loader.findForConsumeByDoorAd(viewer.getId(), doorAdId)).willReturn(Optional.of(verification()));
 
-            RewardedAdVerification consumed =
-                    guard(true).validateAndConsume(doorAdId, viewer.getId(), TRANSACTION_ID, now);
+            RewardedAdVerification consumed = guard(true).validateAndConsume(doorAdId, viewer.getId(), null, now);
 
             assertThat(consumed.isConsumed()).isTrue();
             assertThat(consumed.getConsumedDoorAdId()).isEqualTo(doorAdId);
         }
 
         @Test
-        @DisplayName("rewardTransactionId 가 없으면 AD-005 다 — 광고를 봤다는 증거가 없다")
-        void missingTransactionIdIsRejected() {
+        @DisplayName("빈 문자열도 값이 없는 것으로 본다")
+        void blankTransactionIdFallsBackToLookup() {
+            given(loader.findForConsumeByDoorAd(viewer.getId(), doorAdId)).willReturn(Optional.of(verification()));
+
+            assertThat(guard(true).validateAndConsume(doorAdId, viewer.getId(), "  ", now))
+                    .isNotNull();
+
+            verify(loader, never()).loadForConsumeByTransactionId(anyString());
+        }
+
+        @Test
+        @DisplayName("쓸 리워드가 없으면 AD-006 이다 — 콜백이 아직 안 왔거나 광고를 보지 않았다")
+        void noUsableRewardIsNotFound() {
+            given(loader.findForConsumeByDoorAd(any(), any())).willReturn(Optional.empty());
+
             RewardedAdVerificationGuard guard = guard(true);
             UUID viewerId = viewer.getId();
 
             assertThatThrownBy(() -> guard.validateAndConsume(doorAdId, viewerId, null, now))
-                    .isInstanceOf(RewardTransactionRequiredException.class);
-            assertThatThrownBy(() -> guard.validateAndConsume(doorAdId, viewerId, "  ", now))
-                    .isInstanceOf(RewardTransactionRequiredException.class);
+                    .isInstanceOf(RewardTransactionNotFoundException.class);
+        }
+    }
 
-            verifyNoInteractions(loader);
+    @Nested
+    @DisplayName("transaction_id 를 지목한 경우 — 서버 점검·테스트 경로")
+    class WithTransactionId {
+
+        @Test
+        @DisplayName("지목한 리워드를 그대로 쓴다 — 사용자·전단지로 다시 찾지 않는다")
+        void namedRewardIsConsumed() {
+            given(loader.loadForConsumeByTransactionId(TRANSACTION_ID)).willReturn(verification());
+
+            RewardedAdVerification consumed =
+                    guard(true).validateAndConsume(doorAdId, viewer.getId(), TRANSACTION_ID, now);
+
+            assertThat(consumed.isConsumed()).isTrue();
+            verify(loader, never()).findForConsumeByDoorAd(any(), any());
         }
 
         @Test
-        @DisplayName("아직 도착하지 않은 콜백은 AD-006 이다 — 앱이 잠시 뒤 다시 보낸다")
+        @DisplayName("아직 도착하지 않은 콜백은 AD-006 이다")
         void unknownTransactionIsNotFound() {
             willThrow(new RewardTransactionNotFoundException())
                     .given(loader)
@@ -139,28 +165,27 @@ class RewardedAdVerificationGuardTest {
     class SsvOptional {
 
         @Test
-        @DisplayName("rewardTransactionId 가 없어도 통과한다 — AdMob 없이 개발할 수 있어야 한다")
-        void missingTransactionIdPasses() {
+        @DisplayName("쓸 리워드가 없어도 통과한다 — AdMob 없이 개발할 수 있어야 한다")
+        void missingRewardPasses() {
+            given(loader.findForConsumeByDoorAd(any(), any())).willReturn(Optional.empty());
+
             assertThat(guard(false).validateAndConsume(doorAdId, viewer.getId(), null, now))
                     .isNull();
-
-            verifyNoInteractions(loader);
         }
 
         @Test
-        @DisplayName("값이 오면 그대로 검증한다 — 스테이징이 실제 흐름을 확인할 수 있어야 한다")
-        void presentTransactionIdIsStillVerified() {
-            given(loader.loadForConsumeByTransactionId(TRANSACTION_ID)).willReturn(verification());
+        @DisplayName("쓸 리워드가 있으면 그대로 소비한다 — 스테이징이 실제 흐름을 확인할 수 있어야 한다")
+        void presentRewardIsStillConsumed() {
+            given(loader.findForConsumeByDoorAd(viewer.getId(), doorAdId)).willReturn(Optional.of(verification()));
 
-            RewardedAdVerification consumed =
-                    guard(false).validateAndConsume(doorAdId, viewer.getId(), TRANSACTION_ID, now);
+            RewardedAdVerification consumed = guard(false).validateAndConsume(doorAdId, viewer.getId(), null, now);
 
             assertThat(consumed.isConsumed()).isTrue();
         }
 
         @Test
-        @DisplayName("값이 오면 남의 리워드는 여전히 막는다")
-        void presentButInvalidTransactionIsStillRejected() {
+        @DisplayName("지목한 값이 오면 남의 리워드는 여전히 막는다")
+        void namedButInvalidTransactionIsStillRejected() {
             given(loader.loadForConsumeByTransactionId(TRANSACTION_ID)).willReturn(verification());
 
             RewardedAdVerificationGuard guard = guard(false);

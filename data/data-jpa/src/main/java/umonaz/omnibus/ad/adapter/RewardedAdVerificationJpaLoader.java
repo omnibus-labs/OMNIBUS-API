@@ -1,7 +1,9 @@
 package umonaz.omnibus.ad.adapter;
 
 import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
 import umonaz.omnibus.ad.exception.RewardTransactionNotFoundException;
 import umonaz.omnibus.ad.port.out.RewardedAdVerificationLoader;
@@ -24,5 +26,13 @@ public class RewardedAdVerificationJpaLoader implements RewardedAdVerificationLo
         return rewardedAdVerificationRepository
                 .lockByTransactionId(transactionId)
                 .orElseThrow(RewardTransactionNotFoundException::new);
+    }
+
+    @Override
+    public Optional<RewardedAdVerification> findForConsumeByDoorAd(final UUID loginUserId, final UUID doorAdId) {
+        return rewardedAdVerificationRepository
+                .lockUnconsumedByDoorAd(loginUserId, doorAdId, PageRequest.of(0, 1))
+                .stream()
+                .findFirst();
     }
 }

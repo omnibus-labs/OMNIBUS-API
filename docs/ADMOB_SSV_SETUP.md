@@ -63,9 +63,10 @@ ServerSideVerificationOptions(
 ```
 
 - `userId` 는 그 리워드를 **누가** 받는지, `customData.doorAdId` 는 **어느 전단지**를 지울 권리인지를
-  정합니다. 리워드는 이 둘에 함께 묶이며, 삭제 요청이 다른 사용자나 다른 전단지를 가리키면 거절됩니다.
+  정합니다. 리워드는 이 둘에 함께 묶이며, 서버는 삭제 요청이 왔을 때 이 둘로 리워드를 찾습니다.
 - `deleteSource` 는 `MY_DOOR` 또는 `FEED` 이며 통계용입니다. 삭제 요청의 값과 달라도 막지 않습니다.
-- 두 값을 넣지 않으면 콜백은 기록되지만 **그 리워드로는 전단지를 지울 수 없습니다**(AD-007 / AD-008).
+- **두 값을 넣지 않으면 콜백은 기록되지만 그 리워드로는 전단지를 지울 수 없습니다.** 서버가 찾지
+  못해 `AD-006` 이 됩니다. 이 연동에서 앱이 반드시 지켜야 하는 유일한 계약입니다.
 
 ### 광고 dismiss 이후
 
@@ -73,22 +74,34 @@ ServerSideVerificationOptions(
 DELETE /api/door/ads/{doorAdId}
 Content-Type: application/json
 
-{ "deleteSource": "MY_DOOR", "rewardTransactionId": "<Google SSV transaction_id>" }
+{ "deleteSource": "MY_DOOR" }
 ```
 
-- `rewardTransactionId` 는 SSV 의 `transaction_id` 입니다.
+**앱은 `transaction_id` 를 보내지 않습니다.** AdMob 은 그 값을 서버 SSV 콜백의 쿼리 파라미터로만
+보내며 클라이언트 SDK 에는 내려주지 않습니다 — Flutter 의 `onUserEarnedReward` 가 주는 것은
+`RewardItem`(수량·종류)뿐입니다. 그래서 서버가 **로그인 사용자와 대상 전단지**로 쓸 수 있는 리워드를
+찾아 소비합니다. 그 두 값은 광고를 띄울 때 앱이 SSV 옵션에 넣어 둔 것이고 Google 이 그대로
+돌려주므로, 「이 사람의 이 전단지 몫인가」는 앱이 직접 실어 보낼 때와 똑같이 성립합니다.
+
+- 같은 전단지로 광고를 두 번 봤다면 **가장 최근 리워드**가 쓰이고 나머지는 남습니다. 그 전단지는
+  이미 지워진 뒤라 남은 리워드가 다시 쓰이지는 않습니다.
+- 요청 본문의 `rewardTransactionId` 는 필드로 남아 있지만 **앱은 채우지 않습니다.** 서버 점검과
+  통합 테스트가 특정 리워드를 지목할 때만 쓰는 자리입니다.
 - 예전 필드 `rewardedAdCompleted` 는 **deprecated** 입니다. 받기는 하지만 삭제 가부를 가르지 않고
   저장하지도 않습니다. 아직 보내는 앱 빌드가 있어 전환 기간 동안 남겨 둡니다.
 
 ### 콜백이 늦게 도착하는 경우
 
-Google 콜백이 앱의 DELETE 보다 늦을 수 있습니다. 그때는 `AD-006`(404) 이 돌아옵니다.
+Google 콜백이 앱의 DELETE 보다 늦을 수 있습니다. 그때는 서버가 아직 찾을 리워드가 없어
+`AD-006`(404) 이 돌아옵니다.
 
-- **앱은 짧은 간격으로 몇 번 재시도**하면 됩니다(예: 1초 간격 3회).
+- **앱은 짧은 간격으로 몇 번 재시도**하면 됩니다(예: 1초 간격 3회). 요청 본문이 그대로라
+  재시도에 준비할 것이 없습니다.
 - 재시도해도 안 되면 사용자에게 「잠시 후 다시 시도해 주세요」로 안내하고, 화면에서는
-  전단지를 지우지 않습니다. 리워드는 소비되지 않았으므로 같은 `rewardTransactionId` 로 다시
-  시도할 수 있습니다.
+  전단지를 지우지 않습니다. 리워드는 소비되지 않았으므로 그대로 다시 시도할 수 있습니다.
 - 삭제가 다른 이유로 실패해도(`AD-002` 등) 리워드는 소비되지 않습니다. 같은 트랜잭션에서 처리합니다.
+- 광고를 아예 보지 않고 지우려 한 경우도 같은 `AD-006` 입니다. 둘을 나눠 알려 주면 리워드가
+  존재하는지를 밖에서 떠볼 수 있어 구분하지 않습니다.
 
 ---
 
@@ -96,7 +109,7 @@ Google 콜백이 앱의 DELETE 보다 늦을 수 있습니다. 그때는 `AD-006
 
 | 키 | 기본값 | 설명 |
 |---|---|---|
-| `omnibus.ad.ssv.required` | `true` | 전단지 삭제에 `rewardTransactionId` 를 요구할지. 끄면 없어도 삭제된다 |
+| `omnibus.ad.ssv.required` | `true` | 전단지 삭제에 리워드를 요구할지. 끄면 쓸 리워드가 없어도 삭제된다 |
 | `omnibus.admob.ssv.base-url` | `https://www.gstatic.com` | 공개키 호스트 |
 | `omnibus.admob.ssv.verifier-keys-path` | `/admob/reward/verifier-keys.json` | 공개키 경로 |
 | `omnibus.admob.ssv.key-cache-ttl` | `6h` | 공개키 캐시 수명 |
@@ -113,7 +126,7 @@ Google 콜백이 앱의 DELETE 보다 늦을 수 있습니다. 그때는 `AD-006
 | staging | 기본값(켬) + Google 테스트 ad unit |
 | prod | 기본값(켬) + 운영 ad unit |
 
-> 끈 환경에서도 `rewardTransactionId` 가 **오면 그대로 검증합니다.** 스테이징이 실제 흐름을 확인할 수
+> 끈 환경에서도 **쓸 수 있는 리워드가 있으면 그대로 소비합니다.** 스테이징이 실제 흐름을 확인할 수
 > 있어야 하고, 「끄면 아무것도 안 본다」로 두면 그 확인이 운영 첫 배포로 미뤄집니다.
 
 ---
@@ -121,15 +134,16 @@ Google 콜백이 앱의 DELETE 보다 늦을 수 있습니다. 그때는 `AD-006
 ## 5. 배포 순서
 
 1. **서버 배포** — SSV 콜백 엔드포인트가 살아 있어야 AdMob 콘솔이 URL 을 받습니다.
-   이때 앱은 아직 `rewardTransactionId` 를 보내지 않으므로, 앱 배포 전까지는
+   이때 구버전 앱은 SSV 옵션을 넣지 않아 서버가 쓸 리워드를 찾지 못하므로, 앱 배포 전까지는
    `OMNIBUS_AD_SSV_REQUIRED=false` 로 두어야 기존 앱의 전단지 삭제가 막히지 않습니다.
 2. **AdMob 콘솔 등록** — 보상형 ad unit 에 SSV 를 켜고 위 URL 을 넣습니다.
 3. **콜백 수신 확인** — 테스트 광고를 한 번 보고 `rewarded_ad_verification` 에 행이 쌓이는지,
    `signature_verified` 가 `true` 인지 봅니다.
-4. **앱 배포** — `ServerSideVerificationOptions` 와 `rewardTransactionId` 를 반영한 빌드를 올립니다.
+4. **앱 배포** — `ServerSideVerificationOptions` 에 `userId` 와 `customData` 를 넣은 빌드를 올립니다.
+   삭제 요청 본문은 바뀌지 않습니다.
 5. **검증 켜기** — 앱 배포가 충분히 퍼진 뒤 `OMNIBUS_AD_SSV_REQUIRED` 를 지웁니다(기본값 = 켬).
 
-> 5번을 앱 배포보다 먼저 하면 구버전 앱 사용자의 전단지 삭제가 `AD-005` 로 전부 막힙니다.
+> 5번을 앱 배포보다 먼저 하면 구버전 앱 사용자의 전단지 삭제가 `AD-006` 으로 전부 막힙니다.
 
 ---
 
