@@ -1,3 +1,10 @@
+-- 이 파일은 처음에 V2026.09.14 로 들어왔다가 V2026.09.15 로 올라왔다.
+-- 같은 날 머지된 V2026.09.14__prop_palette_order_from_planning_mockup.sql 과 번호가 겹쳐,
+-- Flyway 가 <Found more than one migration with version 2026.09.14> 로 기동에서 멈췄다.
+-- 팔레트 쪽을 올리지 않고 이쪽을 올린 것은 그 파일이 저장된 colorIndex 를 1 - x 로 뒤집는,
+-- 두 번 돌리면 안 되는 문장을 담고 있기 때문이다. 반면 이 파일은 CREATE TABLE IF NOT EXISTS 라
+-- 이미 적용된 환경에서 다시 돌아도 아무 일이 일어나지 않는다.
+--
 -- AdMob 보상형 광고 서버 사이드 검증(SSV) 기록.
 --
 -- Google 이 서명한 콜백 1건 = 이 표의 1행이고, 전단지 삭제 1회가 그 행을 소비한다.
