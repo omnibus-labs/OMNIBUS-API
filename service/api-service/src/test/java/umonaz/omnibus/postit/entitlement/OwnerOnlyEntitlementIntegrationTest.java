@@ -17,6 +17,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.notification.service.DoorActivityNotifier;
 import umonaz.omnibus.postit.adapter.PostItJpaSaver;
 import umonaz.omnibus.postit.domain.command.PostItCommand;
 import umonaz.omnibus.postit.domain.command.param.PositionParam;
@@ -52,6 +53,7 @@ import umonaz.omnibus.users.repository.UserRepository;
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({
     RegisterPostItUseCase.class,
+    DoorActivityNotifier.class,
     OwnerOnlyVisibilityValidator.class,
     OwnerOnlyEntitlementFacade.class,
     CreditBasedOwnerOnlyEntitlement.class,
