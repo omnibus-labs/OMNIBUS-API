@@ -8,6 +8,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
+import umonaz.omnibus.notification.service.DoorActivityNotifier;
 import umonaz.omnibus.postit.domain.command.PostItCommand;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.exception.AttachOwnDoorForBiddenException;
@@ -29,6 +30,7 @@ public class RegisterPostItUseCase implements RegisterPostItService {
     private final UserLoader userLoader;
     private final OwnerOnlyVisibilityValidator ownerOnlyVisibilityValidator;
     private final UserBlockRepository userBlockRepository;
+    private final DoorActivityNotifier doorActivityNotifier;
 
     @Override
     @Transactional
@@ -60,7 +62,11 @@ public class RegisterPostItUseCase implements RegisterPostItService {
         postIt.assignOwnerUser(ownerUser);
         postIt.assignAuthorUser(authorUser);
 
-        return postitSaver.execute(postIt);
+        PostIt registered = postitSaver.execute(postIt);
+
+        doorActivityNotifier.notifyPostIt(ownerUserId, authorUserId, registered.getId());
+
+        return registered;
     }
 
     /**
