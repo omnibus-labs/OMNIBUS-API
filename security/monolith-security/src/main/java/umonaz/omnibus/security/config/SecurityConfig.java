@@ -62,6 +62,15 @@ public class SecurityConfig {
         "/api/doors/decoration", "/api/doors/decoration/**", "/api/interior", "/api/interior/**"
     };
 
+    /**
+     * 운영 조작 경로.
+     *
+     * <p>경로 하나로 묶는 것은 컨트롤러마다 애노테이션을 다는 방식이 「빠뜨리면 조용히 열린다」이기 때문이다.
+     * 여기서 묶어 두면 {@code /api/admin} 아래에 엔드포인트가 하나 더 생겨도 규칙이 자동으로 덮는다.
+     * 꾸미기 카탈로그 쓰기({@link #CATALOG_PATHS})와 같은 판단이다.
+     */
+    private static final String ADMIN_PATHS = "/api/admin/**";
+
     @Bean
     public WebSecurityCustomizer webSecurityCustomizer() {
         return web -> web.debug(false)
@@ -149,6 +158,12 @@ public class SecurityConfig {
                         // 컨트롤러마다 애노테이션을 다는 대신 여기서 경로로 묶는다. 두 컨트롤러에 쓰기
                         // 엔드포인트가 하나 더 생겨도 규칙이 자동으로 덮으므로, 새 메서드에 애노테이션을
                         // 빠뜨려 조용히 열리는 일이 없다.
+                        // 운영 조작은 경로째로 ADMIN 에게만 연다. 소식(news) 관리가 여기 걸린다.
+                        //
+                        // 게시 전 공지를 읽고 고치고 올리는 조작이라, 가입한 아무나 부를 수 있으면 아직 공개하지
+                        // 않은 공지가 새고 앱 알림 페이지에 임의의 웹뷰 링크를 배포할 수 있게 된다.
+                        .requestMatchers(ADMIN_PATHS)
+                        .hasAuthority(ADMIN)
                         .requestMatchers(HttpMethod.GET, CATALOG_PATHS)
                         .authenticated()
                         .requestMatchers(CATALOG_PATHS)
