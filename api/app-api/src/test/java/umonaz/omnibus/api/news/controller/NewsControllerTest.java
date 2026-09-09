@@ -28,6 +28,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.validation.beanvalidation.MethodValidationPostProcessor;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 import umonaz.omnibus.news.exception.NewsNotFoundException;
@@ -50,7 +51,7 @@ class NewsControllerTest {
     @BeforeEach
     void setUp() {
         newsFacade = mock(NewsFacade.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new NewsController(newsFacade))
+        mockMvc = MockMvcBuilders.standaloneSetup(validated(new NewsController(newsFacade)))
                 .setCustomArgumentResolvers(new LoginTokenResolver())
                 .setControllerAdvice(new GlobalExceptionAdvice())
                 .build();
@@ -67,6 +68,23 @@ class NewsControllerTest {
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
+    }
+
+    /**
+     * 컨트롤러 클래스의 {@code @Validated} 를 실제로 태운다.
+     *
+     * <p>{@code @Validated} 는 AOP 프록시로 동작한다. {@code standaloneSetup} 이 받는 맨 객체에는 프록시가 없어
+     * {@code @RequestParam} 의 {@code @Min}·{@code @Max} 가 아예 실행되지 않는다. 프록시를 씌우지 않으면 검증
+     * 애노테이션을 지워도 테스트가 통과해, 「검증이 있다」가 아니라 「없어도 된다」를 고정하게 된다.
+     *
+     * <p>{@code proxyTargetClass} 를 켜는 것은 JDK 프록시면 인터페이스만 남아 {@code @RequestMapping} 을 잃기
+     * 때문이다.
+     */
+    private static NewsController validated(final NewsController controller) {
+        final MethodValidationPostProcessor processor = new MethodValidationPostProcessor();
+        processor.setProxyTargetClass(true);
+        processor.afterPropertiesSet();
+        return (NewsController) processor.postProcessAfterInitialization(controller, "newsController");
     }
 
     @Nested
@@ -108,6 +126,14 @@ class NewsControllerTest {
                     .andExpect(jsonPath("$.data.news[0].body").doesNotExist())
                     .andExpect(jsonPath("$.data.news[0].linkUrl").doesNotExist())
                     .andExpect(jsonPath("$.data.news[0].read").value(true));
+        }
+
+        @Test
+        @DisplayName("한 번에 100건을 넘겨 달라는 요청은 조회하지 않는다")
+        void rejectsOversizedPage() throws Exception {
+            mockMvc.perform(get("/api/news").param("pageSize", "1000"));
+
+            verify(newsFacade, never()).findPublished(any(), any());
         }
 
         @Test
