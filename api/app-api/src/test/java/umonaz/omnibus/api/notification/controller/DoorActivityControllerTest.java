@@ -29,6 +29,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.validation.beanvalidation.MethodValidationPostProcessor;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 import umonaz.omnibus.notification.exception.DoorActivityNotFoundException;
@@ -50,7 +51,7 @@ class DoorActivityControllerTest {
     @BeforeEach
     void setUp() {
         doorActivityFacade = mock(DoorActivityFacade.class);
-        mockMvc = MockMvcBuilders.standaloneSetup(new DoorActivityController(doorActivityFacade))
+        mockMvc = MockMvcBuilders.standaloneSetup(validated(new DoorActivityController(doorActivityFacade)))
                 .setCustomArgumentResolvers(new LoginTokenResolver())
                 .setControllerAdvice(new GlobalExceptionAdvice())
                 .build();
@@ -68,6 +69,23 @@ class DoorActivityControllerTest {
     @AfterEach
     void tearDown() {
         SecurityContextHolder.clearContext();
+    }
+
+    /**
+     * 컨트롤러 클래스의 {@code @Validated} 를 실제로 태운다.
+     *
+     * <p>{@code @Validated} 는 AOP 프록시로 동작한다. {@code standaloneSetup} 이 받는 맨 객체에는 프록시가 없어
+     * {@code @RequestParam} 의 {@code @Min}·{@code @Max} 가 아예 실행되지 않는다. 프록시를 씌우지 않으면 검증
+     * 애노테이션을 지워도 테스트가 통과해, 「검증이 있다」가 아니라 「없어도 된다」를 고정하게 된다.
+     *
+     * <p>{@code proxyTargetClass} 를 켜는 것은 JDK 프록시면 인터페이스만 남아 {@code @RequestMapping} 을 잃기
+     * 때문이다.
+     */
+    private static DoorActivityController validated(final DoorActivityController controller) {
+        final MethodValidationPostProcessor processor = new MethodValidationPostProcessor();
+        processor.setProxyTargetClass(true);
+        processor.afterPropertiesSet();
+        return (DoorActivityController) processor.postProcessAfterInitialization(controller, "doorActivityController");
     }
 
     private DoorActivity activity(final DoorActivityType activityType, final UUID relatedEntityId) {
@@ -138,6 +156,22 @@ class DoorActivityControllerTest {
             verify(doorActivityFacade).findReceived(eq(loginUserId), captor.capture());
             org.assertj.core.api.Assertions.assertThat(captor.getValue().getPageNumber())
                     .isEqualTo(1);
+        }
+
+        @Test
+        @DisplayName("한 번에 100건을 넘겨 달라는 요청은 조회하지 않는다 — 한 요청이 알림함을 통째로 긁어 가지 않게")
+        void rejectsOversizedPage() throws Exception {
+            mockMvc.perform(get("/api/door-activities/received").param("pageSize", "1000"));
+
+            verify(doorActivityFacade, never()).findReceived(any(), any());
+        }
+
+        @Test
+        @DisplayName("0 이하의 page 는 조회하지 않는다")
+        void rejectsNonPositivePage() throws Exception {
+            mockMvc.perform(get("/api/door-activities/received").param("page", "0"));
+
+            verify(doorActivityFacade, never()).findReceived(any(), any());
         }
 
         @Test
