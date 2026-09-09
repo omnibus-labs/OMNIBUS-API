@@ -9,7 +9,7 @@ import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
  * 전단지 삭제 요청 본문.
  *
  * @param deleteSource 어느 화면에서 지웠는지 (MY_DOOR / FEED). 통계용이라 없어도 삭제는 진행된다
- * @param rewardTransactionId 보상형 광고 SSV 의 {@code transaction_id}. 「광고를 봤다」의 증거다
+ * @param rewardTransactionId 지목할 SSV {@code transaction_id}. 앱은 이 값을 알 수 없어 보내지 않는다
  * @param rewardedAdCompleted 앱이 보내던 시청 완료 신고. 더 이상 삭제 가부를 가르지 않는다
  */
 @Schema(description = "전단지 삭제 요청")
@@ -20,9 +20,11 @@ public record DoorAdDeleteRequest(
                         allowableValues = {"MY_DOOR", "FEED"})
                 String deleteSource,
         @Schema(
-                        description = "보상형 광고 SSV 의 transaction_id."
-                                + " Google 이 SSV 콜백으로 보내 준 값이며, 앱은 onUserEarnedReward 에서 받은 값을 그대로 넣는다."
-                                + " 서버 설정(omnibus.ad.ssv.required)이 켜져 있으면 필수이고, 없으면 AD-005(400) 다.",
+                        description = "지목할 보상형 광고 SSV 의 transaction_id."
+                                + " **앱은 이 값을 보내지 않는다.** AdMob 은 transaction_id 를 서버 SSV 콜백으로만 보내며"
+                                + " 클라이언트 SDK(onUserEarnedReward)에는 내려주지 않기 때문이다."
+                                + " 비우면 서버가 로그인 사용자와 대상 전단지로 쓸 수 있는 리워드를 찾아 소비한다."
+                                + " 서버 점검·테스트가 특정 리워드를 지목할 때만 채운다.",
                         example = "google-ssv-transaction-id-string")
                 @Size(max = RewardedAdVerification.MAX_TRANSACTION_ID_LENGTH, message = "보상형 광고 시청 기록 식별자가 너무 깁니다.")
                 String rewardTransactionId,
