@@ -35,7 +35,6 @@ import umonaz.omnibus.ad.exception.RewardTransactionAdMismatchException;
 import umonaz.omnibus.ad.exception.RewardTransactionAlreadyUsedException;
 import umonaz.omnibus.ad.exception.RewardTransactionNotFoundException;
 import umonaz.omnibus.ad.exception.RewardTransactionNotOwnedException;
-import umonaz.omnibus.ad.exception.RewardTransactionRequiredException;
 import umonaz.omnibus.ad.facade.RewardedAdSsvFacade;
 import umonaz.omnibus.ad.repository.AdImageRepository;
 import umonaz.omnibus.ad.repository.DoorAdRepository;
@@ -215,16 +214,60 @@ class RewardedAdSsvIntegrationTest {
     }
 
     @Test
-    @DisplayName("리워드 없이 지우려 하면 AD-005 이고 전단지는 그대로다")
+    @DisplayName("앱 정상 흐름 — transaction_id 없이 지우면 서버가 사용자·전단지로 리워드를 찾아 쓴다")
+    void deleteWithoutTransactionIdConsumesFoundReward() {
+        rewardedAdSsvFacade.recordVerification(callback(TRANSACTION_ID, viewer.getId(), doorAd.getId()));
+
+        DoorAd deleted = deleteDoorAdUseCase.delete(doorAd.getId(), viewer.getId(), deleteCommand(null));
+
+        assertThat(deleted.getStatus()).isEqualTo(DoorAdStatus.DELETED);
+
+        RewardedAdVerification consumed = rewardedAdVerificationRepository
+                .findByTransactionId(TRANSACTION_ID)
+                .orElseThrow();
+        assertThat(consumed.isConsumed()).isTrue();
+        assertThat(consumed.getConsumedDoorAdId()).isEqualTo(doorAd.getId());
+    }
+
+    @Test
+    @DisplayName("리워드 없이 지우려 하면 AD-006 이고 전단지는 그대로다")
     void deleteWithoutRewardIsRejected() {
         UUID doorAdId = doorAd.getId();
         UUID viewerId = viewer.getId();
 
         assertThatThrownBy(() -> deleteDoorAdUseCase.delete(doorAdId, viewerId, deleteCommand(null)))
-                .isInstanceOf(RewardTransactionRequiredException.class);
+                .isInstanceOf(RewardTransactionNotFoundException.class);
 
         assertThat(doorAdRepository.findById(doorAdId).orElseThrow().getStatus())
                 .isEqualTo(DoorAdStatus.ACTIVE);
+    }
+
+    @Test
+    @DisplayName("남의 리워드밖에 없으면 transaction_id 없이도 못 지운다 — 찾는 단계에서 걸러진다")
+    void otherUsersRewardIsNotFoundByDoorAd() {
+        rewardedAdSsvFacade.recordVerification(callback(TRANSACTION_ID, viewer.getId(), doorAd.getId()));
+
+        UUID doorAdId = doorAd.getId();
+        UUID strangerId = doorOwner.getId();
+
+        assertThatThrownBy(() -> deleteDoorAdUseCase.delete(doorAdId, strangerId, deleteCommand(null)))
+                .isInstanceOf(RewardTransactionNotFoundException.class);
+
+        assertThat(doorAdRepository.findById(doorAdId).orElseThrow().getStatus())
+                .isEqualTo(DoorAdStatus.ACTIVE);
+    }
+
+    @Test
+    @DisplayName("이미 쓴 리워드뿐이면 transaction_id 없이 다시 지울 수 없다")
+    void consumedRewardIsNotFoundAgain() {
+        rewardedAdSsvFacade.recordVerification(callback(TRANSACTION_ID, viewer.getId(), doorAd.getId()));
+        deleteDoorAdUseCase.delete(doorAd.getId(), viewer.getId(), deleteCommand(null));
+
+        UUID doorAdId = doorAd.getId();
+        UUID viewerId = viewer.getId();
+
+        assertThatThrownBy(() -> deleteDoorAdUseCase.delete(doorAdId, viewerId, deleteCommand(null)))
+                .isInstanceOf(RewardTransactionNotFoundException.class);
     }
 
     @Test
