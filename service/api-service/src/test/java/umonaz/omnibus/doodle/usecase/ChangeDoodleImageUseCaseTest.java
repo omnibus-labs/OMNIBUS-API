@@ -29,6 +29,7 @@ import umonaz.omnibus.doodle.exception.DoodleInvalidImageException;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.port.out.DoorLoader;
 import umonaz.omnibus.file.UploadFile;
+import umonaz.omnibus.notification.service.DoorActivityNotifier;
 import umonaz.omnibus.userblock.repository.UserBlockRepository;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
@@ -49,6 +50,9 @@ class ChangeDoodleImageUseCaseTest {
 
     @Mock
     private UserBlockRepository userBlockRepository;
+
+    @Mock
+    private DoorActivityNotifier doorActivityNotifier;
 
     @InjectMocks
     private ChangeDoodleImageUseCase changeDoodleImageUseCase;

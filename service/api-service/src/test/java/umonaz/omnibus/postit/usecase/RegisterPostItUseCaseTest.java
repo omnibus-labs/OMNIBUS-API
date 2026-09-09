@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.notification.service.DoorActivityNotifier;
 import umonaz.omnibus.postit.domain.command.PostItCommand;
 import umonaz.omnibus.postit.domain.command.param.PositionParam;
 import umonaz.omnibus.postit.domain.model.constant.Color;
@@ -50,6 +51,9 @@ class RegisterPostItUseCaseTest {
     @Mock
     private UserBlockRepository userBlockRepository;
 
+    @Mock
+    private DoorActivityNotifier doorActivityNotifier;
+
     private RegisterPostItUseCase registerPostItUseCase;
 
     private UUID authorId;
@@ -72,7 +76,8 @@ class RegisterPostItUseCaseTest {
                 postitSaver,
                 userLoader,
                 new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementConsumer, requireEntitlement),
-                userBlockRepository);
+                userBlockRepository,
+                doorActivityNotifier);
     }
 
     private Users author(final boolean premium) {
