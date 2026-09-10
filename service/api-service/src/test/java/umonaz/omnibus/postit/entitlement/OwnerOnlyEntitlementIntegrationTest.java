@@ -17,6 +17,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.event.publisher.EventPublisher;
 import umonaz.omnibus.notification.service.DoorActivityNotifier;
 import umonaz.omnibus.postit.adapter.PostItJpaSaver;
 import umonaz.omnibus.postit.domain.command.PostItCommand;
@@ -78,6 +79,10 @@ class OwnerOnlyEntitlementIntegrationTest {
     /** 인연 판정은 관계 도메인의 일이라 여기서는 「비인연」으로 고정한다. */
     @MockitoBean
     private RelationLoader relationLoader;
+
+    /** 포스트잇 저장이 문 주인에게 푸시를 요청한다. 권한 흐름과 무관해 발행만 받아 둔다. */
+    @MockitoBean
+    private EventPublisher eventPublisher;
 
     private UUID authorId;
     private UUID ownerId;
