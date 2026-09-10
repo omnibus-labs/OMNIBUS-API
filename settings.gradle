@@ -164,6 +164,10 @@ include "event:ad-event"
 
 findProject(':event:ad-event')?.name = 'ad-event'
 
+include "event:notification-event"
+
+findProject(':event:notification-event')?.name = 'notification-event'
+
 //worker modules
 include "worker:asset-worker"
 
