@@ -7,6 +7,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
+import umonaz.omnibus.event.PushCategory;
+import umonaz.omnibus.event.PushRequestedEvent;
+import umonaz.omnibus.event.publisher.EventPublisher;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.relation.domain.model.constant.Status;
@@ -36,6 +39,8 @@ public class EditRelationUseCase implements EditRelationService {
     private final RelationRequestPolicy relationRequestPolicy;
 
     private final RegisterRelationValidator registerRelationValidator;
+
+    private final EventPublisher eventPublisher;
 
     @Override
     @Transactional
@@ -143,5 +148,9 @@ public class EditRelationUseCase implements EditRelationService {
         ownerUser.setRelationShip(relationUser, reverseRelation);
 
         relationSaver.execute(reverseRelation);
+
+        // 요청을 보낸 사람에게 「수락되었다」를 알린다. 보낼지는 커밋 뒤 그 사람의 inyeonAcceptance 설정이 가른다.
+        eventPublisher.publish(
+                new PushRequestedEvent(PushCategory.INYEON_ACCEPTANCE, relationUserId, relation.getId(), null));
     }
 }
