@@ -20,6 +20,7 @@ import umonaz.omnibus.auth.exception.AuthTokenNotFoundException;
 import umonaz.omnibus.auth.port.TokenDeleter;
 import umonaz.omnibus.auth.port.TokenLoader;
 import umonaz.omnibus.auth.port.TokenSaver;
+import umonaz.omnibus.device.port.out.DeviceTokenDeleter;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.out.LastLoginRecorder;
 import umonaz.omnibus.users.port.out.UserLoader;
@@ -36,6 +37,7 @@ public class UserCredentialService {
     private final TokenDeleter tokenDeleter;
     private final SecurityContextRepository securityContextRepository;
     private final LastLoginRecorder lastLoginRecorder;
+    private final DeviceTokenDeleter deviceTokenDeleter;
 
     @Transactional
     public Token issueToken(
@@ -131,8 +133,12 @@ public class UserCredentialService {
      *
      * <p>Token 은 userId 당 1건이므로 이 삭제가 곧 전 기기 로그아웃이다. 이미 토큰이 없으면 조용히 통과한다(멱등).
      * HTTP 세션 무효화는 요청 컨텍스트를 가진 컨트롤러에서 수행한다.
+     *
+     * <p>기기 FCM 토큰도 함께 지운다. 전 기기에서 내보냈는데 토큰이 남으면 로그아웃한 기기의 잠금화면에 이 계정의 알림이
+     * 계속 뜬다. refresh token 이 이미 없어도 지운다 — 기기 토큰의 수명은 refresh token 과 따로 간다.
      */
     public void logout(final UUID userId) {
         tokenLoader.loadByUserId(userId).ifPresent(token -> tokenDeleter.deleteById(token.getId()));
+        deviceTokenDeleter.deleteAllByUserId(userId);
     }
 }
