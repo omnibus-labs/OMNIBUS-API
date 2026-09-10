@@ -68,8 +68,8 @@ public class DoorActivityNotifier {
                 activityType,
                 relatedEntityId));
 
-        eventPublisher.publish(
-                new PushRequestedEvent(pushCategory(activityType), recipientUserId, relatedEntityId, saved.getId()));
+        eventPublisher.publish(new PushRequestedEvent(
+                pushCategory(activityType), recipientUserId, actorUserId, relatedEntityId, saved.getId()));
     }
 
     private static PushCategory pushCategory(final DoorActivityType activityType) {

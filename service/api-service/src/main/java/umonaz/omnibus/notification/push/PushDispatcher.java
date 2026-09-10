@@ -3,6 +3,7 @@ package umonaz.omnibus.notification.push;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
@@ -17,6 +18,7 @@ import umonaz.omnibus.event.FlyerDeletedEvent;
 import umonaz.omnibus.event.NewsPublishedEvent;
 import umonaz.omnibus.event.PushCategory;
 import umonaz.omnibus.event.PushRequestedEvent;
+import umonaz.omnibus.userblock.repository.UserBlockRepository;
 import umonaz.omnibus.users.domain.model.vo.NotificationSetting;
 import umonaz.omnibus.users.repository.UserRepository;
 
@@ -46,13 +48,18 @@ public class PushDispatcher {
 
     private final UserRepository userRepository;
     private final DeviceTokenRepository deviceTokenRepository;
+    private final UserBlockRepository userBlockRepository;
     private final FcmClient fcmClient;
 
     /**
-     * 한 사람에게 보낸다. 받는 사람이 그 종류의 설정을 켜 두었을 때만 보낸다.
+     * 한 사람에게 보낸다. 받는 사람이 그 종류의 설정을 켜 두었고, 알림을 일으킨 사람을 차단하지 않았을 때만 보낸다.
      *
      * <p>설정이 통째로 비어 있는 예전 사용자는 {@code requireSetting} 이 전부 꺼진 값으로 채운다. 켠 적이 없으니 보내지 않는다.
      * 그 사이 탈퇴한 사람은 행이 없어 건너뛴다.
+     *
+     * <p>차단은 여기서 한 번 더 본다. 인연 요청은 요청 경로가 차단을 보지 않아 차단한 상대도 보낼 수 있고, 차단은 알림을 받은
+     * 뒤에도 걸 수 있다. 푸시는 사용자를 깨우는 채널이라 차단이 막으려던 접촉이 여기서 가장 크게 새어 나간다. 알림함 쪽 규칙은
+     * 건드리지 않는다 — 여기서 막는 것은 잠금화면을 울리는 일뿐이다.
      */
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
@@ -64,7 +71,7 @@ public class PushDispatcher {
                 .findById(event.recipientUserId())
                 .map(recipient -> allows(recipient.requireSetting().getNotificationSetting(), event.category()))
                 .orElse(false);
-        if (!allowed) {
+        if (!allowed || blockedByRecipient(event)) {
             return;
         }
         send(
@@ -76,13 +83,13 @@ public class PushDispatcher {
      * 전단지가 지워졌다. 삭제 유스케이스가 문 주인의 설정과 「주인이 직접 지웠는가」를 이미 보고 발행한 이벤트다.
      *
      * <p>설정은 여기서 한 번 더 본다. 발행과 발송 사이에 사용자가 설정을 끌 수 있고, 판정이 {@link #onPushRequested} 한 곳에
-     * 모이면 종류가 늘어도 규칙이 갈라지지 않는다.
+     * 모이면 종류가 늘어도 규칙이 갈라지지 않는다. 지운 사람이 알림을 일으킨 사람이다.
      */
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
     public void onFlyerDeleted(final FlyerDeletedEvent event) {
-        onPushRequested(
-                new PushRequestedEvent(PushCategory.FLYER_DELETED, event.doorOwnerUserId(), event.doorAdId(), null));
+        onPushRequested(new PushRequestedEvent(
+                PushCategory.FLYER_DELETED, event.doorOwnerUserId(), event.deletedByUserId(), event.doorAdId(), null));
     }
 
     /**
@@ -112,6 +119,11 @@ public class PushDispatcher {
         if (!invalidTokens.isEmpty()) {
             deviceTokenRepository.deleteAllByTokenIn(invalidTokens);
         }
+    }
+
+    private boolean blockedByRecipient(final PushRequestedEvent event) {
+        return Objects.nonNull(event.actorUserId())
+                && userBlockRepository.existsByBlockerIdAndBlockedId(event.recipientUserId(), event.actorUserId());
     }
 
     private static boolean allows(final NotificationSetting setting, final PushCategory category) {

@@ -152,7 +152,8 @@ class EditRelationUseCaseTest {
             // 요청을 보낸 사람에게 「수락되었다」를 알린다. 수락한 본인에게는 보내지 않는다.
             then(eventPublisher)
                     .should()
-                    .publish(new PushRequestedEvent(PushCategory.INYEON_ACCEPTANCE, requesterId, relationId, null));
+                    .publish(new PushRequestedEvent(
+                            PushCategory.INYEON_ACCEPTANCE, requesterId, userId, relationId, null));
         }
 
         @Test

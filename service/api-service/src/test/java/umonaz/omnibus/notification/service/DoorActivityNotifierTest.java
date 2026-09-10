@@ -86,7 +86,7 @@ class DoorActivityNotifierTest {
 
         assertThat(요청된_푸시())
                 .isEqualTo(new PushRequestedEvent(
-                        PushCategory.NEW_POSTIT, doorOwnerUserId, relatedEntityId, savedNotificationId));
+                        PushCategory.NEW_POSTIT, doorOwnerUserId, actorUserId, relatedEntityId, savedNotificationId));
     }
 
     @Test

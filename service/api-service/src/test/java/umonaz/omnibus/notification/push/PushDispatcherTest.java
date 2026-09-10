@@ -31,6 +31,7 @@ import umonaz.omnibus.event.FlyerDeletedEvent;
 import umonaz.omnibus.event.NewsPublishedEvent;
 import umonaz.omnibus.event.PushCategory;
 import umonaz.omnibus.event.PushRequestedEvent;
+import umonaz.omnibus.userblock.repository.UserBlockRepository;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.domain.model.vo.NotificationSetting;
 import umonaz.omnibus.users.domain.model.vo.Setting;
@@ -40,7 +41,7 @@ import umonaz.omnibus.users.repository.UserRepository;
  * 「보낼지」와 「무엇을 지울지」를 고정한다.
  *
  * <p>알림함 레코드는 설정과 무관하게 이미 남아 있다. 여기서 틀리면 사용자가 끈 알림이 잠금화면에 뜨거나(설정 무시), 켠 알림이
- * 오지 않거나(매핑 오류), 멀쩡한 기기가 푸시 대상에서 영영 빠진다(토큰 오삭제).
+ * 오지 않거나(매핑 오류), 차단한 사람 때문에 잠금화면이 울리거나(차단 무시), 멀쩡한 기기가 푸시 대상에서 영영 빠진다(토큰 오삭제).
  */
 @DisplayName("PushDispatcher — 설정을 보고 FCM 푸시를 보낸다")
 class PushDispatcherTest {
@@ -49,20 +50,24 @@ class PushDispatcherTest {
 
     private UserRepository userRepository;
     private DeviceTokenRepository deviceTokenRepository;
+    private UserBlockRepository userBlockRepository;
     private FcmClient fcmClient;
     private PushDispatcher pushDispatcher;
 
     private UUID recipientUserId;
+    private UUID actorUserId;
     private UUID targetId;
 
     @BeforeEach
     void setUp() {
         userRepository = mock(UserRepository.class);
         deviceTokenRepository = mock(DeviceTokenRepository.class);
+        userBlockRepository = mock(UserBlockRepository.class);
         fcmClient = mock(FcmClient.class);
-        pushDispatcher = new PushDispatcher(userRepository, deviceTokenRepository, fcmClient);
+        pushDispatcher = new PushDispatcher(userRepository, deviceTokenRepository, userBlockRepository, fcmClient);
 
         recipientUserId = UUID.randomUUID();
+        actorUserId = UUID.randomUUID();
         targetId = UUID.randomUUID();
 
         given(fcmClient.isEnabled()).willReturn(true);
@@ -80,7 +85,7 @@ class PushDispatcherTest {
             recipient(NotificationSetting.allEnabled());
             given(deviceTokenRepository.findTokensByUserId(recipientUserId)).willReturn(List.of("phone", "tablet"));
 
-            pushDispatcher.onPushRequested(new PushRequestedEvent(category, recipientUserId, targetId, null));
+            pushDispatcher.onPushRequested(request(category));
 
             ArgumentCaptor<FcmMessage> captor = ArgumentCaptor.forClass(FcmMessage.class);
             verify(fcmClient).send(eq("phone"), captor.capture());
@@ -96,7 +101,7 @@ class PushDispatcherTest {
         void 설정_꺼짐(final PushCategory category) {
             recipient(settingWithout(category));
 
-            pushDispatcher.onPushRequested(new PushRequestedEvent(category, recipientUserId, targetId, null));
+            pushDispatcher.onPushRequested(request(category));
 
             verify(deviceTokenRepository, never()).findTokensByUserId(any());
             verify(fcmClient, never()).send(anyString(), any());
@@ -108,8 +113,7 @@ class PushDispatcherTest {
             given(userRepository.findById(recipientUserId))
                     .willReturn(Optional.of(Users.builder().id(recipientUserId).build()));
 
-            pushDispatcher.onPushRequested(
-                    new PushRequestedEvent(PushCategory.NEW_POSTIT, recipientUserId, targetId, null));
+            pushDispatcher.onPushRequested(request(PushCategory.NEW_POSTIT));
 
             verify(fcmClient, never()).send(anyString(), any());
         }
@@ -119,8 +123,7 @@ class PushDispatcherTest {
         void 탈퇴한_수신자() {
             given(userRepository.findById(recipientUserId)).willReturn(Optional.empty());
 
-            pushDispatcher.onPushRequested(
-                    new PushRequestedEvent(PushCategory.NEW_POSTIT, recipientUserId, targetId, null));
+            pushDispatcher.onPushRequested(request(PushCategory.NEW_POSTIT));
 
             verify(fcmClient, never()).send(anyString(), any());
         }
@@ -131,19 +134,61 @@ class PushDispatcherTest {
             recipient(NotificationSetting.allEnabled());
             given(deviceTokenRepository.findTokensByUserId(recipientUserId)).willReturn(List.of("phone"));
 
-            pushDispatcher.onFlyerDeleted(FlyerDeletedEvent.builder()
-                    .doorAdId(targetId)
-                    .doorId(UUID.randomUUID())
-                    .doorOwnerUserId(recipientUserId)
-                    .deletedByUserId(UUID.randomUUID())
-                    .deletedAt(TODAY.atTime(12, 0))
-                    .build());
+            pushDispatcher.onFlyerDeleted(flyerDeleted());
 
             ArgumentCaptor<FcmMessage> captor = ArgumentCaptor.forClass(FcmMessage.class);
             verify(fcmClient).send(eq("phone"), captor.capture());
             assertThat(captor.getValue().data())
                     .containsEntry("type", "FLYER_DELETED")
                     .containsEntry("targetId", targetId.toString());
+        }
+    }
+
+    @Nested
+    @DisplayName("차단")
+    class Blocked {
+
+        /**
+         * 인연 요청은 차단한 상대도 보낼 수 있다(요청 경로가 차단을 보지 않는다). 그대로 두면 차단한 사람이 요청을 보낼 때마다 받는
+         * 사람의 잠금화면이 울린다. 푸시는 사용자를 깨우는 채널이라, 차단이 막으려던 접촉이 여기서 가장 크게 새어 나간다.
+         */
+        @ParameterizedTest(name = "{0}")
+        @EnumSource(value = PushCategory.class, names = "NEWS", mode = EnumSource.Mode.EXCLUDE)
+        @DisplayName("받는 사람이 차단한 상대가 일으킨 알림은 보내지 않는다")
+        void 차단한_상대(final PushCategory category) {
+            recipient(NotificationSetting.allEnabled());
+            given(userBlockRepository.existsByBlockerIdAndBlockedId(recipientUserId, actorUserId))
+                    .willReturn(true);
+
+            pushDispatcher.onPushRequested(request(category));
+
+            verify(deviceTokenRepository, never()).findTokensByUserId(any());
+            verify(fcmClient, never()).send(anyString(), any());
+        }
+
+        @Test
+        @DisplayName("전단지를 지운 사람을 차단했으면 전단지 알림도 보내지 않는다")
+        void 전단지_지운사람_차단() {
+            recipient(NotificationSetting.allEnabled());
+            given(userBlockRepository.existsByBlockerIdAndBlockedId(recipientUserId, actorUserId))
+                    .willReturn(true);
+
+            pushDispatcher.onFlyerDeleted(flyerDeleted());
+
+            verify(fcmClient, never()).send(anyString(), any());
+        }
+
+        @Test
+        @DisplayName("일으킨 사람이 없는 알림은 차단을 보지 않는다")
+        void 행위자없음() {
+            recipient(NotificationSetting.allEnabled());
+            given(deviceTokenRepository.findTokensByUserId(recipientUserId)).willReturn(List.of("phone"));
+
+            pushDispatcher.onPushRequested(
+                    new PushRequestedEvent(PushCategory.NEW_POSTIT, recipientUserId, null, targetId, null));
+
+            verify(userBlockRepository, never()).existsByBlockerIdAndBlockedId(any(), any());
+            verify(fcmClient).send(eq("phone"), any());
         }
     }
 
@@ -158,8 +203,7 @@ class PushDispatcherTest {
             given(deviceTokenRepository.findTokensByUserId(recipientUserId)).willReturn(List.of("dead", "alive"));
             given(fcmClient.send(eq("dead"), any())).willReturn(FcmSendResult.INVALID_TOKEN);
 
-            pushDispatcher.onPushRequested(
-                    new PushRequestedEvent(PushCategory.NEW_DOODLE, recipientUserId, targetId, null));
+            pushDispatcher.onPushRequested(request(PushCategory.NEW_DOODLE));
 
             verify(deviceTokenRepository).deleteAllByTokenIn(List.of("dead"));
         }
@@ -171,8 +215,7 @@ class PushDispatcherTest {
             given(deviceTokenRepository.findTokensByUserId(recipientUserId)).willReturn(List.of("phone"));
             given(fcmClient.send(eq("phone"), any())).willReturn(FcmSendResult.FAILED);
 
-            pushDispatcher.onPushRequested(
-                    new PushRequestedEvent(PushCategory.NEW_DOODLE, recipientUserId, targetId, null));
+            pushDispatcher.onPushRequested(request(PushCategory.NEW_DOODLE));
 
             verify(deviceTokenRepository, never()).deleteAllByTokenIn(any());
         }
@@ -182,8 +225,7 @@ class PushDispatcherTest {
         void 비활성() {
             given(fcmClient.isEnabled()).willReturn(false);
 
-            pushDispatcher.onPushRequested(
-                    new PushRequestedEvent(PushCategory.NEW_POSTIT, recipientUserId, targetId, null));
+            pushDispatcher.onPushRequested(request(PushCategory.NEW_POSTIT));
 
             verify(userRepository, never()).findById(any());
             verify(fcmClient, never()).send(anyString(), any());
@@ -215,6 +257,20 @@ class PushDispatcherTest {
             verify(deviceTokenRepository, never()).findTokensOfEventSubscribers();
             verify(fcmClient, never()).send(anyString(), any());
         }
+    }
+
+    private PushRequestedEvent request(final PushCategory category) {
+        return new PushRequestedEvent(category, recipientUserId, actorUserId, targetId, null);
+    }
+
+    private FlyerDeletedEvent flyerDeleted() {
+        return FlyerDeletedEvent.builder()
+                .doorAdId(targetId)
+                .doorId(UUID.randomUUID())
+                .doorOwnerUserId(recipientUserId)
+                .deletedByUserId(actorUserId)
+                .deletedAt(TODAY.atTime(12, 0))
+                .build();
     }
 
     private void recipient(final NotificationSetting notificationSetting) {
