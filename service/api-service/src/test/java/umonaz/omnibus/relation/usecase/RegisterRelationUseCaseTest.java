@@ -69,7 +69,7 @@ class RegisterRelationUseCaseTest {
 
         then(eventPublisher)
                 .should()
-                .publish(new PushRequestedEvent(PushCategory.INYEON_REQUEST, targetId, relationId, null));
+                .publish(new PushRequestedEvent(PushCategory.INYEON_REQUEST, targetId, requesterId, relationId, null));
     }
 
     @Test

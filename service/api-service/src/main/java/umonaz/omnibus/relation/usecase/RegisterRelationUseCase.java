@@ -49,8 +49,8 @@ public class RegisterRelationUseCase implements RegisterRelationService {
         Relation registered = relationSaver.execute(relation);
 
         // 요청받은 사람에게 푸시를 요청한다. 보낼지는 커밋 뒤 그 사람의 inyeonRequest 설정이 가른다.
-        eventPublisher.publish(
-                new PushRequestedEvent(PushCategory.INYEON_REQUEST, targetUser.getId(), registered.getId(), null));
+        eventPublisher.publish(new PushRequestedEvent(
+                PushCategory.INYEON_REQUEST, targetUser.getId(), ownerId, registered.getId(), null));
 
         return registered;
     }

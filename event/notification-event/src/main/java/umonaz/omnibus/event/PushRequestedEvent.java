@@ -12,8 +12,10 @@ import umonaz.omnibus.event.common.Event;
  *
  * @param category 푸시 종류. 받는 사람의 어느 설정을 볼지 정한다
  * @param recipientUserId 받는 사람
+ * @param actorUserId 알림을 일으킨 사람. 받는 사람이 이 사람을 차단했으면 보내지 않는다. 일으킨 사람이 없는 알림은 {@code null}
  * @param targetId 알림이 가리키는 대상(포스트잇·낙서 이미지·인연·전단지 id)
  * @param notificationId 앱 알림함의 레코드 id. 알림함 레코드가 없는 종류는 {@code null}
  */
-public record PushRequestedEvent(PushCategory category, UUID recipientUserId, UUID targetId, UUID notificationId)
+public record PushRequestedEvent(
+        PushCategory category, UUID recipientUserId, UUID actorUserId, UUID targetId, UUID notificationId)
         implements Event {}

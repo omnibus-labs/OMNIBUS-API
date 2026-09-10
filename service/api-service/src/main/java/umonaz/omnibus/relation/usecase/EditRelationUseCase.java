@@ -151,6 +151,6 @@ public class EditRelationUseCase implements EditRelationService {
 
         // 요청을 보낸 사람에게 「수락되었다」를 알린다. 보낼지는 커밋 뒤 그 사람의 inyeonAcceptance 설정이 가른다.
         eventPublisher.publish(
-                new PushRequestedEvent(PushCategory.INYEON_ACCEPTANCE, relationUserId, relation.getId(), null));
+                new PushRequestedEvent(PushCategory.INYEON_ACCEPTANCE, relationUserId, userId, relation.getId(), null));
     }
 }
