@@ -27,7 +27,9 @@ public interface DeviceTokenControllerSwagger {
             description = "로그인 사용자의 토큰 하나를 지운다. 이 기기에서 로그아웃하기 직전에 부른다."
                     + " 없거나 다른 사용자의 토큰이어도 같은 성공 응답이다 — 재시도해도 결과가 같고,"
                     + " 응답 차이로 남의 토큰이 있는지 알 수 없다."
-                    + " 토큰은 접근 로그에 남지 않도록 경로가 아니라 본문으로 받는다.",
+                    + " 토큰은 접근 로그에 남지 않도록 경로가 아니라 본문으로 받는다."
+                    + " 참고: 로그아웃(POST /api/auth/logout)과 탈퇴는 서버가 그 사용자의 토큰을 전부 지운다 —"
+                    + " 이 호출이 네트워크 문제로 빠져도 로그아웃한 기기로 알림이 가지 않는다.",
             summary = "FCM 토큰 해제")
     public ApiEntity<Void> requestUnregisterFcmToken(
             @Valid FcmTokenDeleteRequest fcmTokenDeleteRequest, @Parameter(hidden = true) @LoginToken UUID loginUserId);
