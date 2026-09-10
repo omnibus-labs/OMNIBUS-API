@@ -147,6 +147,10 @@ include "client:admob-client"
 
 findProject(':client:admob-client')?.name = 'admob-client'
 
+include "client:fcm-client"
+
+findProject(':client:fcm-client')?.name = 'fcm-client'
+
 //event modules
 include "event:event-publisher"
 
