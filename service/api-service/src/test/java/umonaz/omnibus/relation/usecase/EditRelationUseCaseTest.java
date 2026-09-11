@@ -21,6 +21,9 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import umonaz.omnibus.event.PushCategory;
+import umonaz.omnibus.event.PushRequestedEvent;
+import umonaz.omnibus.event.publisher.EventPublisher;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.relation.domain.model.constant.Status;
@@ -57,6 +60,9 @@ class EditRelationUseCaseTest {
     @Mock
     private RegisterRelationValidator registerRelationValidator;
 
+    @Mock
+    private EventPublisher eventPublisher;
+
     @InjectMocks
     private EditRelationUseCase editRelationUseCase;
 
@@ -83,6 +89,7 @@ class EditRelationUseCaseTest {
 
             then(userLoader).shouldHaveNoInteractions();
             then(registerRelationValidator).shouldHaveNoInteractions();
+            then(eventPublisher).shouldHaveNoInteractions();
             then(relationMapper).should().patchMap(relation, command);
             then(relationSaver).should(times(1)).execute(relation);
             assertThat(result).isEqualTo(relation);
@@ -142,6 +149,11 @@ class EditRelationUseCaseTest {
             // 수락자가 보낸 적 없는 요청이므로 수락자의 보낸 요청 목록에는 잡히지 않아야 한다.
             assertThat(reverseRelation.isDismissed()).isTrue();
             then(relationMapper).should().patchMap(relation, command);
+            // 요청을 보낸 사람에게 「수락되었다」를 알린다. 수락한 본인에게는 보내지 않는다.
+            then(eventPublisher)
+                    .should()
+                    .publish(new PushRequestedEvent(
+                            PushCategory.INYEON_ACCEPTANCE, requesterId, userId, relationId, null));
         }
 
         @Test
@@ -170,6 +182,7 @@ class EditRelationUseCaseTest {
 
             then(relationSaver).shouldHaveNoInteractions();
             then(relationMapper).shouldHaveNoInteractions();
+            then(eventPublisher).shouldHaveNoInteractions();
         }
 
         @Test

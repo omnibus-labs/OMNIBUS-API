@@ -28,6 +28,7 @@ import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 import umonaz.omnibus.auth.port.TokenDeleter;
 import umonaz.omnibus.auth.port.TokenLoader;
 import umonaz.omnibus.auth.port.TokenSaver;
+import umonaz.omnibus.device.port.out.DeviceTokenDeleter;
 import umonaz.omnibus.users.domain.model.constant.Role;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.out.LastLoginRecorder;
@@ -41,6 +42,7 @@ class UserCredentialServiceTest {
     private TokenSaver tokenSaver;
     private UserLoader userLoader;
     private LastLoginRecorder lastLoginRecorder;
+    private DeviceTokenDeleter deviceTokenDeleter;
     private UserCredentialService userCredentialService;
 
     @BeforeEach
@@ -50,13 +52,15 @@ class UserCredentialServiceTest {
         tokenSaver = mock(TokenSaver.class);
         userLoader = mock(UserLoader.class);
         lastLoginRecorder = mock(LastLoginRecorder.class);
+        deviceTokenDeleter = mock(DeviceTokenDeleter.class);
         userCredentialService = new UserCredentialService(
                 userLoader,
                 tokenLoader,
                 tokenSaver,
                 tokenDeleter,
                 mock(SecurityContextRepository.class),
-                lastLoginRecorder);
+                lastLoginRecorder,
+                deviceTokenDeleter);
     }
 
     @AfterEach
@@ -157,6 +161,21 @@ class UserCredentialServiceTest {
             userCredentialService.logout(userId);
 
             verify(tokenDeleter, never()).deleteById(any(UUID.class));
+        }
+
+        /**
+         * 로그아웃은 refresh token 을 지워 전 기기를 한꺼번에 내보낸다. 토큰이 남으면 로그아웃한 기기의 잠금화면에 그 계정의
+         * 알림이 계속 뜬다.
+         */
+        @Test
+        @DisplayName("사용자의 기기 FCM 토큰을 전부 지운다 — 로그아웃한 기기로 알림이 가지 않게")
+        void logout_deletesDeviceTokens() {
+            UUID userId = UUID.randomUUID();
+            given(tokenLoader.loadByUserId(userId)).willReturn(Optional.empty());
+
+            userCredentialService.logout(userId);
+
+            verify(deviceTokenDeleter).deleteAllByUserId(userId);
         }
     }
 
