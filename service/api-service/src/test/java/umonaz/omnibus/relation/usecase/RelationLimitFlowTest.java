@@ -17,6 +17,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import umonaz.omnibus.event.publisher.EventPublisher;
 import umonaz.omnibus.relation.domain.command.RelationCommand;
 import umonaz.omnibus.relation.domain.command.RelationPatchCommand;
 import umonaz.omnibus.relation.domain.model.Relation;
@@ -56,6 +57,9 @@ class RelationLimitFlowTest {
     @Mock
     private RelationMapper relationMapper;
 
+    @Mock
+    private EventPublisher eventPublisher;
+
     private RegisterRelationUseCase registerRelationUseCase;
     private EditRelationUseCase editRelationUseCase;
 
@@ -68,14 +72,15 @@ class RelationLimitFlowTest {
         RegisterRelationValidator registerRelationValidator =
                 new RegisterRelationValidator(relationLoader, userLoader, relationRequestPolicy);
 
-        registerRelationUseCase = new RegisterRelationUseCase(relationSaver, registerRelationValidator);
+        registerRelationUseCase = new RegisterRelationUseCase(relationSaver, registerRelationValidator, eventPublisher);
         editRelationUseCase = new EditRelationUseCase(
                 relationSaver,
                 relationLoader,
                 userLoader,
                 relationMapper,
                 relationRequestPolicy,
-                registerRelationValidator);
+                registerRelationValidator,
+                eventPublisher);
 
         requesterId = UUID.randomUUID();
         accepterId = UUID.randomUUID();

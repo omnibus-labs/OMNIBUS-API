@@ -28,7 +28,9 @@ dependencies {
     implementation project(":client:s3-client")
     implementation project(":client:kakao-client")
     implementation project(":client:admob-client")
+    implementation project(":client:fcm-client")
     implementation project(":event:event-publisher")
     implementation project(":event:asset-event")
     implementation project(":event:ad-event")
+    implementation project(":event:notification-event")
 }
