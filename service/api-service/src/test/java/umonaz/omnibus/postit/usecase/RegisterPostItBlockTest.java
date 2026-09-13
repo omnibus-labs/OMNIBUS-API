@@ -25,6 +25,7 @@ import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.exception.PostItBlockedException;
 import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementConsumer;
 import umonaz.omnibus.postit.port.out.PostItSaver;
+import umonaz.omnibus.postit.quota.PostItAttachQuota;
 import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.userblock.repository.UserBlockRepository;
@@ -34,6 +35,9 @@ import umonaz.omnibus.users.port.out.UserLoader;
 @ExtendWith(MockitoExtension.class)
 @DisplayName("RegisterPostItUseCase — 차단 관계 검증")
 class RegisterPostItBlockTest {
+
+    @Mock
+    private PostItAttachQuota postItAttachQuota;
 
     @Mock
     private PostItSaver postitSaver;
@@ -65,6 +69,7 @@ class RegisterPostItBlockTest {
         registerPostItUseCase = new RegisterPostItUseCase(
                 postitSaver,
                 userLoader,
+                postItAttachQuota,
                 new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementConsumer, false),
                 userBlockRepository,
                 doorActivityNotifier);

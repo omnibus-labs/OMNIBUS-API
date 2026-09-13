@@ -47,6 +47,7 @@ import umonaz.omnibus.postit.domain.command.param.PositionParam;
 import umonaz.omnibus.postit.domain.model.constant.Color;
 import umonaz.omnibus.postit.entitlement.CreditBasedOwnerOnlyEntitlement;
 import umonaz.omnibus.postit.facade.OwnerOnlyEntitlementFacade;
+import umonaz.omnibus.postit.quota.PostItAttachQuota;
 import umonaz.omnibus.postit.usecase.RegisterPostItUseCase;
 import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.relation.port.out.RelationLoader;
@@ -74,6 +75,7 @@ import umonaz.omnibus.users.repository.UserRepository;
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({
     RegisterPostItUseCase.class,
+    PostItAttachQuota.class,
     DoorActivityNotifier.class,
     OwnerOnlyVisibilityValidator.class,
     OwnerOnlyEntitlementFacade.class,
