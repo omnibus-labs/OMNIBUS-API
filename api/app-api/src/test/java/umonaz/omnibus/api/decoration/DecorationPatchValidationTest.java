@@ -126,6 +126,17 @@ class DecorationPatchValidationTest {
         }
 
         @Test
+        @DisplayName("문 조회 응답의 표지판 이름을 signId 로 보낸 요청은 막는다 — catalogId 에 이름이 내려가던 시절의 앱 요청")
+        void 표지판_이름은_아이디가_아니다() {
+            Set<String> violations = 검증한다(DoorRequest.builder()
+                    .currentSignRequest(
+                            Set.of(CurrentSignRequest.builder().signId("표지판 B").build()))
+                    .build());
+
+            assertThat(violations).contains("올바른 UUID 형식이 아닙니다.");
+        }
+
+        @Test
         @DisplayName("카탈로그에 있는 표지판은 그대로 통과한다")
         void 아는_표지판은_통과한다() {
             assertThat(검증한다(DoorRequest.builder()
