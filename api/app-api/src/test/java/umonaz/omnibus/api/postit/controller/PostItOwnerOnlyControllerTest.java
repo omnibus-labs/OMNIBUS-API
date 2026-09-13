@@ -27,7 +27,7 @@ import umonaz.omnibus.advice.GlobalExceptionAdvice;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 import umonaz.omnibus.postit.domain.projection.OwnerOnlyEligibility;
 import umonaz.omnibus.postit.domain.projection.OwnerOnlyPurchase;
-import umonaz.omnibus.postit.exception.OwnerOnlyPaymentAlreadyUsedException;
+import umonaz.omnibus.postit.exception.PostItPaymentAlreadyUsedException;
 import umonaz.omnibus.postit.facade.OwnerOnlyEntitlementFacade;
 import umonaz.omnibus.support.LoginTokenResolver;
 
@@ -102,8 +102,7 @@ class PostItOwnerOnlyControllerTest {
         @Test
         @DisplayName("남이 쓴 결제 식별자는 postIt-009(409)로 돌려보낸다")
         void respondsConflictForForeignPayment() throws Exception {
-            given(ownerOnlyEntitlementFacade.purchase(any(), any()))
-                    .willThrow(new OwnerOnlyPaymentAlreadyUsedException());
+            given(ownerOnlyEntitlementFacade.purchase(any(), any())).willThrow(new PostItPaymentAlreadyUsedException());
 
             mockMvc.perform(post("/api/postIt/owner-only/purchase")
                             .contentType(MediaType.APPLICATION_JSON)

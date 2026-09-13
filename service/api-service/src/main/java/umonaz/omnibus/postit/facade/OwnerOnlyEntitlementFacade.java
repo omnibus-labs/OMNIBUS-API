@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.postit.domain.model.entity.OwnerOnlyEntitlement;
 import umonaz.omnibus.postit.domain.projection.OwnerOnlyEligibility;
 import umonaz.omnibus.postit.domain.projection.OwnerOnlyPurchase;
-import umonaz.omnibus.postit.exception.OwnerOnlyPaymentAlreadyUsedException;
+import umonaz.omnibus.postit.exception.PostItPaymentAlreadyUsedException;
 import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementChecker;
 import umonaz.omnibus.postit.repository.OwnerOnlyEntitlementRepository;
 import umonaz.omnibus.relation.port.out.RelationLoader;
@@ -52,7 +52,7 @@ public class OwnerOnlyEntitlementFacade {
         final Optional<OwnerOnlyEntitlement> alreadyPaid = ownerOnlyEntitlementRepository.findByPaymentId(paymentId);
         if (alreadyPaid.isPresent()) {
             if (!alreadyPaid.get().isOwnedBy(userId)) {
-                throw new OwnerOnlyPaymentAlreadyUsedException();
+                throw new PostItPaymentAlreadyUsedException();
             }
             return OwnerOnlyPurchase.alreadyGranted(ownerOnlyEntitlementChecker.countRemainingCredits(userId));
         }

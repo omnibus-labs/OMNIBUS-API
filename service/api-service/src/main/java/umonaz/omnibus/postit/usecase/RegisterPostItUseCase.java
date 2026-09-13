@@ -16,6 +16,7 @@ import umonaz.omnibus.postit.exception.AttachTargetDoorNotFoundException;
 import umonaz.omnibus.postit.exception.PostItBlockedException;
 import umonaz.omnibus.postit.port.in.RegisterPostItService;
 import umonaz.omnibus.postit.port.out.PostItSaver;
+import umonaz.omnibus.postit.quota.PostItAttachQuota;
 import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.userblock.repository.UserBlockRepository;
@@ -28,6 +29,7 @@ public class RegisterPostItUseCase implements RegisterPostItService {
 
     private final PostItSaver postitSaver;
     private final UserLoader userLoader;
+    private final PostItAttachQuota postItAttachQuota;
     private final OwnerOnlyVisibilityValidator ownerOnlyVisibilityValidator;
     private final UserBlockRepository userBlockRepository;
     private final DoorActivityNotifier doorActivityNotifier;
@@ -53,6 +55,10 @@ public class RegisterPostItUseCase implements RegisterPostItService {
         }
 
         verifyNotBlocked(authorUserId, ownerUserId);
+
+        // 한도(쓸 수 있는가)를 공개 범위(어떻게 쓸 수 있는가)보다 먼저 본다. 둘 다 이 트랜잭션에서 차감하므로
+        // 뒤의 검증이 막히면 앞에서 쓴 무료·크레딧도 함께 되돌아간다.
+        postItAttachQuota.consume(authorUser, ownerUser);
 
         ownerOnlyVisibilityValidator.validateAndConsume(
                 postitCommand.visibleToPublic(), authorUser, authorUserId, ownerUserId);
