@@ -24,9 +24,10 @@ import umonaz.omnibus.postit.domain.command.PostItCommand;
 import umonaz.omnibus.postit.domain.command.param.PositionParam;
 import umonaz.omnibus.postit.domain.model.constant.Color;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
-import umonaz.omnibus.postit.exception.PostItPaymentAlreadyUsedException;
 import umonaz.omnibus.postit.exception.OwnerOnlyVisibilityNotAllowedException;
+import umonaz.omnibus.postit.exception.PostItPaymentAlreadyUsedException;
 import umonaz.omnibus.postit.facade.OwnerOnlyEntitlementFacade;
+import umonaz.omnibus.postit.quota.PostItAttachQuota;
 import umonaz.omnibus.postit.repository.OwnerOnlyEntitlementRepository;
 import umonaz.omnibus.postit.usecase.RegisterPostItUseCase;
 import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
@@ -47,13 +48,23 @@ import umonaz.omnibus.users.repository.UserRepository;
  * <p>테스트 자신은 트랜잭션을 열지 않는다({@code NOT_SUPPORTED}). @DataJpaTest 기본값처럼 테스트가 바깥
  * 트랜잭션을 쥐고 있으면, 첫 단계에서 유즈케이스가 던진 예외가 그 트랜잭션을 rollback-only 로 표시해 뒤따르는
  * 구매·재저장이 통째로 실패한다. 실제 서비스에서도 요청 세 번은 트랜잭션 세 개다.
+ *
+ * <p>일일 작성 한도({@code omnibus.postit.attach-quota.enforce})는 끈다. 같은 사람이 같은 문에 여러 번 쓰는 시나리오라
+ * 켜 두면 두 번째 저장부터 postIt-010 이 postIt-005 보다 먼저 나와, 여기서 보려는 공개 범위 권한 흐름이 가려진다.
+ * 한도는 {@code PostItAttachQuotaIntegrationTest} 가 따로 본다.
  */
-@DataJpaTest(properties = {"spring.flyway.enabled=false", "omnibus.postit.owner-only.require-entitlement=true"})
+@DataJpaTest(
+        properties = {
+            "spring.flyway.enabled=false",
+            "omnibus.postit.owner-only.require-entitlement=true",
+            "omnibus.postit.attach-quota.enforce=false"
+        })
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
 @Import({
     RegisterPostItUseCase.class,
+    PostItAttachQuota.class,
     DoorActivityNotifier.class,
     OwnerOnlyVisibilityValidator.class,
     OwnerOnlyEntitlementFacade.class,

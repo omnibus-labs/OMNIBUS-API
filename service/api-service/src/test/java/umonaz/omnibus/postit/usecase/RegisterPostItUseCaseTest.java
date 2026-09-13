@@ -25,6 +25,7 @@ import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.exception.OwnerOnlyVisibilityNotAllowedException;
 import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementConsumer;
 import umonaz.omnibus.postit.port.out.PostItSaver;
+import umonaz.omnibus.postit.quota.PostItAttachQuota;
 import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.userblock.repository.UserBlockRepository;
@@ -35,6 +36,9 @@ import umonaz.omnibus.users.port.out.UserLoader;
 @ExtendWith(MockitoExtension.class)
 @DisplayName("RegisterPostItUseCase — 공개 범위(visibleToPublic) 검증")
 class RegisterPostItUseCaseTest {
+
+    @Mock
+    private PostItAttachQuota postItAttachQuota;
 
     @Mock
     private PostItSaver postitSaver;
@@ -75,6 +79,7 @@ class RegisterPostItUseCaseTest {
         return new RegisterPostItUseCase(
                 postitSaver,
                 userLoader,
+                postItAttachQuota,
                 new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementConsumer, requireEntitlement),
                 userBlockRepository,
                 doorActivityNotifier);
