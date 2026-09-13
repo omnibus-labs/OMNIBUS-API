@@ -23,11 +23,19 @@ public interface MyDoorControllerSwagger {
                     + "currentHandle / currentPaint 는 채워져 내려갑니다. "
                     + "doodleImageUrl 은 문에 붙은 낙서 PNG 의 URL 이며, 낙서가 없으면 null 입니다. "
                     + "저장은 POST /api/mydoor/doodles 로 하며, PATCH /api/mydoor 의 body 에는 넣지 않습니다. "
-                    + "예전의 doodles[] (스트로크 배열)는 더 이상 내려가지 않습니다.",
+                    + "예전의 doodles[] (스트로크 배열)는 더 이상 내려가지 않습니다. "
+                    + "signs[] 의 catalogId 는 카탈로그 표지판 UUID(PATCH currentSign[].signId 에 그대로 넣는 값)이고, "
+                    + "name 은 표시 이름입니다. 저장된 position · width · aspectRatio 등은 같은 객체에 펼쳐져 내려갑니다.",
             summary = "현재 로그인한 사용자 문 조회")
     public ApiEntity<DoorResponse> requestFindMyDoor(@Parameter(hidden = true) @LoginToken UUID loginUserId);
 
-    @Operation(description = "현재 로그인한 사용자 문에 대한 모든 정보를 패치", summary = "현재 로그인한 사용자 문 패치")
+    @Operation(
+            description = "현재 로그인한 사용자 문에 대한 모든 정보를 패치합니다. "
+                    + "currentSign[].signId 에는 카탈로그 표지판 UUID 를 넣습니다 — GET 응답 signs[].catalogId 값을 그대로 쓰면 됩니다. "
+                    + "signs[].name(표시 이름)을 넣으면 400(올바른 UUID 형식이 아닙니다)입니다. "
+                    + "settings 에는 position · width · aspectRatio · placedSignId 등 배치값만 담습니다. "
+                    + "currentSign 을 보내지 않으면 붙은 표지판을 그대로 두고, 빈 배열이면 모두 뗍니다.",
+            summary = "현재 로그인한 사용자 문 패치")
     public ApiEntity<DoorResponse> requestPatchMyDoor(
             DoorRequest doorRequest, @Parameter(hidden = true) @LoginToken UUID loginUserId);
 
