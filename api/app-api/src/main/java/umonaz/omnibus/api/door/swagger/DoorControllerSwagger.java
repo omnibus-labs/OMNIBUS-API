@@ -19,7 +19,9 @@ public interface DoorControllerSwagger {
                     + "수락 완료된 인연만 true 입니다. 신청 대기(pending)와 내 문은 false 입니다. "
                     + "doodleImageUrl 은 문에 붙은 낙서 PNG 의 URL 이며, 낙서가 없으면 null 입니다. "
                     + "문 위에 그대로 얹어 그리면 됩니다(투명 영역으로 문 배경이 비칩니다). "
-                    + "예전의 doodles[] (스트로크 배열)는 더 이상 내려가지 않습니다. ",
+                    + "예전의 doodles[] (스트로크 배열)는 더 이상 내려가지 않습니다. "
+                    + "signs[] 의 catalogId 는 카탈로그 표지판 UUID(PATCH /api/mydoor 의 currentSign[].signId 에 넣는 값), "
+                    + "name 은 표시 이름이며, 저장된 position · width · aspectRatio 등은 같은 객체에 펼쳐져 내려갑니다. ",
             summary = "ID로 문 조회")
     public ApiEntity<DoorResponse> requestFindDoor(
             @ValidUUID String doorId, @Parameter(hidden = true) @LoginToken UUID loginUserId);
@@ -33,7 +35,9 @@ public interface DoorControllerSwagger {
                     + "카탈로그에서 기본값을 찾지 못한 문만 null 이 될 수 있으니, null 은 「꾸미기 없음」으로 그려 주세요. "
                     + "doodleImageUrl 은 문에 붙은 낙서 PNG 의 URL 이며, 낙서가 없으면 null 입니다. "
                     + "문 위에 그대로 얹어 그리면 됩니다(투명 영역으로 문 배경이 비칩니다). "
-                    + "예전의 doodles[] (스트로크 배열)는 더 이상 내려가지 않습니다. ",
+                    + "예전의 doodles[] (스트로크 배열)는 더 이상 내려가지 않습니다. "
+                    + "signs[] 의 catalogId 는 카탈로그 표지판 UUID(PATCH /api/mydoor 의 currentSign[].signId 에 넣는 값), "
+                    + "name 은 표시 이름이며, 저장된 position · width · aspectRatio 등은 같은 객체에 펼쳐져 내려갑니다. ",
             summary = "유저 ID로 문 조회")
     public ApiEntity<DoorResponse> requestFindDoorForUser(
             @ValidUUID String userId, @Parameter(hidden = true) @LoginToken UUID loginUserId);
