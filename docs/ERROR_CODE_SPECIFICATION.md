@@ -203,7 +203,8 @@ interface ErrorCode
 | `postIt-006` | `POSITION_EDIT_FORBIDDEN` | 포스트잇 위치는 문 주인만 옮길 수 있습니다. | 403 |
 | `postIt-007` | `OWNER_CAN_EDIT_POSITION_ONLY` | 문 주인은 포스트잇 위치만 수정할 수 있습니다. | 403 |
 | `postIt-008` | `POSTIT_BLOCKED` | 차단한 상대이거나 나를 차단한 상대의 문에는 포스트잇을 붙일 수 없어요. | 403 |
-| `postIt-009` | `OWNER_ONLY_PAYMENT_ALREADY_USED` | 이미 사용된 결제 정보입니다. | 409 |
+| `postIt-009` | `PAYMENT_ALREADY_USED` | 이미 사용된 결제 정보입니다. | 409 |
+| `postIt-010` | `POSTIT_DAILY_QUOTA_EXCEEDED` | 오늘 이 문에 남길 수 있는 포스트잇을 모두 썼어요. 추가로 남기려면 구매가 필요해요. | 403 |
 
 > `postIt-005` 는 비인연이 「문 주인에게만 공개」(`visibleToPublic: false`)로 쓰려 하는데 유료 권한이
 > 없을 때 반환됩니다. 인연이면 무료라 이 코드가 나오지 않습니다. 앱은 이 코드를 받으면 구매
@@ -214,10 +215,23 @@ interface ErrorCode
 > 「전체 공개 → 문 주인에게만 공개」로 바꾸는 PATCH 도 같은 코드·같은 차감입니다. 이미 비공개인
 > 포스트잇의 내용만 고치는 수정은 권한을 다시 보지 않으므로 차감되지 않습니다.
 >
-> `postIt-009` 는 다른 사용자가 이미 쓴 `paymentId` 로 권한을 적립하려 할 때 반환됩니다.
-> 같은 사용자가 같은 `paymentId` 로 다시 요청하는 것은 재시도로 보고 적립 없이 현재 잔여를
-> 그대로 돌려줍니다(멱등, `granted: false`). `uk_postit_owner_only_payment` 유니크 키가 동시 요청
-> 경합까지 막습니다. 노크의 `KNOCK-006` 과 같은 판정입니다.
+> `postIt-009` 는 이미 쓴 `paymentId` 로 권한을 적립하려 할 때 반환됩니다. 「문 주인에게만 공개」
+> 구매(`POST /api/postIt/owner-only/purchase`)와 「추가 작성 1회」 구매(`POST /api/postIt/purchase`)가
+> 같은 코드를 씁니다. 같은 사용자가 같은 `paymentId` 로 다시 요청하는 것은 재시도로 보고 적립 없이 현재
+> 잔여를 그대로 돌려줍니다(멱등, `granted: false`). 「추가 작성 1회」는 크레딧이 문 하나에 묶이므로 같은
+> 사용자라도 **다른 문**에 쓴 `paymentId` 면 이 코드입니다. `uk_postit_owner_only_payment` ·
+> `uk_postit_attach_payment` 유니크 키가 동시 요청 경합까지 막습니다. 노크의 `KNOCK-006` 과 같은 판정입니다.
+> (상수명은 `OWNER_ONLY_PAYMENT_ALREADY_USED` 에서 바뀌었고 코드·메시지·HTTP 는 그대로입니다.)
+>
+> `postIt-010` 은 비인연이 `POST /api/postIt/by-user/{id}` 로 포스트잇을 남기려 하는데, 오늘(KST) 그 문
+> 주인에게 무료 1회를 이미 썼고 그 문에 쓸 유료 크레딧도 없을 때 반환됩니다. 인연이면 한도가 없어 이
+> 코드가 나오지 않습니다. 앱은 이 코드를 받으면 「1회당 1,000원」 구매 다이얼로그를 띄우고,
+> `POST /api/postIt/purchase` 로 그 문에 크레딧을 적립한 뒤 같은 요청을 다시 보냅니다. 무료는 KST 자정에
+> 돌아오고, 포스트잇을 지워도 돌아오지 않습니다. 작성 전 확인은 `GET /api/postIt/eligibility` 를 씁니다.
+> 429 가 아닌 것은 기다려서 풀리는 제한이 아니라 구매로 푸는 권한이기 때문입니다(`postIt-005` 와 같은 403).
+>
+> 한도와 공개 범위가 모두 막히면 `postIt-010` 이 먼저 나옵니다. 크레딧을 사서 다시 보내면 그다음에
+> `postIt-005` 를 받을 수 있습니다.
 
 ---
 
