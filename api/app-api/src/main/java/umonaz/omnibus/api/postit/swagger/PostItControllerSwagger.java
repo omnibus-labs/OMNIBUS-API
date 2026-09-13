@@ -23,6 +23,11 @@ public interface PostItControllerSwagger {
 
     @Operation(
             description = "피드(Feed)에서 보이는 다른 사용자의 문에 포스트잇을 생성하여 붙임. "
+                    + "<b>일일 작성 한도</b> — 비인연은 문 주인 한 명당 KST 하루 1회 무료이고, 그 뒤로는 그 문에 산 "
+                    + "「추가 작성 1회」 크레딧이 있어야 한다. 둘 다 없으면 postIt-010(403)이고, 앱은 구매 다이얼로그를 띄운 뒤 "
+                    + "POST /api/postIt/purchase 로 크레딧을 적립하고 같은 요청을 다시 보내면 된다. 인연이면 한도가 없다. "
+                    + "작성 전 확인은 GET /api/postIt/eligibility 를 쓴다(필수 아님). "
+                    + "쓴 기회는 포스트잇을 지워도 돌아오지 않는다.<br><br>"
                     + "visibleToPublic(boolean, 생략 시 true)으로 공개 범위를 지정한다. "
                     + "<b>false(문 주인에게만 공개)는 인연이면 무료, 비인연이면 유료 권한 1회분이 필요하다.</b> "
                     + "비인연이 권한 없이 false 로 보내면 postIt-005(403)이고, 앱은 이때 구매 다이얼로그를 띄운 뒤 "
@@ -70,7 +75,8 @@ public interface PostItControllerSwagger {
                 responseCode = "403",
                 description = "자신의 문에 포스트잇 붙이기 금지(postIt-002), "
                         + "차단한 상대이거나 나를 차단한 상대의 문(postIt-008), "
-                        + "또는 비인연·유료 권한 없이 「문 주인에게만 공개」 요청(postIt-005)")
+                        + "비인연·유료 권한 없이 「문 주인에게만 공개」 요청(postIt-005), "
+                        + "또는 비인연이 오늘 이 문의 무료 1회를 쓰고 크레딧도 없음(postIt-010)")
     })
     ApiEntity<PostItResponse> requestCreatePostIt(
             PostItsRequest postitsRequest, @ValidUUID String id, @Parameter(hidden = true) @LoginToken UUID userId);
