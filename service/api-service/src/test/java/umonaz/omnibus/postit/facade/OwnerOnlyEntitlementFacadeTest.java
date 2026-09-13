@@ -19,7 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import umonaz.omnibus.postit.domain.model.entity.OwnerOnlyEntitlement;
 import umonaz.omnibus.postit.domain.projection.OwnerOnlyEligibility;
 import umonaz.omnibus.postit.domain.projection.OwnerOnlyPurchase;
-import umonaz.omnibus.postit.exception.OwnerOnlyPaymentAlreadyUsedException;
+import umonaz.omnibus.postit.exception.PostItPaymentAlreadyUsedException;
 import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementChecker;
 import umonaz.omnibus.postit.repository.OwnerOnlyEntitlementRepository;
 import umonaz.omnibus.relation.port.out.RelationLoader;
@@ -100,7 +100,7 @@ class OwnerOnlyEntitlementFacadeTest {
                     .willReturn(Optional.of(OwnerOnlyEntitlement.purchased(user(UUID.randomUUID()), "mock_0001")));
 
             assertThatThrownBy(() -> facade.purchase(userId, "mock_0001"))
-                    .isInstanceOf(OwnerOnlyPaymentAlreadyUsedException.class);
+                    .isInstanceOf(PostItPaymentAlreadyUsedException.class);
 
             verify(ownerOnlyEntitlementRepository, never()).save(any());
         }

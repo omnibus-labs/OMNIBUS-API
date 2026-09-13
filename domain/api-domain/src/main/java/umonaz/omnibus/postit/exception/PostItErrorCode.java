@@ -33,7 +33,7 @@ public enum PostItErrorCode implements ErrorCode {
      * 적립 없이 현재 잔여 횟수를 그대로 돌려준다(멱등). 남의 결제 식별자만 여기서 거절한다.
      * 그대로 통과시키면 결제 한 건이 여러 사람의 권한이 된다. 노크의 KNOCK-006 과 같은 판정이다.
      */
-    OWNER_ONLY_PAYMENT_ALREADY_USED("postIt-009", "이미 사용된 결제 정보입니다.", HttpStatus.CONFLICT);
+    PAYMENT_ALREADY_USED("postIt-009", "이미 사용된 결제 정보입니다.", HttpStatus.CONFLICT);
 
     private final String code;
     private final String message;

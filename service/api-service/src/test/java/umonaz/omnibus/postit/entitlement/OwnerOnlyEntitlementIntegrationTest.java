@@ -24,7 +24,7 @@ import umonaz.omnibus.postit.domain.command.PostItCommand;
 import umonaz.omnibus.postit.domain.command.param.PositionParam;
 import umonaz.omnibus.postit.domain.model.constant.Color;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
-import umonaz.omnibus.postit.exception.OwnerOnlyPaymentAlreadyUsedException;
+import umonaz.omnibus.postit.exception.PostItPaymentAlreadyUsedException;
 import umonaz.omnibus.postit.exception.OwnerOnlyVisibilityNotAllowedException;
 import umonaz.omnibus.postit.facade.OwnerOnlyEntitlementFacade;
 import umonaz.omnibus.postit.repository.OwnerOnlyEntitlementRepository;
@@ -185,7 +185,7 @@ class OwnerOnlyEntitlementIntegrationTest {
         ownerOnlyEntitlementFacade.purchase(authorId, "mock_20260906_0004");
 
         assertThatThrownBy(() -> ownerOnlyEntitlementFacade.purchase(ownerId, "mock_20260906_0004"))
-                .isInstanceOf(OwnerOnlyPaymentAlreadyUsedException.class);
+                .isInstanceOf(PostItPaymentAlreadyUsedException.class);
 
         assertThat(ownerOnlyEntitlementRepository.countByUserIdAndConsumedAtIsNull(ownerId))
                 .isZero();
