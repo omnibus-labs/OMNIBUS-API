@@ -4,11 +4,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.Optional;
 import java.util.UUID;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,7 +19,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import umonaz.omnibus.ad.domain.command.RewardedAdSsvCallback;
 import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
-import umonaz.omnibus.ad.exception.RewardSignatureNotVerifiedException;
 import umonaz.omnibus.ad.facade.RewardedAdSsvFacade;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
 
@@ -43,7 +42,7 @@ class AdMobSsvControllerTest {
         doorAdId = UUID.randomUUID();
 
         given(rewardedAdSsvFacade.recordVerification(any()))
-                .willReturn(RewardedAdVerification.builder().build());
+                .willReturn(Optional.of(RewardedAdVerification.builder().build()));
     }
 
     private String customData() {
@@ -99,17 +98,16 @@ class AdMobSsvControllerTest {
     }
 
     @Test
-    @DisplayName("서명 검증에 실패하면 AD-010(403) 이다")
-    void invalidSignatureRespondsForbidden() throws Exception {
-        given(rewardedAdSsvFacade.recordVerification(any())).willThrow(new RewardSignatureNotVerifiedException());
+    @DisplayName("서명 검증에 실패해도 200 이다 — Google 은 200 만 성공으로 보고, 콘솔 URL 확인도 여기서 막힌다")
+    void invalidSignatureRespondsOk() throws Exception {
+        given(rewardedAdSsvFacade.recordVerification(any())).willReturn(Optional.empty());
 
         mockMvc.perform(get("/api/admob/rewarded/ssv")
                         .param("transaction_id", "ssv-transaction-1")
                         .param("signature", "sig")
                         .param("key_id", "1"))
-                .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.success").value(false))
-                .andExpect(jsonPath("$.error.errorCode").value("AD-010"));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true));
     }
 
     @Test
@@ -125,20 +123,15 @@ class AdMobSsvControllerTest {
     }
 
     @Test
-    @DisplayName("transaction_id 가 없으면 처리하지 않는다")
-    void rejectsMissingTransactionId() throws Exception {
-        mockMvc.perform(get("/api/admob/rewarded/ssv").param("signature", "sig").param("key_id", "1"));
+    @DisplayName("파라미터가 없어도 200 이다 — 판정은 서명 검증이 한다")
+    void acceptsCallbackWithoutParameters() throws Exception {
+        given(rewardedAdSsvFacade.recordVerification(any())).willReturn(Optional.empty());
 
-        verifyNoInteractions(rewardedAdSsvFacade);
-    }
+        mockMvc.perform(get("/api/admob/rewarded/ssv")).andExpect(status().isOk());
 
-    @Test
-    @DisplayName("signature 가 없으면 처리하지 않는다")
-    void rejectsMissingSignature() throws Exception {
-        mockMvc.perform(get("/api/admob/rewarded/ssv")
-                .param("transaction_id", "ssv-transaction-1")
-                .param("key_id", "1"));
-
-        verifyNoInteractions(rewardedAdSsvFacade);
+        ArgumentCaptor<RewardedAdSsvCallback> captor = ArgumentCaptor.forClass(RewardedAdSsvCallback.class);
+        verify(rewardedAdSsvFacade).recordVerification(captor.capture());
+        Assertions.assertThat(captor.getValue().signature()).isNull();
+        Assertions.assertThat(captor.getValue().keyId()).isNull();
     }
 }

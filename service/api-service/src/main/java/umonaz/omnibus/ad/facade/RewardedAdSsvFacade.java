@@ -1,5 +1,6 @@
 package umonaz.omnibus.ad.facade;
 
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import umonaz.omnibus.ad.domain.command.RewardedAdSsvCallback;
@@ -19,7 +20,7 @@ public class RewardedAdSsvFacade {
 
     private final VerifyRewardedAdSsvService verifyRewardedAdSsvService;
 
-    public RewardedAdVerification recordVerification(final RewardedAdSsvCallback callback) {
+    public Optional<RewardedAdVerification> recordVerification(final RewardedAdSsvCallback callback) {
         return verifyRewardedAdSsvService.verifyAndRecord(callback);
     }
 }
