@@ -1,7 +1,6 @@
 package umonaz.omnibus.ad.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
@@ -20,7 +19,6 @@ import org.mockito.ArgumentCaptor;
 import umonaz.omnibus.ad.domain.command.RewardedAdSsvCallback;
 import umonaz.omnibus.ad.domain.model.constant.DeleteSource;
 import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
-import umonaz.omnibus.ad.exception.RewardSignatureNotVerifiedException;
 import umonaz.omnibus.ad.port.out.RewardedAdVerificationLoader;
 import umonaz.omnibus.ad.port.out.RewardedAdVerificationSaver;
 import umonaz.omnibus.client.admob.AdMobSsvSignatureVerifier;
@@ -88,8 +86,9 @@ class VerifyRewardedAdSsvUseCaseTest {
             given(loader.loadByTransactionId(TRANSACTION_ID)).willReturn(Optional.empty());
             given(userRepository.findById(viewer.getId())).willReturn(Optional.of(viewer));
 
-            RewardedAdVerification saved =
-                    useCase.verifyAndRecord(callback(viewer.getId().toString(), customData()));
+            RewardedAdVerification saved = useCase.verifyAndRecord(
+                            callback(viewer.getId().toString(), customData()))
+                    .orElseThrow();
 
             assertThat(saved.getTransactionId()).isEqualTo(TRANSACTION_ID);
             assertThat(saved.isSignatureVerified()).isTrue();
@@ -101,13 +100,12 @@ class VerifyRewardedAdSsvUseCaseTest {
         }
 
         @Test
-        @DisplayName("서명이 틀리면 아무것도 저장하지 않는다 — 인증 없는 경로라 실패까지 남기면 누구나 표를 불릴 수 있다")
+        @DisplayName("서명이 틀리면 아무것도 저장하지 않고 빈 결과를 돌려준다 — 인증 없는 경로라 실패까지 남기면 누구나 표를 불릴 수 있다")
         void invalidSignatureIsNotRecorded() {
             givenSignatureValid(false);
 
-            RewardedAdSsvCallback callback = callback(viewer.getId().toString(), customData());
-            assertThatThrownBy(() -> useCase.verifyAndRecord(callback))
-                    .isInstanceOf(RewardSignatureNotVerifiedException.class);
+            assertThat(useCase.verifyAndRecord(callback(viewer.getId().toString(), customData())))
+                    .isEmpty();
 
             verifyNoInteractions(loader);
             verifyNoInteractions(saver);
@@ -118,9 +116,7 @@ class VerifyRewardedAdSsvUseCaseTest {
         void signatureIsCheckedBeforeAnyLookup() {
             givenSignatureValid(false);
 
-            RewardedAdSsvCallback callback = callback(viewer.getId().toString(), customData());
-            assertThatThrownBy(() -> useCase.verifyAndRecord(callback))
-                    .isInstanceOf(RewardSignatureNotVerifiedException.class);
+            useCase.verifyAndRecord(callback(viewer.getId().toString(), customData()));
 
             verifyNoInteractions(userRepository);
         }
@@ -143,8 +139,9 @@ class VerifyRewardedAdSsvUseCaseTest {
                     .build();
             given(loader.loadByTransactionId(TRANSACTION_ID)).willReturn(Optional.of(existing));
 
-            RewardedAdVerification result =
-                    useCase.verifyAndRecord(callback(viewer.getId().toString(), customData()));
+            RewardedAdVerification result = useCase.verifyAndRecord(
+                            callback(viewer.getId().toString(), customData()))
+                    .orElseThrow();
 
             assertThat(result).isSameAs(existing);
             verify(saver, never()).execute(any());
@@ -161,7 +158,8 @@ class VerifyRewardedAdSsvUseCaseTest {
             givenSignatureValid(true);
             given(loader.loadByTransactionId(TRANSACTION_ID)).willReturn(Optional.empty());
 
-            RewardedAdVerification saved = useCase.verifyAndRecord(callback("not-a-uuid", customData()));
+            RewardedAdVerification saved = useCase.verifyAndRecord(callback("not-a-uuid", customData()))
+                    .orElseThrow();
 
             assertThat(saved.getLoginUser()).isNull();
             assertThat(saved.getTransactionId()).isEqualTo(TRANSACTION_ID);
@@ -175,7 +173,8 @@ class VerifyRewardedAdSsvUseCaseTest {
             UUID goneUserId = UUID.randomUUID();
             given(userRepository.findById(goneUserId)).willReturn(Optional.empty());
 
-            RewardedAdVerification saved = useCase.verifyAndRecord(callback(goneUserId.toString(), customData()));
+            RewardedAdVerification saved = useCase.verifyAndRecord(callback(goneUserId.toString(), customData()))
+                    .orElseThrow();
 
             assertThat(saved.getLoginUser()).isNull();
         }
@@ -186,7 +185,8 @@ class VerifyRewardedAdSsvUseCaseTest {
             givenSignatureValid(true);
             given(loader.loadByTransactionId(TRANSACTION_ID)).willReturn(Optional.empty());
 
-            RewardedAdVerification saved = useCase.verifyAndRecord(callback(null, customData()));
+            RewardedAdVerification saved =
+                    useCase.verifyAndRecord(callback(null, customData())).orElseThrow();
 
             assertThat(saved.getLoginUser()).isNull();
             verifyNoInteractions(userRepository);
@@ -204,8 +204,9 @@ class VerifyRewardedAdSsvUseCaseTest {
             given(loader.loadByTransactionId(TRANSACTION_ID)).willReturn(Optional.empty());
             given(userRepository.findById(viewer.getId())).willReturn(Optional.of(viewer));
 
-            RewardedAdVerification saved =
-                    useCase.verifyAndRecord(callback(viewer.getId().toString(), "not json"));
+            RewardedAdVerification saved = useCase.verifyAndRecord(
+                            callback(viewer.getId().toString(), "not json"))
+                    .orElseThrow();
 
             assertThat(saved.getDoorAdId()).isNull();
             assertThat(saved.getCustomData()).isEqualTo("not json");
