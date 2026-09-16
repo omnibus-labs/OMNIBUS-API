@@ -36,11 +36,11 @@ public class AdMobSsvController implements AdMobSsvControllerSwagger {
             @RequestParam(value = "reward_amount", required = false) Integer rewardAmount,
             @RequestParam(value = "reward_item", required = false) String rewardItem,
             @RequestParam(value = "timestamp", required = false) Long timestamp,
-            @RequestParam(value = "transaction_id") String transactionId,
+            @RequestParam(value = "transaction_id", required = false) String transactionId,
             @RequestParam(value = "user_id", required = false) String userId,
             @RequestParam(value = "custom_data", required = false) String customData,
-            @RequestParam(value = "signature") String signature,
-            @RequestParam(value = "key_id") String keyId,
+            @RequestParam(value = "signature", required = false) String signature,
+            @RequestParam(value = "key_id", required = false) String keyId,
             HttpServletRequest httpRequest) {
 
         rewardedAdSsvFacade.recordVerification(new RewardedAdSsvCallback(

@@ -4,7 +4,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -124,20 +123,15 @@ class AdMobSsvControllerTest {
     }
 
     @Test
-    @DisplayName("transaction_id 가 없으면 처리하지 않는다")
-    void rejectsMissingTransactionId() throws Exception {
-        mockMvc.perform(get("/api/admob/rewarded/ssv").param("signature", "sig").param("key_id", "1"));
+    @DisplayName("파라미터가 없어도 200 이다 — 판정은 서명 검증이 한다")
+    void acceptsCallbackWithoutParameters() throws Exception {
+        given(rewardedAdSsvFacade.recordVerification(any())).willReturn(Optional.empty());
 
-        verifyNoInteractions(rewardedAdSsvFacade);
-    }
+        mockMvc.perform(get("/api/admob/rewarded/ssv")).andExpect(status().isOk());
 
-    @Test
-    @DisplayName("signature 가 없으면 처리하지 않는다")
-    void rejectsMissingSignature() throws Exception {
-        mockMvc.perform(get("/api/admob/rewarded/ssv")
-                .param("transaction_id", "ssv-transaction-1")
-                .param("key_id", "1"));
-
-        verifyNoInteractions(rewardedAdSsvFacade);
+        ArgumentCaptor<RewardedAdSsvCallback> captor = ArgumentCaptor.forClass(RewardedAdSsvCallback.class);
+        verify(rewardedAdSsvFacade).recordVerification(captor.capture());
+        Assertions.assertThat(captor.getValue().signature()).isNull();
+        Assertions.assertThat(captor.getValue().keyId()).isNull();
     }
 }

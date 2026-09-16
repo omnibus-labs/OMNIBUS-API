@@ -20,7 +20,8 @@ public interface AdMobSsvControllerSwagger {
                     + " 쿼리 파라미터는 Google 이 붙이므로 URL 에는 경로만 넣는다."
                     + "\n\n<b>인증</b> — 로그인 토큰이 없다. 요청에 실린 `signature` 가 인증을 대신한다."
                     + " Google 공개키(gstatic.com/admob/reward/verifier-keys.json)로 ECDSA/SHA-256 검증을 하고,"
-                    + " 통과한 콜백만 기록한다. 서명 검증에 실패한 콜백은 <b>저장하지 않고</b> AD-010(403) 이다."
+                    + " 통과한 콜백만 기록한다. 서명 검증에 실패한 콜백은 <b>저장하지 않지만 200 으로 답한다</b>."
+                    + " Google 은 200 만 성공으로 보고, AdMob 콘솔의 URL 확인도 200 이어야 통과한다."
                     + " 인증 없는 경로라 실패한 것까지 남기면 누구나 기록을 무한히 불릴 수 있기 때문이다."
                     + "\n\n<b>멱등</b> — 같은 transaction_id 가 다시 오면 새로 저장하지 않고 200 으로 답한다."
                     + " Google 은 응답을 받지 못하면 같은 콜백을 다시 보낸다."
@@ -32,9 +33,7 @@ public interface AdMobSsvControllerSwagger {
                     + " 앱이 잠시 뒤 같은 요청을 다시 보낸다.",
             summary = "AdMob SSV 콜백 수신 (Google → 서버)")
     @ApiResponses({
-        @ApiResponse(responseCode = "200", description = "검증 성공 후 기록 (또는 이미 기록된 콜백)"),
-        @ApiResponse(responseCode = "400", description = "transaction_id / signature / key_id 누락"),
-        @ApiResponse(responseCode = "403", description = "서명 검증 실패 (AD-010)"),
+        @ApiResponse(responseCode = "200", description = "검증 성공 후 기록 (또는 이미 기록된 콜백). 서명 검증 실패·파라미터 누락도 기록 없이 200"),
         @ApiResponse(
                 responseCode = "500",
                 description = "Google 공개키를 받아 오지 못해 검증 자체를 하지 못함." + " 서명 실패와 구분해 5xx 로 답하는 것은 Google 이 다시 보내게 하기 위해서다")
