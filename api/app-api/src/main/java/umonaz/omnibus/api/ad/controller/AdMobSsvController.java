@@ -36,11 +36,11 @@ public class AdMobSsvController implements AdMobSsvControllerSwagger {
             @RequestParam(value = "reward_amount", required = false) Integer rewardAmount,
             @RequestParam(value = "reward_item", required = false) String rewardItem,
             @RequestParam(value = "timestamp", required = false) Long timestamp,
-            @RequestParam(value = "transaction_id") String transactionId,
+            @RequestParam(value = "transaction_id", required = false) String transactionId,
             @RequestParam(value = "user_id", required = false) String userId,
             @RequestParam(value = "custom_data", required = false) String customData,
-            @RequestParam(value = "signature") String signature,
-            @RequestParam(value = "key_id") String keyId,
+            @RequestParam(value = "signature", required = false) String signature,
+            @RequestParam(value = "key_id", required = false) String keyId,
             HttpServletRequest httpRequest) {
 
         rewardedAdSsvFacade.recordVerification(new RewardedAdSsvCallback(
@@ -55,7 +55,8 @@ public class AdMobSsvController implements AdMobSsvControllerSwagger {
                 signature,
                 keyId));
 
-        // Google 은 본문을 읽지 않는다. 200 이라는 사실만 전달된다.
+        // Google 은 본문을 읽지 않고 200 만 성공으로 본다. 서명이 틀린 콜백도 저장만 하지 않을 뿐 200 이다 —
+        // 403 을 내면 AdMob 콘솔의 URL 확인이 막히고, 위조 요청에는 서명 성공 여부를 알려 주는 셈이 된다.
         return ApiEntity.ok();
     }
 }

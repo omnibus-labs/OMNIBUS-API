@@ -9,7 +9,6 @@ import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.ad.domain.command.RewardedAdCustomData;
 import umonaz.omnibus.ad.domain.command.RewardedAdSsvCallback;
 import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
-import umonaz.omnibus.ad.exception.RewardSignatureNotVerifiedException;
 import umonaz.omnibus.ad.port.in.VerifyRewardedAdSsvService;
 import umonaz.omnibus.ad.port.out.RewardedAdVerificationLoader;
 import umonaz.omnibus.ad.port.out.RewardedAdVerificationSaver;
@@ -40,21 +39,23 @@ public class VerifyRewardedAdSsvUseCase implements VerifyRewardedAdSsvService {
 
     @Override
     @Transactional
-    public RewardedAdVerification verifyAndRecord(final RewardedAdSsvCallback callback) {
+    public Optional<RewardedAdVerification> verifyAndRecord(final RewardedAdSsvCallback callback) {
         if (!adMobSsvSignatureVerifier.verify(callback.rawQueryString(), callback.signature(), callback.keyId())) {
-            // 위조이거나, Google 이 서명한 뒤 누군가 값을 고친 콜백이다. 기록을 남기지 않고 403 으로 돌려보낸다.
-            throw new RewardSignatureNotVerifiedException();
+            // 위조이거나, Google 이 서명한 뒤 누군가 값을 고친 콜백이다. 기록을 남기지 않는다.
+            // 응답은 200 으로 둔다 — Google 은 200 이 아니면 같은 콜백을 다시 보내고, AdMob 콘솔의 URL 확인도 막힌다.
+            log.warn("[AdMobSsv] 서명 검증을 통과하지 못한 콜백을 버립니다. transactionId={}", callback.transactionId());
+            return Optional.empty();
         }
 
         final Optional<RewardedAdVerification> already =
                 rewardedAdVerificationLoader.loadByTransactionId(callback.transactionId());
         if (already.isPresent()) {
-            return already.get();
+            return already;
         }
 
         final RewardedAdCustomData customData = callback.parsedCustomData();
 
-        return rewardedAdVerificationSaver.execute(RewardedAdVerification.builder()
+        return Optional.of(rewardedAdVerificationSaver.execute(RewardedAdVerification.builder()
                 .transactionId(callback.transactionId())
                 .adUnitId(callback.adUnitId())
                 .rewardAmount(callback.rewardAmount())
@@ -65,7 +66,7 @@ public class VerifyRewardedAdSsvUseCase implements VerifyRewardedAdSsvService {
                 .doorAdId(customData.doorAdId())
                 .deleteSource(customData.deleteSource())
                 .signatureVerified(Boolean.TRUE)
-                .build());
+                .build()));
     }
 
     /**

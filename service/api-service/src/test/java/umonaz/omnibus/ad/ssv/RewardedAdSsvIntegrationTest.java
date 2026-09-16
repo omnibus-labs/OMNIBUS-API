@@ -30,7 +30,6 @@ import umonaz.omnibus.ad.domain.model.entity.AdImage;
 import umonaz.omnibus.ad.domain.model.entity.DoorAd;
 import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
 import umonaz.omnibus.ad.domain.model.vo.AdPosition;
-import umonaz.omnibus.ad.exception.RewardSignatureNotVerifiedException;
 import umonaz.omnibus.ad.exception.RewardTransactionAdMismatchException;
 import umonaz.omnibus.ad.exception.RewardTransactionAlreadyUsedException;
 import umonaz.omnibus.ad.exception.RewardTransactionNotFoundException;
@@ -313,9 +312,8 @@ class RewardedAdSsvIntegrationTest {
         given(adMobSsvSignatureVerifier.verify(anyString(), anyString(), anyString()))
                 .willReturn(false);
 
-        RewardedAdSsvCallback forged = callback(TRANSACTION_ID, viewer.getId(), doorAd.getId());
-        assertThatThrownBy(() -> rewardedAdSsvFacade.recordVerification(forged))
-                .isInstanceOf(RewardSignatureNotVerifiedException.class);
+        assertThat(rewardedAdSsvFacade.recordVerification(callback(TRANSACTION_ID, viewer.getId(), doorAd.getId())))
+                .isEmpty();
 
         assertThat(rewardedAdVerificationRepository.findByTransactionId(TRANSACTION_ID))
                 .isEmpty();
@@ -329,10 +327,12 @@ class RewardedAdSsvIntegrationTest {
     @Test
     @DisplayName("같은 콜백이 두 번 와도 기록은 하나다 — Google 은 응답을 못 받으면 다시 보낸다")
     void duplicateCallbackKeepsSingleRecord() {
-        RewardedAdVerification first =
-                rewardedAdSsvFacade.recordVerification(callback(TRANSACTION_ID, viewer.getId(), doorAd.getId()));
-        RewardedAdVerification second =
-                rewardedAdSsvFacade.recordVerification(callback(TRANSACTION_ID, viewer.getId(), doorAd.getId()));
+        RewardedAdVerification first = rewardedAdSsvFacade
+                .recordVerification(callback(TRANSACTION_ID, viewer.getId(), doorAd.getId()))
+                .orElseThrow();
+        RewardedAdVerification second = rewardedAdSsvFacade
+                .recordVerification(callback(TRANSACTION_ID, viewer.getId(), doorAd.getId()))
+                .orElseThrow();
 
         assertThat(second.getId()).isEqualTo(first.getId());
         assertThat(rewardedAdVerificationRepository.count()).isEqualTo(1);
