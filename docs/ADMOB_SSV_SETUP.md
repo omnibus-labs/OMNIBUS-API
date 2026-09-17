@@ -170,3 +170,24 @@ SELECT * FROM rewarded_ad_verification WHERE consumed_door_ad_id = ?;
   `[AdMobSsv] 서명 검증을 통과하지 못한 콜백을 버립니다` WARN 으로만 확인합니다.
   실제 광고 콜백에서 이 로그가 보이면 위조가 아니라 검증 로직이나 프록시가 쿼리 문자열을 바꾼 것일 수
   있으니 바로 살펴봅니다.
+
+---
+
+## 7. 콜백이 서명 검증에서 버려질 때
+
+SSV 콜백은 서명 검증에 실패해도 **200** 으로 답하므로(1절), 응답 코드로는 실패를 알 수 없습니다.
+콜백을 받았는데 `rewarded_ad_verification` 에 행이 없다면 서버 로그의 `[AdMobSsv]` WARN 을 봅니다.
+`서명 검증을 통과하지 못한 콜백을 버립니다` 바로 앞에 남는 로그가 이유를 가릅니다.
+
+| 로그 | 뜻 | 조치 |
+|---|---|---|
+| `서명 검증에 실패했습니다` | 서명 대상 문자열이 Google 이 서명한 것과 다름 | 아래 「서명 대상 규칙」, 프록시가 쿼리를 바꾸는지 확인 |
+| `알 수 없는 key_id 입니다. keyId=…` | 운영 공개키 목록(`verifier-keys.json`)에 없는 키 | 로그의 keyId 가 `https://www.gstatic.com/admob/reward/verifier-keys-test.json` 에 있으면 테스트 키로 서명된 요청이다 |
+| `쿼리 문자열을 URI 로 읽지 못했습니다` | 퍼센트 인코딩이 깨진 요청 | Google 이 보낸 요청이 아니다 |
+
+### 서명 대상 규칙
+
+Google 은 **퍼센트 디코딩한** 쿼리 문자열의 `&signature=` 앞까지에 서명합니다(Tink `RewardedAdsVerifier` 가
+`URI#getQuery()` 로 읽는 규칙). URL 에 실린 인코딩된 문자열 그대로 검증하면, 인코딩될 글자가 하나라도 있는
+콜백 — 앱의 JSON `custom_data`, 한글 리워드 이름 — 은 모두 서명 실패로 버려집니다. 인코딩된 원본으로 검증하던
+서버가 이 상태였고, 응답이 403 이던 때 AdMob 콘솔 URL 확인이 막힌 원인도 같습니다.
