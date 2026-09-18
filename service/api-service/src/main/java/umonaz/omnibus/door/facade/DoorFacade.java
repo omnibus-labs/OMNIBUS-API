@@ -153,10 +153,18 @@ public class DoorFacade {
      * 목록에 실린 문들 중 뷰어와 인연인 주인들의 id.
      *
      * <p>문마다 {@link #isInyeonWith} 를 부르면 페이지 크기만큼 쿼리가 늘어난다. 페이지에 실린 주인들을 후보로 묶어 한 번에 묻는다.
+     *
+     * <p>주인이 없는 문(고아 문)은 후보에서 뺀다. 목록 조회가 이미 걸러 내지만, 한 건이라도 섞여 들어오면 여기서 NPE 가 나 페이지 전체가
+     * 500 이 되므로 한 번 더 막는다.
      */
     public Set<UUID> findInyeonOwnerIds(final UUID viewerUserId, final Page<Door> doors) {
         return relationLoader.loadAcceptedPartnerIds(
-                viewerUserId, doors.stream().map(door -> door.getUser().getId()).toList());
+                viewerUserId,
+                doors.stream()
+                        .map(Door::getUser)
+                        .filter(Objects::nonNull)
+                        .map(Users::getId)
+                        .toList());
     }
 
     public List<Door> findDoors() {
@@ -172,15 +180,20 @@ public class DoorFacade {
      *
      * <p>꾸미기를 문과 같은 저장에 실어 보낸다. 저장한 뒤 다시 패치하면 트랜잭션이 갈려, 카탈로그 조회가 실패했을 때
      * 꾸미기가 빈 문만 남아 이 버그가 그대로 재현된다.
+     *
+     * <p>문을 붙이는 쪽({@link UserFacade#attachDoorIfAbsent})은 사용자 행을 잠그고 문이 여전히 없을 때만 붙인다. 겹쳐 들어온 다른
+     * 요청이 먼저 문을 만들었으면 여기서 만든 문은 버려지고, 고아 문이 생기지 않는다.
+     *
+     * <p>돌려주는 문은 붙인 뒤 커밋된 사용자를 다시 읽어 얻는다. 먼저 만든 요청의 문일 수도 있고, 응답을 트랜잭션 밖에서 조립하므로
+     * 연관이 다 채워진 채 읽어 와야 한다. 기존 문을 돌려줄 때({@link #findMyDoorOrDefault})와 같은 조회다.
      */
     public Door createDoor(final DoorCommand doorRequest, final Users user) {
-        final Door door = Door.builder().user(user).build();
+        final Door door = Door.builder().build();
+        door.setRelationShip(
+                applyDecoration(CurrentDoorDecoration.builder().door(door).build(), doorRequest));
 
-        final CurrentDoorDecoration currentDoorDecoration =
-                applyDecoration(CurrentDoorDecoration.builder().door(door).build(), doorRequest);
-
-        userService.updateUser(user.setRelationShip(door, currentDoorDecoration));
-        return user.getDoor();
+        userService.attachDoorIfAbsent(user.getId(), door);
+        return userService.findUser(user.getId().toString()).getDoor();
     }
 
     /**

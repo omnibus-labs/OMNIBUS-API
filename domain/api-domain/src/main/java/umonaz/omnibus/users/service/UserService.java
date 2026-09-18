@@ -5,6 +5,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import org.springframework.data.domain.Pageable;
 import umonaz.omnibus.consent.domain.command.OnboardConsentCommand;
+import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.users.domain.command.UserSettingsPatchCommand;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
@@ -22,7 +23,7 @@ public interface UserService {
 
     public <T> T findUsers(List<UUID> ids, Function<List<Users>, T> users);
 
-    public Users updateUser(final Users user);
+    public Users attachDoorIfAbsent(final UUID userId, final Door door);
 
     public Users enrollUser(UUID userId, OnboardConsentCommand consent);
 
