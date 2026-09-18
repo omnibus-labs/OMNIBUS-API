@@ -23,6 +23,7 @@ import umonaz.omnibus.consent.domain.model.entity.ConsentContext;
 import umonaz.omnibus.consent.domain.model.entity.UserConsentHistory;
 import umonaz.omnibus.consent.port.out.UserConsentHistorySaver;
 import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.room.rdb.entity.Room;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.domain.model.vo.Setting;
 import umonaz.omnibus.users.exception.ConsentRequiredException;
@@ -206,18 +207,73 @@ class EnrollUserUseCaseTest {
         }
 
         @Test
-        @DisplayName("이미 도어가 있는 사용자는 저장 없이 기존 사용자를 반환하고 이력도 남기지 않는다")
+        @DisplayName("도어와 방이 모두 있는 사용자는 저장 없이 기존 사용자를 반환하고 이력도 남기지 않는다")
         void enroll_alreadyOnboarded_returnsWithoutSaving() {
             UUID userId = UUID.randomUUID();
             Door existingDoor = Door.builder().id(UUID.randomUUID()).build();
-            Users user = Users.builder().id(userId).door(existingDoor).build();
+            Room existingRoom = Room.builder().id(UUID.randomUUID()).build();
+            Users user = Users.builder()
+                    .id(userId)
+                    .door(existingDoor)
+                    .room(existingRoom)
+                    .build();
             given(userLoader.loadById(userId)).willReturn(user);
 
             Users result = enrollUserUseCase.enroll(userId, consent(true, true));
 
             then(userSaver).shouldHaveNoInteractions();
             then(userConsentHistorySaver).shouldHaveNoInteractions();
-            assertThat(result.getDoor()).isEqualTo(existingDoor);
+            assertThat(result.getDoor()).isSameAs(existingDoor);
+            assertThat(result.getRoom()).isSameAs(existingRoom);
+        }
+
+        /**
+         * 가입 직후 앱이 {@code GET /api/mydoor} 를 온보딩보다 먼저 부르면 문만 만들어진 채로 이 API 에 들어온다.
+         *
+         * <p>예전에는 문만 보고 온보딩을 마친 사용자로 여겨 그대로 돌려보냈다. 방이 끝내 비어 응답 조립에서 NPE(500)가 났고, 동의 이력도 남지
+         * 않았다.
+         */
+        @Test
+        @DisplayName("도어만 있고 방이 없으면 기존 도어는 두고 방만 만들어 저장하며, 동의 이력도 남긴다")
+        void enroll_doorWithoutRoom_createsRoomOnlyAndSavesConsent() {
+            UUID userId = UUID.randomUUID();
+            Door existingDoor = Door.builder().id(UUID.randomUUID()).build();
+            Users user = Users.builder().id(userId).door(existingDoor).build();
+            given(userLoader.loadById(userId)).willReturn(user);
+            given(userSaver.execute(any(Users.class))).willReturn(user);
+
+            Users result = enrollUserUseCase.enroll(userId, consent(true, false));
+
+            then(userSaver).should().execute(user);
+            assertThat(result.getDoor()).isSameAs(existingDoor);
+            assertThat(result.getRoom()).isNotNull();
+            assertThat(result.getRoom().getUser()).isSameAs(user);
+            assertThat(result.getRoom().getCurrentInterior()).isNotNull();
+            assertThat(user.getSetting().getMarketingConsent()).isTrue();
+
+            @SuppressWarnings("unchecked")
+            ArgumentCaptor<List<UserConsentHistory>> captor = ArgumentCaptor.forClass(List.class);
+            then(userConsentHistorySaver).should().execute(captor.capture());
+            assertThat(captor.getValue()).hasSize(4);
+        }
+
+        @Test
+        @DisplayName("방만 있고 도어가 없으면 기존 방은 두고 도어만 만들어 저장한다")
+        void enroll_roomWithoutDoor_createsDoorOnly() {
+            UUID userId = UUID.randomUUID();
+            Room existingRoom = Room.builder().id(UUID.randomUUID()).build();
+            Users user = Users.builder().id(userId).room(existingRoom).build();
+            given(userLoader.loadById(userId)).willReturn(user);
+            given(userSaver.execute(any(Users.class))).willReturn(user);
+
+            Users result = enrollUserUseCase.enroll(userId, consent(false, false));
+
+            then(userSaver).should().execute(user);
+            assertThat(result.getRoom()).isSameAs(existingRoom);
+            assertThat(result.getDoor()).isNotNull();
+            assertThat(result.getDoor().getUser()).isSameAs(user);
+            assertThat(result.getDoor().getCurrentDoorDecoration()).isNotNull();
+            then(userConsentHistorySaver).should().execute(anyList());
         }
 
         @Test
