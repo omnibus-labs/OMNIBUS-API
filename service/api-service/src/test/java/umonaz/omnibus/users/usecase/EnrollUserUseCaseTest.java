@@ -73,12 +73,12 @@ class EnrollUserUseCaseTest {
                     .door(Door.builder().id(UUID.randomUUID()).build())
                     .setting(Setting.createDefault())
                     .build();
-            given(userLoader.loadById(userId)).willReturn(user);
+            given(userLoader.loadForUpdateById(userId)).willReturn(user);
             given(userSaver.execute(any(Users.class))).willReturn(savedUser);
 
             Users result = enrollUserUseCase.enroll(userId, consent(false, false));
 
-            then(userLoader).should().loadById(userId);
+            then(userLoader).should().loadForUpdateById(userId);
             then(userSaver).should().execute(user);
             assertThat(result.getDoor()).isNotNull();
         }
@@ -88,7 +88,7 @@ class EnrollUserUseCaseTest {
         void enroll_newUser_savesFourConsentHistories() {
             UUID userId = UUID.randomUUID();
             Users user = Users.builder().id(userId).build();
-            given(userLoader.loadById(userId)).willReturn(user);
+            given(userLoader.loadForUpdateById(userId)).willReturn(user);
             given(userSaver.execute(any(Users.class))).willReturn(user);
 
             enrollUserUseCase.enroll(userId, consent(true, false));
@@ -116,7 +116,7 @@ class EnrollUserUseCaseTest {
         void enroll_newUser_appliesOptionalConsentToSetting() {
             UUID userId = UUID.randomUUID();
             Users user = Users.builder().id(userId).build();
-            given(userLoader.loadById(userId)).willReturn(user);
+            given(userLoader.loadForUpdateById(userId)).willReturn(user);
             given(userSaver.execute(any(Users.class))).willReturn(user);
 
             enrollUserUseCase.enroll(userId, consent(true, false));
@@ -133,7 +133,7 @@ class EnrollUserUseCaseTest {
                     .id(userId)
                     .setting(Setting.createForEnrollment())
                     .build();
-            given(userLoader.loadById(userId)).willReturn(user);
+            given(userLoader.loadForUpdateById(userId)).willReturn(user);
             given(userSaver.execute(any(Users.class))).willReturn(user);
 
             enrollUserUseCase.enroll(userId, consent(true, true));
@@ -154,7 +154,7 @@ class EnrollUserUseCaseTest {
         void enroll_legacyUserWithNullSetting_keepsNotificationsOff() {
             UUID userId = UUID.randomUUID();
             Users user = Users.builder().id(userId).build();
-            given(userLoader.loadById(userId)).willReturn(user);
+            given(userLoader.loadForUpdateById(userId)).willReturn(user);
             given(userSaver.execute(any(Users.class))).willReturn(user);
 
             enrollUserUseCase.enroll(userId, consent(false, false));
@@ -173,7 +173,7 @@ class EnrollUserUseCaseTest {
                     .id(userId)
                     .setting(Setting.createForEnrollment())
                     .build();
-            given(userLoader.loadById(userId)).willReturn(user);
+            given(userLoader.loadForUpdateById(userId)).willReturn(user);
             given(userSaver.execute(any(Users.class))).willReturn(user);
 
             enrollUserUseCase.enroll(userId, consent(false, false));
@@ -197,7 +197,7 @@ class EnrollUserUseCaseTest {
                     .id(userId)
                     .setting(Setting.createForEnrollment())
                     .build();
-            given(userLoader.loadById(userId)).willReturn(user);
+            given(userLoader.loadForUpdateById(userId)).willReturn(user);
             given(userSaver.execute(any(Users.class))).willReturn(user);
 
             enrollUserUseCase.enroll(userId, consent(false, true));
@@ -217,7 +217,7 @@ class EnrollUserUseCaseTest {
                     .door(existingDoor)
                     .room(existingRoom)
                     .build();
-            given(userLoader.loadById(userId)).willReturn(user);
+            given(userLoader.loadForUpdateById(userId)).willReturn(user);
 
             Users result = enrollUserUseCase.enroll(userId, consent(true, true));
 
@@ -239,7 +239,7 @@ class EnrollUserUseCaseTest {
             UUID userId = UUID.randomUUID();
             Door existingDoor = Door.builder().id(UUID.randomUUID()).build();
             Users user = Users.builder().id(userId).door(existingDoor).build();
-            given(userLoader.loadById(userId)).willReturn(user);
+            given(userLoader.loadForUpdateById(userId)).willReturn(user);
             given(userSaver.execute(any(Users.class))).willReturn(user);
 
             Users result = enrollUserUseCase.enroll(userId, consent(true, false));
@@ -263,7 +263,7 @@ class EnrollUserUseCaseTest {
             UUID userId = UUID.randomUUID();
             Room existingRoom = Room.builder().id(UUID.randomUUID()).build();
             Users user = Users.builder().id(userId).room(existingRoom).build();
-            given(userLoader.loadById(userId)).willReturn(user);
+            given(userLoader.loadForUpdateById(userId)).willReturn(user);
             given(userSaver.execute(any(Users.class))).willReturn(user);
 
             Users result = enrollUserUseCase.enroll(userId, consent(false, false));
@@ -334,7 +334,7 @@ class EnrollUserUseCaseTest {
         @DisplayName("존재하지 않는 사용자 요청 시 UserNotInvalidException 전파")
         void enroll_userNotFound_propagatesException() {
             UUID userId = UUID.randomUUID();
-            given(userLoader.loadById(userId)).willThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."));
+            given(userLoader.loadForUpdateById(userId)).willThrow(new UserNotInvalidException("등록된 사용자가 아닙니다."));
 
             assertThatThrownBy(() -> enrollUserUseCase.enroll(userId, consent(false, false)))
                     .isInstanceOf(UserNotInvalidException.class);

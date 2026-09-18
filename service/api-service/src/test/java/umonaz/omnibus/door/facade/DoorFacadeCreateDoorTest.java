@@ -2,6 +2,7 @@ package umonaz.omnibus.door.facade;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verifyNoInteractions;
 
@@ -86,7 +87,9 @@ class DoorFacadeCreateDoorTest {
 
     private CurrentDoorDecoration 문을_만든다() {
         given(userFacade.findUser(user.getId().toString())).willReturn(user);
-        given(userFacade.updateUser(any(Users.class))).willAnswer(invocation -> invocation.getArgument(0));
+        // 잠근 채 문이 없음을 확인하고 붙인 것처럼 흉내 낸다. 붙인 뒤 다시 읽으면 문이 붙은 이 사용자가 나온다.
+        given(userFacade.attachDoorIfAbsent(eq(user.getId()), any(Door.class)))
+                .willAnswer(invocation -> user.setRelationShip(invocation.<Door>getArgument(1)));
 
         Door door = doorFacade.findMyDoorOrDefault(user.getId().toString());
 
@@ -165,6 +168,32 @@ class DoorFacadeCreateDoorTest {
 
         // 저장이 갈리면 카탈로그 조회가 실패했을 때 꾸미기가 빈 문만 남아 이 버그가 그대로 재현된다.
         verifyNoInteractions(doorService);
+    }
+
+    @Test
+    @DisplayName("겹친 요청이 먼저 문을 붙였으면 새로 만든 문이 아니라 그 문을 돌려준다 — 고아 문 방지")
+    void createDoor_먼저_붙은_문을_돌려준다() {
+        // 가입 직후 GET /api/mydoor 가 겹쳐 불린 상황. 이 요청이 읽을 땐 문이 없었지만, 잠금을 얻었을 땐 앞 요청의 문이 붙어 있다.
+        카탈로그에_기본_장식이_있다();
+        Door existing = Door.builder().id(UUID.randomUUID()).build();
+        Users reloaded = Users.builder().id(user.getId()).build().setRelationShip(existing);
+        given(userFacade.findUser(user.getId().toString())).willReturn(user, reloaded);
+        given(userFacade.attachDoorIfAbsent(eq(user.getId()), any(Door.class))).willReturn(reloaded);
+
+        Door door = doorFacade.findMyDoorOrDefault(user.getId().toString());
+
+        assertThat(door).isSameAs(existing);
+    }
+
+    @Test
+    @DisplayName("문이 이미 있으면 붙이러 가지 않고 그 문을 돌려준다")
+    void 문이_있으면_만들지_않는다() {
+        Door existing = Door.builder().id(UUID.randomUUID()).build();
+        user.setRelationShip(existing);
+        given(userFacade.findUser(user.getId().toString())).willReturn(user);
+
+        assertThat(doorFacade.findMyDoorOrDefault(user.getId().toString())).isSameAs(existing);
+        verifyNoInteractions(doorDecorationService);
     }
 
     @Test
