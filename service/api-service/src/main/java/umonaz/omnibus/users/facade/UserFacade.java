@@ -11,6 +11,7 @@ import umonaz.omnibus.auth.domain.Token;
 import umonaz.omnibus.auth.port.TokenDeleter;
 import umonaz.omnibus.auth.port.TokenLoader;
 import umonaz.omnibus.consent.domain.command.OnboardConsentCommand;
+import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.users.domain.command.UserSettingsPatchCommand;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.in.DeleteUserService;
@@ -68,8 +69,8 @@ public class UserFacade implements UserService {
     }
 
     @Override
-    public Users updateUser(Users user) {
-        return editUserService.update(user);
+    public Users attachDoorIfAbsent(final UUID userId, final Door door) {
+        return editUserService.attachDoorIfAbsent(userId, door);
     }
 
     @Override

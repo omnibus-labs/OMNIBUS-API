@@ -30,6 +30,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.DynamicUpdate;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
@@ -49,8 +50,14 @@ import umonaz.omnibus.users.domain.model.vo.Setting;
 /**
  * 사용자 엔티티
  * 옴니버스 서비스의 사용자 정보를 관리하는 엔티티
+ *
+ * <p>{@code @DynamicUpdate} 로 바뀐 칼럼만 UPDATE 한다. 기본값(전 칼럼 UPDATE)이면 트랜잭션 시작 때 읽어 둔 값이 그대로 다시
+ * 쓰여, 그 사이 다른 요청이 커밋한 {@code door_id}·{@code room_id} 를 덮어쓴다. 가입 직후 방 조회(방 lazy 생성)와
+ * {@code GET /api/mydoor}(문 lazy 생성)가 겹치면 방 쪽 UPDATE 가 방금 생긴 {@code door_id} 를 NULL 로 되돌려, 문은 아무도
+ * 가리키지 않는 고아로 남고 Universe 목록이 500 이 됐다.
  */
 @Entity
+@DynamicUpdate
 @Table(
         name = "users",
         schema = "omnibus",

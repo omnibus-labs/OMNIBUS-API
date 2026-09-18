@@ -23,6 +23,13 @@ public class UserJpaLoader implements UserLoader {
     }
 
     @Override
+    public Users loadForUpdateById(final UUID userId) {
+        return userRepository
+                .findForUpdateById(userId)
+                .orElseThrow(() -> new UserNotInvalidException("등록된 사용자가 아닙니다."));
+    }
+
+    @Override
     public Users loadWithDoorById(UUID userId) {
         return userRepository.findWithDoorById(userId).orElseThrow(() -> new UserNotInvalidException("등록된 사용자가 아닙니다."));
     }
