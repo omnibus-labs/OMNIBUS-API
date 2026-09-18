@@ -1,6 +1,7 @@
 package umonaz.omnibus.door;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -57,8 +58,18 @@ public class DoorService {
         return doorRepository.findEraserCountById(doorId).orElseThrow(DoorNotFoundException::new);
     }
 
+    /**
+     * 문 하나를 응답에 실을 그래프까지 읽는다.
+     *
+     * <p>주인(users)이 없는 문(고아 문)은 없는 문과 같이 {@link DoorNotFoundException} 으로 돌려보낸다. 행은 남아 있어도 주인
+     * 이름·인연 여부를 그릴 수 없어 표시할 수 없는 문이고, 그대로 내보내면 응답을 조립하는 컨트롤러의 {@code door.getUser().getId()}
+     * 에서 NPE(500)가 난다. Universe 목록이 고아 문을 빼는 것과 같은 기준이다.
+     */
     public Door findDoor(final String doorId) {
-        return doorRepository.findWithDetailsById(UUID.fromString(doorId)).orElseThrow(DoorNotFoundException::new);
+        return doorRepository
+                .findWithDetailsById(UUID.fromString(doorId))
+                .filter(door -> Objects.nonNull(door.getUser()))
+                .orElseThrow(DoorNotFoundException::new);
     }
 
     public Door findDoorForUser(final String userId) {
