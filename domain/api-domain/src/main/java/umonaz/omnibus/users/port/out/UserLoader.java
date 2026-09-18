@@ -10,6 +10,9 @@ public interface UserLoader {
 
     public Users loadById(final UUID userId);
 
+    /** 사용자 행을 잠그고 읽는다. 트랜잭션이 끝날 때까지 같은 사용자를 잠그려는 다른 요청은 기다린다. */
+    public Users loadForUpdateById(final UUID userId);
+
     public Users loadWithDoorById(final UUID userId);
 
     public Users loadWithDetailsById(final UUID userId);

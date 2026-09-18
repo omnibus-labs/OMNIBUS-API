@@ -128,6 +128,25 @@ class DoorControllerTest {
         }
 
         @Test
+        @DisplayName("주인이 없는 고아 문이 섞여도 500 이 아니라 200 이고, 노드에서 빠진다")
+        void 고아_문이_섞여도_200() throws Exception {
+            // 고아 문 한 건 때문에 PageDoorResponse 조립에서 NPE 가 나 Universe 탭 전체가 에러였다.
+            Door orphan = mock(Door.class);
+            given(orphan.getUser()).willReturn(null);
+            Page<Door> doors = new PageImpl<>(List.of(door, orphan), PageRequest.of(0, 2), 2);
+            given(doorFacade.findDoors(any())).willReturn(doors);
+            given(doorFacade.findInyeonOwnerIds(viewerId, doors)).willReturn(Set.of());
+
+            mockMvc.perform(get("/api/door/universe")
+                            .param("page", "1")
+                            .param("pageSize", "2")
+                            .param("sortBy", "LASTED"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.nodes.length()").value(1))
+                    .andExpect(jsonPath("$.data.nodes[0].userId").value(ownerId.toString()));
+        }
+
+        @Test
         @DisplayName("문마다 묻지 않고 페이지 단위로 한 번에 조회한다")
         void 페이지_단위로_한번에_조회한다() throws Exception {
             Page<Door> doors = new PageImpl<>(List.of(door, door(UUID.randomUUID())), PageRequest.of(0, 2), 2);
