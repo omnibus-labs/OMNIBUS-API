@@ -153,10 +153,18 @@ public class DoorFacade {
      * 목록에 실린 문들 중 뷰어와 인연인 주인들의 id.
      *
      * <p>문마다 {@link #isInyeonWith} 를 부르면 페이지 크기만큼 쿼리가 늘어난다. 페이지에 실린 주인들을 후보로 묶어 한 번에 묻는다.
+     *
+     * <p>주인이 없는 문(고아 문)은 후보에서 뺀다. 목록 조회가 이미 걸러 내지만, 한 건이라도 섞여 들어오면 여기서 NPE 가 나 페이지 전체가
+     * 500 이 되므로 한 번 더 막는다.
      */
     public Set<UUID> findInyeonOwnerIds(final UUID viewerUserId, final Page<Door> doors) {
         return relationLoader.loadAcceptedPartnerIds(
-                viewerUserId, doors.stream().map(door -> door.getUser().getId()).toList());
+                viewerUserId,
+                doors.stream()
+                        .map(Door::getUser)
+                        .filter(Objects::nonNull)
+                        .map(Users::getId)
+                        .toList());
     }
 
     public List<Door> findDoors() {
