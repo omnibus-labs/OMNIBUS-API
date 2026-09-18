@@ -99,6 +99,19 @@ class DoorFacadeInyeonTest {
         }
 
         @Test
+        @DisplayName("주인이 없는 고아 문은 후보에서 빼고 NPE 를 내지 않는다")
+        void 고아_문은_후보에서_뺀다() {
+            // 고아 문 한 건 때문에 Universe 페이지 전체가 500 이 됐다(Door.getUser() 가 null).
+            Door orphan = mock(Door.class);
+            given(orphan.getUser()).willReturn(null);
+            Page<Door> doors = new PageImpl<>(List.of(door(targetUserId), orphan));
+            given(relationLoader.loadAcceptedPartnerIds(viewerId, List.of(targetUserId)))
+                    .willReturn(Set.of(targetUserId));
+
+            assertThat(doorFacade.findInyeonOwnerIds(viewerId, doors)).containsExactly(targetUserId);
+        }
+
+        @Test
         @DisplayName("빈 페이지도 빈 후보로 그대로 넘긴다")
         void 빈_페이지() {
             given(relationLoader.loadAcceptedPartnerIds(viewerId, List.of())).willReturn(Set.of());
