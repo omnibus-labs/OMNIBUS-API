@@ -15,6 +15,7 @@ import umonaz.omnibus.api.door.response.door.nested.CurrentPaintResponse;
 import umonaz.omnibus.api.door.response.door.nested.CurrentSignResponse;
 import umonaz.omnibus.api.postit.response.PostItSummaryResponse;
 import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
 @Builder
 @Getter
@@ -47,6 +48,22 @@ public final class DoorResponse {
     @JsonProperty("signs")
     private final List<CurrentSignResponse> currentSigns;
 
+    /**
+     * 문 표면에 붙어 있는 포스트잇. 보관함(ARCHIVED)으로 옮긴 것은 빠진다.
+     *
+     * <p>앱은 이 배열 그대로 문 마커를 그린다. 보관한 포스트잇까지 실으면 앱을 다시 켤 때마다 축소된 문에
+     * 보관 포스트잇이 되살아나고, 문을 확대해 {@code GET /api/postIt/by-user/{doorId}} 로 다시 맞출
+     * 때까지 남는다. 같은 문을 두 API 가 다르게 그리던 원인이다.
+     *
+     * <p>보관함 목록은 여기 담지 않는다. {@code GET /api/postIt/by-user/{doorId}} 의 {@code archived}
+     * 가 이미 본문·작성자까지 내려주는데, 문을 그리는 데 쓰지 않을 목록을 문 응답에 한 벌 더 실으면
+     * 보관한 수만큼 응답만 커진다.
+     *
+     * <p>남의 문 조회({@link #of})와 Universe 목록({@link #ofUniverse})에는 아예 담지 않는다({@code null}).
+     * 문에 붙은 포스트잇 중에는 「문 주인에게만 공개」인 것이 섞여 있어, 뷰어를 모르는 이 변환에서 그대로
+     * 실으면 비공개 포스트잇의 존재와 자리가 드러난다. 그쪽은 뷰어 기준 필터가 걸린
+     * {@code GET /api/postIt/by-user/{doorId}} 로 그린다.
+     */
     @JsonProperty("postits")
     private final List<PostItSummaryResponse> postitSummaryResponses;
 
@@ -107,12 +124,7 @@ public final class DoorResponse {
                                 ? CurrentSignResponse.of(
                                         door.getCurrentDoorDecoration().getSigns())
                                 : Collections.emptyList())
-                .postitSummaryResponses(
-                        Objects.nonNull(door.getPostits())
-                                ? door.getPostits().stream()
-                                        .map(PostItSummaryResponse::of)
-                                        .toList()
-                                : Collections.emptyList())
+                .postitSummaryResponses(onDoorPostIts(door))
                 .doodleImageUrl(doodleImageUrl(door))
                 .build();
     }
@@ -196,6 +208,23 @@ public final class DoorResponse {
         return Objects.isNull(door.getDoodleImage())
                 ? null
                 : door.getDoodleImage().getFullURI();
+    }
+
+    /**
+     * 문 표면에 그릴 포스트잇. 보관함으로 옮긴 것은 뺀다.
+     *
+     * <p>거르는 자리를 조회 쿼리가 아니라 응답 변환에 둔 것은 {@code Door.postits} 가 양방향 연관이기
+     * 때문이다. {@code left join fetch} 에 상태 조건을 붙이면 영속성 컨텍스트에 실린 문이 일부만 채워진
+     * 컬렉션을 들고 있게 되어, 같은 트랜잭션에서 그 문을 거쳐 포스트잇을 보는 다른 경로가 보관한 것을
+     * 「없는 것」으로 본다. 한 문에 붙는 포스트잇은 문 하나를 그릴 만큼의 양이라 더 읽는 비용도 작다.
+     */
+    private static List<PostItSummaryResponse> onDoorPostIts(final Door door) {
+        return Objects.isNull(door.getPostits())
+                ? Collections.emptyList()
+                : door.getPostits().stream()
+                        .filter(PostIt::isOnDoor)
+                        .map(PostItSummaryResponse::of)
+                        .toList();
     }
 
     private static List<DoorAdResponse> toAdResponses(final List<DoorAd> doorAds) {

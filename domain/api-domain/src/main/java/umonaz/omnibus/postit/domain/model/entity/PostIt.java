@@ -120,6 +120,17 @@ public class PostIt extends BasicTime {
         return this;
     }
 
+    /**
+     * 문 표면에 붙어 있는 포스트잇인지. 보관함으로 옮긴 것은 아니다.
+     *
+     * <p>문을 그리는 응답({@code DoorResponse.ofMy})이 이 값으로 거른다. 상태를 바깥에서
+     * {@code getStatus() == Status.ACTIVE} 로 비교하면 「문에 붙어 있다」의 기준이 응답마다 흩어지고,
+     * 상태가 하나 늘었을 때 어디를 고쳐야 하는지가 드러나지 않는다.
+     */
+    public boolean isOnDoor() {
+        return Status.ACTIVE.equals(this.status);
+    }
+
     public PostIt archive() {
         this.status = Status.ARCHIVED;
         return this;
