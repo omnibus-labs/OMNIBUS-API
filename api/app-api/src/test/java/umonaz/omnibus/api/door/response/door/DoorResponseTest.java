@@ -16,6 +16,7 @@ import umonaz.omnibus.ad.domain.model.entity.AdImage;
 import umonaz.omnibus.ad.domain.model.entity.DoorAd;
 import umonaz.omnibus.ad.domain.model.vo.AdPosition;
 import umonaz.omnibus.api.ad.response.DoorAdResponse;
+import umonaz.omnibus.api.postit.response.PostItSummaryResponse;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.decoration.domain.model.Paint;
@@ -23,6 +24,10 @@ import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
 import umonaz.omnibus.door.domain.model.CurrentDoorDecoration;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.domain.model.vo.CurrentHandleSetting;
+import umonaz.omnibus.postit.domain.model.constant.Color;
+import umonaz.omnibus.postit.domain.model.constant.Status;
+import umonaz.omnibus.postit.domain.model.entity.PostIt;
+import umonaz.omnibus.postit.domain.model.vo.Position;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
 @DisplayName("DoorResponse")
@@ -204,6 +209,83 @@ class DoorResponseTest {
 
             assertThat(DoorResponse.ofUniverse(door, false).getProfileImageUrl())
                     .isNull();
+        }
+    }
+
+    @Nested
+    @DisplayName("postits — 문 표면에 붙은 포스트잇")
+    class PostIts {
+
+        @Test
+        @DisplayName("보관함으로 옮긴 포스트잇은 문에 싣지 않는다")
+        void ofMy_보관함_제외() {
+            PostIt onDoor = postIt(Status.ACTIVE, 0.3, 0.4);
+            Door door = door_with_postits(onDoor, postIt(Status.ARCHIVED, 0.8, 0.9));
+
+            DoorResponse result = DoorResponse.ofMy(door, List.of());
+
+            assertThat(result.getPostitSummaryResponses())
+                    .extracting(PostItSummaryResponse::getPostitId)
+                    .containsExactly(onDoor.getId().toString());
+        }
+
+        @Test
+        @DisplayName("문에 붙은 포스트잇은 좌표·색을 그대로 싣는다")
+        void ofMy_active_는_좌표와_색을_유지() {
+            Door door = door_with_postits(postIt(Status.ACTIVE, 0.3, 0.4));
+
+            PostItSummaryResponse summary = DoorResponse.ofMy(door, List.of())
+                    .getPostitSummaryResponses()
+                    .get(0);
+
+            assertThat(summary.getColor()).isEqualTo("yellow");
+            assertThat(summary.getPositionResponse().getDx()).isEqualTo(0.3);
+            assertThat(summary.getPositionResponse().getDy()).isEqualTo(0.4);
+        }
+
+        @Test
+        @DisplayName("전부 보관했으면 빈 배열이다 — null 을 내리지 않는다")
+        void ofMy_전부_보관했으면_빈배열() {
+            Door door = door_with_postits(postIt(Status.ARCHIVED, 0.1, 0.2));
+
+            assertThat(DoorResponse.ofMy(door, List.of()).getPostitSummaryResponses())
+                    .isEmpty();
+        }
+
+        @Test
+        @DisplayName("포스트잇 연관이 비어 있어도 빈 배열이다")
+        void ofMy_연관이_null_이면_빈배열() {
+            Door door = door_기본();
+            when(door.getPostits()).thenReturn(null);
+
+            assertThat(DoorResponse.ofMy(door, List.of()).getPostitSummaryResponses())
+                    .isEmpty();
+        }
+
+        @Test
+        @DisplayName("남의 문·Universe 목록에는 담지 않는다 — 비공개 포스트잇이 섞여 있다")
+        void of_와_ofUniverse_는_postits_를_담지_않는다() {
+            Door door = door_with_postits(postIt(Status.ACTIVE, 0.3, 0.4));
+
+            assertThat(DoorResponse.of(door, List.of(), false).getPostitSummaryResponses())
+                    .isNull();
+            assertThat(DoorResponse.ofUniverse(door, false).getPostitSummaryResponses())
+                    .isNull();
+        }
+
+        private Door door_with_postits(final PostIt... postIts) {
+            Door door = door_기본();
+            when(door.getPostits()).thenReturn(Set.of(postIts));
+            return door;
+        }
+
+        private PostIt postIt(final Status status, final double dx, final double dy) {
+            return PostIt.builder()
+                    .id(UUID.randomUUID())
+                    .status(status)
+                    .color(Color.YELLOW)
+                    .position(Position.builder().dx(dx).dy(dy).build())
+                    .build();
         }
     }
 
