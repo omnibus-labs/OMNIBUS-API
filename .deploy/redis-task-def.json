@@ -1,0 +1,72 @@
+{
+  "family": "omnibus-redis",
+  "networkMode": "bridge",
+  "executionRoleArn": "arn:aws:iam::022038145160:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "redis",
+      "image": "022038145160.dkr.ecr.ap-northeast-2.amazonaws.com/omnibus-api-deploy/redis-repo:latest",
+      "essential": true,
+      "memory": 512,
+      "memoryReservation": 256,
+      "cpu": 512,
+      "command": [
+        "redis-server",
+        "/etc/redis/redis.conf"
+      ],
+      "portMappings": [
+        {
+          "containerPort": 6379,
+          "hostPort": 6379,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        {
+          "name": "TZ",
+          "value": "Asia/Seoul"
+        }
+      ],
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "redis-cli -a \"$(awk '/^requirepass/{gsub(/\"/,\"\",$2); print $2}' /etc/redis/redis.conf)\" --no-auth-warning ping | grep -q PONG"
+        ],
+        "interval": 10,
+        "timeout": 5,
+        "retries": 5,
+        "startPeriod": 10
+      },
+      "ulimits": [
+        {
+          "name": "nofile",
+          "softLimit": 65536,
+          "hardLimit": 65536
+        }
+      ],
+      "mountPoints": [
+        {
+          "sourceVolume": "redis-data",
+          "containerPath": "/data",
+          "readOnly": false
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/omnibus",
+          "awslogs-region": "ap-northeast-2",
+          "awslogs-stream-prefix": "redis"
+        }
+      }
+    }
+  ],
+  "volumes": [
+    {
+      "name": "redis-data",
+      "host": {
+        "sourcePath": "/ecs/redis-data"
+      }
+    }
+  ]
+}
