@@ -50,8 +50,18 @@ public class NotificationSetting {
     @Builder.Default
     private Boolean eventNoti = false;
 
+    /** 다른 사용자가 내 문에 노크했다. */
+    @Column(name = "knock_received", columnDefinition = "BOOLEAN DEFAULT FALSE")
+    @Builder.Default
+    private Boolean knockReceived = false;
+
+    /** 내가 보낸 노크에 문 주인이 방문을 허가했다. */
+    @Column(name = "knock_visit_granted", columnDefinition = "BOOLEAN DEFAULT FALSE")
+    @Builder.Default
+    private Boolean knockVisitGranted = false;
+
     /**
-     * 신규 가입자에게 적용할 알림 기본값. 8종 전부 켠 상태(opt-out)로 시작한다.
+     * 신규 가입자에게 적용할 알림 기본값. 10종 전부 켠 상태(opt-out)로 시작한다.
      *
      * <p>빌더 기본값(전부 false)은 컬럼 DEFAULT 및 설정이 NULL 인 기존 사용자의 방어 경로와 짝을 이루므로 그대로 둔다. 기존 사용자가 이 변경으로 알림이 켜지면
      * 안 되기 때문에, 켜는 값은 가입 경로에서만 이 팩토리로 명시한다.
@@ -66,6 +76,8 @@ public class NotificationSetting {
                 .obiAppNoti(true)
                 .obiSmsNoti(true)
                 .eventNoti(true)
+                .knockReceived(true)
+                .knockVisitGranted(true)
                 .build();
     }
 }

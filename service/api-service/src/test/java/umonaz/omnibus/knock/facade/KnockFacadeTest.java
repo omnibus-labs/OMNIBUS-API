@@ -21,6 +21,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import umonaz.omnibus.event.PushCategory;
+import umonaz.omnibus.event.PushRequestedEvent;
+import umonaz.omnibus.event.publisher.EventPublisher;
 import umonaz.omnibus.knock.exception.KnockExpiredException;
 import umonaz.omnibus.knock.exception.KnockNotFoundException;
 import umonaz.omnibus.knock.exception.KnockNotOwnedException;
@@ -45,6 +48,9 @@ class KnockFacadeTest {
 
     @Mock
     private UserRepository userRepository;
+
+    @Mock
+    private EventPublisher eventPublisher;
 
     @InjectMocks
     private KnockFacade knockFacade;
@@ -224,6 +230,79 @@ class KnockFacadeTest {
                     .isInstanceOf(UserNotFoundException.class);
 
             then(knockRepository).should(never()).save(any());
+        }
+    }
+
+    @Nested
+    @DisplayName("푸시 요청")
+    class PushRequest {
+
+        @Test
+        @DisplayName("노크를 저장하면 문 주인에게 KNOCK_RECEIVED 를 요청한다 — 알림 id 가 곧 노크 id 다")
+        void 노크_저장시_요청() {
+            givenTargetExists();
+            given(knockRepository.existsByKnockerIdAndDoorOwnerIdAndFreeKnockedOn(
+                            eq(knockerUserId), eq(doorOwnerUserId), any(LocalDate.class)))
+                    .willReturn(false);
+            givenUserReferences();
+            given(knockRepository.save(any(Knock.class))).willReturn(freshKnock());
+
+            knockFacade.knock(knockerUserId, doorOwnerUserId, null);
+
+            then(eventPublisher)
+                    .should()
+                    .publish(new PushRequestedEvent(
+                            PushCategory.KNOCK_RECEIVED, doorOwnerUserId, knockerUserId, knockId, knockId));
+        }
+
+        @Test
+        @DisplayName("무료를 다 써 저장하지 않은 요청은 푸시도 요청하지 않는다 — 결제 화면으로 넘어갈 뿐 노크는 없었다")
+        void 결제필요면_요청없음() {
+            givenTargetExists();
+            given(knockRepository.existsByKnockerIdAndDoorOwnerIdAndFreeKnockedOn(
+                            eq(knockerUserId), eq(doorOwnerUserId), any(LocalDate.class)))
+                    .willReturn(true);
+
+            knockFacade.knock(knockerUserId, doorOwnerUserId, null);
+
+            then(eventPublisher).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("같은 결제로 다시 들어온 노크는 푸시를 다시 요청하지 않는다 — 노크 한 번에 잠금화면은 한 번만 울린다")
+        void 결제_재시도면_요청없음() {
+            givenTargetExists();
+            given(knockRepository.findByPaymentId("pg_0001")).willReturn(Optional.of(freshKnock()));
+
+            knockFacade.knock(knockerUserId, doorOwnerUserId, "pg_0001");
+
+            then(eventPublisher).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("허가하면 노크한 사람에게 KNOCK_VISIT_GRANTED 를 요청한다 — 일으킨 사람은 문을 열어 준 주인이다")
+        void 허가시_요청() {
+            given(knockRepository.findWithUsersById(knockId)).willReturn(Optional.of(freshKnock()));
+
+            knockFacade.grant(doorOwnerUserId, knockId);
+
+            then(eventPublisher)
+                    .should()
+                    .publish(new PushRequestedEvent(
+                            PushCategory.KNOCK_VISIT_GRANTED, knockerUserId, doorOwnerUserId, knockId, knockId));
+        }
+
+        @Test
+        @DisplayName("허가가 거절되면 푸시도 요청하지 않는다")
+        void 허가_실패면_요청없음() {
+            given(knockRepository.findWithUsersById(knockId))
+                    .willReturn(Optional.of(
+                            knockAt(ZonedDateTime.now(Knock.KNOCK_ZONE).minusHours(25))));
+
+            assertThatThrownBy(() -> knockFacade.grant(doorOwnerUserId, knockId))
+                    .isInstanceOf(KnockExpiredException.class);
+
+            then(eventPublisher).shouldHaveNoInteractions();
         }
     }
 

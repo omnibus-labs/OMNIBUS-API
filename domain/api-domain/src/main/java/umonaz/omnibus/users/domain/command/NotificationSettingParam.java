@@ -18,7 +18,9 @@ public record NotificationSettingParam(
         Boolean flyerDeleted,
         Boolean obiAppNoti,
         Boolean obiSmsNoti,
-        Boolean eventNoti) {
+        Boolean eventNoti,
+        Boolean knockReceived,
+        Boolean knockVisitGranted) {
 
     public boolean isEmpty() {
         return Objects.isNull(inyeonRequest)
@@ -28,7 +30,9 @@ public record NotificationSettingParam(
                 && Objects.isNull(flyerDeleted)
                 && Objects.isNull(obiAppNoti)
                 && Objects.isNull(obiSmsNoti)
-                && Objects.isNull(eventNoti);
+                && Objects.isNull(eventNoti)
+                && Objects.isNull(knockReceived)
+                && Objects.isNull(knockVisitGranted);
     }
 
     public void applyTo(final NotificationSetting target) {
@@ -55,6 +59,12 @@ public record NotificationSettingParam(
         }
         if (Objects.nonNull(eventNoti)) {
             target.setEventNoti(eventNoti);
+        }
+        if (Objects.nonNull(knockReceived)) {
+            target.setKnockReceived(knockReceived);
+        }
+        if (Objects.nonNull(knockVisitGranted)) {
+            target.setKnockVisitGranted(knockVisitGranted);
         }
     }
 }

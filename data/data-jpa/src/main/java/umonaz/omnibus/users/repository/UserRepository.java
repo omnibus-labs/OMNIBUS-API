@@ -144,6 +144,17 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
 
     Optional<Users> findByCiHash(String ciHash);
 
+    /**
+     * 이름 한 칸만 읽는다. 푸시 문구에 상대 이름을 싣는 종류가 발송 직전에 쓴다.
+     *
+     * <p>엔티티를 읽지 않는 것은 필요한 값이 이름 하나뿐이고, 발송 경로가 받는 사람마다 도는 곳이기 때문이다. 발송과 발송 사이에 바뀐
+     * 이름도 그대로 따라간다.
+     *
+     * <p>그 사이 탈퇴한 사용자는 행이 없어 비어 돌아오고, 이름을 채우지 않은 사용자도 마찬가지다. 호출부가 기본 문구로 대체한다.
+     */
+    @Query("select u.name from Users u where u.id = :id")
+    Optional<String> findNameById(@Param("id") UUID id);
+
     /** 프로필 이미지로 이 자산을 쓰는 사용자가 있는지. 자산 회수 전 참조 확인용이다. */
     boolean existsByImage_Id(final UUID assetId);
 

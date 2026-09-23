@@ -19,7 +19,7 @@ public record UserSettingsPatchRequest(
         @Schema(description = "마케팅 정보 활용 동의. 값이 바뀌면 동의 이력이 기록된다.", example = "false") Boolean marketingConsent,
         @Schema(description = "광고 수신 동의. 값이 바뀌면 동의 이력이 기록된다.", example = "true") Boolean adConsent,
         @Schema(description = "비인연 사용자의 부고 수신 여부", example = "false") Boolean receiveNonRelationObituary,
-        @Schema(description = "알림 8종 부분 수정") @JsonProperty("notificationSettings")
+        @Schema(description = "알림 10종 부분 수정") @JsonProperty("notificationSettings")
                 NotificationSettingRequest notificationSettings) {
 
     @JsonIgnore

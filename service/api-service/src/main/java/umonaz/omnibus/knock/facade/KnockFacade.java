@@ -9,6 +9,9 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import umonaz.omnibus.event.PushCategory;
+import umonaz.omnibus.event.PushRequestedEvent;
+import umonaz.omnibus.event.publisher.EventPublisher;
 import umonaz.omnibus.knock.exception.KnockNotFoundException;
 import umonaz.omnibus.knock.exception.PaymentAlreadyUsedException;
 import umonaz.omnibus.knock.exception.SelfKnockException;
@@ -28,6 +31,7 @@ public class KnockFacade {
     // repository
     private final KnockRepository knockRepository;
     private final UserRepository userRepository;
+    private final EventPublisher eventPublisher;
 
     /**
      * 대상 한 명에 대한 노크 가능 여부. 문을 그릴 때와 노크 UI 를 열 때 쓴다.
@@ -66,8 +70,10 @@ public class KnockFacade {
             return KnockResult.paymentRequired();
         }
 
-        return KnockResult.of(knockRepository.save(Knock.free(
-                userRepository.getReferenceById(knockerUserId), userRepository.getReferenceById(targetUserId), now)));
+        final Knock saved = knockRepository.save(Knock.free(
+                userRepository.getReferenceById(knockerUserId), userRepository.getReferenceById(targetUserId), now));
+        notifyKnockReceived(knockerUserId, targetUserId, saved.getId());
+        return KnockResult.of(saved);
     }
 
     /** 문 주인이 받은 노크 목록. 응답 기한이 지났거나 차단한 상대의 노크는 빠진다. */
@@ -91,11 +97,16 @@ public class KnockFacade {
      *
      * <p>권한·만료·중복 판단은 {@link Knock#grantBy} 한 곳에 있다. 목록 조회에서 만료를 걸러 내지만 목록을 받아 둔 뒤 기한이 지날 수 있어,
      * 허가 시점에 다시 본다.
+     *
+     * <p>허가가 선 뒤에 푸시를 요청한다. {@link Knock#grantBy} 가 던지면 이벤트는 발행되지 않고, 발행되더라도 커밋 뒤에야 나간다 —
+     * 롤백된 허가로 상대의 잠금화면이 울리지 않는다. 보낼지는 노크한 사람의 {@code knockVisitGranted} 설정이 가른다.
      */
     @Transactional
     public KnockNotification grant(final UUID doorOwnerUserId, final UUID knockId) {
         final Knock knock = knockRepository.findWithUsersById(knockId).orElseThrow(KnockNotFoundException::new);
         knock.grantBy(doorOwnerUserId, now());
+        eventPublisher.publish(new PushRequestedEvent(
+                PushCategory.KNOCK_VISIT_GRANTED, knock.getKnocker().getId(), doorOwnerUserId, knockId, knockId));
         return KnockNotification.grantIssued(knock);
     }
 
@@ -142,11 +153,28 @@ public class KnockFacade {
             return knock;
         }
 
-        return knockRepository.save(Knock.paid(
+        final Knock saved = knockRepository.save(Knock.paid(
                 userRepository.getReferenceById(knockerUserId),
                 userRepository.getReferenceById(targetUserId),
                 paymentId,
                 now));
+        notifyKnockReceived(knockerUserId, targetUserId, saved.getId());
+        return saved;
+    }
+
+    /**
+     * 문 주인에게 「노크가 왔다」 푸시를 요청한다.
+     *
+     * <p>노크를 새로 저장했을 때만 부른다. 무료를 다 써 저장하지 않은 요청과, 같은 결제로 다시 들어와 이미 있는 노크를 돌려주는
+     * 요청은 지나가지 않는다 — 노크 한 번에 잠금화면은 한 번만 울린다.
+     *
+     * <p>보낼지는 커밋 뒤 문 주인의 {@code knockReceived} 설정과 차단 여부가 가른다. 노크 목록은 설정과 무관하게 그대로 남는다.
+     *
+     * <p>알림 id 가 곧 노크 id 라 {@code targetId} 와 {@code notificationId} 가 같다. 앱은 어느 쪽을 읽어도 같은 노크에 닿는다.
+     */
+    private void notifyKnockReceived(final UUID knockerUserId, final UUID doorOwnerUserId, final UUID knockId) {
+        eventPublisher.publish(
+                new PushRequestedEvent(PushCategory.KNOCK_RECEIVED, doorOwnerUserId, knockerUserId, knockId, knockId));
     }
 
     private boolean freeKnockAvailable(final UUID knockerUserId, final UUID targetUserId, final LocalDate today) {

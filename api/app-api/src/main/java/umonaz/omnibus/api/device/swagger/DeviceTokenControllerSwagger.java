@@ -18,7 +18,7 @@ public interface DeviceTokenControllerSwagger {
                     + " 앱 기동 시와 FirebaseMessaging.onTokenRefresh 때마다 부른다 — 같은 토큰을 다시 올리면 등록 시각만 갱신된다."
                     + " 다른 계정에 묶여 있던 토큰이면 지금 로그인한 사용자에게 옮긴다(계정을 바꾼 기기로 이전 계정의 알림이 가지 않게)."
                     + " 한 사용자는 토큰을 최대 5개까지 가지며, 넘으면 가장 오래 갱신되지 않은 토큰부터 지운다."
-                    + " 푸시 on/off 는 이 API 가 아니라 알림 설정(settings) 8종이 가른다 — 토큰은 설정과 무관하게 올린다.",
+                    + " 푸시 on/off 는 이 API 가 아니라 알림 설정(settings) 10종이 가른다 — 토큰은 설정과 무관하게 올린다.",
             summary = "FCM 토큰 등록·갱신")
     public ApiEntity<Void> requestRegisterFcmToken(
             @Valid FcmTokenRequest fcmTokenRequest, @Parameter(hidden = true) @LoginToken UUID loginUserId);

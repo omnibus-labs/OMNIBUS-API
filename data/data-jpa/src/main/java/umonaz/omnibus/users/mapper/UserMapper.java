@@ -43,7 +43,7 @@ public interface UserMapper {
                     // (컬럼 DEFAULT 는 INSERT 목록에서 빠질 때만 적용된다)
                     // 조회 시 getSetting() 이 null 이 되어 설정 API 가 깨지므로 기본값으로 초기화한다.
                     //
-                    // 신규 가입자만 알림 8종을 켠 상태로 시작한다(createForEnrollment).
+                    // 신규 가입자만 알림 10종을 켠 상태로 시작한다(createForEnrollment).
                     // 이 경로는 ciHash 매칭에 실패한 진짜 신규 사용자만 지나가므로,
                     // 기존 사용자의 설정은 이 변경의 영향을 받지 않는다.
                     .setting(Setting.createForEnrollment())
