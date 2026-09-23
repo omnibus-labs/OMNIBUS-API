@@ -17,15 +17,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.notification.service.DoorActivityNotifier;
 import umonaz.omnibus.postit.domain.command.PostItCommand;
 import umonaz.omnibus.postit.domain.command.param.PositionParam;
 import umonaz.omnibus.postit.domain.model.constant.Color;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.exception.OwnerOnlyVisibilityNotAllowedException;
-import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementChecker;
+import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementConsumer;
 import umonaz.omnibus.postit.port.out.PostItSaver;
+import umonaz.omnibus.postit.quota.PostItAttachQuota;
 import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.relation.port.out.RelationLoader;
+import umonaz.omnibus.userblock.repository.UserBlockRepository;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.domain.model.vo.PrimarySetting;
 import umonaz.omnibus.users.port.out.UserLoader;
@@ -33,6 +36,9 @@ import umonaz.omnibus.users.port.out.UserLoader;
 @ExtendWith(MockitoExtension.class)
 @DisplayName("RegisterPostItUseCase — 공개 범위(visibleToPublic) 검증")
 class RegisterPostItUseCaseTest {
+
+    @Mock
+    private PostItAttachQuota postItAttachQuota;
 
     @Mock
     private PostItSaver postitSaver;
@@ -44,7 +50,13 @@ class RegisterPostItUseCaseTest {
     private RelationLoader relationLoader;
 
     @Mock
-    private OwnerOnlyEntitlementChecker ownerOnlyEntitlementChecker;
+    private OwnerOnlyEntitlementConsumer ownerOnlyEntitlementConsumer;
+
+    @Mock
+    private UserBlockRepository userBlockRepository;
+
+    @Mock
+    private DoorActivityNotifier doorActivityNotifier;
 
     private RegisterPostItUseCase registerPostItUseCase;
 
@@ -53,10 +65,24 @@ class RegisterPostItUseCaseTest {
 
     @BeforeEach
     void setUp() {
-        registerPostItUseCase = new RegisterPostItUseCase(
-                postitSaver, userLoader, new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker));
         authorId = UUID.randomUUID();
         ownerId = UUID.randomUUID();
+        registerPostItUseCase = useCaseWith(true);
+    }
+
+    /**
+     * 권한 검증 스위치({@code omnibus.postit.owner-only.require-entitlement})를 켜거나 끈 유즈케이스.
+     *
+     * <p>켠 쪽이 기본이라 {@code setUp} 에서 만들어 두고, 끈 쪽은 완화 정책을 확인하는 테스트에서만 새로 만든다.
+     */
+    private RegisterPostItUseCase useCaseWith(final boolean requireEntitlement) {
+        return new RegisterPostItUseCase(
+                postitSaver,
+                userLoader,
+                postItAttachQuota,
+                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementConsumer, requireEntitlement),
+                userBlockRepository,
+                doorActivityNotifier);
     }
 
     private Users author(final boolean premium) {
@@ -97,7 +123,7 @@ class RegisterPostItUseCaseTest {
 
         assertThat(result.getVisibleToPublic()).isTrue();
         verify(relationLoader, never()).existsAcceptedBetween(any(), any());
-        verify(ownerOnlyEntitlementChecker, never()).hasOwnerOnlyVisibilityEntitlement(any());
+        verify(ownerOnlyEntitlementConsumer, never()).consumeOwnerOnlyVisibilityEntitlement(any());
     }
 
     @Test
@@ -120,7 +146,7 @@ class RegisterPostItUseCaseTest {
         PostIt result = registerPostItUseCase.register(authorId, ownerId, command(false));
 
         assertThat(result.getVisibleToPublic()).isFalse();
-        verify(ownerOnlyEntitlementChecker, never()).hasOwnerOnlyVisibilityEntitlement(any());
+        verify(ownerOnlyEntitlementConsumer, never()).consumeOwnerOnlyVisibilityEntitlement(any());
     }
 
     @Test
@@ -128,7 +154,7 @@ class RegisterPostItUseCaseTest {
     void ownerOnly_nonRelationWithEntitlement_succeeds() {
         givenUsers(author(true));
         given(relationLoader.existsAcceptedBetween(authorId, ownerId)).willReturn(false);
-        given(ownerOnlyEntitlementChecker.hasOwnerOnlyVisibilityEntitlement(any()))
+        given(ownerOnlyEntitlementConsumer.consumeOwnerOnlyVisibilityEntitlement(any()))
                 .willReturn(true);
 
         PostIt result = registerPostItUseCase.register(authorId, ownerId, command(false));
@@ -137,11 +163,23 @@ class RegisterPostItUseCaseTest {
     }
 
     @Test
+    @DisplayName("검증을 끄면 비인연·유료 권한 없이도 문 주인에게만 공개(false)로 저장된다")
+    void ownerOnly_entitlementCheckDisabled_succeeds() {
+        givenUsers(author(false));
+
+        PostIt result = useCaseWith(false).register(authorId, ownerId, command(false));
+
+        assertThat(result.getVisibleToPublic()).isFalse();
+        verify(relationLoader, never()).existsAcceptedBetween(any(), any());
+        verify(ownerOnlyEntitlementConsumer, never()).consumeOwnerOnlyVisibilityEntitlement(any());
+    }
+
+    @Test
     @DisplayName("비인연 + 유료 권한 미보유 시 문 주인에게만 공개(false)를 거부한다")
     void ownerOnly_nonRelationWithoutEntitlement_throws() {
         given(userLoader.loadByIds(anyList())).willReturn(List.of(author(false), ownerWithDoor()));
         given(relationLoader.existsAcceptedBetween(authorId, ownerId)).willReturn(false);
-        given(ownerOnlyEntitlementChecker.hasOwnerOnlyVisibilityEntitlement(any()))
+        given(ownerOnlyEntitlementConsumer.consumeOwnerOnlyVisibilityEntitlement(any()))
                 .willReturn(false);
 
         assertThatThrownBy(() -> registerPostItUseCase.register(authorId, ownerId, command(false)))

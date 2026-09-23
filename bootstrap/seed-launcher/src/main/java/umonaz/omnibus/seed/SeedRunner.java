@@ -14,6 +14,7 @@ import umonaz.omnibus.seed.spec.ResourceSpec;
 import umonaz.omnibus.seed.spec.ResourceSpecLoader;
 import umonaz.omnibus.seed.step.BucketProvisioner;
 import umonaz.omnibus.seed.step.DatabaseProvisioner;
+import umonaz.omnibus.seed.step.LegacyResourceSweeper;
 import umonaz.omnibus.seed.step.ResourceUploader;
 
 /**
@@ -37,6 +38,8 @@ public class SeedRunner implements ApplicationRunner {
 
     private final DatabaseProvisioner databaseProvisioner;
 
+    private final LegacyResourceSweeper legacyResourceSweeper;
+
     private final SeedReport seedReport;
 
     @Override
@@ -58,10 +61,14 @@ public class SeedRunner implements ApplicationRunner {
         // 5. 데이터베이스에 반영한다.
         Map<String, Integer> inserted = databaseProvisioner.execute(spec, resources);
 
-        // 6. 무엇이 들어갔는지 한 화면에 정리한다.
+        // 6. 회수 표시된 옛 자원을 버킷에서 지운다. 마이그레이션은 버킷에 손을 댈 수 없어 여기서 맡는다.
+        int sweptObjects = legacyResourceSweeper.execute();
+
+        // 7. 무엇이 들어갔는지 한 화면에 정리한다.
         seedReport.print(
                 resources.size(),
                 ResourceSpecLoader.referencedImages(spec).size(),
+                sweptObjects,
                 inserted,
                 Duration.between(startedAt, Instant.now()));
     }

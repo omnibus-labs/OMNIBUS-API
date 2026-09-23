@@ -45,8 +45,13 @@ public class Option {
     @Column(name = "option_swatch_color")
     private String swatchColor;
 
-    /** 팔레트에 늘어놓는 순서. 앱은 이 자리(colorIndex)로 색을 고른다. */
-    @Column(name = "option_sort_order")
+    /**
+     * 팔레트에 늘어놓는 순서. 앱은 이 자리(colorIndex)로 색을 고른다.
+     *
+     * <p>스키마(V2026.08.23)가 {@code NOT NULL} 이라 매핑에도 적는다. 적어 두지 않으면 하이버네이트의 스키마 검증이
+     * 널 허용 여부는 보지 않아 기동은 통과하고, 자리를 비운 채 저장하는 순간에야 터진다.
+     */
+    @Column(name = "option_sort_order", nullable = false)
     private Integer sortOrder;
 
     @Column(name = "option_is_paid", columnDefinition = "BOOLEAN DEFAULT FALSE")

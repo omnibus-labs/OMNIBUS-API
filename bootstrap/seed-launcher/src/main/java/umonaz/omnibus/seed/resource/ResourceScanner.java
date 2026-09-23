@@ -3,6 +3,7 @@ package umonaz.omnibus.seed.resource;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -46,6 +47,7 @@ public class ResourceScanner {
             resources.addAll(scanFolder(bucket));
         }
 
+        verifyFileNamesUnique(resources);
         verifySpecImagesFound(spec, resources);
 
         return resources;
@@ -61,6 +63,26 @@ public class ResourceScanner {
                     .toList();
         } catch (IOException e) {
             throw new SeedException("서버 자원[폴더: " + folder + "] 확인 중 오류가 발생했습니다.", e);
+        }
+    }
+
+    /**
+     * 폴더가 달라도 파일 이름이 겹치면 세운다.
+     *
+     * <p>asset 의 기본키는 폴더를 뺀 파일 이름에서만 유도한다. 그래서 같은 이름이 두 폴더에 있으면 두 이미지가 같은 asset 행을 가리키고, 명세가 어느 쪽을
+     * 참조했든 나중에 올라간 이미지가 내려간다. 이름을 붙이는 규칙을 바꾸면 이미 심긴 asset 의 기본키가 전부 달라지므로, 규칙은 두고 겹치는 순간을 막는다.
+     */
+    static void verifyFileNamesUnique(final List<SeedResource> resources) {
+        Set<String> seen = new HashSet<>();
+        List<String> duplicates = resources.stream()
+                .map(SeedResource::fileName)
+                .filter(fileName -> !seen.add(fileName))
+                .distinct()
+                .sorted()
+                .toList();
+
+        if (!duplicates.isEmpty()) {
+            throw new SeedException("여러 폴더에 같은 이름의 이미지가 있습니다: " + duplicates);
         }
     }
 

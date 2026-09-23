@@ -37,6 +37,15 @@ public final class ArchivedPostItResponse {
     /** 포스트잇 색상 이름  */
     private final String color;
 
+    /**
+     * 공개 범위 (true = 전체 공개, false = 문 주인에게만 공개).
+     *
+     * <p>단건 조회({@code PostItResponse})에만 있고 목록에는 없었다. My Door 는 목록으로 그리므로 앱이
+     * 공개 범위를 알 길이 없어 전부 「전체 공개」로 표시했다. 애초에 비공개인 포스트잇이 목록에 실려 온
+     * 시점에서 보는 사람은 문 주인이거나 작성자이고, 두 사람에게는 이 값을 감출 이유가 없다.
+     */
+    private final Boolean visibleToPublic;
+
     public static ArchivedPostItResponse of(final PostIt postIt) {
         return ArchivedPostItResponse.builder()
                 .postitId(postIt.getId().toString())
@@ -48,6 +57,7 @@ public final class ArchivedPostItResponse {
                                 : postIt.getAuthorUser().getImage().getFullURI())
                 .content(postIt.getMessage())
                 .color(postIt.getColor().getValue())
+                .visibleToPublic(postIt.getVisibleToPublic())
                 .build();
     }
 }

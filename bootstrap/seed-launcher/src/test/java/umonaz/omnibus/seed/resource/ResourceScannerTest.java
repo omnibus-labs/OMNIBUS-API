@@ -8,7 +8,9 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.ClassPathResource;
+import umonaz.omnibus.constant.required.RequiredBucketName;
 import umonaz.omnibus.seed.common.SeedException;
 import umonaz.omnibus.seed.spec.ResourceSpec;
 import umonaz.omnibus.seed.spec.ResourceSpecLoader;
@@ -65,6 +67,24 @@ class ResourceScannerTest {
     }
 
     @Test
+    @DisplayName("실제 폴더에는 이름이 겹치는 이미지가 없다")
+    void scan_realFolders_carryNoDuplicateFileName() {
+        assertThat(scanner.scan(spec)).extracting(SeedResource::fileName).doesNotHaveDuplicates();
+    }
+
+    @Test
+    @DisplayName("폴더가 달라도 파일 이름이 겹치면 어느 파일인지 알려주며 실패한다 — asset_id 가 이름에서만 유도된다")
+    void verifyFileNamesUnique_sameNameInTwoFolders_throwsWithFileName() {
+        List<SeedResource> collided = List.of(
+                resourceNamed(RequiredBucketName.SIGN, "clock_0.png"),
+                resourceNamed(RequiredBucketName.ROOM_ITEMS, "clock_0.png"));
+
+        assertThatThrownBy(() -> ResourceScanner.verifyFileNamesUnique(collided))
+                .isInstanceOf(SeedException.class)
+                .hasMessageContaining("clock_0.png");
+    }
+
+    @Test
     @DisplayName("명세가 참조하는 이미지가 클래스패스에 없으면 어느 파일인지 알려주며 실패한다")
     void scan_specReferencesMissingImage_throwsWithFileName() {
         ResourceSpec broken = new ResourceSpec(
@@ -80,5 +100,18 @@ class ResourceScannerTest {
         assertThatThrownBy(() -> scanner.scan(broken))
                 .isInstanceOf(SeedException.class)
                 .hasMessageContaining("does_not_exist.png");
+    }
+
+    private static SeedResource resourceNamed(final RequiredBucketName bucket, final String fileName) {
+        return SeedResource.of(
+                bucket,
+                new ByteArrayResource(new byte[0]) {
+
+                    @Override
+                    public String getFilename() {
+                        return fileName;
+                    }
+                },
+                URL_PREFIX);
     }
 }

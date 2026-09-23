@@ -1,5 +1,6 @@
 package umonaz.omnibus.users.repository;
 
+import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
@@ -9,6 +10,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,6 +27,18 @@ public interface UserRepository extends JpaRepository<Users, UUID> {
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update Users u set u.lastLoginAt = :loggedInAt where u.id = :userId")
     int updateLastLoginAt(@Param("userId") UUID userId, @Param("loggedInAt") LocalDateTime loggedInAt);
+
+    /**
+     * 사용자 행을 잠그고 읽는다. 문을 처음 만드는 경로(문 조회의 lazy 생성, 온보딩)가 쓴다.
+     *
+     * <p>문은 {@code users.door_id} 한 칸에 걸려 있다. 문이 없는 것을 보고 만드는 요청이 겹치면(가입 직후 앱이 {@code GET /api/mydoor}
+     * 와 온보딩을 거의 동시에 부르는 경우 등) 둘 다 새 문을 만들고, 나중에 저장한 쪽이 {@code door_id} 를 덮어써 먼저 만든 문은 아무도
+     * 가리키지 않는 고아로 남는다. 잠근 채 읽으면 뒤따르는 요청은 앞 요청이 커밋될 때까지 기다렸다가 최신 행을 보므로, 이미 생긴 문을
+     * 다시 만들지 않는다.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from Users u where u.id = :id")
+    Optional<Users> findForUpdateById(@Param("id") UUID id);
 
     @Query(
             value =

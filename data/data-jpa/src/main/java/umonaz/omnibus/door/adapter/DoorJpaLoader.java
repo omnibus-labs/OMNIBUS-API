@@ -70,7 +70,11 @@ public class DoorJpaLoader implements DoorLoader {
     }
 
     private Long getSize() {
-        long size = jpaQueryFactory.select(door.count()).from(door).fetchOne();
+        Long size = jpaQueryFactory
+                .select(door.count())
+                .from(door)
+                .innerJoin(door.user, users)
+                .fetchOne();
 
         return Objects.isNull(size) ? 0L : size;
     }
@@ -115,10 +119,18 @@ public class DoorJpaLoader implements DoorLoader {
                 .where(door.id.in(doorIds));
     }
 
+    /**
+     * 페이지에 실을 문 id. 주인(users)이 있는 문만 센다.
+     *
+     * <p>문과 주인은 {@code users.door_id} 쪽에 FK 가 있어, 어느 사용자도 가리키지 않는 문 행(고아 문)이 남을 수 있다. 그런 문은
+     * 주인 이름·인연 여부를 그릴 수 없는데, 목록에 한 건만 섞여도 응답 조립에서 NPE 가 나 Universe 페이지 전체가 500 이 된다. 개수
+     * ({@link #getSize})도 같은 조건으로 세야 페이지 수가 실제 노드와 어긋나지 않는다.
+     */
     private List<UUID> getDoorIds(Pageable pageable) {
         return jpaQueryFactory
                 .select(door.id)
                 .from(door)
+                .innerJoin(door.user, users)
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();

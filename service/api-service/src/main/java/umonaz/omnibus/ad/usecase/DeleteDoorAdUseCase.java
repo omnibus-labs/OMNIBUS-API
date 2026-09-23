@@ -5,11 +5,12 @@ import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
-import umonaz.omnibus.ad.domain.model.constant.DeleteSource;
+import umonaz.omnibus.ad.domain.command.DoorAdDeleteCommand;
 import umonaz.omnibus.ad.domain.model.entity.DoorAd;
 import umonaz.omnibus.ad.port.in.DeleteDoorAdService;
 import umonaz.omnibus.ad.port.out.DoorAdLoader;
 import umonaz.omnibus.ad.port.out.DoorAdSaver;
+import umonaz.omnibus.ad.validator.RewardedAdVerificationGuard;
 import umonaz.omnibus.event.FlyerDeletedEvent;
 import umonaz.omnibus.event.publisher.EventPublisher;
 import umonaz.omnibus.service.annotation.UseCase;
@@ -19,10 +20,14 @@ import umonaz.omnibus.users.port.out.UserLoader;
 /**
  * 전단지를 지운다.
  *
- * <p>로그인한 사용자면 누구나 지울 수 있다. 내 문이든 피드에서 본 남의 문이든 같다. 앱은 보상형 광고를 끝까지
- * 본 뒤에 이 API 를 부르지만, 서버는 그 사실을 검증하지 않는다. AdMob SSV 를 붙이기 전에는 검증할 수단이
- * 없고, 검증하는 척하면 광고를 실제로 본 사용자만 막히기 때문이다. SSV 가 붙으면 rewardToken 검증이 여기
- * 앞에 들어온다.
+ * <p>로그인한 사용자면 누구나 지울 수 있다. 내 문이든 피드에서 본 남의 문이든 같다. 다만 <b>보상형 광고를
+ * 실제로 봤다는 사실</b>이 있어야 한다. 예전에는 앱이 보낸 {@code rewardedAdCompleted} 를 그대로 믿었는데,
+ * 그 값은 앱이 만드는 boolean 이라 광고를 보지 않고도 실을 수 있었다. 이제 {@link RewardedAdVerificationGuard}
+ * 가 Google 이 서명해 보낸 SSV 기록을 확인하고 그 리워드를 한 번 쓴다.
+ *
+ * <p>리워드 확인이 삭제보다 <b>앞</b>이다. 순서를 뒤집으면 이미 지워진 전단지(AD-002)를 만났을 때 리워드가
+ * 먼저 소비된다. 같은 트랜잭션이라 결국 되돌아가지만, 「무엇 때문에 실패했는가」를 앱에 알려 주는 코드가
+ * 리워드 문제인지 전단지 문제인지에 따라 달라야 한다.
  *
  * <p>차단 관계도 보지 않는다. 차단하면 문 자체가 피드에 뜨지 않아 전단지 id 를 얻을 경로가 없다. 여기서
  * 한 번 더 막으면 「차단당했다」는 사실이 응답 차이로 새어 나간다.
@@ -35,15 +40,19 @@ public class DeleteDoorAdUseCase implements DeleteDoorAdService {
     private final DoorAdSaver doorAdSaver;
     private final UserLoader userLoader;
     private final EventPublisher eventPublisher;
+    private final RewardedAdVerificationGuard rewardedAdVerificationGuard;
 
     @Override
     @Transactional
-    public DoorAd delete(final UUID doorAdId, final UUID loginUserId, final DeleteSource deleteSource) {
+    public DoorAd delete(final UUID doorAdId, final UUID loginUserId, final DoorAdDeleteCommand command) {
+        LocalDateTime deletedAt = LocalDateTime.now();
+
+        rewardedAdVerificationGuard.validateAndConsume(doorAdId, loginUserId, command.rewardTransactionId(), deletedAt);
+
         DoorAd doorAd = doorAdLoader.loadById(doorAdId);
         Users deletedBy = userLoader.loadById(loginUserId);
 
-        LocalDateTime deletedAt = LocalDateTime.now();
-        doorAd.delete(deletedBy, deleteSource, deletedAt);
+        doorAd.delete(deletedBy, command.deleteSource(), deletedAt);
 
         DoorAd deleted = doorAdSaver.execute(doorAd);
 

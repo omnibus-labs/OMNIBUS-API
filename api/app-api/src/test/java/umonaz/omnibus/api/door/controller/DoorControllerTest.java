@@ -27,6 +27,7 @@ import umonaz.omnibus.ad.facade.DoorAdFacade;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
 import umonaz.omnibus.door.domain.model.Door;
+import umonaz.omnibus.door.exception.DoorNotFoundException;
 import umonaz.omnibus.door.facade.DoorFacade;
 import umonaz.omnibus.support.LoginTokenResolver;
 import umonaz.omnibus.users.domain.model.entity.Users;
@@ -106,6 +107,23 @@ class DoorControllerTest {
     }
 
     @Nested
+    @DisplayName("문 하나 조회 — GET /api/door/{doorId}")
+    class FindDoor {
+
+        @Test
+        @DisplayName("주인이 없는 고아 문 id 는 500 이 아니라 없는 문과 같은 DOOR-001(400)이다")
+        void 고아_문은_DOOR_001() throws Exception {
+            UUID orphanDoorId = UUID.randomUUID();
+            given(doorFacade.findDoor(orphanDoorId.toString())).willThrow(new DoorNotFoundException());
+
+            mockMvc.perform(get("/api/door/{doorId}", orphanDoorId))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.error.errorCode").value("DOOR-001"));
+        }
+    }
+
+    @Nested
     @DisplayName("문 페이징 조회 — GET /api/door/universe")
     class FindDoors {
 
@@ -125,6 +143,25 @@ class DoorControllerTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.nodes[0].isInyeon").value(true))
                     .andExpect(jsonPath("$.data.nodes[1].isInyeon").value(false));
+        }
+
+        @Test
+        @DisplayName("주인이 없는 고아 문이 섞여도 500 이 아니라 200 이고, 노드에서 빠진다")
+        void 고아_문이_섞여도_200() throws Exception {
+            // 고아 문 한 건 때문에 PageDoorResponse 조립에서 NPE 가 나 Universe 탭 전체가 에러였다.
+            Door orphan = mock(Door.class);
+            given(orphan.getUser()).willReturn(null);
+            Page<Door> doors = new PageImpl<>(List.of(door, orphan), PageRequest.of(0, 2), 2);
+            given(doorFacade.findDoors(any())).willReturn(doors);
+            given(doorFacade.findInyeonOwnerIds(viewerId, doors)).willReturn(Set.of());
+
+            mockMvc.perform(get("/api/door/universe")
+                            .param("page", "1")
+                            .param("pageSize", "2")
+                            .param("sortBy", "LASTED"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.nodes.length()").value(1))
+                    .andExpect(jsonPath("$.data.nodes[0].userId").value(ownerId.toString()));
         }
 
         @Test

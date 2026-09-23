@@ -16,6 +16,7 @@ import umonaz.omnibus.doodle.port.in.DeleteDoodleImageService;
 import umonaz.omnibus.doodle.port.in.SaveDoodleImageService;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.port.out.DoorLoader;
+import umonaz.omnibus.notification.service.DoorActivityNotifier;
 import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.userblock.repository.UserBlockRepository;
 import umonaz.omnibus.users.domain.model.entity.Users;
@@ -38,6 +39,8 @@ public class ChangeDoodleImageUseCase implements SaveDoodleImageService, DeleteD
     private final ReleaseAssetService releaseAssetService;
 
     private final UserBlockRepository userBlockRepository;
+
+    private final DoorActivityNotifier doorActivityNotifier;
 
     /** 자산 URL 앞에 붙는 경로. 프로필 이미지와 같은 값을 써야 앱이 낙서만 다른 규칙으로 조립하지 않는다. */
     @Value("${asset.full-url}")
@@ -67,7 +70,23 @@ public class ChangeDoodleImageUseCase implements SaveDoodleImageService, DeleteD
 
         release(door.changeDoodleImage(uploaded));
 
+        notifyDoorOwner(door, doodleImageCommand.uploaderId(), uploaded.getId());
+
         return uploaded;
+    }
+
+    /**
+     * 문 주인의 알림함에 낙서를 남겼다고 적는다.
+     *
+     * <p>자산을 만든 <b>뒤에</b> 부른다. 알림의 관련 id 가 저장된 낙서 이미지 id 라, 앞에서 부르면 딥링크가 가리킬
+     * 대상이 아직 없다. 같은 트랜잭션이므로 뒤에 부른다고 알림만 남는 경우는 없다.
+     *
+     * <p>MY DOOR 경로는 문 주인과 올린 사람이 같아 {@code DoorActivityNotifier} 가 그대로 건너뛴다. 주인이 없는
+     * 문도 마찬가지다.
+     */
+    private void notifyDoorOwner(final Door door, final UUID uploaderId, final UUID doodleAssetId) {
+        final Users owner = door.getUser();
+        doorActivityNotifier.notifyDoodle(Objects.isNull(owner) ? null : owner.getId(), uploaderId, doodleAssetId);
     }
 
     /** 낙서를 통째로 지운다. 낙서가 없는 문에 불러도 아무 일도 하지 않는다. */
