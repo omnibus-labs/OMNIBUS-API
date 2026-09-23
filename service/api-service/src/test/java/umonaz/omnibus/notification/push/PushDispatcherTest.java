@@ -259,6 +259,57 @@ class PushDispatcherTest {
         }
     }
 
+    @Nested
+    @DisplayName("행위자 이름")
+    class ActorName {
+
+        @ParameterizedTest(name = "{0}")
+        @EnumSource(
+                value = PushCategory.class,
+                names = {"INYEON_REQUEST", "INYEON_ACCEPTANCE"})
+        @DisplayName("이름을 쓰는 종류는 발송 직전에 읽어 본문에 싣는다 — 커밋 뒤에 바뀐 이름도 따라간다")
+        void 이름_조회(final PushCategory category) {
+            recipient(NotificationSetting.allEnabled());
+            given(deviceTokenRepository.findTokensByUserId(recipientUserId)).willReturn(List.of("phone"));
+            given(userRepository.findNameById(actorUserId)).willReturn(Optional.of("지연"));
+
+            pushDispatcher.onPushRequested(request(category));
+
+            ArgumentCaptor<FcmMessage> captor = ArgumentCaptor.forClass(FcmMessage.class);
+            verify(fcmClient).send(eq("phone"), captor.capture());
+            assertThat(captor.getValue().body()).startsWith("지연님");
+        }
+
+        @ParameterizedTest(name = "{0}")
+        @EnumSource(
+                value = PushCategory.class,
+                names = {"INYEON_REQUEST", "INYEON_ACCEPTANCE", "NEWS"},
+                mode = EnumSource.Mode.EXCLUDE)
+        @DisplayName("이름을 쓰지 않는 종류는 이름을 읽지도 않는다 — 실을 일 없는 개인정보를 발송 경로에 들이지 않는다")
+        void 이름_미조회(final PushCategory category) {
+            recipient(NotificationSetting.allEnabled());
+            given(deviceTokenRepository.findTokensByUserId(recipientUserId)).willReturn(List.of("phone"));
+
+            pushDispatcher.onPushRequested(request(category));
+
+            verify(userRepository, never()).findNameById(any());
+        }
+
+        @Test
+        @DisplayName("그 사이 탈퇴해 이름을 찾지 못해도 푸시는 나간다 — 이름 하나 때문에 알림을 거르지 않는다")
+        void 이름_없어도_발송() {
+            recipient(NotificationSetting.allEnabled());
+            given(deviceTokenRepository.findTokensByUserId(recipientUserId)).willReturn(List.of("phone"));
+            given(userRepository.findNameById(actorUserId)).willReturn(Optional.empty());
+
+            pushDispatcher.onPushRequested(request(PushCategory.INYEON_REQUEST));
+
+            ArgumentCaptor<FcmMessage> captor = ArgumentCaptor.forClass(FcmMessage.class);
+            verify(fcmClient).send(eq("phone"), captor.capture());
+            assertThat(captor.getValue().body()).startsWith("상대님");
+        }
+    }
+
     private PushRequestedEvent request(final PushCategory category) {
         return new PushRequestedEvent(category, recipientUserId, actorUserId, targetId, null);
     }
