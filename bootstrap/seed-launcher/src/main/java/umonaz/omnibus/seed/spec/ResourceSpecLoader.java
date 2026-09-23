@@ -39,6 +39,8 @@ public class ResourceSpecLoader {
         try (InputStream in = specFile.getInputStream()) {
             ResourceSpec spec = yamlMapper.readValue(in, ResourceSpec.class);
             verifyKeysUnique(spec);
+            verifyDefaultOptionComesFirst(spec);
+            verifyPropImageIsTheFirstPaletteColor(spec);
             return spec;
         } catch (IOException e) {
             throw new SeedException("리소스 명세를 읽지 못했습니다: " + specFile.getFilename(), e);
@@ -87,6 +89,54 @@ public class ResourceSpecLoader {
         if (!duplicates.isEmpty()) {
             throw new SeedException("리소스 명세에 key 가 중복됐습니다: " + duplicates);
         }
+    }
+
+    /**
+     * 소품 색상 팔레트의 첫 자리는 기본 옵션이어야 한다.
+     *
+     * <p>앱은 소품 탭 썸네일과 방에 놓이는 그림을 팔레트 첫 색(colorIndex 0)으로 그린다. 첫 자리가 기본 옵션이 아니면, 서버가 방에 처음 심어 주는
+     * {@code selectedColorName}(= 기본 옵션 이름)과 앱이 그리는 색이 서로 다른 색을 가리킨다.
+     */
+    private static void verifyDefaultOptionComesFirst(final ResourceSpec spec) {
+        List<String> misplaced = nullSafe(spec.props()).stream()
+                .filter(prop -> Objects.nonNull(prop.variant()))
+                .filter(prop -> !defaultComesFirst(prop.variant()))
+                .map(ResourceSpec.PropSpec::key)
+                .toList();
+
+        if (!misplaced.isEmpty()) {
+            throw new SeedException("소품의 기본 옵션이 색상 팔레트 첫 자리가 아닙니다: " + misplaced);
+        }
+    }
+
+    /**
+     * 소품의 대표 이미지는 팔레트 첫 색의 그림이어야 한다.
+     *
+     * <p>탭 썸네일과 방 응답({@code CurrentPropResponse.imageUrl})이 쓰는 그림은 소품의 image 하나뿐인데, 앱이 고르는 색은 팔레트
+     * 첫 자리다. 둘이 어긋나면 탭에 뜨는 색과 방에 놓이는 색이 달라진다.
+     *
+     * <p>이름만 보던 {@link #verifyDefaultOptionComesFirst} 로는 이 어긋남을 잡지 못한다. 기본 옵션이 첫 자리에 있어도 소품의 image 가
+     * 다른 색의 그림이면 증상은 그대로다. 실제로 책상·책선반·시계 세 종이 이 상태였다.
+     */
+    private static void verifyPropImageIsTheFirstPaletteColor(final ResourceSpec spec) {
+        List<String> mismatched = nullSafe(spec.props()).stream()
+                .filter(prop -> Objects.nonNull(prop.variant()))
+                .filter(prop -> !nullSafe(prop.variant().options()).isEmpty())
+                .filter(prop -> !Objects.equals(
+                        prop.image(), prop.variant().options().getFirst().image()))
+                .map(ResourceSpec.PropSpec::key)
+                .toList();
+
+        if (!mismatched.isEmpty()) {
+            throw new SeedException("소품의 대표 이미지가 색상 팔레트 첫 색의 그림과 다릅니다: " + mismatched);
+        }
+    }
+
+    private static boolean defaultComesFirst(final ResourceSpec.VariantSpec variant) {
+        List<ResourceSpec.OptionSpec> options = nullSafe(variant.options());
+
+        return !options.isEmpty()
+                && Objects.equals(variant.defaultOption(), options.getFirst().name());
     }
 
     private static <T> List<String> keysOf(final List<T> items, final Function<T, String> key) {

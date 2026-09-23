@@ -26,7 +26,7 @@ import umonaz.omnibus.postit.domain.model.vo.Position;
 import umonaz.omnibus.postit.exception.PostItOwnerCanEditPositionOnlyException;
 import umonaz.omnibus.postit.exception.PostItPositionEditForbiddenException;
 import umonaz.omnibus.postit.mapper.PostItMapper;
-import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementChecker;
+import umonaz.omnibus.postit.port.out.OwnerOnlyEntitlementConsumer;
 import umonaz.omnibus.postit.port.out.PostItLoader;
 import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.relation.port.out.RelationLoader;
@@ -52,7 +52,7 @@ class EditPostItPositionTest {
     private RelationLoader relationLoader;
 
     @Mock
-    private OwnerOnlyEntitlementChecker ownerOnlyEntitlementChecker;
+    private OwnerOnlyEntitlementConsumer ownerOnlyEntitlementConsumer;
 
     private EditPostItUseCase editPostItUseCase;
 
@@ -65,7 +65,7 @@ class EditPostItPositionTest {
         editPostItUseCase = new EditPostItUseCase(
                 postitLoader,
                 postitMapper,
-                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementChecker));
+                new OwnerOnlyVisibilityValidator(relationLoader, ownerOnlyEntitlementConsumer, true));
         postItId = UUID.randomUUID();
         authorId = UUID.randomUUID();
         ownerId = UUID.randomUUID();

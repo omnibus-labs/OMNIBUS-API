@@ -36,7 +36,11 @@ public interface MyRoomControllerSwagger {
                     + " caseWall.settings / caseFloor.settings 중 카탈로그가 정하는 값(themeIndex, floorPatternIndex,"
                     + " aspectRatio, name, floorType)은 보내더라도 wallId·floorId 를 보고 서버가 다시 채운다."
                     + " 벽·바닥에는 사용자가 고르는 값이 없어, 보내 온 값을 남기면 고른 항목과 어긋난 설정이 저장되기 때문이다."
-                    + " 그 밖의 키는 보낸 대로 남는다.",
+                    + " 그 밖의 키는 보낸 대로 남는다."
+                    + " caseProp.settings 는 서버가 뜻을 읽지 않고 그대로 저장했다가 조회에서 돌려주지만 크기는 제한된다."
+                    + " 소품 하나당 값 64개 · 중첩 4단계 · 문자열 256자까지이며, caseProp 배열은 50개까지다."
+                    + " 넘으면 400 이다. 앱이 실제로 보내는 설정(name, selectedColorName, colorIndex, isFlipped,"
+                    + " position)은 여유 안에 있어 영향이 없다.",
             summary = "현재 로그인한 사용자 방 패치")
     public ApiEntity<RoomResponse> requestPatchMyRoom(
             RoomRequest roomRequest, @Parameter(hidden = true) @LoginToken UUID userId);

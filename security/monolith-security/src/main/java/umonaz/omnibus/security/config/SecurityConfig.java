@@ -32,6 +32,18 @@ public class SecurityConfig {
     private static final String ACTUATOR_ALL = "/actuator/**";
 
     /**
+     * AdMob 보상형 광고 서버 사이드 검증(SSV) 콜백.
+     *
+     * <p>Google 서버가 부르는 경로라 로그인 토큰을 붙일 수 없다. 인증은 요청에 실린 서명이 대신한다 —
+     * 컨트롤러가 Google 공개키로 ECDSA 검증을 하고, 통과하지 못한 요청은 아무것도 하지 않는다.
+     *
+     * <p>여기서 열어 주는 것은 <b>이 경로 하나뿐</b>이고, 그 뒤에서 일어나는 일은 「Google 이 서명한 사실을
+     * 기록한다」가 전부다. 기록은 전단지 삭제를 <i>허용</i>하는 쪽으로만 쓰이며, 검증에 실패한 요청은 행조차
+     * 남기지 않는다. 인증 없이 열린 경로가 남길 수 있는 흔적을 그렇게 묶어 둔다.
+     */
+    private static final String ADMOB_SSV = "/api/admob/rewarded/ssv";
+
+    /**
      * 관리자 권한 문자열.
      *
      * <p>{@code Role.getAuthorities()} 가 {@code ROLE_} 접두사 없이 {@code "ADMIN"} 을 그대로 내므로
@@ -49,6 +61,15 @@ public class SecurityConfig {
     private static final String[] CATALOG_PATHS = {
         "/api/doors/decoration", "/api/doors/decoration/**", "/api/interior", "/api/interior/**"
     };
+
+    /**
+     * 운영 조작 경로.
+     *
+     * <p>경로 하나로 묶는 것은 컨트롤러마다 애노테이션을 다는 방식이 「빠뜨리면 조용히 열린다」이기 때문이다.
+     * 여기서 묶어 두면 {@code /api/admin} 아래에 엔드포인트가 하나 더 생겨도 규칙이 자동으로 덮는다.
+     * 꾸미기 카탈로그 쓰기({@link #CATALOG_PATHS})와 같은 판단이다.
+     */
+    private static final String ADMIN_PATHS = "/api/admin/**";
 
     @Bean
     public WebSecurityCustomizer webSecurityCustomizer() {
@@ -109,6 +130,9 @@ public class SecurityConfig {
                         // 로드밸런서·헬스체크는 세션을 들고 오지 않으므로 인증을 걸 수 없다.
                         .requestMatchers(ACTUATOR_HEALTH)
                         .permitAll()
+                        // Google 서버가 부르는 SSV 콜백. 토큰을 붙일 수 없어 서명이 인증을 대신한다.
+                        .requestMatchers(HttpMethod.GET, ADMOB_SSV)
+                        .permitAll()
                         // 나머지 actuator 는 HTTP 로 열지 않는다.
                         //
                         // authenticated() 로 두면 「로그인한 사용자」가 곧 「전 설정값 열람 권한」이 된다.
@@ -134,6 +158,12 @@ public class SecurityConfig {
                         // 컨트롤러마다 애노테이션을 다는 대신 여기서 경로로 묶는다. 두 컨트롤러에 쓰기
                         // 엔드포인트가 하나 더 생겨도 규칙이 자동으로 덮으므로, 새 메서드에 애노테이션을
                         // 빠뜨려 조용히 열리는 일이 없다.
+                        // 운영 조작은 경로째로 ADMIN 에게만 연다. 소식(news) 관리가 여기 걸린다.
+                        //
+                        // 게시 전 공지를 읽고 고치고 올리는 조작이라, 가입한 아무나 부를 수 있으면 아직 공개하지
+                        // 않은 공지가 새고 앱 알림 페이지에 임의의 웹뷰 링크를 배포할 수 있게 된다.
+                        .requestMatchers(ADMIN_PATHS)
+                        .hasAuthority(ADMIN)
                         .requestMatchers(HttpMethod.GET, CATALOG_PATHS)
                         .authenticated()
                         .requestMatchers(CATALOG_PATHS)

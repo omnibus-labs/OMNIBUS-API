@@ -17,6 +17,7 @@ import umonaz.omnibus.interior.rdb.entity.Prop;
 import umonaz.omnibus.interior.rdb.entity.Wall;
 import umonaz.omnibus.interior.usecase.GetInteriorUseCase;
 import umonaz.omnibus.room.rdb.command.RoomCommand;
+import umonaz.omnibus.room.rdb.command.param.CurrentPropParam;
 import umonaz.omnibus.room.rdb.entity.Room;
 import umonaz.omnibus.room.rdb.entity.current.CurrentInterior;
 import umonaz.omnibus.room.rdb.entity.current.CurrentProp;
@@ -76,45 +77,51 @@ public class RoomService {
                             UUID.fromString(rq.floorParam().floorId()), Floor.class);
                     currentInterior.setRelationShip(floor, rq.floorParam().toEntity(floor));
                 })
-                .when((rq) -> rq.existsCurrentSign(), (rq) -> {
-                    List<UUID> ids = rq.currentPropParams().stream()
-                            .map(cr -> UUID.fromString(cr.propId()))
+                .when(RoomCommand::existsCurrentProps, (rq) -> {
+                    List<UUID> requestedPropIds = rq.currentPropParams().stream()
+                            .map(param -> UUID.fromString(param.propId()))
                             .toList();
 
-                    List<Prop> props = getInteriorUseCase.execute(ids, Prop.class);
+                    Map<UUID, Prop> catalog = requestedPropIds.isEmpty()
+                            ? Collections.emptyMap()
+                            : getInteriorUseCase.execute(requestedPropIds, Prop.class).stream()
+                                    .collect(Collectors.toMap(Prop::getId, Function.identity()));
 
-                    Map<UUID, Prop> byId =
-                            props.stream().collect(Collectors.toMap((prop) -> prop.getId(), Function.identity()));
+                    Map<UUID, CurrentProp> placed = currentInterior.getCurrentProps().stream()
+                            .collect(Collectors.toMap(prop -> prop.getId().getPropId(), Function.identity()));
 
-                    Map<UUID, CurrentProp> byExistId =
-                            (currentInterior.getCurrentProps().isEmpty())
-                                    ? Collections.emptyMap()
-                                    : currentInterior.getCurrentProps().stream()
-                                            .collect(Collectors.toMap(
-                                                    (prop) -> prop.getId().getPropId(), Function.identity()));
-
-                    List<CurrentProp> currentProps = rq.currentPropParams().stream()
-                            .filter(rq_ -> {
-                                UUID inspectId = UUID.fromString(rq_.propId());
-                                if (byExistId.containsKey(inspectId)) {
-                                    CurrentProp currentProp = byExistId.get(inspectId);
-                                    currentProp.setSettings(rq_.toEntity(currentProp.getProp()));
-                                    return false;
-                                }
-                                return true;
-                            })
-                            .map(rq_ -> {
-                                Prop prop = byId.get(UUID.fromString(rq_.propId()));
-                                return CurrentProp.of(
-                                        byId.get(UUID.fromString(rq_.propId())), currentInterior, rq_.toEntity(prop));
-                            })
-                            .collect(Collectors.toList());
-
-                    // 값 초기화
-                    currentInterior.setRelationShip(currentProps);
+                    // 요청 목록이 방에 놓일 소품의 전부다. 여기 없는 소품은 갈아 끼우면서 지워진다.
+                    currentInterior.setRelationShip(rq.currentPropParams().stream()
+                            .map(param -> placeProp(currentInterior, catalog, placed, param))
+                            .toList());
                 })
                 .when(RoomCommand::existsVisitPermission, (rq) -> room.changeVisitPermission(rq.visitPermission()));
         return room;
+    }
+
+    /**
+     * 요청 한 줄을 방에 놓을 소품으로 바꾼다.
+     *
+     * <p>이미 놓여 있던 소품은 그 인스턴스를 그대로 쓰고 설정만 덮어쓴다. 같은 자리에 새 인스턴스를 만들어 넣으면
+     * 하이버네이트가 지웠다 다시 넣는 것으로 보아, 바뀐 것이 좌표뿐인 저장에도 삭제와 삽입이 나간다.
+     *
+     * <p>카탈로그에 없는 소품 아이디는 여기까지 오지 않는다. 요청 시점에 {@code @ExistInterior} 가 막는다.
+     */
+    private static CurrentProp placeProp(
+            final CurrentInterior currentInterior,
+            final Map<UUID, Prop> catalog,
+            final Map<UUID, CurrentProp> placed,
+            final CurrentPropParam param) {
+        final UUID propId = UUID.fromString(param.propId());
+        final CurrentProp alreadyPlaced = placed.get(propId);
+
+        if (Objects.nonNull(alreadyPlaced)) {
+            alreadyPlaced.setSettings(param.toEntity(alreadyPlaced.getProp()));
+            return alreadyPlaced;
+        }
+
+        final Prop prop = catalog.get(propId);
+        return CurrentProp.of(prop, currentInterior, param.toEntity(prop));
     }
 
     private static class When<T> {

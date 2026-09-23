@@ -37,9 +37,16 @@ public record TimeLineRequest(
                         groups = {Create.class, Update.class})
                 String content,
         Boolean isFavorite,
+        /**
+         * 이야기에 붙일 이미지. 값이 있을 때만 형식을 본다.
+         *
+         * <p>그룹을 적지 않은 제약은 {@code Default} 그룹에만 속한다. 이 컨트롤러는 {@code @Validated(Create.class)} ·
+         * {@code @Validated(Update.class)} · {@code @Validated(Patch.class)} 로만 검증하므로, 그룹이 없던 동안 이 제약은 한 번도
+         * 실행되지 않았다. 형식이 아닌 아이디가 그대로 {@code UUID.fromString} 까지 흘러가 400 이 아니라 500 이 됐다.
+         */
         @JsonProperty("assetIds")
                 @JsonDeserialize(as = LinkedHashSet.class) // 순서 보장
-                @ValidUUID
+                @ValidUUID(groups = {Create.class, Update.class, Patch.class})
                 Set<String> assets) {
 
     @JsonIgnore

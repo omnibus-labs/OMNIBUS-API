@@ -33,7 +33,12 @@ class PropCatalogTest {
     private static final List<String> TAB_ORDER =
             List.of("Address Book", "Desk & Chair", "Book Shelf", "Rug", "Floor Lamp", "Lamp", "Wall Clock");
 
-    /** 기획이 정한 색상 팔레트. 배열 위치가 곧 앱의 colorIndex 다. */
+    /**
+     * 기획 시안(my room 방 꾸미기 tab1~tab7)이 정한 색상 팔레트. 배열 위치가 곧 앱의 colorIndex 다.
+     *
+     * <p>tab2_책상 · tab3_책선반은 갈색, tab7_시계는 민트가 첫 색이다. 이 셋은 첫 색의 그림이 {@code _0} 이 아니라 소품의 대표 이미지도 함께
+     * 옮겨야 한다.
+     */
     private static final Map<String, List<String>> SWATCHES_BY_PROP = Map.of(
             "Address Book", List.of("#EF4546"),
             "Desk & Chair", List.of("#CE9B63", "#363636", "#FAFAFA", "#FFF1DA"),
@@ -42,6 +47,16 @@ class PropCatalogTest {
             "Floor Lamp", List.of("#363636", "#FAFAFA", "#FFF1DA"),
             "Lamp", List.of("#7F8C8D"),
             "Wall Clock", List.of("#CEE5D0", "#363636"));
+
+    /** 기획 시안의 소품 탭 썸네일. 팔레트 첫 색의 그림이 그대로 썸네일이 된다. */
+    private static final Map<String, String> THUMBNAIL_BY_PROP = Map.of(
+            "Address Book", "book_0.png",
+            "Desk & Chair", "desk_chair_brown.png",
+            "Book Shelf", "book_shelf_brown.png",
+            "Rug", "rug_0.png",
+            "Floor Lamp", "floor_lamp_0.png",
+            "Lamp", "lamp_0.png",
+            "Wall Clock", "clock_mint.png");
 
     private final ResourceSpec spec = new ResourceSpecLoader(new ClassPathResource("seed/resources.yml")).load();
 
@@ -86,10 +101,26 @@ class PropCatalogTest {
     }
 
     @Test
-    @DisplayName("소품 썸네일은 색상 변형이 아니라 자기 대표 이미지(_0)를 쓴다")
-    void props_thumbnailStaysOnTheirOwnBaseImage() {
-        assertThat(props())
-                .allSatisfy(prop -> assertThat(fileName(prop.getImage())).endsWith("_0.png"));
+    @DisplayName("팔레트 첫 자리가 기본 옵션이다 — 탭 썸네일과 방에 놓이는 색이 같아야 한다")
+    void props_defaultOptionSitsAtTheFrontOfThePalette() {
+        assertThat(propsWithVariant()).allSatisfy(prop -> assertThat(
+                        prop.getVariant().getOptions().getFirst().getName())
+                .isEqualTo(prop.getVariant().getDefaultOptionName()));
+    }
+
+    @Test
+    @DisplayName("팔레트 첫 색의 그림이 소품 대표 이미지와 같다 — 썸네일이 어긋나던 책상·책장·시계 교정")
+    void props_firstPaletteEntryUsesTheSameImageAsTheProp() {
+        assertThat(propsWithVariant()).allSatisfy(prop -> assertThat(
+                        fileName(prop.getVariant().getOptions().getFirst().getImage()))
+                .isEqualTo(fileName(prop.getImage())));
+    }
+
+    @Test
+    @DisplayName("소품 탭 썸네일이 기획 시안의 그림이다 — 책상·책선반은 갈색, 시계는 민트")
+    void props_thumbnailMatchesThePlanningMockup() {
+        assertThat(props().collect(Collectors.toMap(Interior::getName, prop -> fileName(prop.getImage()))))
+                .containsExactlyInAnyOrderEntriesOf(THUMBNAIL_BY_PROP);
     }
 
     @Test
@@ -120,11 +151,20 @@ class PropCatalogTest {
     @DisplayName("색상 변형 이미지가 자기 소품의 이미지 무리를 벗어나지 않는다")
     void props_variantImagesStayWithinTheirOwnFamily() {
         assertThat(propsWithVariant()).allSatisfy(prop -> {
-            String family = fileName(prop.getImage()).replace("_0.png", "");
+            // 무리 이름은 팔레트 안의 _0 그림에서 얻는다. 소품 대표 이미지는 기획이 정한 첫 색이라
+            // 갈색(desk_chair_brown)·민트(clock_mint)일 수 있어 기준으로 쓸 수 없다.
+            String family = prop.getVariant().getOptions().stream()
+                    .map(option -> fileName(option.getImage()))
+                    .filter(image -> image.endsWith("_0.png"))
+                    .map(image -> image.replace("_0.png", ""))
+                    .findFirst()
+                    .orElseThrow();
 
             assertThat(prop.getVariant().getOptions())
                     .extracting(option -> fileName(option.getImage()))
                     .allSatisfy(image -> assertThat(image).startsWith(family));
+
+            assertThat(fileName(prop.getImage())).startsWith(family);
         });
     }
 

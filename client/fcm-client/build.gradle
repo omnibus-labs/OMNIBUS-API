@@ -1,0 +1,17 @@
+jar{
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+    implementation 'com.fasterxml.jackson.core:jackson-databind'
+
+    // FCM HTTP v1 은 서비스 계정 OAuth2 액세스 토큰을 요구한다. 토큰 발급만 이 라이브러리에 맡기고
+    // 발송은 RestClient 로 직접 부른다 — Admin SDK 는 Firestore·Storage·gRPC 까지 끌고 온다.
+    implementation 'com.google.auth:google-auth-library-oauth2-http:1.48.0'
+
+    testImplementation 'org.mockito:mockito-core'
+}

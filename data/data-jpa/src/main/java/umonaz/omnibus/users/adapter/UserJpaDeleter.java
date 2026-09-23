@@ -4,6 +4,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.consent.repository.UserConsentHistoryRepository;
 import umonaz.omnibus.data.annotation.Deleter;
+import umonaz.omnibus.device.repository.DeviceTokenRepository;
 import umonaz.omnibus.postit.repository.PostItRepository;
 import umonaz.omnibus.relation.repository.RelationRepository;
 import umonaz.omnibus.secrets.repository.SecretsRepository;
@@ -21,6 +22,7 @@ public class UserJpaDeleter implements UserDeleter {
     private final PostItRepository postItRepository;
     private final RelationRepository relationRepository;
     private final UserConsentHistoryRepository userConsentHistoryRepository;
+    private final DeviceTokenRepository deviceTokenRepository;
     private final UserRepository userRepository;
 
     @Override
@@ -44,6 +46,9 @@ public class UserJpaDeleter implements UserDeleter {
 
         // 동의 증적 — users 와 FK 로 묶여 있지 않으므로 개인정보 파기 원칙에 따라 명시적으로 지운다
         userConsentHistoryRepository.deleteAllByUserId(userId);
+
+        // 기기 FCM 토큰 — user_id FK 가 NOT NULL 이고 Users 쪽 연관이 없어 cascade 로 따라가지 않는다
+        deviceTokenRepository.deleteAllByUserId(userId);
 
         // 유저 삭제 → CascadeType.ALL: door(postits/CDD), room, image, own relations
         userRepository.delete(user);
