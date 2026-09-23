@@ -1,5 +1,6 @@
-name: ECS-DEPLOY
 
+name: ECS-DEPLOY
+ 
 on:
     workflow_run:
         workflows: ["CONTAINER-PUBLISH"]
@@ -7,7 +8,7 @@ on:
             - completed
         branches:
             - main
-
+ 
 env:
     AWS_REGION: ap-northeast-2
     ECS_CLUSTER: omnibus-api
@@ -15,19 +16,54 @@ env:
     REDIS_SERVICE: omnibus-redis
     TASK_DEFINITION: .deploy/task-def.json
     REDIS_TASK_DEFINITION: .deploy/redis-task-def.json
-
+ 
+    # 두 job이 동일한 값으로 이미지 URI를 조립하도록 워크플로 레벨에 정의
+    # (job output으로 넘기면 AWS_ACCOUNT_ID 시크릿 때문에 output이 드롭됨)
+    REDIS_REPO: omnibus-api-deploy/redis-repo
+    OMNIBUS_REPO: omnibus-api-deploy/repo
+    # run_attempt는 넣지 않음: deploy job만 re-run하면 attempt가 올라가
+    # push-to-ecr에서 올린 태그와 달라짐
+    IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}
+ 
+permissions:
+    contents: read
+ 
+# 동시 배포 방지 (최초 분리 배포 중 다른 배포가 끼어들면 서비스 상태가 꼬임)
+concurrency:
+    group: ecs-deploy-production
+    cancel-in-progress: false
+ 
 jobs:
     # ─────────────────────────────────────────
     # 0. CONTAINER-PUBLISH 실패 시 전체 스킵
     # ─────────────────────────────────────────
+    # CONTAINER-PUBLISH는 Docker Hub에 :latest 태그만 push함.
+    # main에 더 새로운 커밋이 있으면 그 커밋의 PUBLISH가 :latest를 덮어쓰므로
+    # 이 run이 pull하는 :latest가 head_sha 코드라는 보장이 없음
+    # → 최신 커밋이 아니면 스킵하고 최신 커밋의 run에 배포를 맡김
     gate:
         name: "Gate: Check CONTAINER-PUBLISH result"
         runs-on: ubuntu-latest
         if: ${{ github.event.workflow_run.conclusion == 'success' }}
+        outputs:
+            latest: ${{ steps.check.outputs.latest }}
         steps:
-            - name: Passed
-              run: echo "CONTAINER-PUBLISH succeeded. Proceeding to deploy."
-
+            - name: Check head is latest main commit
+              id: check
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  MAIN_HEAD=$(gh api repos/${{ github.repository }}/commits/main --jq .sha)
+                  RUN_HEAD=${{ github.event.workflow_run.head_sha }}
+ 
+                  if [ "$MAIN_HEAD" = "$RUN_HEAD" ]; then
+                      echo "latest=true" >> $GITHUB_OUTPUT
+                      echo "CONTAINER-PUBLISH succeeded on latest commit. Proceeding to deploy."
+                  else
+                      echo "latest=false" >> $GITHUB_OUTPUT
+                      echo "::notice::Newer commit ${MAIN_HEAD:0:7} exists on main. Skip deploy for ${RUN_HEAD:0:7}."
+                  fi
+ 
     # ─────────────────────────────────────────
     # 1. ECR 이미지 Push
     #    - redis: Dockerfile.redis로 빌드 → ECR
@@ -40,28 +76,27 @@ jobs:
         name: "ECR: Build & Push Images"
         runs-on: ubuntu-latest
         needs: gate
-
+        if: ${{ needs.gate.outputs.latest == 'true' }}
+ 
         env:
             ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-northeast-2.amazonaws.com
-
-        outputs:
-            redis_image: ${{ steps.push-redis.outputs.image }}
-            omnibus_image: ${{ steps.push-omnibus.outputs.image }}
-
+ 
         steps:
             - name: Checkout
               uses: actions/checkout@v4
-
+              with:
+                  ref: ${{ github.event.workflow_run.head_sha }}
+ 
             - name: Configure AWS credentials
               uses: aws-actions/configure-aws-credentials@v4
               with:
                   aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
                   aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
                   aws-region: ${{ env.AWS_REGION }}
-
+ 
             - name: Login to ECR
               uses: aws-actions/amazon-ecr-login@v2
-
+ 
             # Redis: redis.conf 복사 후 커스텀 이미지 빌드
             - name: Copy redis.conf
               env:
@@ -69,33 +104,43 @@ jobs:
               run: |
                   mkdir -p .deploy
                   echo "$REDIS_CONF_FILE" | base64 --decode > .deploy/redis.conf
-
+ 
             - name: Build & Push Redis to ECR
-              id: push-redis
               run: |
-                  IMAGE=${{ env.ECR_REGISTRY }}/omnibus-api-deploy/redis-repo:${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-
+                  IMAGE=${{ env.ECR_REGISTRY }}/${{ env.REDIS_REPO }}:${{ env.IMAGE_TAG }}
+ 
+                  if aws ecr describe-images --repository-name ${{ env.REDIS_REPO }} \
+                       --image-ids imageTag=${{ env.IMAGE_TAG }} >/dev/null 2>&1; then
+                      echo "Redis image already exists. Skip push."
+                      exit 0
+                  fi
+ 
                   docker build -f .docker/api/redis.dockerfile -t $IMAGE .
                   docker push $IMAGE
-
-                  echo "image=$IMAGE" >> $GITHUB_OUTPUT
-
+ 
             # omnibus: Docker Hub → ECR 미러링
             - name: Mirror omnibus to ECR
-              id: push-omnibus
+              env:
+                  DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+                  DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+                  DOCKER_REPO: ${{ secrets.DOCKER_REPO }}
               run: |
-                  IMAGE=${{ env.ECR_REGISTRY }}/omnibus-api-deploy/repo:${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-
-                  docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
-                  docker pull ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }}:latest
-
-                  aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
-
-                  docker tag ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }}:latest $IMAGE
+                  SRC=$DOCKER_USERNAME/$DOCKER_REPO:latest
+                  IMAGE=${{ env.ECR_REGISTRY }}/${{ env.OMNIBUS_REPO }}:${{ env.IMAGE_TAG }}
+ 
+                  if aws ecr describe-images --repository-name ${{ env.OMNIBUS_REPO }} \
+                       --image-ids imageTag=${{ env.IMAGE_TAG }} >/dev/null 2>&1; then
+                      echo "Omnibus image already exists. Skip push."
+                      exit 0
+                  fi
+ 
+                  echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
+                  docker pull $SRC
+                  echo "Source digest: $(docker inspect --format '{{index .RepoDigests 0}}' $SRC)"
+ 
+                  docker tag $SRC $IMAGE
                   docker push $IMAGE
-
-                  echo "image=$IMAGE" >> $GITHUB_OUTPUT
-
+ 
     # ─────────────────────────────────────────
     # 2. Task Definition 업데이트 & ECS 배포
     #
@@ -114,20 +159,21 @@ jobs:
         runs-on: ubuntu-latest
         needs: push-to-ecr
         environment: production
-
+ 
         env:
             ECR_REGISTRY: ${{ secrets.AWS_ACCOUNT_ID }}.dkr.ecr.ap-northeast-2.amazonaws.com
-            IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-
+ 
         steps:
             - uses: actions/checkout@v4
-
+              with:
+                  ref: ${{ github.event.workflow_run.head_sha }}
+ 
             - uses: aws-actions/configure-aws-credentials@v4
               with:
                   aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
                   aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
                   aws-region: ${{ env.AWS_REGION }}
-
+ 
             # ─────────────────────────────────────
             # 기존 omnibus Task Definition
             # ─────────────────────────────────────
@@ -136,17 +182,14 @@ jobs:
                   TASK_DEF: ${{ secrets.TASK_DEF }}
               run: |
                   mkdir -p .deploy
-                  echo "$TASK_DEF" | base64 --decode > .deploy/task-def.json
-
+                  echo "$TASK_DEF" | base64 --decode > ${{ env.TASK_DEFINITION }}
+ 
             # ─────────────────────────────────────
             # Redis Service 존재 여부 확인
             #
-            # ACTIVE:
-            # - 현재 Redis 그대로 유지
-            # - 새 Redis 이미지는 ECR에만 저장
-            #
-            # NOT FOUND:
-            # - 최초 분리 배포
+            # ACTIVE   : 현재 Redis 유지 (새 이미지는 ECR에만 저장)
+            # DRAINING : 이전 삭제가 진행 중 → 생성 불가하므로 실패 처리
+            # 그 외    : 최초 분리 배포
             # ─────────────────────────────────────
             - name: Check redis service
               id: redis-check
@@ -156,15 +199,20 @@ jobs:
                     --services ${{ env.REDIS_SERVICE }} \
                     --query 'services[0].status' \
                     --output text)
-
+ 
+                  echo "Redis service status: $STATUS"
+ 
                   if [ "$STATUS" = "ACTIVE" ]; then
                       echo "exists=true" >> $GITHUB_OUTPUT
                       echo "Redis service is ACTIVE. Skip Redis deployment."
+                  elif [ "$STATUS" = "DRAINING" ]; then
+                      echo "::error::Redis service is DRAINING. Retry after it becomes INACTIVE."
+                      exit 1
                   else
                       echo "exists=false" >> $GITHUB_OUTPUT
                       echo "Redis service not found. Redis will be created."
                   fi
-
+ 
             # ─────────────────────────────────────
             # Redis Service가 없으면 Task Definition 복원
             # ─────────────────────────────────────
@@ -174,8 +222,34 @@ jobs:
                   REDIS_TASK_DEF: ${{ secrets.REDIS_TASK_DEF }}
               run: |
                   mkdir -p .deploy
-                  echo "$REDIS_TASK_DEF" | base64 --decode > .deploy/redis-task-def.json
-
+                  echo "$REDIS_TASK_DEF" | base64 --decode > ${{ env.REDIS_TASK_DEFINITION }}
+ 
+            # ─────────────────────────────────────
+            # Redis Task Definition
+            # (legacy task 종료 전에 render/register까지 끝내서
+            #  실패 시 서비스가 내려간 채로 남지 않도록 순서 조정)
+            # ─────────────────────────────────────
+            - name: Render task definition (redis)
+              id: task-def-redis
+              if: steps.redis-check.outputs.exists == 'false'
+              uses: aws-actions/amazon-ecs-render-task-definition@v1
+              with:
+                  task-definition: ${{ env.REDIS_TASK_DEFINITION }}
+                  container-name: redis
+                  image: ${{ env.ECR_REGISTRY }}/${{ env.REDIS_REPO }}:${{ env.IMAGE_TAG }}
+ 
+            - name: Register redis task definition
+              id: redis-td
+              if: steps.redis-check.outputs.exists == 'false'
+              run: |
+                  TD_ARN=$(aws ecs register-task-definition \
+                    --cli-input-json file://${{ steps.task-def-redis.outputs.task-definition }} \
+                    --query 'taskDefinition.taskDefinitionArn' \
+                    --output text)
+ 
+                  echo "arn=$TD_ARN" >> $GITHUB_OUTPUT
+                  echo "Registered: $TD_ARN"
+ 
             # ─────────────────────────────────────
             # 최초 분리 배포
             #
@@ -183,9 +257,6 @@ jobs:
             # hostPort 6379를 사용하고 있으므로
             # 최초 1회 기존 Task를 먼저 종료하여
             # 6379 포트를 비움
-            #
-            # Redis Service 생성 완료 후
-            # 새로운 API-only Task로 다시 기동
             # ─────────────────────────────────────
             - name: Stop legacy omnibus task
               if: steps.redis-check.outputs.exists == 'false'
@@ -194,51 +265,31 @@ jobs:
                     --cluster ${{ env.ECS_CLUSTER }} \
                     --service ${{ env.ECS_SERVICE }} \
                     --desired-count 0
-
+ 
                   aws ecs wait services-stable \
                     --cluster ${{ env.ECS_CLUSTER }} \
                     --services ${{ env.ECS_SERVICE }}
-
+ 
                   echo "Legacy omnibus task stopped."
-
-            # ─────────────────────────────────────
-            # Redis Task Definition
-            # ─────────────────────────────────────
-            - name: Render task definition (redis)
-              id: task-def-redis
-              if: steps.redis-check.outputs.exists == 'false'
-              uses: aws-actions/amazon-ecs-render-task-definition@v1
-              with:
-                  task-definition: .deploy/redis-task-def.json
-                  container-name: redis
-                  image: ${{ needs.push-to-ecr.outputs.redis_image }}
-
+ 
             # ─────────────────────────────────────
             # Redis Service 최초 생성
             # ─────────────────────────────────────
             - name: Create redis service
               if: steps.redis-check.outputs.exists == 'false'
               run: |
-                  TD_ARN=$(aws ecs register-task-definition \
-                    --cli-input-json file://${{ steps.task-def-redis.outputs.task-definition }} \
-                    --query 'taskDefinition.taskDefinitionArn' \
-                    --output text)
-
                   aws ecs create-service \
                     --cluster ${{ env.ECS_CLUSTER }} \
                     --service-name ${{ env.REDIS_SERVICE }} \
-                    --task-definition $TD_ARN \
+                    --task-definition ${{ steps.redis-td.outputs.arn }} \
                     --desired-count 1 \
                     --launch-type EC2 \
                     --deployment-configuration '{"minimumHealthyPercent":0,"maximumPercent":100}'
-
-                  echo "Redis service created: $TD_ARN"
-
+ 
+                  echo "Redis service created."
+ 
             # ─────────────────────────────────────
             # Redis 준비 확인
-            #
-            # 기존 dependsOn:
-            # omnibus → redis HEALTHY
             #
             # Task 분리 후에는 Service 레벨에서
             # Redis가 먼저 정상화된 후 API 배포
@@ -248,32 +299,24 @@ jobs:
                   aws ecs wait services-stable \
                     --cluster ${{ env.ECS_CLUSTER }} \
                     --services ${{ env.REDIS_SERVICE }}
-
+ 
                   RUNNING=$(aws ecs describe-services \
                     --cluster ${{ env.ECS_CLUSTER }} \
                     --services ${{ env.REDIS_SERVICE }} \
                     --query 'services[0].runningCount' \
                     --output text)
-
+ 
                   if [ "$RUNNING" -lt 1 ]; then
                       echo "::error::Redis service is not running."
                       exit 1
                   fi
-
+ 
                   echo "Redis service is ready."
-
+ 
             # ─────────────────────────────────────
             # omnibus-service 무중단 배포 설정
             #
-            # desiredCount = 1
-            #
-            # OLD 1
-            # ↓
-            # OLD 1 + NEW 1
-            # ↓
-            # NEW Healthy
-            # ↓
-            # OLD 종료
+            # OLD 1 → OLD 1 + NEW 1 → NEW Healthy → OLD 종료
             # ─────────────────────────────────────
             - name: Configure omnibus deployment
               run: |
@@ -289,7 +332,7 @@ jobs:
                       }
                     }' \
                     --health-check-grace-period-seconds 60
-
+ 
             # ─────────────────────────────────────
             # omnibus: 기존 배포 방식 그대로
             # ─────────────────────────────────────
@@ -297,10 +340,10 @@ jobs:
               id: task-def-omnibus
               uses: aws-actions/amazon-ecs-render-task-definition@v1
               with:
-                  task-definition: .deploy/task-def.json
+                  task-definition: ${{ env.TASK_DEFINITION }}
                   container-name: omnibus
-                  image: ${{ needs.push-to-ecr.outputs.omnibus_image }}
-
+                  image: ${{ env.ECR_REGISTRY }}/${{ env.OMNIBUS_REPO }}:${{ env.IMAGE_TAG }}
+ 
             - name: Deploy to ECS
               uses: aws-actions/amazon-ecs-deploy-task-definition@v2
               with:
@@ -308,21 +351,92 @@ jobs:
                   service: ${{ env.ECS_SERVICE }}
                   cluster: ${{ env.ECS_CLUSTER }}
                   wait-for-service-stability: true
-
+ 
             # ─────────────────────────────────────
-            # 최초 분리 배포에서만
-            # desiredCount를 다시 1로 복원
+            # 최초 분리 배포에서만 desiredCount를 1로 복원
+            # (중간 단계 실패 시에도 서비스가 0으로 방치되지 않도록 always)
             # ─────────────────────────────────────
             - name: Restore omnibus service
-              if: steps.redis-check.outputs.exists == 'false'
+              if: always() && steps.redis-check.outputs.exists == 'false'
               run: |
                   aws ecs update-service \
                     --cluster ${{ env.ECS_CLUSTER }} \
                     --service ${{ env.ECS_SERVICE }} \
                     --desired-count 1
-
+ 
                   aws ecs wait services-stable \
                     --cluster ${{ env.ECS_CLUSTER }} \
                     --services ${{ env.ECS_SERVICE }}
-
+ 
                   echo "Omnibus service restored."
+ 
+            # ─────────────────────────────────────
+            # Discord 배포 결과 알림
+            # ─────────────────────────────────────
+            - name: Discord 배포 알림
+              if: always()
+              env:
+                DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+              run: |
+                STATUS="${{ job.status }}"
+ 
+                REPOSITORY="${{ github.repository }}"
+                BRANCH="${{ github.event.workflow_run.head_branch }}"
+                COMMIT_SHA="${{ github.event.workflow_run.head_sha }}"
+                SHORT_SHA="${COMMIT_SHA:0:7}"
+                ACTOR="${{ github.event.workflow_run.actor.login }}"
+                WORKFLOW="${{ github.workflow }}"
+                RUN_URL="https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                MENTION=""
+ 
+                if [ "$STATUS" = "success" ]; then
+                  TITLE="🚀 배포가 완료됐어요!"
+                  DESCRIPTION="새로운 버전이 정상적으로 배포되었습니다."
+                  COLOR=5763719
+                elif [ "$STATUS" = "cancelled" ]; then
+                  TITLE="⚠️ 배포가 취소됐어요"
+                  DESCRIPTION="배포 작업이 중간에 취소되었습니다."
+                  COLOR=16776960
+                else
+                  TITLE="🚨 배포에 실패했어요!"
+                  DESCRIPTION="배포 중 문제가 발생했습니다. 로그를 확인해주세요 👀"
+                  COLOR=15548997
+                fi
+ 
+                PAYLOAD=$(jq -n \
+                  --arg content "$MENTION" \
+                  --arg title "$TITLE" \
+                  --arg description "$DESCRIPTION" \
+                  --arg repository "$REPOSITORY" \
+                  --arg branch "$BRANCH" \
+                  --arg commit "$SHORT_SHA" \
+                  --arg actor "$ACTOR" \
+                  --arg workflow "$WORKFLOW" \
+                  --arg run_url "$RUN_URL" \
+                  --argjson color "$COLOR" \
+                  '{
+                    content: $content,
+                    embeds: [
+                      {
+                        title: $title,
+                        description: $description,
+                        url: $run_url,
+                        color: $color,
+                        fields: [
+                          { name: "📦 Repository", value: ("`" + $repository + "`"), inline: true },
+                          { name: "🌿 Branch",     value: ("`" + $branch + "`"),     inline: true },
+                          { name: "🔖 Commit",     value: ("`" + $commit + "`"),     inline: true },
+                          { name: "👤 실행자",      value: ("`" + $actor + "`"),      inline: true },
+                          { name: "⚙️ Workflow",   value: ("`" + $workflow + "`"),   inline: true },
+                          { name: "🌎 환경",        value: "`Production`",            inline: true }
+                        ],
+                        footer: { text: "Omnibus CI/CD · GitHub Actions" }
+                      }
+                    ]
+                  }')
+ 
+                curl --fail-with-body \
+                  -H "Content-Type: application/json" \
+                  -X POST \
+                  -d "$PAYLOAD" \
+                  "$DISCORD_WEBHOOK_URL"
