@@ -25,7 +25,7 @@ public final class UserSettingsResponse {
     @Schema(description = "비인연 사용자의 부고 수신 여부", example = "false")
     private final Boolean receiveNonRelationObituary;
 
-    @Schema(description = "알림 8종 설정")
+    @Schema(description = "알림 10종 설정")
     private final NotificationSettingResponse notificationSettings;
 
     @Schema(description = "사용 중인 저장 용량 (byte). 업로드한 자산의 합계다.", example = "367001600")

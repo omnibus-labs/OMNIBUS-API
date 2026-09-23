@@ -35,6 +35,12 @@ public final class NotificationSettingResponse {
     @Schema(description = "이벤트 알림", example = "true")
     private final Boolean eventNoti;
 
+    @Schema(description = "노크 수신 알림 — 다른 사용자가 내 문에 노크했을 때", example = "true")
+    private final Boolean knockReceived;
+
+    @Schema(description = "방문 허가 알림 — 내 노크에 방문 허가를 받았을 때", example = "true")
+    private final Boolean knockVisitGranted;
+
     public static NotificationSettingResponse of(final NotificationSetting notificationSetting) {
         if (notificationSetting == null) {
             return NotificationSettingResponse.of(NotificationSetting.builder().build());
@@ -48,6 +54,8 @@ public final class NotificationSettingResponse {
                 .obiAppNoti(notificationSetting.getObiAppNoti())
                 .obiSmsNoti(notificationSetting.getObiSmsNoti())
                 .eventNoti(notificationSetting.getEventNoti())
+                .knockReceived(notificationSetting.getKnockReceived())
+                .knockVisitGranted(notificationSetting.getKnockVisitGranted())
                 .build();
     }
 }

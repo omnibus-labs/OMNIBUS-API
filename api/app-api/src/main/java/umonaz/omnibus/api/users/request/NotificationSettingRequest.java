@@ -12,7 +12,9 @@ public record NotificationSettingRequest(
         @Schema(description = "전단지 삭제 알림", example = "true") Boolean flyerDeleted,
         @Schema(description = "부고 앱 푸시 알림", example = "true") Boolean obiAppNoti,
         @Schema(description = "부고 SMS 알림", example = "true") Boolean obiSmsNoti,
-        @Schema(description = "이벤트 알림", example = "true") Boolean eventNoti) {
+        @Schema(description = "이벤트 알림", example = "true") Boolean eventNoti,
+        @Schema(description = "노크 수신 알림 — 다른 사용자가 내 문에 노크했을 때", example = "true") Boolean knockReceived,
+        @Schema(description = "방문 허가 알림 — 내 노크에 방문 허가를 받았을 때", example = "true") Boolean knockVisitGranted) {
 
     public NotificationSettingParam toParam() {
         return NotificationSettingParam.builder()
@@ -24,6 +26,8 @@ public record NotificationSettingRequest(
                 .obiAppNoti(obiAppNoti)
                 .obiSmsNoti(obiSmsNoti)
                 .eventNoti(eventNoti)
+                .knockReceived(knockReceived)
+                .knockVisitGranted(knockVisitGranted)
                 .build();
     }
 }
