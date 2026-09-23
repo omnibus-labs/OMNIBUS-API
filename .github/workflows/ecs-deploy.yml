@@ -175,16 +175,6 @@ jobs:
                   aws-region: ${{ env.AWS_REGION }}
  
             # ─────────────────────────────────────
-            # 기존 omnibus Task Definition
-            # ─────────────────────────────────────
-            - name: Copy task-def.json
-              env:
-                  TASK_DEF: ${{ secrets.TASK_DEF }}
-              run: |
-                  mkdir -p .deploy
-                  echo "$TASK_DEF" | base64 --decode > ${{ env.TASK_DEFINITION }}
- 
-            # ─────────────────────────────────────
             # Redis Service 존재 여부 확인
             #
             # ACTIVE   : 현재 Redis 유지 (새 이미지는 ECR에만 저장)
@@ -214,17 +204,6 @@ jobs:
                   fi
  
             # ─────────────────────────────────────
-            # Redis Service가 없으면 Task Definition 복원
-            # ─────────────────────────────────────
-            - name: Copy redis-task-def.json
-              if: steps.redis-check.outputs.exists == 'false'
-              env:
-                  REDIS_TASK_DEF: ${{ secrets.REDIS_TASK_DEF }}
-              run: |
-                  mkdir -p .deploy
-                  echo "$REDIS_TASK_DEF" | base64 --decode > ${{ env.REDIS_TASK_DEFINITION }}
- 
-            # ─────────────────────────────────────
             # Redis Task Definition
             # (legacy task 종료 전에 render/register까지 끝내서
             #  실패 시 서비스가 내려간 채로 남지 않도록 순서 조정)
@@ -234,7 +213,7 @@ jobs:
               if: steps.redis-check.outputs.exists == 'false'
               uses: aws-actions/amazon-ecs-render-task-definition@v1
               with:
-                  task-definition: ${{ env.REDIS_TASK_DEFINITION }}
+                  task-definition: .deploy/redis-task-def.json
                   container-name: redis
                   image: ${{ env.ECR_REGISTRY }}/${{ env.REDIS_REPO }}:${{ env.IMAGE_TAG }}
  
@@ -314,33 +293,13 @@ jobs:
                   echo "Redis service is ready."
  
             # ─────────────────────────────────────
-            # omnibus-service 무중단 배포 설정
-            #
-            # OLD 1 → OLD 1 + NEW 1 → NEW Healthy → OLD 종료
-            # ─────────────────────────────────────
-            - name: Configure omnibus deployment
-              run: |
-                  aws ecs update-service \
-                    --cluster ${{ env.ECS_CLUSTER }} \
-                    --service ${{ env.ECS_SERVICE }} \
-                    --deployment-configuration '{
-                      "minimumHealthyPercent":100,
-                      "maximumPercent":200,
-                      "deploymentCircuitBreaker":{
-                        "enable":true,
-                        "rollback":true
-                      }
-                    }' \
-                    --health-check-grace-period-seconds 60
- 
-            # ─────────────────────────────────────
             # omnibus: 기존 배포 방식 그대로
             # ─────────────────────────────────────
             - name: Render task definition (omnibus)
               id: task-def-omnibus
               uses: aws-actions/amazon-ecs-render-task-definition@v1
               with:
-                  task-definition: ${{ env.TASK_DEFINITION }}
+                  task-definition: .deploy/task-def.json
                   container-name: omnibus
                   image: ${{ env.ECR_REGISTRY }}/${{ env.OMNIBUS_REPO }}:${{ env.IMAGE_TAG }}
  
