@@ -149,6 +149,8 @@ public class PushDispatcher {
                     case INYEON_REQUEST -> setting.getInyeonRequest();
                     case INYEON_ACCEPTANCE -> setting.getInyeonAcceptance();
                     case FLYER_DELETED -> setting.getFlyerDeleted();
+                    case KNOCK_RECEIVED -> setting.getKnockReceived();
+                    case KNOCK_VISIT_GRANTED -> setting.getKnockVisitGranted();
                     case NEWS -> setting.getEventNoti();
                 });
     }

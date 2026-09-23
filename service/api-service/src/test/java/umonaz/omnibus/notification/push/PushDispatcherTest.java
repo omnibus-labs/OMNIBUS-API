@@ -266,7 +266,7 @@ class PushDispatcherTest {
         @ParameterizedTest(name = "{0}")
         @EnumSource(
                 value = PushCategory.class,
-                names = {"INYEON_REQUEST", "INYEON_ACCEPTANCE"})
+                names = {"INYEON_REQUEST", "INYEON_ACCEPTANCE", "KNOCK_VISIT_GRANTED"})
         @DisplayName("이름을 쓰는 종류는 발송 직전에 읽어 본문에 싣는다 — 커밋 뒤에 바뀐 이름도 따라간다")
         void 이름_조회(final PushCategory category) {
             recipient(NotificationSetting.allEnabled());
@@ -283,7 +283,7 @@ class PushDispatcherTest {
         @ParameterizedTest(name = "{0}")
         @EnumSource(
                 value = PushCategory.class,
-                names = {"INYEON_REQUEST", "INYEON_ACCEPTANCE", "NEWS"},
+                names = {"INYEON_REQUEST", "INYEON_ACCEPTANCE", "KNOCK_VISIT_GRANTED", "NEWS"},
                 mode = EnumSource.Mode.EXCLUDE)
         @DisplayName("이름을 쓰지 않는 종류는 이름을 읽지도 않는다 — 실을 일 없는 개인정보를 발송 경로에 들이지 않는다")
         void 이름_미조회(final PushCategory category) {
@@ -341,6 +341,8 @@ class PushDispatcherTest {
             case INYEON_REQUEST -> setting.setInyeonRequest(false);
             case INYEON_ACCEPTANCE -> setting.setInyeonAcceptance(false);
             case FLYER_DELETED -> setting.setFlyerDeleted(false);
+            case KNOCK_RECEIVED -> setting.setKnockReceived(false);
+            case KNOCK_VISIT_GRANTED -> setting.setKnockVisitGranted(false);
             case NEWS -> setting.setEventNoti(false);
         }
         return setting;

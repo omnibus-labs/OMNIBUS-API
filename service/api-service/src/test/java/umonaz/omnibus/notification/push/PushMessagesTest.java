@@ -70,10 +70,22 @@ class PushMessagesTest {
                 .isEqualTo("민수님과의 인연이 맺어졌어요");
     }
 
+    @Test
+    @DisplayName("노크는 받은 쪽은 이름 없이, 허가받은 쪽은 문 주인 이름을 싣고 노크 세그먼트로 잇는다")
+    void 노크() {
+        FcmMessage received = PushMessages.of(PushCategory.KNOCK_RECEIVED, targetId, targetId, "민수");
+        FcmMessage granted = PushMessages.of(PushCategory.KNOCK_VISIT_GRANTED, targetId, targetId, "민수");
+
+        assertThat(received.body()).isEqualTo("누군가 내 문을 두드렸어요");
+        assertThat(granted.body()).isEqualTo("민수님에게 방문 허가를 받았어요");
+        assertThat(received.data()).containsEntry("link", "/notifications/knock-activities");
+        assertThat(granted.data()).containsEntry("link", "/notifications/knock-activities");
+    }
+
     @ParameterizedTest(name = "{0}")
     @EnumSource(
             value = PushCategory.class,
-            names = {"INYEON_REQUEST", "INYEON_ACCEPTANCE"},
+            names = {"INYEON_REQUEST", "INYEON_ACCEPTANCE", "KNOCK_VISIT_GRANTED"},
             mode = EnumSource.Mode.EXCLUDE)
     @DisplayName("그 밖의 종류는 이름을 넘겨도 본문에 섞이지 않는다 — 문에 남긴 것은 잠금화면에 싣지 않는다")
     void 이름_미포함(final PushCategory category) {

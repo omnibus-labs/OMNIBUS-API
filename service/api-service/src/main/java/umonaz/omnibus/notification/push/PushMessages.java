@@ -13,10 +13,10 @@ import umonaz.omnibus.event.PushCategory;
  * <p><b>남긴 내용은 싣지 않는다.</b> 잠금화면은 기기를 든 사람 누구에게나 보이고, 문에 남긴 포스트잇·낙서는 사용자 사이의
  * 사적인 정보다. 문구는 「무슨 일이 있었다」까지만 말하고, 무엇을 남겼는지는 앱을 열어 알림함에서 본다.
  *
- * <p><b>이름은 인연 요청·수락에만 싣는다.</b> 그 둘은 상대가 누구인지가 곧 알림의 값이다 — 누가 신청했는지 모르는 인연 요청은
- * 앱을 열기 전까지 아무것도 알려 주지 않는다. 반대로 포스트잇·낙서·전단지·노크 수신은 「내 문에 무슨 일이 있었다」로 충분해,
- * 이름을 실으면 잠금화면에 노출되는 관계만 늘고 알림의 값은 그대로다. 어느 쪽인지는 {@link #needsActorName} 한 곳에 있고,
- * 이름을 받지 않는 종류는 문구를 만들 때 값을 쓰지 않아 실수로 실을 수 없다.
+ * <p><b>이름은 인연 요청·수락과 방문 허가에만 싣는다.</b> 셋은 상대가 누구인지가 곧 알림의 값이다 — 누가 신청했는지, 누가
+ * 문을 열어 주었는지 모르는 알림은 앱을 열기 전까지 아무것도 알려 주지 않는다. 반대로 포스트잇·낙서·전단지·노크 수신은
+ * 「내 문에 무슨 일이 있었다」로 충분해, 이름을 실으면 잠금화면에 드러나는 관계만 늘고 알림의 값은 그대로다. 어느 쪽인지는
+ * {@link #needsActorName} 한 곳에 있고, 이름을 받지 않는 종류는 문구를 만들 때 값을 쓰지 않아 실수로 실을 수 없다.
  *
  * <p>{@code link} 는 서버가 고정 경로와 id 로만 만든다. 스킴 없는 앱 내부 경로라 앱 딥링크 스킴과 어긋날 일이 없고, 사용자나
  * 운영자가 넣은 값이 섞이지 않아 푸시 한 건으로 임의의 주소를 열게 할 수 없다. 소식의 웹뷰 주소도 싣지 않는다 — 앱이 상세
@@ -27,6 +27,8 @@ public final class PushMessages {
     private static final String DOOR_ACTIVITIES_LINK = "/notifications/door-activities";
 
     private static final String NEWS_LINK_PREFIX = "/notifications/news/";
+
+    private static final String KNOCK_ACTIVITIES_LINK = "/notifications/knock-activities";
 
     /**
      * 잠금화면에 실을 이름의 길이 상한. 넘으면 말줄임표로 자른다.
@@ -49,8 +51,8 @@ public final class PushMessages {
      */
     public static boolean needsActorName(final PushCategory category) {
         return switch (category) {
-            case INYEON_REQUEST, INYEON_ACCEPTANCE -> true;
-            case NEW_POSTIT, NEW_DOODLE, FLYER_DELETED, NEWS -> false;
+            case INYEON_REQUEST, INYEON_ACCEPTANCE, KNOCK_VISIT_GRANTED -> true;
+            case NEW_POSTIT, NEW_DOODLE, FLYER_DELETED, KNOCK_RECEIVED, NEWS -> false;
         };
     }
 
@@ -73,6 +75,10 @@ public final class PushMessages {
                 message(category, "인연 수락", actor + "님과의 인연이 맺어졌어요", "/relations", targetId, notificationId);
             case FLYER_DELETED ->
                 message(category, "전단지 사라짐", "내 문에 붙어 있던 전단지가 사라졌어요", "/mydoor", targetId, notificationId);
+            case KNOCK_RECEIVED ->
+                message(category, "새 노크", "누군가 내 문을 두드렸어요", KNOCK_ACTIVITIES_LINK, targetId, notificationId);
+            case KNOCK_VISIT_GRANTED ->
+                message(category, "방문 허가", actor + "님에게 방문 허가를 받았어요", KNOCK_ACTIVITIES_LINK, targetId, notificationId);
             case NEWS ->
                 message(category, "새 소식", "새로운 소식이 올라왔어요", NEWS_LINK_PREFIX + targetId, targetId, notificationId);
         };
