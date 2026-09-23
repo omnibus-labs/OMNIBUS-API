@@ -1,0 +1,35 @@
+{
+  "family": "omnibus",
+  "networkMode": "bridge",
+  "executionRoleArn": "arn:aws:iam::022038145160:role/ecsTaskExecutionRole",
+  "containerDefinitions": [
+    {
+      "name": "omnibus",
+      "image": "022038145160.dkr.ecr.ap-northeast-2.amazonaws.com/omnibus-api-deploy/repo:latest",
+      "essential": true,
+      "memory": 1024,
+      "memoryReservation": 300,
+      "extraHosts": [
+        {
+          "hostname": "redis",
+          "ipAddress": "172.17.0.1"
+        }
+      ],
+      "portMappings": [
+        {
+          "containerPort": 8808,
+          "hostPort": 0,
+          "protocol": "tcp"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/omnibus",
+          "awslogs-region": "ap-northeast-2",
+          "awslogs-stream-prefix": "omnibus"
+        }
+      }
+    }
+  ]
+}

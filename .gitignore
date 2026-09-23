@@ -47,7 +47,6 @@ application-s3.yml
 settings.local.json
 .docker/dev/*
 redis.conf
-task-def.json
 **/config/DataSourceConfig.java
 .docker/api/dockerfile
 
