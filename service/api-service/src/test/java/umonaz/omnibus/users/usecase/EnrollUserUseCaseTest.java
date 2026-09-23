@@ -126,7 +126,7 @@ class EnrollUserUseCaseTest {
         }
 
         @Test
-        @DisplayName("마케팅에 동의하면 가입 시 켠 알림 8종이 그대로 유지된다")
+        @DisplayName("마케팅에 동의하면 가입 시 켠 알림 10종이 그대로 유지된다")
         void enroll_newUser_keepsNotificationSettingFromEnrollment() {
             UUID userId = UUID.randomUUID();
             Users user = Users.builder()

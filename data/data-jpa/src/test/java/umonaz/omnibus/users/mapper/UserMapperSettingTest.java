@@ -47,7 +47,7 @@ class UserMapperSettingTest {
     }
 
     @Test
-    @DisplayName("신규 가입자의 알림 8종은 전부 true 다")
+    @DisplayName("신규 가입자의 알림 10종은 전부 true 다")
     void niceMap_enablesAllNotifications() {
         NotificationSetting notification = mapNewUser().getSetting().getNotificationSetting();
 
@@ -59,6 +59,8 @@ class UserMapperSettingTest {
         assertThat(notification.getObiAppNoti()).isTrue();
         assertThat(notification.getObiSmsNoti()).isTrue();
         assertThat(notification.getEventNoti()).isTrue();
+        assertThat(notification.getKnockReceived()).isTrue();
+        assertThat(notification.getKnockVisitGranted()).isTrue();
     }
 
     @Test
@@ -80,5 +82,7 @@ class UserMapperSettingTest {
         assertThat(notification.getInyeonRequest()).isFalse();
         assertThat(notification.getObiSmsNoti()).isFalse();
         assertThat(notification.getEventNoti()).isFalse();
+        assertThat(notification.getKnockReceived()).isFalse();
+        assertThat(notification.getKnockVisitGranted()).isFalse();
     }
 }
