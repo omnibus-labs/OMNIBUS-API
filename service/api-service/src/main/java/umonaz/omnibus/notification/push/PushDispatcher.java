@@ -76,7 +76,7 @@ public class PushDispatcher {
         }
         send(
                 deviceTokenRepository.findTokensByUserId(event.recipientUserId()),
-                PushMessages.of(event.category(), event.targetId(), event.notificationId()));
+                PushMessages.of(event.category(), event.targetId(), event.notificationId(), actorName(event)));
     }
 
     /**
@@ -119,6 +119,21 @@ public class PushDispatcher {
         if (!invalidTokens.isEmpty()) {
             deviceTokenRepository.deleteAllByTokenIn(invalidTokens);
         }
+    }
+
+    /**
+     * 문구에 실을 행위자 이름. 이름을 쓰는 종류만 읽는다.
+     *
+     * <p>이벤트에 이름을 싣지 않고 여기서 읽는다. 인연 신청·노크 저장 같은 업무 트랜잭션에 조회를 하나 더 얹지 않기 위해서다.
+     * 발송은 커밋 뒤 별도 스레드라 여기서 읽어도 사용자를 기다리게 하지 않고, 커밋과 발송 사이에 바뀐 이름도 따라간다.
+     *
+     * <p>이름이 없으면 {@code null} 로 둔다. 문구를 만드는 쪽이 기본 문구로 대체한다 — 이름 하나 때문에 알림을 통째로 거르지는 않는다.
+     */
+    private String actorName(final PushRequestedEvent event) {
+        if (!PushMessages.needsActorName(event.category()) || Objects.isNull(event.actorUserId())) {
+            return null;
+        }
+        return userRepository.findNameById(event.actorUserId()).orElse(null);
     }
 
     private boolean blockedByRecipient(final PushRequestedEvent event) {

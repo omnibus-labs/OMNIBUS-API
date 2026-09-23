@@ -7,6 +7,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.junit.jupiter.params.provider.ValueSource;
 import umonaz.omnibus.client.fcm.FcmMessage;
 import umonaz.omnibus.event.PushCategory;
 
@@ -22,7 +24,7 @@ class PushMessagesTest {
     @EnumSource(PushCategory.class)
     @DisplayName("모든 종류가 제목·본문과 앱 내부 경로를 갖는다 — 종류를 더하고 문구를 빠뜨리면 여기서 걸린다")
     void 모든_종류(final PushCategory category) {
-        FcmMessage message = PushMessages.of(category, targetId, null);
+        FcmMessage message = PushMessages.of(category, targetId, null, "지연");
 
         assertThat(message.title()).isNotBlank();
         assertThat(message.body()).isNotBlank();
@@ -38,7 +40,7 @@ class PushMessagesTest {
     void 알림함_id() {
         UUID notificationId = UUID.randomUUID();
 
-        FcmMessage message = PushMessages.of(PushCategory.NEW_POSTIT, targetId, notificationId);
+        FcmMessage message = PushMessages.of(PushCategory.NEW_POSTIT, targetId, notificationId, null);
 
         assertThat(message.data())
                 .containsEntry("notificationId", notificationId.toString())
@@ -55,5 +57,45 @@ class PushMessagesTest {
                 .containsEntry("type", "NEWS")
                 .containsEntry("targetId", targetId.toString())
                 .containsEntry("link", "/notifications/news/" + targetId);
+    }
+
+    @Test
+    @DisplayName("인연 요청·수락은 상대 이름을 본문에 싣는다 — 잠금화면에서 누구인지가 곧 알림의 값이다")
+    void 인연_이름() {
+        assertThat(PushMessages.of(PushCategory.INYEON_REQUEST, targetId, null, "지연")
+                        .body())
+                .isEqualTo("지연님이 인연을 신청했어요");
+        assertThat(PushMessages.of(PushCategory.INYEON_ACCEPTANCE, targetId, null, "민수")
+                        .body())
+                .isEqualTo("민수님과의 인연이 맺어졌어요");
+    }
+
+    @ParameterizedTest(name = "{0}")
+    @EnumSource(
+            value = PushCategory.class,
+            names = {"INYEON_REQUEST", "INYEON_ACCEPTANCE"},
+            mode = EnumSource.Mode.EXCLUDE)
+    @DisplayName("그 밖의 종류는 이름을 넘겨도 본문에 섞이지 않는다 — 문에 남긴 것은 잠금화면에 싣지 않는다")
+    void 이름_미포함(final PushCategory category) {
+        assertThat(PushMessages.needsActorName(category)).isFalse();
+        assertThat(PushMessages.of(category, targetId, null, "지연").body()).doesNotContain("지연");
+    }
+
+    @ParameterizedTest(name = "이름이 [{0}] 이면 상대")
+    @NullAndEmptySource
+    @ValueSource(strings = {" ", "\t"})
+    @DisplayName("이름을 알 수 없으면 「상대」로 대체한다 — 발송 직전에 탈퇴했거나 이름이 비어 있는 경우")
+    void 이름_없음(final String actorName) {
+        assertThat(PushMessages.of(PushCategory.INYEON_REQUEST, targetId, null, actorName)
+                        .body())
+                .isEqualTo("상대님이 인연을 신청했어요");
+    }
+
+    @Test
+    @DisplayName("이름이 길면 잘라서 싣는다 — 잠금화면 한두 줄에 문구가 남아야 한다")
+    void 이름_길이() {
+        assertThat(PushMessages.of(PushCategory.INYEON_REQUEST, targetId, null, "가나다라마바사아자차카타")
+                        .body())
+                .isEqualTo("가나다라마바사아자차…님이 인연을 신청했어요");
     }
 }
