@@ -230,28 +230,6 @@ jobs:
                   echo "Registered: $TD_ARN"
  
             # ─────────────────────────────────────
-            # 최초 분리 배포
-            #
-            # 기존 omnibus Task 내부 Redis가
-            # hostPort 6379를 사용하고 있으므로
-            # 최초 1회 기존 Task를 먼저 종료하여
-            # 6379 포트를 비움
-            # ─────────────────────────────────────
-            - name: Stop legacy omnibus task
-              if: steps.redis-check.outputs.exists == 'false'
-              run: |
-                  aws ecs update-service \
-                    --cluster ${{ env.ECS_CLUSTER }} \
-                    --service ${{ env.ECS_SERVICE }} \
-                    --desired-count 0
- 
-                  aws ecs wait services-stable \
-                    --cluster ${{ env.ECS_CLUSTER }} \
-                    --services ${{ env.ECS_SERVICE }}
- 
-                  echo "Legacy omnibus task stopped."
- 
-            # ─────────────────────────────────────
             # Redis Service 최초 생성
             # ─────────────────────────────────────
             - name: Create redis service
@@ -310,24 +288,6 @@ jobs:
                   service: ${{ env.ECS_SERVICE }}
                   cluster: ${{ env.ECS_CLUSTER }}
                   wait-for-service-stability: true
- 
-            # ─────────────────────────────────────
-            # 최초 분리 배포에서만 desiredCount를 1로 복원
-            # (중간 단계 실패 시에도 서비스가 0으로 방치되지 않도록 always)
-            # ─────────────────────────────────────
-            - name: Restore omnibus service
-              if: always() && steps.redis-check.outputs.exists == 'false'
-              run: |
-                  aws ecs update-service \
-                    --cluster ${{ env.ECS_CLUSTER }} \
-                    --service ${{ env.ECS_SERVICE }} \
-                    --desired-count 1
- 
-                  aws ecs wait services-stable \
-                    --cluster ${{ env.ECS_CLUSTER }} \
-                    --services ${{ env.ECS_SERVICE }}
- 
-                  echo "Omnibus service restored."
  
             # ─────────────────────────────────────
             # Discord 배포 결과 알림
