@@ -571,6 +571,7 @@ class UserControllerTest {
                     .receiveNonRelationObituary(false)
                     .build();
             setting.getNotificationSetting().setNewPostit(true);
+            setting.getNotificationSetting().setKnockReceived(true);
             given(userFacade.findUserSetting(loginUserId))
                     .willReturn(Users.builder()
                             .id(loginUserId)
@@ -587,6 +588,10 @@ class UserControllerTest {
                     .andExpect(jsonPath("$.data.receiveNonRelationObituary").value(false))
                     .andExpect(jsonPath("$.data.notificationSettings.newPostit").value(true))
                     .andExpect(jsonPath("$.data.notificationSettings.eventNoti").value(false))
+                    .andExpect(jsonPath("$.data.notificationSettings.knockReceived")
+                            .value(true))
+                    .andExpect(jsonPath("$.data.notificationSettings.knockVisitGranted")
+                            .value(false))
                     .andExpect(jsonPath("$.data.usedStorage").value(1024))
                     .andExpect(jsonPath("$.data.totalStorage").value(524288000));
         }
@@ -660,6 +665,30 @@ class UserControllerTest {
             verify(userFacade).patchUserSetting(eq(loginUserId), captor.capture());
             assertThat(captor.getValue().notificationSetting().newPostit()).isTrue();
             assertThat(captor.getValue().notificationSetting().newDoodle()).isNull();
+        }
+
+        @Test
+        @DisplayName("노크 2종도 보낸 키만 Command 에 담긴다 — 앱이 쓰는 키 이름을 고정한다")
+        void patchMySettings_knockNotifications() throws Exception {
+            given(userFacade.patchUserSetting(eq(loginUserId), any(UserSettingsPatchCommand.class)))
+                    .willReturn(Users.builder()
+                            .id(loginUserId)
+                            .setting(Setting.createDefault())
+                            .build());
+
+            mockMvc.perform(
+                            patch("/api/users/me/settings")
+                                    .contentType(MediaType.APPLICATION_JSON)
+                                    .content(
+                                            "{\"notificationSettings\": {\"knockReceived\": true, \"knockVisitGranted\": false}}"))
+                    .andExpect(status().isOk());
+
+            ArgumentCaptor<UserSettingsPatchCommand> captor = ArgumentCaptor.forClass(UserSettingsPatchCommand.class);
+            verify(userFacade).patchUserSetting(eq(loginUserId), captor.capture());
+            assertThat(captor.getValue().notificationSetting().knockReceived()).isTrue();
+            assertThat(captor.getValue().notificationSetting().knockVisitGranted())
+                    .isFalse();
+            assertThat(captor.getValue().notificationSetting().newPostit()).isNull();
         }
 
         @Test
