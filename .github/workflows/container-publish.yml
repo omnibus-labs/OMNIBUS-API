@@ -65,22 +65,28 @@ jobs:
 
       # 도커 이미지 빌드 & 도커 hub 푸시
       - name: Docker build & push to dockerhub(API SERVICE)
+        env:
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
         run: |
-          docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
+          echo "$DOCKER_PASSWORD" | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
           docker build -f .docker/api/dockerfile -t ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }} .
           docker push ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }}
 
       # 깃허브 컨테이너 패키지 푸시
       - name: Docker tag & push to GitHub Container Registry(API SERVICE)
+        env:
+          GHCR_PASSWORD: ${{ secrets.PASSWORD }}
         run: |
-          docker login ghcr.io -u ${{ secrets.USERNAME }} -p ${{ secrets.PASSWORD }}
+          echo "$GHCR_PASSWORD" | docker login ghcr.io -u ${{ secrets.USERNAME }} --password-stdin
           docker tag ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }} ${{ secrets.REPO }}
           docker push ${{ secrets.REPO }}
 
       # 도커 이미지 빌드 & 도커 hub 푸시
       - name: Docker build & push to dockerhub(ACCOUNT SERVICE)
+        env:
+          ACCOUNT_DOCKER_PASSWORD: ${{ secrets.ACCOUNT_DOCKER_PASSWORD }}
         run: |
-          docker login -u ${{ secrets.ACCOUNT_DOCKER_USERNAME }} -p ${{ secrets.ACCOUNT_DOCKER_PASSWORD }}
+          echo "$ACCOUNT_DOCKER_PASSWORD" | docker login -u ${{ secrets.ACCOUNT_DOCKER_USERNAME }} --password-stdin
           docker build -f .docker/account/dockerfile -t ${{ secrets.ACCOUNT_DOCKER_USERNAME }}/${{ secrets.ACCOUNT_DOCKER_REPO }} .
           docker push ${{ secrets.ACCOUNT_DOCKER_USERNAME }}/${{ secrets.ACCOUNT_DOCKER_REPO }}
 
@@ -110,7 +116,9 @@ jobs:
 
         # 깃허브 컨테이너 패키지 푸시(LOCAL SERVICE)
       - name: Docker build & push to GitHub Container Registry(LOCAL SERVICE)
+        env:
+            GHCR_PASSWORD: ${{ secrets.PASSWORD }}
         run: |
-            docker login ghcr.io -u ${{ secrets.USERNAME }} -p ${{ secrets.PASSWORD }}
+            echo "$GHCR_PASSWORD" | docker login ghcr.io -u ${{ secrets.USERNAME }} --password-stdin
             docker build -f .docker/api/dockerfile -t ${{ secrets.LOCAL_REPO }} .
             docker push ${{ secrets.LOCAL_REPO }}
