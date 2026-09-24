@@ -30,8 +30,8 @@ public class AssetJpaLoader implements AssetLoader {
     private final DoorRepository doorRepository;
 
     @Override
-    public List<Asset> load() {
-        return assetRepository.findAll();
+    public List<Asset> loadByUploaderId(final UUID uploaderId) {
+        return assetRepository.findAllByUploaderIdAndDeletedAtIsNull(uploaderId);
     }
 
     @Override

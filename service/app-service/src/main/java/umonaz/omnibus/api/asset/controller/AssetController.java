@@ -40,9 +40,10 @@ public class AssetController implements AssetControllerSwagger {
 
     @Override
     @RequestMapping(method = RequestMethod.GET)
-    public ApiEntity<List<AssetsResponse>> findImages() {
-        return ApiEntity.ok(
-                assetService.findAssets().stream().map(AssetsResponse::of).toList());
+    public ApiEntity<List<AssetsResponse>> findImages(@LoginToken UUID loginUserId) {
+        return ApiEntity.ok(assetService.findAssets(loginUserId).stream()
+                .map(AssetsResponse::of)
+                .toList());
     }
 
     @Override

@@ -196,4 +196,26 @@ class AssetReclaimRepositoryTest {
                     .isEmpty();
         }
     }
+
+    @Nested
+    @DisplayName("업로더별 목록")
+    class ListByUploader {
+
+        @Test
+        @DisplayName("본인이 올린 자산 중 회수되지 않은 것만 담는다")
+        void onlyOwnLiveAssets() {
+            UUID uploaderId = UUID.randomUUID();
+            Asset mine = persistAsset(uploaderId, 1_024L);
+            persistAsset(uploaderId, 1_024L).delete();
+            // 남이 올린 자산 — 비밀·타임라인 이미지일 수 있다
+            persistAsset(UUID.randomUUID(), 1_024L);
+            // 시드가 넣은 공용 자산 — 업로더가 없다
+            persistAsset(null, 1_024L);
+            flushAndClear();
+
+            assertThat(assetRepository.findAllByUploaderIdAndDeletedAtIsNull(uploaderId))
+                    .extracting(Asset::getId)
+                    .containsExactly(mine.getId());
+        }
+    }
 }
