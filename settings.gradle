@@ -50,10 +50,6 @@ include "bootstrap:seed-launcher"
 
 findProject(':bootstrap:seed-launcher')?.name = 'seed-launcher'
 
-include "bootstrap:account-launcher"
-
-findProject(':bootstrap:account-launcher')?.name = 'account-launcher'
-
 //core modules
 include "core:core-web"
 
