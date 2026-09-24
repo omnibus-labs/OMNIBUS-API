@@ -19,9 +19,8 @@ dependencies {
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.3'
 
     implementation project(":service:api-service")
-    implementation project(":data:data-jpa")
-    implementation project(":domain:api-domain")
-    implementation project(":domain:auth-domain")
+    implementation project(":data:data-rdb")
+    implementation project(":data:data-auth-core")
 
     implementation project(":core:api-core")
     implementation project(":core:auth-core")

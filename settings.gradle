@@ -1,58 +1,36 @@
 rootProject.name = "omnibus"
 
 include (
-		"domain","data","core",
+		"data","core",
 		"service", "api","client",
 		"event","bootstrap","worker", "security",
 		"test-support"
 		)
 
-//domain modules
-include "domain:api-domain"
-
-findProject(':domain:api-domain')?.name = 'api-domain'
-
-include "domain:account-domain"
-
-findProject(':domain:account-domain')?.name = 'account-domain'
-
-include "domain:auth-domain"
-
-findProject(':domain:auth-domain')?.name = 'auth-domain'
-
-include "domain:account-domain:core"
-
-findProject(':domain:account-domain:core')?.name = 'account-domain-core'
-
-include "domain:account-domain:blocking"
-
-findProject(':domain:account-domain:blocking')?.name = 'account-domain-blocking'
-
-include "domain:account-domain:reactive"
-
-findProject(':domain:account-domain:reactive')?.name = 'account-domain-reactive'
-
 //data modules
+include "data:data-rdb"
 
-include "data:data-jpa"
-
-findProject(':data:data-jpa')?.name = 'data-jpa'
+findProject(':data:data-rdb')?.name = 'data-rdb'
 
 include "data:data-redis"
 
 findProject(':data:data-redis')?.name = 'data-redis'
 
-include "data:data-redis:reactive"
+include "data:data-redis-reactive"
 
-findProject(':data:data-redis:reactive')?.name = 'data-redis-reactive'
+findProject(':data:data-redis-reactive')?.name = 'data-redis-reactive'
 
-include "data:data-redis:blocking"
+include "data:data-auth-core"
 
-findProject(':data:data-redis:blocking')?.name = 'data-redis-blocking'
+findProject(':data:data-auth-core')?.name = 'data-auth-core'
 
-include "data:common-data"
+include "data:data-account-core"
 
-findProject(':data:common-data')?.name = 'common-data'
+findProject(':data:data-account-core')?.name = 'data-account-core'
+
+include "data:data-common"
+
+findProject(':data:data-common')?.name = 'data-common'
 
 //service modules
 include "service:api-service"

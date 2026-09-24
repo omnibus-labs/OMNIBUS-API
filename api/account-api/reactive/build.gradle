@@ -14,8 +14,8 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
     
     implementation project(":service:account-service:account-service-reactive")
-    implementation project(":domain:account-domain:account-domain-reactive")
-    implementation project(":domain:account-domain:account-domain-core")
+    implementation project(":data:data-redis-reactive")
+    implementation project(":data:data-account-core")
     implementation project(":client:nice-client")
     implementation project(":client:http-client")
 }
