@@ -10,7 +10,7 @@ dependencies {
 
 	// spring boot web
     implementation 'org.springframework.boot:spring-boot-starter-web'
-    
+
     // spring boot data jpa
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 
@@ -19,5 +19,6 @@ dependencies {
 
     implementation "commons-io:commons-io:2.16.1"
 
-    implementation project(':data:data-rdb')
+    implementation project(":data:data-rdb")
+    implementation project(":data:data-auth-core")
 }

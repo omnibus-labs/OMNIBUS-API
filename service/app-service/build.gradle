@@ -31,8 +31,7 @@ dependencies {
     implementation project(":data:data-rdb")
     implementation project(":data:data-auth-core")
 
-    implementation project(":core:api-core")
-    implementation project(":core:auth-core")
+    implementation project(":core:core-web")
 
     implementation project(":client:s3-client")
     implementation project(":client:kakao-client")

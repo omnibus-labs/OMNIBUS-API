@@ -21,7 +21,6 @@ dependencies {
     implementation project(":data:data-redis")
     implementation project(":data:data-auth-core")
     implementation project(":client:nice-client")
-    implementation project(":core:auth-core")
+    implementation project(":core:core-web")
 
-    testImplementation project(":core:api-core")
 }

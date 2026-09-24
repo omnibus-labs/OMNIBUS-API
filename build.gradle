@@ -172,7 +172,7 @@ dependencies {
 	implementation project(":data:data-redis")
 	implementation project(":data:data-account-core")
 	implementation project(":data:data-auth-core")
-	implementation project(":core:auth-core")
+	implementation project(":core:core-web")
 
 	// 인가 규칙은 필터 체인을 실제로 태워야 검증된다. 규칙이 선언형이라 단위 테스트로는 잡히지 않는다.
 	testImplementation 'org.springframework.boot:spring-boot-starter-web'
