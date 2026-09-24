@@ -12,6 +12,14 @@ tasks.register("syncDocs", Sync) {
 		}
 	} )
 
+	// asciidoctor 가 만든 문서를 읽으므로 같은 빌드에 함께 있으면 그 뒤에 선다.
+	// dependsOn 이 아니라 순서만 정한다 — test 만 돌릴 때 asciidoctor 를 끌어들이지 않는다.
+	mustRunAfter( rootProject.subprojects.collect{
+		it.tasks.matching{ t->
+			t.name == "asciidoctor"
+		}
+	} )
+
 	// 각 모듈의 스니펫들을 모아서 하나의 디렉토리에 복사
 	into(snippetsDir)
 
