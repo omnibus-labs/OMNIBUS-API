@@ -6,9 +6,11 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
@@ -16,8 +18,10 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import umonaz.omnibus.ad.adapter.DoorAdJpaLoader;
 import umonaz.omnibus.ad.adapter.DoorAdJpaSaver;
 import umonaz.omnibus.ad.adapter.RewardedAdVerificationJpaLoader;
@@ -26,6 +30,7 @@ import umonaz.omnibus.ad.domain.command.DoorAdDeleteCommand;
 import umonaz.omnibus.ad.domain.command.RewardedAdSsvCallback;
 import umonaz.omnibus.ad.domain.model.constant.DeleteSource;
 import umonaz.omnibus.ad.domain.model.constant.DoorAdStatus;
+import umonaz.omnibus.ad.domain.model.constant.RewardPurchaseType;
 import umonaz.omnibus.ad.domain.model.entity.AdImage;
 import umonaz.omnibus.ad.domain.model.entity.DoorAd;
 import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
@@ -92,6 +97,12 @@ class RewardedAdSsvIntegrationTest {
 
     @Autowired
     private DeleteDoorAdUseCase deleteDoorAdUseCase;
+
+    @Autowired
+    private RewardedAdVerificationGuard rewardedAdVerificationGuard;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
 
     @Autowired
     private RewardedAdVerificationRepository rewardedAdVerificationRepository;
@@ -169,6 +180,28 @@ class RewardedAdSsvIntegrationTest {
                 "ca-app-pub-1/2",
                 1,
                 "flyer",
+                1_757_000_000_000L,
+                transactionId,
+                userId.toString(),
+                customData,
+                "transaction_id=" + transactionId + "&signature=sig&key_id=1",
+                "sig",
+                "1");
+    }
+
+    /** 전단지 밖의 기능이 쓰는 콜백. 대상이 없는 기능은 {@code targetUserId} 를 넘기지 않는다. */
+    private RewardedAdSsvCallback callback(
+            final String transactionId,
+            final UUID userId,
+            final RewardPurchaseType purchaseType,
+            final UUID targetUserId) {
+        String customData = Objects.isNull(targetUserId)
+                ? "{\"purchaseType\":\"" + purchaseType + "\"}"
+                : "{\"purchaseType\":\"" + purchaseType + "\",\"targetUserId\":\"" + targetUserId + "\"}";
+        return new RewardedAdSsvCallback(
+                "ca-app-pub-1/2",
+                1,
+                "reward",
                 1_757_000_000_000L,
                 transactionId,
                 userId.toString(),
@@ -358,5 +391,99 @@ class RewardedAdSsvIntegrationTest {
                         .orElseThrow()
                         .isConsumed())
                 .isFalse();
+    }
+
+    /**
+     * 전단지 밖의 다섯 기능이 쓰는 조회 경로.
+     *
+     * <p>소비 조회는 기능이 쓰는 칸에만 조건을 걸고 나머지는 {@code :파라미터 is null} 로 걷어 낸다. 전단지 삭제
+     * 시나리오는 {@code doorAdId} 쪽만 지나가므로, 대상이 상대 사용자인 경우와 대상이 아예 없는 경우를 실제 DB 로
+     * 한 번씩 밟는다.
+     */
+    @Nested
+    @DisplayName("기능별 리워드 조회 — 대상이 있는 기능과 없는 기능")
+    class ClaimLookup {
+
+        /**
+         * 소비 조회는 비관적 잠금으로 돌아 트랜잭션 안에서만 의미가 있다. 실제 서비스에서는 기능 API 의
+         * {@code @Transactional} 이 그 자리를 맡으므로, 여기서는 그 경계를 흉내 낸다.
+         */
+        private <T> T inTransaction(final java.util.function.Supplier<T> work) {
+            return new TransactionTemplate(transactionManager).execute(status -> work.get());
+        }
+
+        @Test
+        @DisplayName("상대에 묶인 리워드를 그 상대로 찾아 소비한다")
+        void 대상이_있는_기능() {
+            rewardedAdSsvFacade.recordVerification(
+                    callback("ssv-knock-1", viewer.getId(), RewardPurchaseType.KNOCK, doorOwner.getId()));
+
+            RewardedAdVerification consumed = inTransaction(() -> rewardedAdVerificationGuard.validateAndConsume(
+                    viewer.getId(), RewardPurchaseType.KNOCK, doorOwner.getId(), LocalDateTime.now()));
+
+            assertThat(consumed).isNotNull();
+            assertThat(consumed.getTransactionId()).isEqualTo("ssv-knock-1");
+            assertThat(rewardedAdVerificationRepository
+                            .findByTransactionId("ssv-knock-1")
+                            .orElseThrow()
+                            .isConsumed())
+                    .isTrue();
+        }
+
+        @Test
+        @DisplayName("다른 상대의 리워드는 찾지 못한다 — A 의 문 앞에서 본 광고로 B 에게 쓸 수 없다")
+        void 다른_상대의_리워드는_못_찾는다() {
+            rewardedAdSsvFacade.recordVerification(
+                    callback("ssv-knock-2", viewer.getId(), RewardPurchaseType.KNOCK, doorOwner.getId()));
+
+            UUID otherTarget = UUID.randomUUID();
+            LocalDateTime now = LocalDateTime.now();
+
+            assertThatThrownBy(() -> inTransaction(() -> rewardedAdVerificationGuard.validateAndConsume(
+                            viewer.getId(), RewardPurchaseType.KNOCK, otherTarget, now)))
+                    .isInstanceOf(RewardTransactionNotFoundException.class);
+        }
+
+        @Test
+        @DisplayName("다른 기능의 리워드는 찾지 못한다 — 전단지 광고로 노크를 보낼 수 없다")
+        void 다른_기능의_리워드는_못_찾는다() {
+            rewardedAdSsvFacade.recordVerification(callback(TRANSACTION_ID, viewer.getId(), doorAd.getId()));
+
+            UUID targetUserId = doorOwner.getId();
+            LocalDateTime now = LocalDateTime.now();
+
+            assertThatThrownBy(() -> inTransaction(() -> rewardedAdVerificationGuard.validateAndConsume(
+                            viewer.getId(), RewardPurchaseType.KNOCK, targetUserId, now)))
+                    .isInstanceOf(RewardTransactionNotFoundException.class);
+        }
+
+        @Test
+        @DisplayName("대상이 없는 기능은 대상을 비운 채 찾는다")
+        void 대상이_없는_기능() {
+            rewardedAdSsvFacade.recordVerification(
+                    callback("ssv-eraser-1", viewer.getId(), RewardPurchaseType.PAID_ERASER, null));
+
+            RewardedAdVerification consumed = inTransaction(() -> rewardedAdVerificationGuard.validateAndConsume(
+                    viewer.getId(), RewardPurchaseType.PAID_ERASER, null, LocalDateTime.now()));
+
+            assertThat(consumed).isNotNull();
+            assertThat(consumed.getTransactionId()).isEqualTo("ssv-eraser-1");
+        }
+
+        @Test
+        @DisplayName("같은 리워드를 두 번 쓸 수 없다 — 소비된 행은 다음 조회에 걸리지 않는다")
+        void 두_번_쓸_수_없다() {
+            rewardedAdSsvFacade.recordVerification(
+                    callback("ssv-eraser-2", viewer.getId(), RewardPurchaseType.PAID_ERASER, null));
+            inTransaction(() -> rewardedAdVerificationGuard.validateAndConsume(
+                    viewer.getId(), RewardPurchaseType.PAID_ERASER, null, LocalDateTime.now()));
+
+            UUID viewerId = viewer.getId();
+            LocalDateTime now = LocalDateTime.now();
+
+            assertThatThrownBy(() -> inTransaction(() -> rewardedAdVerificationGuard.validateAndConsume(
+                            viewerId, RewardPurchaseType.PAID_ERASER, null, now)))
+                    .isInstanceOf(RewardTransactionNotFoundException.class);
+        }
     }
 }
