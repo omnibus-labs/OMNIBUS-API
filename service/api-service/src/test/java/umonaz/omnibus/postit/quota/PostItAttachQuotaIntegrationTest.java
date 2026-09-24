@@ -18,6 +18,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import umonaz.omnibus.ad.validator.RewardedAdVerificationGuard;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.event.publisher.EventPublisher;
 import umonaz.omnibus.notification.service.DoorActivityNotifier;
@@ -98,6 +99,15 @@ class PostItAttachQuotaIntegrationTest {
     /** 포스트잇 저장이 문 주인에게 푸시를 요청한다. 한도 흐름과 무관해 발행만 받아 둔다. */
     @MockitoBean
     private EventPublisher eventPublisher;
+
+    /**
+     * 광고 리워드 판정은 이 시나리오의 관심사가 아니다.
+     *
+     * <p>기본값인 {@code null} 반환이 「검증을 끈 환경에 쓸 리워드가 없다」와 같아, 요청 식별자가 그대로 멱등 키가
+     * 된다. 리워드 소비 자체는 {@code RewardedAdSsvIntegrationTest} 와 {@code RewardedAdVerificationGuardTest} 가 본다.
+     */
+    @MockitoBean
+    private RewardedAdVerificationGuard rewardedAdVerificationGuard;
 
     private UUID authorId;
     private UUID ownerId;
