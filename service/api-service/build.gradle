@@ -21,9 +21,8 @@ dependencies {
 	testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
 
     implementation project(":service:common-service")
-    implementation project(":data:data-jpa")
-    implementation project(":domain:api-domain")
-    implementation project(":domain:auth-domain")
+    implementation project(":data:data-rdb")
+    implementation project(":data:data-auth-core")
 
     implementation project(":client:s3-client")
     implementation project(":client:kakao-client")

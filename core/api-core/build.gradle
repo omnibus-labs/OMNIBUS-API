@@ -19,7 +19,6 @@ dependencies {
 
     implementation "commons-io:commons-io:2.16.1"
 
-    implementation project(':domain:api-domain')
-    implementation project(':data:data-jpa')
+    implementation project(':data:data-rdb')
     implementation project(':service:api-service')
 }

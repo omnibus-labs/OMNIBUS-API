@@ -14,9 +14,9 @@ dependencies {
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.3'
 
     implementation project(":service:account-service:account-service-blocking")
-    implementation project(":domain:api-domain")
-    implementation project(":domain:account-domain:account-domain-blocking")
-    implementation project(":domain:account-domain:account-domain-core")
+    implementation project(":data:data-rdb")
+    implementation project(":data:data-redis")
+    implementation project(":data:data-account-core")
     implementation project(":core:api-core")
 
     implementation project(":client:nice-client")
