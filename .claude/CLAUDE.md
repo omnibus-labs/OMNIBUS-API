@@ -12,21 +12,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 docker compose up -d
 ```
 
-The monolith application is the root project (`src/`, `./gradlew :bootJar` → `build/libs/omnibus.jar`). The Docker Compose stack also runs an `omnibus-seed.jar` (`bootstrap/seed-launcher`) to seed the database.
+Each `service/*` module that owns a deployment is its own executable (Team4-BF2 style): the monolith is `service/app-service` (`./gradlew :service:app-service:bootJar` → `omnibus.jar`) and the NICE account app is `service/account-service-webflux` (`omnibus-account.jar`). The root project holds shared build config only. The Docker Compose stack also runs an `omnibus-seed.jar` (`bootstrap/seed-launcher`) to seed the database.
 
 ## Module Architecture
 
-Multi-module Gradle project. Dependency direction: `src(root app) → service → data`, everything → `core:common-core`.
-Modules are named by the technology they run on (`-rdb`, `-redis`, `-mvc`, `-webflux`). Packages did not move with the modules.
+Multi-module Gradle project. Dependency direction: `service → data`, `service → core:core-web → data`, everything → `core:common-core`.
+Modules are named by the technology they run on (`-rdb`, `-redis`, `-webflux`). Packages did not move with the modules.
 
 ```
-src/                 Monolith application: OmnibusApplication + Spring Security / Redis session config
-service/             Controllers + facades + transactional services, merged per feature
-  app-service          REST API and business logic (former app-api + api-service)
-  auth-service         NICE login (former auth-api + auth-service)
-  account-service-mvc  NICE account, servlet stack (former account-api/service blocking)
-  account-service-webflux  NICE account, reactive stack for bootstrap:account-launcher
-  common-service       @UseCase / @Validator, ObjectMapper config
+service/             One module per deployment; the module holds its controllers, facades, use cases AND its main class
+  app-service          Monolith (omnibus.jar): OmnibusApplication, Spring Security / Redis session config,
+                       REST API, NICE login, NICE account (servlet)
+  account-service-webflux  NICE account app on the reactive stack (omnibus-account.jar)
+  common-service       @UseCase / @Validator, ObjectMapper config (library)
 data/                Domain models, exceptions, ports AND their storage adapters
   data-rdb             MySQL/JPA entities, repositories, Flyway migrations (former api-domain + data-jpa)
   data-redis           Redis adapters + blocking NICE account ports (former data-redis-blocking + account-domain-blocking)
@@ -34,8 +32,11 @@ data/                Domain models, exceptions, ports AND their storage adapters
   data-auth-core       Auth tokens / NICE auth domain (former auth-domain)
   data-account-core    NICE account shared model (former account-domain-core)
   data-common          @Loader / @Saver / @Updater / @Deleter
-core/                Shared utilities (common-core: ApiEntity, ErrorCode, BusinessException; api-core: validators, advice; auth-core: @LoginToken resolvers)
-bootstrap/           Other launchers (seed-launcher, account-launcher)
+core/
+  common-core          ApiEntity, ErrorCode, BusinessException, utils
+  core-web             Shared web support: validators (@ValidUUID), GlobalExceptionAdvice, LoggingFilter,
+                       @LoginToken / @LoginUser resolvers + WebConfig (former api-core + auth-core)
+bootstrap/           seed-launcher (standalone data seeding app)
 client/              HTTP, S3 (MinIO), NICE, Kakao, AdMob, FCM clients
 event/               Event publishing
 worker/              Async task processing
@@ -82,8 +83,8 @@ Controller → Facade (@Component) → Service (@Transactional) → Repository �
 
 | Purpose | Path |
 |---|---|
-| Application entry | `src/main/java/umonaz/omnibus/OmnibusApplication.java` |
-| App config | `src/main/resources/application.yml` (git-ignored) |
+| Application entry | `service/app-service/src/main/java/umonaz/omnibus/OmnibusApplication.java` |
+| App config | `service/app-service/src/main/resources/application.yml` (git-ignored) |
 | Shared response | `core/common-core/…/response/ApiEntity.java` |
 | Base exception | `core/common-core/…/exception/BusinessException.java` |
 
