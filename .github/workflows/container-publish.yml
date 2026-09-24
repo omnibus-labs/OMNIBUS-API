@@ -32,8 +32,8 @@ jobs:
         env:
           APPLICATION_YML_FILE: ${{ secrets.APPLICATION_YML }}
         run: |
-          mkdir -p bootstrap/monolith-launcher/src/main/resources
-          echo "$APPLICATION_YML_FILE" | base64 --decode > bootstrap/monolith-launcher/src/main/resources/application.yml
+          mkdir -p src/main/resources
+          echo "$APPLICATION_YML_FILE" | base64 --decode > src/main/resources/application.yml
 
       # application.yml 복사(Seed Launcher)
       - name: Copy Seed Launcher application.yml
@@ -53,7 +53,7 @@ jobs:
 
       # build(API Launcher)
       - name: Build API Launcher
-        run: ./gradlew --no-daemon :bootstrap:monolith-launcher:clean :bootstrap:monolith-launcher:bootJar
+        run: ./gradlew --no-daemon :clean :bootJar
 
       # build(Seed Launcher)
       - name: Build Seed Launcher
@@ -89,8 +89,8 @@ jobs:
         env:
             APPLICATION_YML_FILE: ${{ secrets.LOCAL_APPLICATION_YML }}
         run: |
-            mkdir -p bootstrap/monolith-launcher/src/main/resources
-            echo "$APPLICATION_YML_FILE" | base64 --decode > bootstrap/monolith-launcher/src/main/resources/application.yml
+            mkdir -p src/main/resources
+            echo "$APPLICATION_YML_FILE" | base64 --decode > src/main/resources/application.yml
 
         # 로컬 application.yml 교체(Seed Launcher)
       - name: Copy Seed Launcher local application.yml
@@ -102,7 +102,7 @@ jobs:
 
         # 로컬 build(API Launcher)
       - name: Build API Launcher local
-        run: ./gradlew --no-daemon :bootstrap:monolith-launcher:clean :bootstrap:monolith-launcher:bootJar
+        run: ./gradlew --no-daemon :clean :bootJar
 
         # 로컬 build(Seed Launcher)
       - name: Build Seed Launcher local
