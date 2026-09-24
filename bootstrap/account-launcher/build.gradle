@@ -16,5 +16,5 @@ dependencies {
 	//실시간 핫 리로딩
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
-    implementation project(":api:account-api:account-api-reactive")
+    implementation project(":service:account-service-webflux")
 }

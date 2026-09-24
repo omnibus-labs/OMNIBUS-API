@@ -2,7 +2,7 @@ rootProject.name = "omnibus"
 
 include (
 		"data","core",
-		"service", "api","client",
+		"service","client",
 		"event","bootstrap","worker", "security",
 		"test-support"
 		)
@@ -33,50 +33,25 @@ include "data:data-common"
 findProject(':data:data-common')?.name = 'data-common'
 
 //service modules
-include "service:api-service"
+include "service:app-service"
 
-findProject(':service:api-service')?.name = 'api-service'
+findProject(':service:app-service')?.name = 'app-service'
 
 include "service:auth-service"
 
 findProject(':service:auth-service')?.name = 'auth-service'
 
-include "service:account-service"
+include "service:account-service-mvc"
 
-findProject(':service:account-service')?.name = 'account-service'
+findProject(':service:account-service-mvc')?.name = 'account-service-mvc'
 
-include "service:account-service:blocking"
+include "service:account-service-webflux"
 
-findProject(':service:account-service:blocking')?.name = 'account-service-blocking'
-
-include "service:account-service:reactive"
-
-findProject(':service:account-service:reactive')?.name = 'account-service-reactive'
+findProject(':service:account-service-webflux')?.name = 'account-service-webflux'
 
 include "service:common-service"
 
 findProject(':service:common-service')?.name = 'common-service'
-
-//api modules
-include "api:app-api"
-
-findProject(':api:app-api')?.name = 'app-api'
-
-include "api:auth-api"
-
-findProject(':api:auth-api')?.name = 'auth-api'
-
-include "api:account-api"
-
-findProject(':api:account-api')?.name = 'account-api'
-
-include "api:account-api:blocking"
-
-findProject(':api:account-api:blocking')?.name = 'account-api-blocking'
-
-include "api:account-api:reactive"
-
-findProject(':api:account-api:reactive')?.name = 'account-api-reactive'
 
 //bootstrap modules
 include "bootstrap:monolith-launcher"
