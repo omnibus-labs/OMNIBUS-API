@@ -32,8 +32,8 @@ jobs:
         env:
           APPLICATION_YML_FILE: ${{ secrets.APPLICATION_YML }}
         run: |
-          mkdir -p src/main/resources
-          echo "$APPLICATION_YML_FILE" | base64 --decode > src/main/resources/application.yml
+          mkdir -p service/app-service/src/main/resources
+          echo "$APPLICATION_YML_FILE" | base64 --decode > service/app-service/src/main/resources/application.yml
 
       # application.yml 복사(Seed Launcher)
       - name: Copy Seed Launcher application.yml
@@ -48,12 +48,12 @@ jobs:
         env:
           APPLICATION_YML_FILE: ${{ secrets.ACCOUNT_APPLICATION_YML }}
         run: |
-          mkdir -p bootstrap/account-launcher/src/main/resources
-          echo "$APPLICATION_YML_FILE" | base64 --decode > bootstrap/account-launcher/src/main/resources/application.yml
+          mkdir -p service/account-service-webflux/src/main/resources
+          echo "$APPLICATION_YML_FILE" | base64 --decode > service/account-service-webflux/src/main/resources/application.yml
 
       # build(API Launcher)
       - name: Build API Launcher
-        run: ./gradlew --no-daemon :clean :bootJar
+        run: ./gradlew --no-daemon :service:app-service:clean :service:app-service:bootJar
 
       # build(Seed Launcher)
       - name: Build Seed Launcher
@@ -61,7 +61,7 @@ jobs:
 
       # build(Account Launcher)
       - name: Build Account Launcher
-        run: ./gradlew --no-daemon :bootstrap:account-launcher:clean :bootstrap:account-launcher:bootJar
+        run: ./gradlew --no-daemon :service:account-service-webflux:clean :service:account-service-webflux:bootJar
 
       # 도커 이미지 빌드 & 도커 hub 푸시
       - name: Docker build & push to dockerhub(API SERVICE)
@@ -95,8 +95,8 @@ jobs:
         env:
             APPLICATION_YML_FILE: ${{ secrets.LOCAL_APPLICATION_YML }}
         run: |
-            mkdir -p src/main/resources
-            echo "$APPLICATION_YML_FILE" | base64 --decode > src/main/resources/application.yml
+            mkdir -p service/app-service/src/main/resources
+            echo "$APPLICATION_YML_FILE" | base64 --decode > service/app-service/src/main/resources/application.yml
 
         # 로컬 application.yml 교체(Seed Launcher)
       - name: Copy Seed Launcher local application.yml
@@ -108,7 +108,7 @@ jobs:
 
         # 로컬 build(API Launcher)
       - name: Build API Launcher local
-        run: ./gradlew --no-daemon :clean :bootJar
+        run: ./gradlew --no-daemon :service:app-service:clean :service:app-service:bootJar
 
         # 로컬 build(Seed Launcher)
       - name: Build Seed Launcher local
