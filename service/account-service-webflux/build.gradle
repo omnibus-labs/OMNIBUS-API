@@ -1,15 +1,20 @@
+// 계정(NICE) 애플리케이션 — 이 모듈이 곧 실행 단위다(omnibus-account.jar)
 jar {
     enabled = true
 }
 
 bootJar {
-    enabled = false
+    enabled = true
+    archiveFileName = "omnibus-account.jar"
 }
 
 dependencies {
     //webflux 기반
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
+
+	//실시간 핫 리로딩
+	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
     implementation project(":service:common-service")
     implementation project(":data:data-redis-reactive")
