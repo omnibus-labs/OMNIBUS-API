@@ -21,6 +21,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import umonaz.omnibus.ad.domain.model.constant.RewardPurchaseType;
+import umonaz.omnibus.ad.exception.RewardTransactionNotFoundException;
+import umonaz.omnibus.ad.validator.RewardedAdVerificationGuard;
 import umonaz.omnibus.event.PushCategory;
 import umonaz.omnibus.event.PushRequestedEvent;
 import umonaz.omnibus.event.publisher.EventPublisher;
@@ -51,6 +54,9 @@ class KnockFacadeTest {
 
     @Mock
     private EventPublisher eventPublisher;
+
+    @Mock
+    private RewardedAdVerificationGuard rewardedAdVerificationGuard;
 
     @InjectMocks
     private KnockFacade knockFacade;
@@ -460,6 +466,71 @@ class KnockFacadeTest {
 
             assertThat(visitAccess.canVisit()).isFalse();
             assertThat(visitAccess.remainingSeconds()).isZero();
+        }
+    }
+
+    @Nested
+    @DisplayName("유료 노크의 광고 리워드")
+    class PaidKnockRewardGate {
+
+        @Test
+        @DisplayName("리워드가 없으면 노크를 만들지 않는다 — mock 문자열만으로는 추가 노크가 나가지 않는다")
+        void missingReward_doesNotCreateKnock() {
+            given(userRepository.existsById(doorOwnerUserId)).willReturn(true);
+            given(knockRepository.findByPaymentId("mock_0001")).willReturn(Optional.empty());
+            given(rewardedAdVerificationGuard.validateAndConsume(
+                            eq(knockerUserId), eq(RewardPurchaseType.KNOCK), eq(doorOwnerUserId), any()))
+                    .willThrow(new RewardTransactionNotFoundException());
+
+            assertThatThrownBy(() -> knockFacade.knock(knockerUserId, doorOwnerUserId, "mock_0001"))
+                    .isInstanceOf(RewardTransactionNotFoundException.class);
+
+            then(knockRepository).should(never()).save(any());
+            then(eventPublisher).should(never()).publish(any());
+        }
+
+        @Test
+        @DisplayName("리워드는 이 대상 몫으로 찾는다 — A 의 문 앞에서 본 광고로 B 에게 노크할 수 없다")
+        void rewardIsLookedUpForThisTarget() {
+            given(userRepository.existsById(doorOwnerUserId)).willReturn(true);
+            given(knockRepository.findByPaymentId("mock_0001")).willReturn(Optional.empty());
+            given(userRepository.getReferenceById(knockerUserId)).willReturn(knocker());
+            given(userRepository.getReferenceById(doorOwnerUserId)).willReturn(doorOwner());
+            given(knockRepository.save(any())).willAnswer(invocation -> invocation.getArgument(0));
+
+            knockFacade.knock(knockerUserId, doorOwnerUserId, "mock_0001");
+
+            then(rewardedAdVerificationGuard)
+                    .should()
+                    .validateAndConsume(eq(knockerUserId), eq(RewardPurchaseType.KNOCK), eq(doorOwnerUserId), any());
+        }
+
+        @Test
+        @DisplayName("무료 노크는 리워드를 묻지 않는다")
+        void freeKnockDoesNotConsumeReward() {
+            given(userRepository.existsById(doorOwnerUserId)).willReturn(true);
+            given(knockRepository.existsByKnockerIdAndDoorOwnerIdAndFreeKnockedOn(
+                            eq(knockerUserId), eq(doorOwnerUserId), any(LocalDate.class)))
+                    .willReturn(false);
+            given(userRepository.getReferenceById(knockerUserId)).willReturn(knocker());
+            given(userRepository.getReferenceById(doorOwnerUserId)).willReturn(doorOwner());
+            given(knockRepository.save(any())).willAnswer(invocation -> invocation.getArgument(0));
+
+            knockFacade.knock(knockerUserId, doorOwnerUserId, null);
+
+            then(rewardedAdVerificationGuard).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("멱등 재시도는 리워드를 태우지 않는다 — 응답을 못 받았다고 광고를 다시 보게 하지 않는다")
+        void retryDoesNotBurnReward() {
+            given(userRepository.existsById(doorOwnerUserId)).willReturn(true);
+            given(knockRepository.findByPaymentId("mock_0001"))
+                    .willReturn(Optional.of(Knock.paid(knocker(), doorOwner(), "mock_0001", ZonedDateTime.now())));
+
+            knockFacade.knock(knockerUserId, doorOwnerUserId, "mock_0001");
+
+            then(rewardedAdVerificationGuard).shouldHaveNoInteractions();
         }
     }
 }
