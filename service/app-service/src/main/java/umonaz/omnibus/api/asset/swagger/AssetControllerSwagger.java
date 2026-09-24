@@ -14,8 +14,10 @@ import umonaz.omnibus.response.ApiEntity;
 @Tag(name = "assets", description = "파일 처리 API")
 public interface AssetControllerSwagger {
 
-    @Operation(description = "모든 리소스를 불러옵니다", summary = "리소스 전체 조회")
-    ApiEntity<List<AssetsResponse>> findImages();
+    @Operation(
+            description = "로그인 사용자가 업로드한 리소스 중 회수되지 않은 것을 불러옵니다. 다른 사용자의 리소스와 공용 리소스는 담지 않습니다.",
+            summary = "내 리소스 조회")
+    ApiEntity<List<AssetsResponse>> findImages(@Parameter(hidden = true) UUID loginUserId);
 
     @Operation(
             description = "리소스(이미지)를 암호화하여 업로드합니다. 업로드한 사용자가 에셋에 기록되며, "

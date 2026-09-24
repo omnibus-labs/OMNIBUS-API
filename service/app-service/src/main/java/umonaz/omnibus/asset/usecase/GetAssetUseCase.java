@@ -18,8 +18,8 @@ public class GetAssetUseCase implements GetAssetService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Asset> execute() {
-        return assetLoader.load();
+    public List<Asset> findUploadedBy(final UUID uploaderId) {
+        return assetLoader.loadByUploaderId(uploaderId);
     }
 
     @Override

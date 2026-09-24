@@ -190,6 +190,41 @@ class AssetControllerTest {
     }
 
     @Nested
+    @DisplayName("GET /api/asset — 내 자산 목록")
+    class FindImages {
+
+        @Test
+        @DisplayName("로그인 사용자가 올린 자산만 조회한다")
+        void listsOnlyLoginUsersAssets() throws Exception {
+            Asset mine = Asset.builder()
+                    .id(UUID.randomUUID())
+                    .contentType("image/png")
+                    .fullURI(IMAGE_PREFIX + "mine")
+                    .uploaderId(loginUserId)
+                    .build();
+            given(assetService.findAssets(loginUserId)).willReturn(List.of(mine));
+
+            mockMvc.perform(get("/api/asset"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.length()").value(1))
+                    .andExpect(jsonPath("$.data[0].id").value(mine.getId().toString()));
+
+            verify(assetService).findAssets(loginUserId);
+        }
+
+        @Test
+        @DisplayName("미인증 상태에서는 목록을 조회하지 않는다")
+        void unauthenticatedDoesNotList() throws Exception {
+            SecurityContextHolder.clearContext();
+
+            mockMvc.perform(get("/api/asset"))
+                    .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
+
+            verifyNoInteractions(assetService);
+        }
+    }
+
+    @Nested
     @DisplayName("GET /api/asset/{path} — 자산 조회")
     class LoadImage {
 

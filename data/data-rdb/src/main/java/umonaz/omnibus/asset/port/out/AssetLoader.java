@@ -7,7 +7,8 @@ import umonaz.omnibus.asset.domain.model.Asset;
 
 public interface AssetLoader {
 
-    public List<Asset> load();
+    /** 업로더 본인이 올린, 회수되지 않은 자산 목록. */
+    public List<Asset> loadByUploaderId(final UUID uploaderId);
 
     public Asset loadById(final UUID id);
 

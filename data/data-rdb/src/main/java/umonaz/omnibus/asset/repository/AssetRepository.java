@@ -29,6 +29,14 @@ public interface AssetRepository extends JpaRepository<Asset, UUID> {
     List<Asset> findByIdIn(Collection<UUID> ids);
 
     /**
+     * 업로더 본인이 올린, 회수되지 않은 자산 목록.
+     *
+     * <p>전체 목록({@code findAll})을 내려주면 비밀·타임라인에 붙은 남의 이미지 주소까지 로그인한 아무나 받아 간다. 비밀은 본인만 보는
+     * 기록이라 그 주소가 곧 내용이다.
+     */
+    List<Asset> findAllByUploaderIdAndDeletedAtIsNull(final UUID uploaderId);
+
+    /**
      * 업로더가 올린 자산의 바이트 합계.
      *
      * <p>file_size 컬럼 추가 이전 자산은 NULL 이라 합계에서 빠진다. 삭제된 자산도 제외하므로, 자산이 지워지는 순간 사용량은 별도 회수 로직 없이 줄어든다.

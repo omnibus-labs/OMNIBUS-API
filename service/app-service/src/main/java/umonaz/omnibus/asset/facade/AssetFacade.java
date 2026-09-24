@@ -1,6 +1,7 @@
 package umonaz.omnibus.asset.facade;
 
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
@@ -77,7 +78,7 @@ public class AssetFacade implements AssetService {
     }
 
     @Override
-    public List<Asset> findAssets() {
-        return getAssetService.execute();
+    public List<Asset> findAssets(final UUID uploaderId) {
+        return getAssetService.findUploadedBy(uploaderId);
     }
 }
