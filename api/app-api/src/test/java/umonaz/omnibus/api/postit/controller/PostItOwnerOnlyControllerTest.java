@@ -113,13 +113,16 @@ class PostItOwnerOnlyControllerTest {
         }
 
         @Test
-        @DisplayName("결제 식별자가 비어 있으면 적립하지 않는다")
-        void rejectsBlankPaymentId() throws Exception {
-            mockMvc.perform(post("/api/postIt/owner-only/purchase")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(purchaseBody("")));
+        @DisplayName("요청 식별자가 없어도 통과한다 — 자격은 광고 리워드가 판정하고 식별자는 멱등 키일 뿐이다")
+        void allowsMissingPaymentId() throws Exception {
+            given(ownerOnlyEntitlementFacade.purchase(loginUserId, null)).willReturn(OwnerOnlyPurchase.granted(1));
 
-            verify(ownerOnlyEntitlementFacade, never()).purchase(any(), any());
+            mockMvc.perform(post("/api/postIt/owner-only/purchase")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{}"))
+                    .andExpect(status().isOk());
+
+            verify(ownerOnlyEntitlementFacade).purchase(loginUserId, null);
         }
 
         @Test
