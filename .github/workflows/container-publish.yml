@@ -32,8 +32,8 @@ jobs:
         env:
           APPLICATION_YML_FILE: ${{ secrets.APPLICATION_YML }}
         run: |
-          mkdir -p bootstrap/monolith-launcher/src/main/resources
-          echo "$APPLICATION_YML_FILE" | base64 --decode > bootstrap/monolith-launcher/src/main/resources/application.yml
+          mkdir -p service/app-service/src/main/resources
+          echo "$APPLICATION_YML_FILE" | base64 --decode > service/app-service/src/main/resources/application.yml
 
       # application.yml 복사(Seed Launcher)
       - name: Copy Seed Launcher application.yml
@@ -48,12 +48,12 @@ jobs:
         env:
           APPLICATION_YML_FILE: ${{ secrets.ACCOUNT_APPLICATION_YML }}
         run: |
-          mkdir -p bootstrap/account-launcher/src/main/resources
-          echo "$APPLICATION_YML_FILE" | base64 --decode > bootstrap/account-launcher/src/main/resources/application.yml
+          mkdir -p service/account-service-webflux/src/main/resources
+          echo "$APPLICATION_YML_FILE" | base64 --decode > service/account-service-webflux/src/main/resources/application.yml
 
       # build(API Launcher)
       - name: Build API Launcher
-        run: ./gradlew --no-daemon :bootstrap:monolith-launcher:clean :bootstrap:monolith-launcher:bootJar
+        run: ./gradlew --no-daemon :service:app-service:clean :service:app-service:bootJar
 
       # build(Seed Launcher)
       - name: Build Seed Launcher
@@ -61,26 +61,32 @@ jobs:
 
       # build(Account Launcher)
       - name: Build Account Launcher
-        run: ./gradlew --no-daemon :bootstrap:account-launcher:clean :bootstrap:account-launcher:bootJar
+        run: ./gradlew --no-daemon :service:account-service-webflux:clean :service:account-service-webflux:bootJar
 
       # 도커 이미지 빌드 & 도커 hub 푸시
       - name: Docker build & push to dockerhub(API SERVICE)
+        env:
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
         run: |
-          docker login -u ${{ secrets.DOCKER_USERNAME }} -p ${{ secrets.DOCKER_PASSWORD }}
+          echo "$DOCKER_PASSWORD" | docker login -u ${{ secrets.DOCKER_USERNAME }} --password-stdin
           docker build -f .docker/api/dockerfile -t ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }} .
           docker push ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }}
 
       # 깃허브 컨테이너 패키지 푸시
       - name: Docker tag & push to GitHub Container Registry(API SERVICE)
+        env:
+          GHCR_PASSWORD: ${{ secrets.PASSWORD }}
         run: |
-          docker login ghcr.io -u ${{ secrets.USERNAME }} -p ${{ secrets.PASSWORD }}
+          echo "$GHCR_PASSWORD" | docker login ghcr.io -u ${{ secrets.USERNAME }} --password-stdin
           docker tag ${{ secrets.DOCKER_USERNAME }}/${{ secrets.DOCKER_REPO }} ${{ secrets.REPO }}
           docker push ${{ secrets.REPO }}
 
       # 도커 이미지 빌드 & 도커 hub 푸시
       - name: Docker build & push to dockerhub(ACCOUNT SERVICE)
+        env:
+          ACCOUNT_DOCKER_PASSWORD: ${{ secrets.ACCOUNT_DOCKER_PASSWORD }}
         run: |
-          docker login -u ${{ secrets.ACCOUNT_DOCKER_USERNAME }} -p ${{ secrets.ACCOUNT_DOCKER_PASSWORD }}
+          echo "$ACCOUNT_DOCKER_PASSWORD" | docker login -u ${{ secrets.ACCOUNT_DOCKER_USERNAME }} --password-stdin
           docker build -f .docker/account/dockerfile -t ${{ secrets.ACCOUNT_DOCKER_USERNAME }}/${{ secrets.ACCOUNT_DOCKER_REPO }} .
           docker push ${{ secrets.ACCOUNT_DOCKER_USERNAME }}/${{ secrets.ACCOUNT_DOCKER_REPO }}
 
@@ -89,8 +95,8 @@ jobs:
         env:
             APPLICATION_YML_FILE: ${{ secrets.LOCAL_APPLICATION_YML }}
         run: |
-            mkdir -p bootstrap/monolith-launcher/src/main/resources
-            echo "$APPLICATION_YML_FILE" | base64 --decode > bootstrap/monolith-launcher/src/main/resources/application.yml
+            mkdir -p service/app-service/src/main/resources
+            echo "$APPLICATION_YML_FILE" | base64 --decode > service/app-service/src/main/resources/application.yml
 
         # 로컬 application.yml 교체(Seed Launcher)
       - name: Copy Seed Launcher local application.yml
@@ -102,7 +108,7 @@ jobs:
 
         # 로컬 build(API Launcher)
       - name: Build API Launcher local
-        run: ./gradlew --no-daemon :bootstrap:monolith-launcher:clean :bootstrap:monolith-launcher:bootJar
+        run: ./gradlew --no-daemon :service:app-service:clean :service:app-service:bootJar
 
         # 로컬 build(Seed Launcher)
       - name: Build Seed Launcher local
@@ -110,7 +116,9 @@ jobs:
 
         # 깃허브 컨테이너 패키지 푸시(LOCAL SERVICE)
       - name: Docker build & push to GitHub Container Registry(LOCAL SERVICE)
+        env:
+            GHCR_PASSWORD: ${{ secrets.PASSWORD }}
         run: |
-            docker login ghcr.io -u ${{ secrets.USERNAME }} -p ${{ secrets.PASSWORD }}
+            echo "$GHCR_PASSWORD" | docker login ghcr.io -u ${{ secrets.USERNAME }} --password-stdin
             docker build -f .docker/api/dockerfile -t ${{ secrets.LOCAL_REPO }} .
             docker push ${{ secrets.LOCAL_REPO }}

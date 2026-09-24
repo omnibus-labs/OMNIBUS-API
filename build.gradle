@@ -98,8 +98,8 @@ subprojects {
 		systemProperty 'user.timezone', 'UTC'
 	}
 
-	// api로 끝나는 모듈에만 docs.gradle 파일 적용
-	if (name.endsWith("-api")) {
+	// API 문서(src/docs)를 가진 모듈에만 docs.gradle 파일 적용
+	if (file("src/docs").exists()) {
 		//최상단 docs.gradle 파일 적용
 		apply from: rootProject.file("docs.gradle")
 	}
@@ -127,11 +127,10 @@ subprojects {
 	}
 }
 
-// data-jpa, service 3개 모듈에 공통 설정 적용
+// data-rdb, app-service 2개 모듈에 공통 설정 적용
 configure([
-	project(":api:app-api"),
-	project(":data:data-jpa"),
-	project(":service:api-service")
+	project(":data:data-rdb"),
+	project(":service:app-service")
 ]) {
 	dependencies {
 		testImplementation(testFixtures(project(":test-support")))

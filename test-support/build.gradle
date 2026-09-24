@@ -17,5 +17,5 @@ dependencies {
     testFixturesCompileOnly 'org.projectlombok:lombok'
     testFixturesAnnotationProcessor 'org.projectlombok:lombok'
     
-    api project(':domain:api-domain')
+    api project(':data:data-rdb')
 }

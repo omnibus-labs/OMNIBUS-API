@@ -1,126 +1,59 @@
 rootProject.name = "omnibus"
 
 include (
-		"domain","data","core",
-		"service", "api","client",
-		"event","bootstrap","worker", "security",
+		"data","core",
+		"service","client",
+		"event","bootstrap","worker",
 		"test-support"
 		)
 
-//domain modules
-include "domain:api-domain"
-
-findProject(':domain:api-domain')?.name = 'api-domain'
-
-include "domain:account-domain"
-
-findProject(':domain:account-domain')?.name = 'account-domain'
-
-include "domain:auth-domain"
-
-findProject(':domain:auth-domain')?.name = 'auth-domain'
-
-include "domain:account-domain:core"
-
-findProject(':domain:account-domain:core')?.name = 'account-domain-core'
-
-include "domain:account-domain:blocking"
-
-findProject(':domain:account-domain:blocking')?.name = 'account-domain-blocking'
-
-include "domain:account-domain:reactive"
-
-findProject(':domain:account-domain:reactive')?.name = 'account-domain-reactive'
-
 //data modules
+include "data:data-rdb"
 
-include "data:data-jpa"
-
-findProject(':data:data-jpa')?.name = 'data-jpa'
+findProject(':data:data-rdb')?.name = 'data-rdb'
 
 include "data:data-redis"
 
 findProject(':data:data-redis')?.name = 'data-redis'
 
-include "data:data-redis:reactive"
+include "data:data-redis-reactive"
 
-findProject(':data:data-redis:reactive')?.name = 'data-redis-reactive'
+findProject(':data:data-redis-reactive')?.name = 'data-redis-reactive'
 
-include "data:data-redis:blocking"
+include "data:data-auth-core"
 
-findProject(':data:data-redis:blocking')?.name = 'data-redis-blocking'
+findProject(':data:data-auth-core')?.name = 'data-auth-core'
 
-include "data:common-data"
+include "data:data-account-core"
 
-findProject(':data:common-data')?.name = 'common-data'
+findProject(':data:data-account-core')?.name = 'data-account-core'
+
+include "data:data-common"
+
+findProject(':data:data-common')?.name = 'data-common'
 
 //service modules
-include "service:api-service"
+include "service:app-service"
 
-findProject(':service:api-service')?.name = 'api-service'
+findProject(':service:app-service')?.name = 'app-service'
 
-include "service:auth-service"
+include "service:account-service-webflux"
 
-findProject(':service:auth-service')?.name = 'auth-service'
-
-include "service:account-service"
-
-findProject(':service:account-service')?.name = 'account-service'
-
-include "service:account-service:blocking"
-
-findProject(':service:account-service:blocking')?.name = 'account-service-blocking'
-
-include "service:account-service:reactive"
-
-findProject(':service:account-service:reactive')?.name = 'account-service-reactive'
+findProject(':service:account-service-webflux')?.name = 'account-service-webflux'
 
 include "service:common-service"
 
 findProject(':service:common-service')?.name = 'common-service'
 
-//api modules
-include "api:app-api"
-
-findProject(':api:app-api')?.name = 'app-api'
-
-include "api:auth-api"
-
-findProject(':api:auth-api')?.name = 'auth-api'
-
-include "api:account-api"
-
-findProject(':api:account-api')?.name = 'account-api'
-
-include "api:account-api:blocking"
-
-findProject(':api:account-api:blocking')?.name = 'account-api-blocking'
-
-include "api:account-api:reactive"
-
-findProject(':api:account-api:reactive')?.name = 'account-api-reactive'
-
 //bootstrap modules
-include "bootstrap:monolith-launcher"
-
-findProject(':bootstrap:monolith-launcher')?.name = 'monolith-launcher'
-
 include "bootstrap:seed-launcher"
 
 findProject(':bootstrap:seed-launcher')?.name = 'seed-launcher'
 
-include "bootstrap:account-launcher"
-
-findProject(':bootstrap:account-launcher')?.name = 'account-launcher'
-
 //core modules
-include "core:api-core"
+include "core:core-web"
 
-findProject(':core:api-core')?.name = 'api-core'
-
-include "core:auth-core"
-
-findProject(':core:auth-core')?.name = 'auth-core'
+findProject(':core:core-web')?.name = 'core-web'
 
 include "core:common-core"
 
@@ -176,11 +109,6 @@ findProject(':worker:asset-worker')?.name = 'asset-worker'
 include "worker:common-worker"
 
 findProject(':worker:common-worker')?.name = 'common-worker'
-
-//security modules
-include "security:monolith-security"
-
-findProject(':security:monolith-security')?.name = 'monolith-security'
 
 buildCache {
 	local {
