@@ -5,7 +5,7 @@ WORKDIR /omnibus
 # source 라벨 설정
 LABEL org.opencontainers.image.source=https://github.com/aunai-dev/OMNIBUS-API
 # 호스트와 컨테이너 사이에서 파일을 복사
-COPY build/libs/omnibus.jar /app/omnibus.jar
+COPY service/app-service/build/libs/omnibus.jar /app/omnibus.jar
 # 실행 파일 복사
 COPY .docker/api/omnibus.sh /app/omnibus.sh
 # 시드 jar 파일 복사
