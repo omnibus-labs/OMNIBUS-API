@@ -1,0 +1,17 @@
+jar {
+    enabled = true
+}
+
+bootJar {
+    enabled = false
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+    implementation project(":data:data-account-core")
+    implementation project(":data:data-auth-core")
+    // 고유번호 hold 포트/모델(umonaz.omnibus.usercode)
+    implementation project(":data:data-rdb")
+    implementation project(":data:data-common")
+    implementation project(":client:nice-client")
+}
