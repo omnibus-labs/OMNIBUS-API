@@ -32,6 +32,7 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+import umonaz.omnibus.ad.validator.RewardedAdVerificationGuard;
 import umonaz.omnibus.client.fcm.FcmClient;
 import umonaz.omnibus.client.fcm.FcmMessage;
 import umonaz.omnibus.client.fcm.FcmSendResult;
@@ -122,6 +123,10 @@ class PushPipelineIntegrationTest {
 
     @MockitoBean
     private RelationLoader relationLoader;
+
+    /** 「문 주인에게만 공개」 구매가 광고 리워드를 지나지만, 이 시나리오는 푸시 발송만 본다. */
+    @MockitoBean
+    private RewardedAdVerificationGuard rewardedAdVerificationGuard;
 
     private TransactionTemplate transaction;
     private UUID authorId;

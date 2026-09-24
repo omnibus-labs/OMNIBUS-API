@@ -1,10 +1,17 @@
 package umonaz.omnibus.postit.facade;
 
+import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+import umonaz.omnibus.ad.domain.model.constant.RewardPurchaseType;
+import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
+import umonaz.omnibus.ad.exception.RewardTransactionNotFoundException;
+import umonaz.omnibus.ad.validator.RewardedAdVerificationGuard;
 import umonaz.omnibus.postit.domain.model.entity.OwnerOnlyEntitlement;
 import umonaz.omnibus.postit.domain.projection.OwnerOnlyEligibility;
 import umonaz.omnibus.postit.domain.projection.OwnerOnlyPurchase;
@@ -32,39 +39,68 @@ public class OwnerOnlyEntitlementFacade {
     private final OwnerOnlyEntitlementChecker ownerOnlyEntitlementChecker;
     private final RelationLoader relationLoader;
     private final UserRepository userRepository;
+    private final RewardedAdVerificationGuard rewardedAdVerificationGuard;
 
     /**
-     * 인앱 결제 성공을 받아 「문 주인에게만 공개」 1회분 권한을 적립한다.
+     * 보상형 광고를 본 사실을 받아 「문 주인에게만 공개」 1회분 권한을 적립한다.
      *
-     * <p>같은 결제 식별자로 다시 들어오면 적립하지 않고 현재 잔여만 돌려준다. 결제가 성공한 뒤 응답을 받지
-     * 못한 앱이 재시도하는 경우가 있어, 한 번의 결제가 두 번의 크레딧이 되지 않게 한다. 다른 사용자가 쓴
-     * 식별자는 postIt-009 로 거절한다 — 그대로 통과시키면 결제 한 건이 여러 사람의 권한이 된다.
+     * <p>같은 요청 식별자로 다시 들어오면 적립하지 않고 현재 잔여만 돌려준다. 응답을 받지 못한 앱이 재시도하는
+     * 경우가 있어, 한 번의 시청이 두 번의 크레딧이 되지 않게 한다. 다른 사용자가 쓴 식별자는 postIt-009 로
+     * 거절한다 — 그대로 통과시키면 한 건이 여러 사람의 권한이 된다.
      *
-     * <p>ponytail: 결제 검증 없음 — PG·스토어 영수증 연동이 없어 {@code paymentId} 를 멱등 키로만 쓴다.
-     * 그래서 {@code mock_*} 같은 임의의 문자열로도 권한이 적립되고, 이것이 앱의 목업 구매 버튼과 dev·staging
-     * QA 가 지금 기대는 경로다. 별도 설정으로 목업만 가려내지 않은 것은, 가려낼 기준이 곧 「진짜 결제인지」인데
-     * 그 판단을 할 수 있는 것이 아직 없어 접두사 규칙이 보안이 아니라 관례에 그치기 때문이다.
-     * 노크의 「추가 노크 1회」({@code KnockFacade#paidKnock})가 같은 상태이고, 결제 도메인이 생기면
-     * 저장 직전에 검증을 끼우는 자리도 같다.
+     * <p><b>자격은 {@link RewardedAdVerificationGuard} 가 판정한다.</b> 지금까지 이 API 는 {@code mock_*} 같은
+     * 임의의 문자열로도 권한을 적립했다. 이제 Google 이 서명한 SSV 기록 하나당 권한 하나이며, 검증이 켜진
+     * 환경에서는 식별자만으로는 아무것도 열리지 않는다.
+     *
+     * <p><b>대상 사용자를 묻지 않는다.</b> 이 권한은 어느 문에 쓸지 살 때 정해지지 않는다 — 앱의 흐름이
+     * 「저장 실패(postIt-005) → 구매 → <b>같은 저장을 다시</b>」라 구매 요청 자체에 문이 실려 오지 않는다.
+     * 그래서 {@code custom_data} 도 {@code {"purchaseType":"POSTIT_OWNER_ONLY"}} 하나면 된다. 없는 값을 계약에
+     * 넣으면 앱이 채울 수 없는 칸이 하나 생기고, 그 칸이 비면 리워드가 통째로 죽는다.
+     *
+     * <p>멱등 확인이 리워드 소비보다 앞이다. 순서를 뒤집으면 재시도가 리워드를 한 번 더 태우고, 그때는 쓸
+     * 리워드가 없어 AD-006 을 받는다 — 이미 적립된 권한을 두고 사용자가 광고를 또 본다.
      */
     @Transactional
     public OwnerOnlyPurchase purchase(final UUID userId, final String paymentId) {
-        final Optional<OwnerOnlyEntitlement> alreadyPaid = ownerOnlyEntitlementRepository.findByPaymentId(paymentId);
-        if (alreadyPaid.isPresent()) {
-            if (!alreadyPaid.get().isOwnedBy(userId)) {
-                throw new PostItPaymentAlreadyUsedException();
+        if (StringUtils.hasText(paymentId)) {
+            final Optional<OwnerOnlyEntitlement> alreadyPaid =
+                    ownerOnlyEntitlementRepository.findByPaymentId(paymentId);
+            if (alreadyPaid.isPresent()) {
+                if (!alreadyPaid.get().isOwnedBy(userId)) {
+                    throw new PostItPaymentAlreadyUsedException();
+                }
+                return OwnerOnlyPurchase.alreadyGranted(ownerOnlyEntitlementChecker.countRemainingCredits(userId));
             }
-            return OwnerOnlyPurchase.alreadyGranted(ownerOnlyEntitlementChecker.countRemainingCredits(userId));
         }
 
         if (!userRepository.existsById(userId)) {
             throw new UserNotFoundException();
         }
 
-        ownerOnlyEntitlementRepository.save(
-                OwnerOnlyEntitlement.purchased(userRepository.getReferenceById(userId), paymentId));
+        final RewardedAdVerification reward = rewardedAdVerificationGuard.validateAndConsume(
+                userId, RewardPurchaseType.POSTIT_OWNER_ONLY, null, LocalDateTime.now());
+
+        ownerOnlyEntitlementRepository.save(OwnerOnlyEntitlement.purchased(
+                userRepository.getReferenceById(userId), purchaseKey(reward, paymentId)));
 
         return OwnerOnlyPurchase.granted(ownerOnlyEntitlementChecker.countRemainingCredits(userId));
+    }
+
+    /**
+     * 적립에 남길 멱등 키.
+     *
+     * <p>앱이 보낸 값을 우선한다. 재시도가 같은 키로 들어와야 앞선 적립을 찾을 수 있는데, 리워드의
+     * {@code transaction_id} 는 앱이 알 수 없어 재시도에 다시 실을 수 없다. 둘 다 없으면 멱등 키가 없는
+     * 적립이 되어 재시도가 권한을 두 번 만든다 — {@code payment_id} 가 NOT NULL 이기도 하다.
+     */
+    private String purchaseKey(final RewardedAdVerification reward, final String paymentId) {
+        if (StringUtils.hasText(paymentId)) {
+            return paymentId;
+        }
+        if (Objects.isNull(reward)) {
+            throw new RewardTransactionNotFoundException();
+        }
+        return reward.getTransactionId();
     }
 
     /**
