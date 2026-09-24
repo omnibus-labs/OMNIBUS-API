@@ -56,8 +56,17 @@ public interface MyDoorControllerSwagger {
             요청 한 번이 차감 한 번이다. 멱등하지 않으므로 클라이언트는 지우개 모드 진입 시 한 번만 호출한다.
             취소·undo 로 되돌려주지 않는다.
 
-            - `DOOR-004` 잔량 없음: 지우개 모드 진입 불가, 안내 후 GET /api/mydoor 로 잔량 재동기화
-            - `DOOR-005` 지원하지 않는 source (현재 `free` 만 지원)
+            `source=rewarded` 는 무료를 다 쓴 뒤의 재원이다. 오픈 베타 동안 인앱 결제 자리를 보상형 광고 시청이 대신한다.
+            광고를 띄울 때 SSV 옵션에 `userId`(로그인 UUID)와 `customData={"purchaseType":"PAID_ERASER"}` 를 넣어야 한다.
+            대상이 언제나 본인의 MY DOOR 라 `targetUserId` 는 넣지 않는다.
+            **무료 잔량(eraserCount)을 건드리지 않으므로 응답의 값은 그대로다** — 그 칸은 언제나 남은 무료이고,
+            앱은 0 이면 다음 지우개부터 광고를 띄운다.
+
+            - `DOOR-004` 잔량 없음(`free`): 지우개 모드 진입 불가, 안내 후 GET /api/mydoor 로 잔량 재동기화
+            - `DOOR-005` 지원하지 않는 source (`free`, `rewarded` 만 지원)
+            - `AD-006` (`rewarded`) 쓸 수 있는 보상형 광고 시청 기록이 없음. 콜백 지연이면 1초 간격으로 몇 번 재시도한다
+            - `AD-008` (`rewarded`) 다른 기능을 위한 리워드
+            - `AD-009` (`rewarded`) 이미 쓴 리워드
             """)
     public ApiEntity<EraserUseResponse> requestUseEraser(
             @Valid EraserUseRequest eraserUseRequest, @Parameter(hidden = true) @LoginToken UUID loginUserId);

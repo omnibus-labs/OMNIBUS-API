@@ -3,8 +3,10 @@ package umonaz.omnibus.doodle.usecase;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.never;
 
 import java.io.ByteArrayInputStream;
@@ -19,6 +21,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
+import umonaz.omnibus.ad.domain.model.constant.RewardPurchaseType;
+import umonaz.omnibus.ad.exception.RewardTransactionNotFoundException;
+import umonaz.omnibus.ad.validator.RewardedAdVerificationGuard;
 import umonaz.omnibus.asset.domain.command.AssetCommand;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.port.in.ReleaseAssetService;
@@ -53,6 +58,9 @@ class ChangeDoodleImageUseCaseTest {
 
     @Mock
     private DoorActivityNotifier doorActivityNotifier;
+
+    @Mock
+    private RewardedAdVerificationGuard rewardedAdVerificationGuard;
 
     @InjectMocks
     private ChangeDoodleImageUseCase changeDoodleImageUseCase;
@@ -293,6 +301,79 @@ class ChangeDoodleImageUseCaseTest {
             changeDoodleImageUseCase.execute(commandWith(pngOf(PNG_HEADER)));
 
             then(userBlockRepository).shouldHaveNoInteractions();
+        }
+    }
+
+    /**
+     * 피드 낙서만 광고 리워드를 쓴다. 유료·무료를 가르는 것은 요청이 아니라 「올린 사람이 문 주인인가」다 —
+     * 요청에 실어 받으면 앱이 false 로 보내 무료로 만들 수 있다.
+     */
+    @Nested
+    @DisplayName("광고 리워드")
+    class 광고_리워드 {
+
+        private final UUID ownerId = UUID.randomUUID();
+
+        private Door doorOwnedBy(final UUID userId) {
+            final Door door = Door.builder().id(doorId).build();
+            door.setUser(Users.builder().id(userId).build());
+            given(doorLoader.loadById(doorId)).willReturn(door);
+            return door;
+        }
+
+        @Test
+        @DisplayName("남의 문에 그리면 그 문 주인 몫의 리워드를 쓴다")
+        void 피드_낙서는_문_주인_몫의_리워드를_쓴다() {
+            doorOwnedBy(ownerId);
+            given(userBlockRepository.existsByBlockerIdAndBlockedId(any(), any()))
+                    .willReturn(false);
+            given(assetService.createAsset(any(AssetCommand.class))).willReturn(assetOf(uploaderId));
+
+            changeDoodleImageUseCase.execute(commandWith(pngOf(PNG_HEADER)));
+
+            then(rewardedAdVerificationGuard)
+                    .should()
+                    .validateAndConsume(eq(uploaderId), eq(RewardPurchaseType.DOODLE), eq(ownerId), any());
+        }
+
+        @Test
+        @DisplayName("내 문에 그리면 리워드를 묻지 않는다 — MY DOOR 낙서는 무료다")
+        void 내_문은_무료다() {
+            doorOwnedBy(uploaderId);
+            given(assetService.createAsset(any(AssetCommand.class))).willReturn(assetOf(uploaderId));
+
+            changeDoodleImageUseCase.execute(commandWith(pngOf(PNG_HEADER)));
+
+            then(rewardedAdVerificationGuard).shouldHaveNoInteractions();
+        }
+
+        @Test
+        @DisplayName("주인이 없는 문도 무료다 — 리워드를 묶을 대상이 없어 앱이 custom_data 를 채울 수 없다")
+        void 주인이_없으면_무료다() {
+            doorWith(null);
+            given(assetService.createAsset(any(AssetCommand.class))).willReturn(assetOf(uploaderId));
+
+            changeDoodleImageUseCase.execute(commandWith(pngOf(PNG_HEADER)));
+
+            then(rewardedAdVerificationGuard).shouldHaveNoInteractions();
+        }
+
+        /** 거절이 자산 생성보다 앞서야 주인 없는 파일이 스토리지에 남지 않는다. */
+        @Test
+        @DisplayName("리워드가 없으면 자산을 만들지 않는다")
+        void 리워드가_없으면_자산을_만들지_않는다() {
+            doorOwnedBy(ownerId);
+            given(userBlockRepository.existsByBlockerIdAndBlockedId(any(), any()))
+                    .willReturn(false);
+            willThrow(new RewardTransactionNotFoundException())
+                    .given(rewardedAdVerificationGuard)
+                    .validateAndConsume(eq(uploaderId), eq(RewardPurchaseType.DOODLE), eq(ownerId), any());
+
+            assertThatThrownBy(() -> changeDoodleImageUseCase.execute(commandWith(pngOf(PNG_HEADER))))
+                    .isInstanceOf(RewardTransactionNotFoundException.class);
+
+            then(assetService).should(never()).createAsset(any());
+            then(releaseAssetService).shouldHaveNoInteractions();
         }
     }
 }

@@ -170,14 +170,17 @@ class PostItAttachQuotaControllerTest {
         }
 
         @Test
-        @DisplayName("결제 식별자가 비어 있으면 400 이고 적립하지 않는다")
-        void rejectsBlankPaymentId() throws Exception {
+        @DisplayName("요청 식별자가 없어도 통과한다 — 자격은 광고 리워드가 판정하고 식별자는 멱등 키일 뿐이다")
+        void allowsMissingPaymentId() throws Exception {
+            given(postItAttachQuotaFacade.purchaseExtraAttach(loginUserId, targetUserId, null))
+                    .willReturn(PostItAttachPurchase.granted(1));
+
             mockMvc.perform(post("/api/postIt/purchase")
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(purchaseBody(targetUserId.toString(), "", "EXTRA_ATTACH")))
-                    .andExpect(status().isBadRequest());
+                            .content("{\"targetUserId\":\"" + targetUserId + "\",\"productType\":\"EXTRA_ATTACH\"}"))
+                    .andExpect(status().isOk());
 
-            verifyNoInteractions(postItAttachQuotaFacade);
+            verify(postItAttachQuotaFacade).purchaseExtraAttach(loginUserId, targetUserId, null);
         }
 
         @Test

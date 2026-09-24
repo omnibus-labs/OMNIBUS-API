@@ -3,9 +3,12 @@ package umonaz.omnibus.postit.facade;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -14,8 +17,13 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import umonaz.omnibus.ad.domain.model.constant.RewardPurchaseType;
+import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
+import umonaz.omnibus.ad.exception.RewardTransactionNotFoundException;
+import umonaz.omnibus.ad.validator.RewardedAdVerificationGuard;
 import umonaz.omnibus.postit.domain.model.entity.OwnerOnlyEntitlement;
 import umonaz.omnibus.postit.domain.projection.OwnerOnlyEligibility;
 import umonaz.omnibus.postit.domain.projection.OwnerOnlyPurchase;
@@ -43,6 +51,9 @@ class OwnerOnlyEntitlementFacadeTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private RewardedAdVerificationGuard rewardedAdVerificationGuard;
+
     private OwnerOnlyEntitlementFacade facade;
 
     private UUID userId;
@@ -51,7 +62,11 @@ class OwnerOnlyEntitlementFacadeTest {
     @BeforeEach
     void setUp() {
         facade = new OwnerOnlyEntitlementFacade(
-                ownerOnlyEntitlementRepository, ownerOnlyEntitlementChecker, relationLoader, userRepository);
+                ownerOnlyEntitlementRepository,
+                ownerOnlyEntitlementChecker,
+                relationLoader,
+                userRepository,
+                rewardedAdVerificationGuard);
         userId = UUID.randomUUID();
         targetUserId = UUID.randomUUID();
     }
@@ -186,6 +201,79 @@ class OwnerOnlyEntitlementFacadeTest {
             assertThat(result.canWriteOwnerOnly()).isTrue();
             assertThat(result.entitled()).isTrue();
             assertThat(result.remainingCredits()).isZero();
+        }
+    }
+
+    @Nested
+    @DisplayName("광고 리워드")
+    class RewardGate {
+
+        private RewardedAdVerification reward(final String transactionId) {
+            return RewardedAdVerification.builder()
+                    .id(UUID.randomUUID())
+                    .transactionId(transactionId)
+                    .loginUser(user(userId))
+                    .purchaseType(RewardPurchaseType.POSTIT_OWNER_ONLY)
+                    .signatureVerified(Boolean.TRUE)
+                    .build();
+        }
+
+        @Test
+        @DisplayName("리워드가 없으면 적립하지 않는다 — mock 문자열만으로는 권한이 생기지 않는다")
+        void missingReward_doesNotGrant() {
+            given(ownerOnlyEntitlementRepository.findByPaymentId("mock_0001")).willReturn(Optional.empty());
+            given(userRepository.existsById(userId)).willReturn(true);
+            given(rewardedAdVerificationGuard.validateAndConsume(
+                            eq(userId), eq(RewardPurchaseType.POSTIT_OWNER_ONLY), isNull(), any()))
+                    .willThrow(new RewardTransactionNotFoundException());
+
+            assertThatThrownBy(() -> facade.purchase(userId, "mock_0001"))
+                    .isInstanceOf(RewardTransactionNotFoundException.class);
+            verify(ownerOnlyEntitlementRepository, never()).save(any());
+        }
+
+        @Test
+        @DisplayName("대상을 비운 채 리워드를 찾는다 — 살 때 어느 문에 쓸지가 정해지지 않는다")
+        void rewardIsLookedUpWithoutTarget() {
+            given(ownerOnlyEntitlementRepository.findByPaymentId("mock_0001")).willReturn(Optional.empty());
+            given(userRepository.existsById(userId)).willReturn(true);
+            given(userRepository.getReferenceById(userId)).willReturn(user(userId));
+            given(rewardedAdVerificationGuard.validateAndConsume(
+                            eq(userId), eq(RewardPurchaseType.POSTIT_OWNER_ONLY), isNull(), any()))
+                    .willReturn(reward("ssv-1"));
+
+            facade.purchase(userId, "mock_0001");
+
+            verify(rewardedAdVerificationGuard)
+                    .validateAndConsume(eq(userId), eq(RewardPurchaseType.POSTIT_OWNER_ONLY), isNull(), any());
+        }
+
+        @Test
+        @DisplayName("식별자를 보내지 않으면 리워드의 transaction_id 가 멱등 키가 된다")
+        void transactionIdBecomesIdempotencyKey() {
+            given(userRepository.existsById(userId)).willReturn(true);
+            given(userRepository.getReferenceById(userId)).willReturn(user(userId));
+            given(rewardedAdVerificationGuard.validateAndConsume(
+                            eq(userId), eq(RewardPurchaseType.POSTIT_OWNER_ONLY), isNull(), any()))
+                    .willReturn(reward("ssv-1"));
+
+            facade.purchase(userId, null);
+
+            ArgumentCaptor<OwnerOnlyEntitlement> captor = ArgumentCaptor.forClass(OwnerOnlyEntitlement.class);
+            verify(ownerOnlyEntitlementRepository).save(captor.capture());
+            assertThat(captor.getValue().getPaymentId()).isEqualTo("ssv-1");
+        }
+
+        @Test
+        @DisplayName("멱등 재시도는 리워드를 태우지 않는다")
+        void retryDoesNotBurnReward() {
+            given(ownerOnlyEntitlementRepository.findByPaymentId("mock_0001"))
+                    .willReturn(Optional.of(OwnerOnlyEntitlement.purchased(user(userId), "mock_0001")));
+            given(ownerOnlyEntitlementChecker.countRemainingCredits(userId)).willReturn(1);
+
+            facade.purchase(userId, "mock_0001");
+
+            verifyNoInteractions(rewardedAdVerificationGuard);
         }
     }
 }
