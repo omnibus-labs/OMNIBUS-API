@@ -26,6 +26,10 @@ import umonaz.omnibus.users.repository.UserRepository;
  *
  * <p>같은 {@code transaction_id} 가 다시 오면 저장하지 않고 있던 기록을 그대로 돌려준다. Google 은 응답을
  * 받지 못하면 같은 콜백을 다시 보내므로, 한 번의 리워드가 두 개의 기록이 되지 않게 한다.
+ *
+ * <p>{@code custom_data} 에서 뽑은 기능 구분과 대상을 <b>콜백을 받는 이 시점에</b> 칼럼으로 옮겨 둔다. 원문도
+ * 함께 남기지만 그것만으로는 소비 조회가 JSON 을 뒤져야 하고, 그 조회는 비관적 잠금으로 도는 자리다. 앱이
+ * 무엇을 사려고 광고를 띄웠는지는 콜백이 도착한 순간 확정되어 나중에 달라지지 않는다.
  */
 @UseCase
 @RequiredArgsConstructor
@@ -63,7 +67,9 @@ public class VerifyRewardedAdSsvUseCase implements VerifyRewardedAdSsvService {
                 .ssvTimestamp(callback.timestamp())
                 .loginUser(resolveUser(callback.userId(), callback.transactionId()))
                 .customData(callback.truncatedCustomData())
+                .purchaseType(customData.purchaseType())
                 .doorAdId(customData.doorAdId())
+                .targetUserId(customData.targetUserId())
                 .deleteSource(customData.deleteSource())
                 .signatureVerified(Boolean.TRUE)
                 .build()));

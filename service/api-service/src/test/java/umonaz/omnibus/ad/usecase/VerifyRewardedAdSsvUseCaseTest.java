@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import umonaz.omnibus.ad.domain.command.RewardedAdSsvCallback;
 import umonaz.omnibus.ad.domain.model.constant.DeleteSource;
+import umonaz.omnibus.ad.domain.model.constant.RewardPurchaseType;
 import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
 import umonaz.omnibus.ad.port.out.RewardedAdVerificationLoader;
 import umonaz.omnibus.ad.port.out.RewardedAdVerificationSaver;
@@ -209,7 +210,41 @@ class VerifyRewardedAdSsvUseCaseTest {
                     .orElseThrow();
 
             assertThat(saved.getDoorAdId()).isNull();
+            assertThat(saved.getPurchaseType()).isNull();
             assertThat(saved.getCustomData()).isEqualTo("not json");
+        }
+
+        @Test
+        @DisplayName("기능 구분과 대상을 칼럼으로 옮겨 둔다 — 소비 조회가 JSON 을 뒤지지 않게 한다")
+        void purchaseTypeAndTargetAreStoredAsColumns() {
+            givenSignatureValid(true);
+            given(loader.loadByTransactionId(TRANSACTION_ID)).willReturn(Optional.empty());
+            given(userRepository.findById(viewer.getId())).willReturn(Optional.of(viewer));
+
+            UUID targetUserId = UUID.randomUUID();
+            RewardedAdVerification saved = useCase.verifyAndRecord(callback(
+                            viewer.getId().toString(),
+                            "{\"purchaseType\":\"POSTIT_ATTACH\",\"targetUserId\":\"" + targetUserId + "\"}"))
+                    .orElseThrow();
+
+            assertThat(saved.getPurchaseType()).isEqualTo(RewardPurchaseType.POSTIT_ATTACH);
+            assertThat(saved.getTargetUserId()).isEqualTo(targetUserId);
+            assertThat(saved.getDoorAdId()).isNull();
+        }
+
+        @Test
+        @DisplayName("purchaseType 없이 doorAdId 만 온 예전 앱의 콜백은 전단지 삭제로 남는다")
+        void legacyCallbackIsStoredAsDoorAdDelete() {
+            givenSignatureValid(true);
+            given(loader.loadByTransactionId(TRANSACTION_ID)).willReturn(Optional.empty());
+            given(userRepository.findById(viewer.getId())).willReturn(Optional.of(viewer));
+
+            RewardedAdVerification saved = useCase.verifyAndRecord(
+                            callback(viewer.getId().toString(), customData()))
+                    .orElseThrow();
+
+            assertThat(saved.getPurchaseType()).isEqualTo(RewardPurchaseType.DOOR_AD_DELETE);
+            assertThat(saved.getDoorAdId()).isEqualTo(doorAdId);
         }
 
         @Test
