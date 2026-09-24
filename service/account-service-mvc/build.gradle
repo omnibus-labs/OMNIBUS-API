@@ -18,7 +18,7 @@ dependencies {
     implementation project(":data:data-redis")
     implementation project(":data:data-account-core")
     implementation project(":data:data-auth-core")
-    implementation project(":core:api-core")
+    implementation project(":core:core-web")
 
     implementation project(":client:nice-client")
     implementation project(":client:http-client")

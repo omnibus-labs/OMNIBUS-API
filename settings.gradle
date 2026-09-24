@@ -63,13 +63,9 @@ include "bootstrap:account-launcher"
 findProject(':bootstrap:account-launcher')?.name = 'account-launcher'
 
 //core modules
-include "core:api-core"
+include "core:core-web"
 
-findProject(':core:api-core')?.name = 'api-core'
-
-include "core:auth-core"
-
-findProject(':core:auth-core')?.name = 'auth-core'
+findProject(':core:core-web')?.name = 'core-web'
 
 include "core:common-core"
 
