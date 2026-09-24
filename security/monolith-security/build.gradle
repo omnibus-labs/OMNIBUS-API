@@ -10,7 +10,7 @@ dependencies{
     compileOnly 'jakarta.servlet:jakarta.servlet-api:6.0.0'
 
     implementation project(":data:data-redis")
-    implementation project(":service:account-service:account-service-blocking")
+    implementation project(":service:account-service-mvc")
     implementation project(":data:data-account-core")
     implementation project(":service:auth-service")
     implementation project(":data:data-auth-core")

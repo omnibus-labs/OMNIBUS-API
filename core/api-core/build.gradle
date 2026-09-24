@@ -20,5 +20,4 @@ dependencies {
     implementation "commons-io:commons-io:2.16.1"
 
     implementation project(':data:data-rdb')
-    implementation project(':service:api-service')
 }
