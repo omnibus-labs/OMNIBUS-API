@@ -3,7 +3,7 @@ rootProject.name = "omnibus"
 include (
 		"data","core",
 		"service","client",
-		"event","bootstrap","worker", "security",
+		"event","bootstrap","worker",
 		"test-support"
 		)
 
@@ -54,10 +54,6 @@ include "service:common-service"
 findProject(':service:common-service')?.name = 'common-service'
 
 //bootstrap modules
-include "bootstrap:monolith-launcher"
-
-findProject(':bootstrap:monolith-launcher')?.name = 'monolith-launcher'
-
 include "bootstrap:seed-launcher"
 
 findProject(':bootstrap:seed-launcher')?.name = 'seed-launcher'
@@ -129,11 +125,6 @@ findProject(':worker:asset-worker')?.name = 'asset-worker'
 include "worker:common-worker"
 
 findProject(':worker:common-worker')?.name = 'common-worker'
-
-//security modules
-include "security:monolith-security"
-
-findProject(':security:monolith-security')?.name = 'monolith-security'
 
 buildCache {
 	local {
