@@ -1,9 +1,13 @@
+// 모놀리스 애플리케이션 — 이 모듈이 곧 실행 단위다(omnibus.jar)
+apply plugin: 'org.graalvm.buildtools.native'
+
 jar {
     enabled = true
 }
 
 bootJar {
-    enabled = false
+    enabled = true
+    archiveFileName = "omnibus.jar"
 }
 
 dependencies {
@@ -11,6 +15,7 @@ dependencies {
     //spring boot web
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
 
     //spring boot web validation
     implementation 'org.springframework.boot:spring-boot-starter-validation'
@@ -18,9 +23,26 @@ dependencies {
     //swagger
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.3'
 
+    // Security 설정 — Spring Security 전체 스택 필요
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.session:spring-session-data-redis'
+    compileOnly 'jakarta.servlet:jakarta.servlet-api:6.0.0'
+
+    // actuator
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+    // prometheus
+    runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+
+    //실시간 핫 리로딩
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
     // SSV 콜백 수신 -> 전단지 삭제 흐름을 실제 DB 로 확인하는 @DataJpaTest 용.
     // 스키마·H2 설정은 data-rdb 의 application-test.yml 을 그대로 쓴다.
     testRuntimeOnly 'com.h2database:h2'
+
+    // 인가 규칙은 필터 체인을 실제로 태워야 검증된다. 규칙이 선언형이라 단위 테스트로는 잡히지 않는다.
+    testImplementation 'org.springframework.security:spring-security-test'
 
     // MapStruct
 	implementation 'org.mapstruct:mapstruct:1.6.3'
@@ -29,7 +51,9 @@ dependencies {
 
     implementation project(":service:common-service")
     implementation project(":data:data-rdb")
+    implementation project(":data:data-redis")
     implementation project(":data:data-auth-core")
+    implementation project(":data:data-account-core")
 
     implementation project(":core:core-web")
 
@@ -37,6 +61,8 @@ dependencies {
     implementation project(":client:kakao-client")
     implementation project(":client:admob-client")
     implementation project(":client:fcm-client")
+    implementation project(":client:nice-client")
+    implementation project(":client:http-client")
     implementation project(":event:event-publisher")
     implementation project(":event:asset-event")
     implementation project(":event:ad-event")
