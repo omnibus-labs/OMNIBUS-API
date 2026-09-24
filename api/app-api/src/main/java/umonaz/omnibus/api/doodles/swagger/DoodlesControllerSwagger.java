@@ -19,6 +19,12 @@ public interface DoodlesControllerSwagger {
                     """
             피드에서 남의 문에 그린 낙서를 저장한다. 로그인한 사용자면 문 주인이 아니어도 올릴 수 있다.
 
+            **오픈 베타 동안 피드 낙서는 보상형 광고 시청 1회를 쓴다.** 광고를 띄울 때 SSV 옵션에
+            `userId`(로그인 UUID)와 `customData={"purchaseType":"DOODLE","targetUserId":"<문 주인 UUID>"}` 를 넣어야 한다.
+            서버가 그 둘로 아직 쓰지 않은 리워드를 찾아 1건 소비하며, 리워드가 없으면 자산을 만들기 전에 거절한다.
+            내 문에 그리는 MY DOOR 낙서(`POST /api/mydoor/doodles`)는 무료다 — 유료·무료를 가르는 것은 요청이 아니라
+            문 주인이 올린 사람과 같은지다.
+
             올리는 것은 이번에 그린 선이 아니라 **합성이 끝난 PNG 한 장**이다.
             클라이언트가 기존 doodleImageUrl 을 배경으로 깔고 그 위에 선과 지우개를 얹어 export 한 결과를 보낸다.
             서버는 스트로크를 저장하거나 병합하지 않으며, 문 하나의 낙서는 언제나 PNG 한 장이다.
@@ -44,6 +50,10 @@ public interface DoodlesControllerSwagger {
 
             - `DOODLE-003` PNG 가 아니거나 크기를 넘음
             - `DOOR-001` 해당 문이 없음
+            - `DOODLE-004` 차단 관계
+            - `AD-006` 쓸 수 있는 보상형 광고 시청 기록이 없음. 콜백 지연이면 1초 간격으로 몇 번 재시도한다
+            - `AD-008` 다른 기능이나 다른 문 주인을 위한 리워드
+            - `AD-009` 이미 쓴 리워드
             """)
     ApiEntity<DoodleImageResponse> requestSaveDoodleImage(
             @ValidUUID String doorId,

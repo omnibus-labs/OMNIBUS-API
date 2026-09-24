@@ -6,6 +6,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 import umonaz.omnibus.ad.domain.command.DoorAdDeleteCommand;
+import umonaz.omnibus.ad.domain.model.constant.RewardPurchaseType;
 import umonaz.omnibus.ad.domain.model.entity.DoorAd;
 import umonaz.omnibus.ad.port.in.DeleteDoorAdService;
 import umonaz.omnibus.ad.port.out.DoorAdLoader;
@@ -47,7 +48,8 @@ public class DeleteDoorAdUseCase implements DeleteDoorAdService {
     public DoorAd delete(final UUID doorAdId, final UUID loginUserId, final DoorAdDeleteCommand command) {
         LocalDateTime deletedAt = LocalDateTime.now();
 
-        rewardedAdVerificationGuard.validateAndConsume(doorAdId, loginUserId, command.rewardTransactionId(), deletedAt);
+        rewardedAdVerificationGuard.validateAndConsume(
+                loginUserId, RewardPurchaseType.DOOR_AD_DELETE, doorAdId, command.rewardTransactionId(), deletedAt);
 
         DoorAd doorAd = doorAdLoader.loadById(doorAdId);
         Users deletedBy = userLoader.loadById(loginUserId);

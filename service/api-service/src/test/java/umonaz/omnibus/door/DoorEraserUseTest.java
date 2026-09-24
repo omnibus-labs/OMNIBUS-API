@@ -2,7 +2,11 @@ package umonaz.omnibus.door;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
@@ -16,6 +20,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import umonaz.omnibus.ad.domain.model.constant.RewardPurchaseType;
+import umonaz.omnibus.ad.exception.RewardTransactionNotFoundException;
+import umonaz.omnibus.ad.validator.RewardedAdVerificationGuard;
 import umonaz.omnibus.decoration.service.DoorDecorationService;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.door.domain.model.constant.EraserSource;
@@ -29,7 +36,7 @@ import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.facade.UserFacade;
 
 @ExtendWith(MockitoExtension.class)
-@DisplayName("무료 지우개 1회 사용")
+@DisplayName("지우개 1회 사용 — 무료 잔량과 광고 리워드")
 class DoorEraserUseTest {
 
     private UUID doorId;
@@ -103,22 +110,68 @@ class DoorEraserUseTest {
         @Mock
         private RelationLoader relationLoader;
 
+        @Mock
+        private RewardedAdVerificationGuard rewardedAdVerificationGuard;
+
         @InjectMocks
         private DoorFacade doorFacade;
 
-        @Test
-        @DisplayName("로그인 사용자의 문에서 깎고 잔량을 그대로 돌려준다")
-        void 본인_문에서_차감한다() {
+        private UUID givenMyDoor(final int eraserCount) {
             UUID userId = UUID.randomUUID();
             given(userFacade.findUser(userId.toString()))
                     .willReturn(Users.builder()
                             .id(userId)
-                            .door(Door.builder().id(doorId).build())
+                            .door(Door.builder()
+                                    .id(doorId)
+                                    .eraserCount(eraserCount)
+                                    .build())
                             .build());
+            return userId;
+        }
+
+        @Test
+        @DisplayName("로그인 사용자의 문에서 깎고 잔량을 그대로 돌려준다")
+        void 본인_문에서_차감한다() {
+            UUID userId = givenMyDoor(3);
             given(doorService.useFreeEraser(doorId)).willReturn(2);
 
             assertThat(doorFacade.useEraser(userId.toString(), EraserSource.FREE))
                     .isEqualTo(2);
+        }
+
+        @Test
+        @DisplayName("광고 재원은 본인 몫의 리워드 1건을 쓴다 — 대상이 언제나 내 문이라 묶을 값이 없다")
+        void 광고_재원은_리워드를_쓴다() {
+            UUID userId = givenMyDoor(0);
+
+            doorFacade.useEraser(userId.toString(), EraserSource.REWARDED);
+
+            verify(rewardedAdVerificationGuard)
+                    .validateAndConsume(eq(userId), eq(RewardPurchaseType.PAID_ERASER), isNull(), any());
+        }
+
+        /** 무료 잔량은 계정에 지급된 몫이다. 광고를 볼수록 그 잔량이 줄면 앱이 「남은 무료」를 읽을 수 없다. */
+        @Test
+        @DisplayName("광고 재원은 무료 잔량을 건드리지 않고 그대로 돌려준다")
+        void 광고_재원은_무료_잔량을_건드리지_않는다() {
+            UUID userId = givenMyDoor(2);
+
+            assertThat(doorFacade.useEraser(userId.toString(), EraserSource.REWARDED))
+                    .isEqualTo(2);
+
+            verify(doorService, never()).useFreeEraser(any());
+        }
+
+        @Test
+        @DisplayName("리워드가 없으면 지우개를 쓸 수 없다 — source 만 바꿔서는 열리지 않는다")
+        void 리워드가_없으면_거절한다() {
+            UUID userId = givenMyDoor(0);
+            willThrow(new RewardTransactionNotFoundException())
+                    .given(rewardedAdVerificationGuard)
+                    .validateAndConsume(eq(userId), eq(RewardPurchaseType.PAID_ERASER), isNull(), any());
+
+            assertThatThrownBy(() -> doorFacade.useEraser(userId.toString(), EraserSource.REWARDED))
+                    .isInstanceOf(RewardTransactionNotFoundException.class);
         }
     }
 }

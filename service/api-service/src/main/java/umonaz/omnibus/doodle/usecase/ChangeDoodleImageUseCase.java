@@ -1,10 +1,13 @@
 package umonaz.omnibus.doodle.usecase;
 
+import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
+import umonaz.omnibus.ad.domain.model.constant.RewardPurchaseType;
+import umonaz.omnibus.ad.validator.RewardedAdVerificationGuard;
 import umonaz.omnibus.asset.domain.command.AssetCommand;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.port.in.ReleaseAssetService;
@@ -27,6 +30,10 @@ import umonaz.omnibus.users.domain.model.entity.Users;
  * <p>둘이 하는 일이 「문의 낙서 자산을 다른 것으로 바꾸고, 떼어 낸 자산을 회수에 넘긴다」로 같고
  * 삭제는 그 자리에 아무것도 넣지 않는 경우일 뿐이다. 나누어 두면 회수 처리가 두 곳에 생기는데, 한쪽만
  * 고치면 지운 낙서 파일이 스토리지에 그대로 남는 식으로 조용히 어긋난다.
+ *
+ * <p>피드 낙서(남의 문)와 MY DOOR 낙서(내 문)도 이 클래스를 함께 지난다. 오픈 베타 동안 피드 낙서만
+ * 보상형 광고 리워드를 한 번 쓰며, 둘을 가르는 것은 요청이 아니라 「올린 사람이 문 주인인가」다 —
+ * {@link #consumeRewardForFeedDoodle} 참고.
  */
 @UseCase
 @RequiredArgsConstructor
@@ -41,6 +48,8 @@ public class ChangeDoodleImageUseCase implements SaveDoodleImageService, DeleteD
     private final UserBlockRepository userBlockRepository;
 
     private final DoorActivityNotifier doorActivityNotifier;
+
+    private final RewardedAdVerificationGuard rewardedAdVerificationGuard;
 
     /** 자산 URL 앞에 붙는 경로. 프로필 이미지와 같은 값을 써야 앱이 낙서만 다른 규칙으로 조립하지 않는다. */
     @Value("${asset.full-url}")
@@ -62,6 +71,8 @@ public class ChangeDoodleImageUseCase implements SaveDoodleImageService, DeleteD
 
         verifyNotBlocked(door, doodleImageCommand.uploaderId());
 
+        consumeRewardForFeedDoodle(door, doodleImageCommand.uploaderId());
+
         final Asset uploaded = assetService.createAsset(AssetCommand.builder()
                 .file(doodleImageCommand.image())
                 .prefixPath(assetFullUrl)
@@ -73,6 +84,31 @@ public class ChangeDoodleImageUseCase implements SaveDoodleImageService, DeleteD
         notifyDoorOwner(door, doodleImageCommand.uploaderId(), uploaded.getId());
 
         return uploaded;
+    }
+
+    /**
+     * 피드 낙서면 보상형 광고 리워드를 한 번 쓴다.
+     *
+     * <p><b>유료인지 무료인지를 요청이 아니라 문이 가른다.</b> MY DOOR 낙서({@code POST /api/mydoor/doodles})는
+     * 내 문에 그리는 것이라 무료이고, 피드 낙서({@code POST /api/doodles/&#123;doorId&#125;})는 남의 문에 그리는 것이라
+     * 유료다. 두 경로가 이 클래스를 함께 지나므로 「올린 사람이 문 주인인가」로 나눈다. 요청에 유료 여부를 실어
+     * 받으면 앱이 그 값을 false 로 보내 무료로 만들 수 있는데, 문 주인은 서버만 안다.
+     *
+     * <p>주인이 없는 문(온보딩이 끝나지 않은 사용자의 MY DOOR)도 무료다. 리워드를 묶을 대상이 없어 앱이
+     * {@code custom_data} 를 채울 수 없고, 여기서 막으면 그 사용자의 낙서가 통째로 막힌다. {@link #verifyNotBlocked}
+     * 가 같은 이유로 같은 두 경우를 통과시킨다.
+     *
+     * <p>자산을 만들기 <b>전</b>에 확인한다. 뒤로 미루면 거절할 요청이 이미 스토리지에 파일을 하나 남긴 뒤가 된다.
+     */
+    private void consumeRewardForFeedDoodle(final Door door, final UUID uploaderId) {
+        final Users owner = door.getUser();
+
+        if (Objects.isNull(owner) || owner.getId().equals(uploaderId)) {
+            return;
+        }
+
+        rewardedAdVerificationGuard.validateAndConsume(
+                uploaderId, RewardPurchaseType.DOODLE, owner.getId(), LocalDateTime.now());
     }
 
     /**

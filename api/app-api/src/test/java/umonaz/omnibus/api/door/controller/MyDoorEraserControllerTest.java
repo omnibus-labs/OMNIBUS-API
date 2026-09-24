@@ -120,6 +120,19 @@ class MyDoorEraserControllerTest {
     }
 
     @Test
+    @DisplayName("rewarded 도 재원으로 받는다 — 무료를 다 쓴 뒤 광고로 지우는 경로다")
+    void rewarded_를_재원으로_받는다() throws Exception {
+        given(doorFacade.useEraser(loginUserId.toString(), EraserSource.REWARDED))
+                .willReturn(0);
+
+        useEraser("{\"source\":\"rewarded\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.eraserCount").value(0));
+
+        verify(doorFacade).useEraser(loginUserId.toString(), EraserSource.REWARDED);
+    }
+
+    @Test
     @DisplayName("source 가 없으면 차감하지 않고 400 으로 돌려보낸다")
     void source_가_없으면_거절한다() throws Exception {
         useEraser("{}").andExpect(status().isBadRequest());

@@ -1,5 +1,6 @@
 package umonaz.omnibus.door.facade;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -9,6 +10,9 @@ import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import umonaz.omnibus.ad.domain.model.constant.RewardPurchaseType;
+import umonaz.omnibus.ad.validator.RewardedAdVerificationGuard;
 import umonaz.omnibus.decoration.domain.model.Handle;
 import umonaz.omnibus.decoration.domain.model.Paint;
 import umonaz.omnibus.decoration.domain.model.Sign;
@@ -40,6 +44,8 @@ public class DoorFacade {
     private final UserFacade userService;
 
     private final RelationLoader relationLoader;
+
+    private final RewardedAdVerificationGuard rewardedAdVerificationGuard;
 
     /**
      * 문을 새로 만들 때 붙이는 기본 꾸미기 — 시드 카탈로그의 「클래식 손잡이」와 「퍼플 도어」다.
@@ -117,14 +123,36 @@ public class DoorFacade {
      * <p>문이 없으면 {@link #findMyDoorOrDefault} 가 만들어 준다. 조회(GET /api/mydoor)와 같은 규칙이라, 문을 아직 만들지 않은
      * 사용자가 잔량을 보고 지우개를 골랐는데 차감만 실패하는 일이 없다.
      *
-     * <p>재원을 switch 로 가르는 것은 유료 지우개가 붙을 때를 위해서다. 유료는 잔량이 다른 곳에 있어 차감 경로가 갈리는데, 상수를
-     * 늘리면 여기서 컴파일이 깨져 빠뜨릴 수 없다.
+     * <p>재원을 switch 로 가른다. 재원마다 잔량이 있는 곳이 달라 차감 경로가 갈리는데, 상수를 늘리면 여기서 컴파일이 깨져 빠뜨릴 수 없다.
+     *
+     * <p>{@code REWARDED} 는 보상형 광고를 본 사실 하나를 쓴다. 무료 잔량을 건드리지 않으므로 응답의 잔량은 그대로이며, 「광고로 받은
+     * 1회」는 따로 세지 않는다 — 리워드 자체가 이미 한 번 쓸 권리이고 소비 시점은 {@code rewarded_ad_verification} 이 적는다.
+     * 그래서 응답 잔량은 언제나 <b>남은 무료</b>다. 앱은 그 값이 0 이면 다음 지우개부터 광고를 띄운다.
+     *
+     * <p><b>이 메서드가 트랜잭션을 연다.</b> 무료 차감만 있던 동안에는 필요 없었다 — {@code DoorService.useFreeEraser} 가 자기
+     * 트랜잭션을 들고 있어 한 번의 UPDATE 로 끝났다. 리워드 소비는 그렇지 않다. 「잠그고 읽어 → 쓴 것으로 표시한다」가 한 트랜잭션
+     * 안에서 일어나야 하며, 경계가 없으면 비관적 잠금이 서지 않고 <b>표시한 내용이 flush 되지 않아 같은 리워드를 몇 번이고 다시 쓸 수
+     * 있다.</b> 나머지 다섯 기능은 각자의 파사드·유즈케이스가 이미 트랜잭션 안이라 이 자리만 비어 있었다.
      */
+    @Transactional
     public Integer useEraser(final String userId, final EraserSource source) {
         final Door door = findMyDoorOrDefault(userId);
         return switch (source) {
             case FREE -> doorService.useFreeEraser(door.getId());
+            case REWARDED -> useRewardedEraser(userId, door);
         };
+    }
+
+    /**
+     * 광고로 받은 지우개 1회를 쓴다.
+     *
+     * <p>대상이 언제나 본인의 MY DOOR 라 리워드에 묶을 값이 없다. 그래서 {@code custom_data} 는
+     * {@code {"purchaseType":"PAID_ERASER"}} 하나면 되고, 서버는 로그인 사용자와 기능만으로 리워드를 찾는다.
+     */
+    private Integer useRewardedEraser(final String userId, final Door door) {
+        rewardedAdVerificationGuard.validateAndConsume(
+                UUID.fromString(userId), RewardPurchaseType.PAID_ERASER, null, LocalDateTime.now());
+        return door.getEraserCount();
     }
 
     public Door findDoor(final String doorId) {
