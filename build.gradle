@@ -43,8 +43,7 @@ project(":test-support") {
 	}
 }
 
-// 루트 프로젝트도 모놀리스 애플리케이션(src)이라 하위 모듈과 같은 설정을 받는다.
-allprojects {
+subprojects {
 
 	apply plugin: 'java'
 	apply plugin: 'java-library'
@@ -136,47 +135,6 @@ configure([
 	dependencies {
 		testImplementation(testFixtures(project(":test-support")))
 	}
-}
-
-// 모놀리스 애플리케이션 — 런처와 보안 설정(src)
-apply plugin: 'org.graalvm.buildtools.native'
-
-jar {
-	enabled = true
-}
-
-bootJar {
-	enabled = true
-	archiveFileName = "omnibus.jar"
-}
-
-dependencies {
-	// actuator
-	implementation 'org.springframework.boot:spring-boot-starter-actuator'
-
-	// prometheus
-	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
-
-	//실시간 핫 리로딩
-	developmentOnly 'org.springframework.boot:spring-boot-devtools'
-
-	// Security 설정 — Spring Security 전체 스택 필요
-	implementation 'org.springframework.boot:spring-boot-starter-security'
-	implementation 'org.springframework.session:spring-session-data-redis'
-	compileOnly 'jakarta.servlet:jakarta.servlet-api:6.0.0'
-
-	implementation project(":service:app-service")
-	implementation project(":service:account-service-mvc")
-	implementation project(":service:auth-service")
-	implementation project(":data:data-rdb")
-	implementation project(":data:data-redis")
-	implementation project(":data:data-account-core")
-	implementation project(":data:data-auth-core")
-	implementation project(":core:core-web")
-
-	// 인가 규칙은 필터 체인을 실제로 태워야 검증된다. 규칙이 선언형이라 단위 테스트로는 잡히지 않는다.
-	testImplementation 'org.springframework.boot:spring-boot-starter-web'
-	testImplementation 'org.springframework.security:spring-security-test'
 }
 
 test{

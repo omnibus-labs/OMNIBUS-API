@@ -37,14 +37,6 @@ include "service:app-service"
 
 findProject(':service:app-service')?.name = 'app-service'
 
-include "service:auth-service"
-
-findProject(':service:auth-service')?.name = 'auth-service'
-
-include "service:account-service-mvc"
-
-findProject(':service:account-service-mvc')?.name = 'account-service-mvc'
-
 include "service:account-service-webflux"
 
 findProject(':service:account-service-webflux')?.name = 'account-service-webflux'
