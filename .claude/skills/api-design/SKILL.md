@@ -1,3 +1,8 @@
+---
+name: api-design
+description: Use when designing or reviewing an omnibus-api REST endpoint, URL, request validation, pagination, or ApiEntity response shape — "API 어떻게 만들어", "엔드포인트 설계", "응답 형식".
+---
+
 # api-design
 
 ## 언제 사용하나
@@ -92,7 +97,7 @@ public ApiEntity<Page<DoorResponse>> findAll(
 }
 ```
 
-### Cursor 기반 (무한 스크롤, 대용량)
+### Cursor 기반 (무한 스크롤, 대용량) — 미도입, 도입 시 아래 형태
 ```java
 // 요청: GET /api/door?cursor=<lastId>&size=20
 @GetMapping
@@ -128,7 +133,7 @@ public ApiEntity<DoorResponse> create(
     @RequestBody @Validated(CrudGroup.Create.class) DoorRequest request) { ... }
 ```
 
-## 멱등성 (Idempotency)
+## 멱등성 (Idempotency) — 미도입, 도입 시 아래 형태
 
 POST 요청의 중복 실행을 방지할 때 `Idempotency-Key` 헤더를 사용한다.
 

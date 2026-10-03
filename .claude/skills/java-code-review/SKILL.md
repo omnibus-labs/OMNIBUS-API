@@ -1,3 +1,8 @@
+---
+name: java-code-review
+description: Use when reviewing omnibus-api Java 21 code or a diff for correctness, safety, and idioms — "코드 리뷰", "review", "이 코드 어때", "문제 있어?".
+---
+
 # java-code-review
 
 ## 언제 사용하나
@@ -95,3 +100,10 @@ return switch (shape) {
 ```
 
 발견 사항이 없으면 "이상 없음"으로 표기한다.
+
+## 넘기기
+- 계층·모듈 위치·OOD 문제는 `architecture-review` 판정으로 넘기고 여기서는 한 줄로만 표시한다.
+- 테스트 누락은 `test-quality` 기준으로 판단한다.
+
+## 위임 (컨텍스트 ≥ 200k 또는 큰 diff)
+`omnibus-code-reviewer` 에이전트에 리뷰 범위(기본 `git diff main...HEAD`)와, 있으면 planning.json 경로를 넘긴다. 에이전트는 이 스킬의 10개 영역과 출력 형식으로 2차·3차 검증까지 마친 결과만 돌려준다. 메인은 결과를 사용자에게 전달하고, 고칠지는 사용자와 정한다.

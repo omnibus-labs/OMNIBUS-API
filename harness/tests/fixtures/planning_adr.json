@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "tier": "harnessed",
+  "request": {
+    "text": "차단한 사용자가 내 문에 포스트잇을 붙이지 못하게 해줘",
+    "mode": "draft",
+    "publish_authorized": false
+  },
+  "chain": [
+    {
+      "step": 1,
+      "from": "CLAUDE.md",
+      "skill": "omnibus-issue-intake",
+      "purpose": "요청 판정과 Issue 계약 조립"
+    },
+    {
+      "step": 2,
+      "from": "omnibus-issue-intake",
+      "skill": "omnibus-research",
+      "purpose": "저장소 근거 조사"
+    },
+    {
+      "step": 3,
+      "from": "omnibus-research",
+      "skill": "omnibus-domain-context",
+      "purpose": "키워드를 도메인 용어로"
+    },
+    {
+      "step": 4,
+      "from": "omnibus-issue-intake",
+      "skill": "omnibus-decision-interview",
+      "purpose": "남은 제품 판단 인터뷰"
+    },
+    {
+      "step": 5,
+      "from": "omnibus-issue-intake",
+      "skill": "exception-handling",
+      "purpose": "기존 ErrorCode 대응 확인"
+    },
+    {
+      "step": 6,
+      "from": "omnibus-issue-intake",
+      "skill": "omnibus-adr-decision",
+      "purpose": "ADR 필요 판단"
+    },
+    {
+      "step": 7,
+      "from": "omnibus-issue-intake",
+      "skill": "omnibus-github-conventions",
+      "purpose": "제목·라벨·본문 형식"
+    }
+  ],
+  "research": {
+    "facts": [
+      {
+        "claim": "포스트잇 차단 예외가 이미 정의되어 있다",
+        "source": "data/data-rdb/src/main/java/umonaz/omnibus/postit/exception/PostItBlockedException.java"
+      },
+      {
+        "claim": "포스트잇 에러 코드는 postIt-NNN 형식이다",
+        "source": "data/data-rdb/src/main/java/umonaz/omnibus/postit/exception/PostItErrorCode.java"
+      }
+    ],
+    "decisions": [
+      {
+        "question": "차단 이전에 붙은 포스트잇도 숨길까?",
+        "status": "resolved",
+        "answer": "숨기지 않는다 — 새로 붙이는 것만 막는다"
+      }
+    ],
+    "duplicates": []
+  },
+  "spec": {
+    "type": "feature",
+    "actors": [
+      "로그인 사용자",
+      "방문자"
+    ],
+    "stories": [
+      {
+        "id": "US1",
+        "priority": "P1",
+        "title": "차단된 방문자의 포스트잇 부착 거부",
+        "acceptance": [
+          {
+            "given": "문 주인이 방문자를 차단했다",
+            "when": "방문자가 그 문에 포스트잇을 붙인다",
+            "then": "부착이 거부되고 차단 안내를 본다"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      {
+        "id": "FR-001",
+        "text": "시스템은 문 주인이 차단한 사용자의 포스트잇 부착을 거부해야 한다"
+      },
+      {
+        "id": "FR-002",
+        "text": "차단 이전에 붙은 포스트잇은 그대로 유지해야 한다"
+      }
+    ],
+    "success_criteria": [
+      {
+        "id": "SC-001",
+        "text": "차단된 사용자의 부착 시도는 100% 거부된다"
+      }
+    ],
+    "edge_cases": [
+      "차단을 해제한 직후 다시 붙이는 경우",
+      "서로 차단한 경우"
+    ],
+    "assumptions": [
+      "영향 실행 단위: app-service"
+    ],
+    "scope": [
+      "app-service",
+      "postit",
+      "userblock"
+    ],
+    "out_of_scope": [
+      "기존 포스트잇 숨김"
+    ],
+    "needs_clarification": []
+  },
+  "clarify": {
+    "status": "completed",
+    "reason": "",
+    "questions": [
+      {
+        "q": "차단 이전에 붙은 포스트잇도 숨길까?",
+        "a": "숨기지 않는다"
+      }
+    ],
+    "coverage": [
+      {
+        "id": "smaller-verification",
+        "status": "clear",
+        "note": ""
+      },
+      {
+        "id": "failure-flows",
+        "status": "resolved",
+        "note": ""
+      },
+      {
+        "id": "security-privacy",
+        "status": "clear",
+        "note": ""
+      },
+      {
+        "id": "client-contract",
+        "status": "clear",
+        "note": ""
+      },
+      {
+        "id": "external-failure",
+        "status": "na",
+        "note": "외부 연동 없음"
+      },
+      {
+        "id": "success-criteria",
+        "status": "clear",
+        "note": ""
+      },
+      {
+        "id": "operations",
+        "status": "clear",
+        "note": ""
+      },
+      {
+        "id": "conflicts",
+        "status": "clear",
+        "note": ""
+      }
+    ]
+  },
+  "interview": {
+    "status": "completed",
+    "reason": "",
+    "questions": [
+      {
+        "topic": "scope",
+        "q": "차단 이전에 붙은 포스트잇도 숨길까?",
+        "a": "숨기지 않는다 — 새로 붙이는 것만 막는다",
+        "follow_up": false
+      },
+      {
+        "topic": "flows",
+        "q": "차단을 해제한 직후 다시 붙이는 요청은 허용하나?",
+        "a": "허용한다",
+        "follow_up": true
+      }
+    ],
+    "alternatives_confirmed": true
+  },
+  "adr": {
+    "required": true,
+    "reason": "이후 모든 유료 기능이 같은 리워드 소비 방식을 따른다",
+    "context": "AdMob SSV 콜백 하나로 여러 유료 기능을 구분해야 한다",
+    "alternatives": [
+      {
+        "name": "기능별 별도 콜백 URL",
+        "source": "#315"
+      },
+      {
+        "name": "custom_data 의 purchase_type 하나로 분기",
+        "source": "#315"
+      }
+    ],
+    "decision": "custom_data 의 purchase_type 하나로 분기",
+    "consequences": "새 유료 기능은 purchase_type 값과 Flyway 마이그레이션만 추가한다",
+    "path": "docs/adr/{ISSUE_NUMBER}-reward-purchase-type.md"
+  },
+  "issue": {
+    "title": "[Feature] 차단된 방문자의 포스트잇 부착 거부 — 기존 포스트잇은 유지",
+    "labels": [
+      "⭐ feature ⭐"
+    ],
+    "assignees": []
+  }
+}

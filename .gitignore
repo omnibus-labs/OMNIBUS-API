@@ -50,3 +50,4 @@ redis.conf
 **/config/DataSourceConfig.java
 .docker/api/dockerfile
 
+.claude/state/

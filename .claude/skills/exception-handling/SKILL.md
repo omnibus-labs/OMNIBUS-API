@@ -1,40 +1,28 @@
+---
+name: exception-handling
+description: Use when adding or reviewing an omnibus-api exception or ErrorCode, choosing an HTTP status for a failure, or mapping a user-visible failure to an existing error code — "예외 어떻게 만들어", "에러코드 추가", "400/404 어떻게 반환해".
+---
+
 # exception-handling
 
-## 언제 사용하나
-새 예외 추가, 에러 코드 설계, 예외 처리 방식 질문 시 적용한다.
-"예외 어떻게 만들어", "에러코드 추가", "400/404/500 어떻게 반환해" 키워드에 반응한다.
-
-## 패턴 구조
-
+## 구조와 위치
 ```
-ErrorCode (interface, common-core)
-    └── {Feature}ErrorCode (enum, {feature}-domain)
-            └── {Feature}{ErrorType}Exception (class, {feature}-domain)
-                    └── BusinessException (abstract, common-core)
+ErrorCode (interface)            core/common-core  umonaz.omnibus.error
+BusinessException (class)        core/common-core  umonaz.omnibus.exception
+{Feature}ErrorCode (enum)        data/data-rdb     umonaz.omnibus.{feature}.exception
+{Feature}{Variant}Exception      data/data-rdb     umonaz.omnibus.{feature}.exception
+GlobalExceptionAdvice            core/core-web     umonaz.omnibus.advice  → ApiEntity.fail(ErrorDto)
 ```
+Redis 전용 도메인은 `data-redis`, 인증은 `data-auth-core` 처럼 **그 도메인을 가진 data 모듈**에 둔다.
 
-## ErrorCode 인터페이스
-
+## ErrorCode enum
+코드 형식은 `{도메인}-NNN` 이며 기존 표기(`postIt-001`, `DOOR-001`, `USER-001`)를 도메인별로 그대로 따른다. 번호는 enum 마지막 번호 + 1.
 ```java
-// omnibus-core/common-core
-public interface ErrorCode {
-    String code();
-    String message();
-    HttpStatus httpStatus();
-}
-```
-
-## 도메인별 ErrorCode Enum
-
-```java
-// omnibus-domain/{feature}-domain
 @Getter
 @RequiredArgsConstructor
-public enum DoorErrorCode implements ErrorCode {
-
-    DOOR_NOT_FOUND("DOOR_001", "문을 찾을 수 없습니다.", HttpStatus.NOT_FOUND),
-    DOOR_ACCESS_DENIED("DOOR_002", "문에 접근할 권한이 없습니다.", HttpStatus.FORBIDDEN),
-    DOOR_NAME_DUPLICATE("DOOR_003", "이미 존재하는 문 이름입니다.", HttpStatus.CONFLICT);
+public enum PostItErrorCode implements ErrorCode {
+    NOT_FOUND_POSTIT("postIt-001", "해당 포스트잇을 찾을 수 없습니다.", HttpStatus.BAD_REQUEST),
+    ATTACH_OWN_DOOR_FORBIDDEN("postIt-002", "자신의 문에 포스트잇을 붙일 수 없습니다.", HttpStatus.FORBIDDEN);
 
     private final String code;
     private final String message;
@@ -42,65 +30,31 @@ public enum DoorErrorCode implements ErrorCode {
 }
 ```
 
-## 예외 클래스
-
+## 예외 클래스 — 변형 하나당 하나
 ```java
-// omnibus-domain/{feature}-domain
-public class DoorNotFoundException extends BusinessException {
-    public DoorNotFoundException() {
-        super(DoorErrorCode.DOOR_NOT_FOUND);
-    }
-}
-
-public class DoorAccessDeniedException extends BusinessException {
-    public DoorAccessDeniedException() {
-        super(DoorErrorCode.DOOR_ACCESS_DENIED);
+public class PostItNotFoundException extends BusinessException {
+    public PostItNotFoundException(final String message) {
+        super(PostItErrorCode.NOT_FOUND_POSTIT, message);   // 상세 메시지가 필요 없으면 super(code)
     }
 }
 ```
 
-## BusinessException
+## 던지는 곳 · 잡는 곳
+- 던지기: UseCase · Validator · Adapter(`Loader` 조회 실패). Controller · Facade 에서는 만들지 않는다.
+- 잡기: `GlobalExceptionAdvice` 만. 개별 Controller 에 `@ExceptionHandler` 를 두지 않는다.
+- `catch (Exception e)` 로 삼키지 않는다. 외부 연동 예외는 원인을 담아 `BusinessException` 으로 감싼다.
 
-```java
-// omnibus-core/common-core
-public abstract class BusinessException extends RuntimeException {
-    private final ErrorCode errorCode;
-
-    protected BusinessException(ErrorCode errorCode) {
-        super(errorCode.message());
-        this.errorCode = errorCode;
-    }
-
-    public ErrorCode getErrorCode() { return errorCode; }
-}
-```
-
-## 사용 위치
-
-- throw 위치: **Service** 계층 (Repository 조회 실패, 권한 검증 실패 등)
-- catch 위치: **GlobalExceptionHandler** (`@RestControllerAdvice`)
-
-```java
-// Service
-public Door findById(String id) {
-    return doorRepository.findById(UUID.fromString(id))
-            .orElseThrow(DoorNotFoundException::new);
-}
-```
-
-## 새 예외 추가 체크리스트
-
-1. `{Feature}ErrorCode` enum 에 코드 + 메시지 + HTTP 상태 추가
-2. `{Feature}{ErrorType}Exception` 클래스 생성 (`extends BusinessException`)
-3. 사용하는 Service 에서 throw
-
-## HTTP 상태 코드 가이드
-
-| 상황 | HTTP 상태 |
+## HTTP 상태
+| 상황 | 상태 |
 |---|---|
-| 엔티티를 찾을 수 없음 | 404 NOT_FOUND |
-| 권한 없음 | 403 FORBIDDEN |
-| 중복/충돌 | 409 CONFLICT |
-| 잘못된 요청 데이터 | 400 BAD_REQUEST |
-| 인증 안 됨 | 401 UNAUTHORIZED |
-| 비즈니스 규칙 위반 | 422 UNPROCESSABLE_ENTITY |
+| 요청 값 오류 · 대상 없음(기존 관례) | 400 |
+| 인증 안 됨 | 401 |
+| 타인 리소스 · 권한 없음 · 유료 미구매 | 403 |
+| 중복 · 상태 충돌 | 409 |
+새 도메인은 대상 없음에 404 를 써도 되지만, 기존 도메인은 그 enum 의 관례를 따른다.
+
+## 새 예외 체크리스트
+1. `{Feature}ErrorCode` 에 다음 번호로 추가
+2. `{Feature}{Variant}Exception extends BusinessException` 생성
+3. `docs/ERROR_CODE_SPECIFICATION.md` 표와 변경 이력에 추가
+4. 실패 경로 테스트 추가 (`test-quality`)
