@@ -1,5 +1,7 @@
 package umonaz.omnibus.users.adapter;
 
+import jakarta.persistence.EntityManager;
+import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.consent.repository.UserConsentHistoryRepository;
@@ -17,6 +19,30 @@ import umonaz.omnibus.users.repository.UserRepository;
 @RequiredArgsConstructor
 public class UserJpaDeleter implements UserDeleter {
 
+    /**
+     * users 를 외래 키로 가리키지만 엔티티 연관(cascade)으로 따라가지 않는 표. 한 줄이 표 하나다(door_ad 만 두 줄).
+     *
+     * <p>표가 새로 생길 때 여기에 더하지 않으면 그 표에 행이 있는 사용자만 탈퇴가 1451 로 막힌다. 활동이 없는 신규 가입자는 통과해
+     * 한동안 드러나지 않는다. 상대가 있는 기록은 탈퇴자가 어느 쪽이든 지운다(권한·크레딧 포함, 오픈 베타 동안 금전 거래가 아니다).
+     * 리워드 콜백 기록과 전단지 삭제자는 남겨야 하는 행이라 참조만 비운다. doodle 은 엔티티 없이 남은 레거시 표다.
+     */
+    private static final List<String> USER_REFERENCE_CLEANUP = List.of(
+            "delete from omnibus.user_blocks where blocker_user_id = :userId or blocked_user_id = :userId",
+            "delete from omnibus.knocks where knocker_user_id = :userId or door_owner_user_id = :userId",
+            "delete from omnibus.room_visits where owner_user_id = :userId or visitor_user_id = :userId",
+            "delete from omnibus.door_activity_notifications where recipient_user_id = :userId or actor_user_id = :userId",
+            "delete from omnibus.postit_attach_credits where author_user_id = :userId or door_owner_user_id = :userId",
+            "delete from omnibus.postit_owner_only_entitlements where user_id = :userId",
+            "delete from omnibus.news_reads where user_id = :userId",
+            // 한 행은 phone_number 와 target_user_id 중 하나만 채우므로 target 을 비우지 않고 지운다
+            "delete from omnibus.obituary_contacts where owner_user_id = :userId or target_user_id = :userId",
+            // 내 문의 전단지는 문이 cascade 로 지워지기 전에 걷는다
+            "delete from omnibus.door_ad where door_owner_user_id = :userId",
+            "update omnibus.door_ad set deleted_by_user_id = null where deleted_by_user_id = :userId",
+            "update omnibus.rewarded_ad_verification set login_user_id = null where login_user_id = :userId",
+            "delete from omnibus.doodle where author_user_id = :userId"
+                    + " or owner_door_id = (select door_id from omnibus.users where id = :userId)");
+
     private final SecretsRepository secretsRepository;
     private final TimeLineRepository timeLineRepository;
     private final PostItRepository postItRepository;
@@ -24,6 +50,7 @@ public class UserJpaDeleter implements UserDeleter {
     private final UserConsentHistoryRepository userConsentHistoryRepository;
     private final DeviceTokenRepository deviceTokenRepository;
     private final UserRepository userRepository;
+    private final EntityManager entityManager;
 
     @Override
     public void execute(final Users user) {
@@ -49,6 +76,11 @@ public class UserJpaDeleter implements UserDeleter {
 
         // 기기 FCM 토큰 — user_id FK 가 NOT NULL 이고 Users 쪽 연관이 없어 cascade 로 따라가지 않는다
         deviceTokenRepository.deleteAllByUserId(userId);
+
+        USER_REFERENCE_CLEANUP.forEach(sql -> entityManager
+                .createNativeQuery(sql)
+                .setParameter("userId", userId)
+                .executeUpdate());
 
         // 유저 삭제 → CascadeType.ALL: door(postits/CDD), room, image, own relations
         userRepository.delete(user);
