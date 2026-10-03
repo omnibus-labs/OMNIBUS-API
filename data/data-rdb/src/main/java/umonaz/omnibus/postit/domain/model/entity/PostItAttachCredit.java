@@ -23,6 +23,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.utils.KstTime;
@@ -78,11 +80,13 @@ public class PostItAttachCredit extends BasicTime {
 
     /** 포스트잇을 남기는 사람. */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "author_user_id", referencedColumnName = "id", nullable = false)
     private Users author;
 
     /** 포스트잇이 붙는 문의 주인. 무료 1회와 크레딧이 이 사람 기준으로 갈린다. */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "door_owner_user_id", referencedColumnName = "id", nullable = false)
     private Users doorOwner;
 
