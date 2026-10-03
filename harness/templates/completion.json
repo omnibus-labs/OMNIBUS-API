@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "planning": "<plan gate 를 통과한 planning.json 경로>",
+  "contract_id": "<plan gate 결과의 contract_id>",
+  "issue_number": 0,
+  "head": "<git rev-parse HEAD>",
+  "adr": {
+    "path": ""
+  },
+  "review": {
+    "agent": "omnibus-code-reviewer",
+    "head": "<리뷰한 커밋>",
+    "contract_id": "<리뷰에 넘긴 계약>",
+    "critical": [],
+    "requirements": [
+      {
+        "id": "FR-001",
+        "implementation": "<path:line>",
+        "test": "<path:line>"
+      }
+    ],
+    "coverage": [
+      {
+        "id": "smaller-verification",
+        "status": "ok",
+        "note": ""
+      },
+      {
+        "id": "failure-flows",
+        "status": "ok",
+        "note": ""
+      },
+      {
+        "id": "security-privacy",
+        "status": "ok",
+        "note": ""
+      },
+      {
+        "id": "client-contract",
+        "status": "ok",
+        "note": ""
+      },
+      {
+        "id": "external-failure",
+        "status": "na",
+        "note": "<해당 없는 이유>"
+      },
+      {
+        "id": "success-criteria",
+        "status": "ok",
+        "note": ""
+      },
+      {
+        "id": "operations",
+        "status": "ok",
+        "note": ""
+      },
+      {
+        "id": "conflicts",
+        "status": "ok",
+        "note": ""
+      }
+    ]
+  },
+  "publish": {
+    "pr": false
+  }
+}

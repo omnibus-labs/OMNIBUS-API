@@ -1,3 +1,8 @@
+---
+name: git-commit
+description: Use when committing omnibus-api changes or writing a commit message — "커밋", "commit", "커밋 메시지".
+---
+
 
 # git-commit
 
@@ -24,8 +29,9 @@
 
 모듈 이름 또는 도메인 이름을 스코프로 사용한다.
 
-- 모듈: `api`, `service`, `domain`, `data`, `core`, `security`, `worker`, `event`
-- 도메인: `door`, `user`, `asset`, `interior`, `postIt`, `doodle`, `account`, `auth`
+- 도메인 (우선): `{feature}` 패키지 이름 — `door`, `room`, `postit`, `relation`, `asset`, `ad`, `place`, `doodle`, `knock`, `notification`, `auth`, `user` 등
+- 모듈 (여러 도메인에 걸친 변경): `api`, `service`, `data`, `core`, `client`, `event`, `worker`, `bootstrap`, `security`
+- 스키마: `db` (Flyway 마이그레이션)
 - 설정: `config`, `project`, `ci`, `docker`
 
 ## 형식
@@ -41,6 +47,7 @@
 
 ## 체크리스트
 
+- [ ] 커밋 전에 `./gradlew spotlessApply` 를 돌리고, 바뀐 포맷까지 함께 스테이징 (리뷰·ship gate 뒤에 포맷이 바뀌면 리뷰부터 다시 해야 한다)
 - [ ] `git diff --staged` 로 변경 내용 확인
 - [ ] 타입이 변경 목적과 일치하는가
 - [ ] 스코프가 실제 변경된 모듈/도메인인가

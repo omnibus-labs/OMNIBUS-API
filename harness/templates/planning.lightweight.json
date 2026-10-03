@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "tier": "lightweight",
+  "request": {
+    "text": "보관한 포스트잇이 내 문 표면에 다시 보이는 문제를 고쳐줘",
+    "mode": "draft",
+    "publish_authorized": false
+  },
+  "chain": [
+    {
+      "step": 1,
+      "from": "CLAUDE.md",
+      "skill": "omnibus-issue-intake",
+      "purpose": "위험도 판정과 Issue 계약 조립"
+    },
+    {
+      "step": 2,
+      "from": "omnibus-issue-intake",
+      "skill": "omnibus-research",
+      "purpose": "저장소 근거 조사"
+    },
+    {
+      "step": 3,
+      "from": "omnibus-issue-intake",
+      "skill": "omnibus-github-conventions",
+      "purpose": "제목·라벨·본문 형식"
+    }
+  ],
+  "research": {
+    "facts": [
+      {
+        "claim": "포스트잇 상태는 Status 상수로 구분한다",
+        "source": "data/data-rdb/src/main/java/umonaz/omnibus/postit/domain/model/constant/Status.java"
+      }
+    ],
+    "decisions": [],
+    "duplicates": []
+  },
+  "spec": {
+    "type": "fix",
+    "actors": [
+      "로그인 사용자"
+    ],
+    "stories": [
+      {
+        "id": "US1",
+        "priority": "P1",
+        "title": "보관한 포스트잇은 문 표면에 보이지 않는다",
+        "acceptance": [
+          {
+            "given": "포스트잇을 보관했다",
+            "when": "내 문을 조회한다",
+            "then": "보관한 포스트잇은 목록에 없다"
+          }
+        ]
+      }
+    ],
+    "requirements": [
+      {
+        "id": "FR-001",
+        "text": "문 조회는 보관 상태가 아닌 포스트잇만 반환해야 한다"
+      }
+    ],
+    "success_criteria": [],
+    "edge_cases": [
+      "보관 직후 다시 조회"
+    ],
+    "assumptions": [
+      "영향 실행 단위: app-service"
+    ],
+    "scope": [
+      "app-service",
+      "door"
+    ],
+    "out_of_scope": [],
+    "needs_clarification": []
+  },
+  "issue": {
+    "title": "[Fix] 보관한 포스트잇이 내 문 표면에 남는 문제",
+    "labels": [
+      "🔧 fix 🔧"
+    ],
+    "assignees": []
+  }
+}
