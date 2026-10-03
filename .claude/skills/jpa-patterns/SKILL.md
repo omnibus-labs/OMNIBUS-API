@@ -1,3 +1,8 @@
+---
+name: jpa-patterns
+description: Use when writing or reviewing omnibus-api JPA entities, QueryDSL queries, Adapter/Repository code, N+1 risks, or transaction scope — "N+1", "쿼리 최적화", "엔티티 설계".
+---
+
 # jpa-patterns
 
 ## 언제 사용하나
@@ -139,9 +144,9 @@ public Slice<DoorSummaryDto> findSlice(UUID lastId, LocalDateTime lastCreatedAt,
 
 ## 트랜잭션 범위 규칙
 
-- `@Transactional(readOnly = true)` — 조회 전용 Service 메서드
+- `@Transactional(readOnly = true)` — 조회 전용 UseCase 메서드
 - 쓰기 메서드는 `@Transactional` (readOnly 제거)
-- Facade 는 트랜잭션 없음 — 여러 Service 트랜잭션을 조율
+- Facade 는 트랜잭션 없음 — 여러 UseCase 트랜잭션을 조율. Repository 는 Adapter 안에서만 호출
 - 변경 감지(dirty checking)는 `@Transactional` 메서드 내에서만 동작
 
 ## 소프트 삭제 패턴
@@ -169,3 +174,4 @@ default Optional<Door> findActiveById(UUID id) {
 - [ ] 대용량 목록 API에 cursor 기반 페이지네이션 적용 고려
 - [ ] `findById` 실패 시 `BusinessException` throw (null 반환 금지)
 - [ ] 읽기 전용 조회에 `@QueryHint(readOnly = true)` 적용 고려
+- [ ] 엔티티 필드를 바꿨다면 `data-rdb` 의 Flyway `db/migration/V{yyyy.MM.dd}__*.sql` 을 함께 추가 (`ddl-auto` 는 `validate` 유지)
