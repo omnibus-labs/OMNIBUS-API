@@ -1,104 +1,51 @@
+---
+name: pr-review
+description: Use when creating an omnibus-api pull request, writing its body, reviewing a PR, or checking merge readiness — "PR 만들어", "pull request", "리뷰 요청".
+---
+
 # pr-review
 
 ## 언제 사용하나
 PR 생성, PR 설명 작성, 코드 리뷰 요청, PR 체크리스트 확인 시 적용한다.
 "PR 만들어", "pull request", "PR 설명", "리뷰 요청" 키워드에 반응한다.
 
-## PR 제목 형식
+## PR 전 리뷰
+PR 을 만들기 전에 `omnibus-code-reviewer` 에이전트로 `git diff main...HEAD` 를 리뷰한다. Issue 기획 때 쓴 planning.json 이 있으면 함께 넘겨 FR · 인수 기준 · ADR 대응을 확인한다. Critical 이 남아 있으면 PR 을 만들지 않는다.
 
-커밋 메시지와 동일한 Conventional Commits 형식을 따른다.
+## 완료 게이트 (ship gate)
+PR 전 리뷰가 끝나면 `harness/templates/completion.json` 을 OS 임시 디렉터리에 복사해 채운다.
+- `planning` · `contract_id`: plan gate 를 통과한 planning.json 과 그 결과의 contract_id
+- `head`: `git rev-parse HEAD`
+- `adr.path`: ADR 이 필요했으면 `docs/adr/<번호>-<slug>.md`, 아니면 빈 문자열
+- `review`: `omnibus-code-reviewer` 가 반환한 completion 블록 그대로
+- `issue_number`: 이미 게시한 Issue 번호. 아직 없으면 `0` 이다. 이때 ship gate 가 플랜의 생성 허가를 확인하고 Issue 를 먼저 만든다.
+- `publish.pr`: 사용자가 **이번 요청에서** PR 생성을 말했을 때만 `true` 로 둔다. 그 밖에는 `false` 다.
 
-```
-{타입}({스코프}): {한국어 또는 영어 설명} — 70자 이하
-```
+`python harness/scripts/ship_gate.py <completion.json> --publish --pretty` 를 실행한다. build 를 했다는 기록은 completion 에 적지 않는다. 실제 test 실행만 증거로 인정한다.
+- `incomplete` 이면 `missing` 을 해결하고 다시 돌린다.
+- `complete` 이면 `.claude/state/ship-gate.json` 영수증만 남기고 끝낸다. 여기서는 아무것도 게시하지 않는다.
+- Claude 가 응답을 마칠 때 **Stop 훅**이 영수증을 확인하고 `spotlessCheck → test` 를 실제로 돌린다. 통과하고 `--publish` 였다면 그때 Issue(없을 때만) → push → draft PR 순서로 게시한다. PR 제목·본문·라벨은 `omnibus-github-conventions` 와 PR 템플릿을 따르고, 같은 브랜치에 열린 PR 이 있으면 재사용한다.
+- 훅이 막으면(포맷 미적용, 테스트 실패, 게시 실패) 원인을 고치거나 보고한다. 코드를 고쳤다면 커밋하고 ship gate 부터 다시 돌린다.
 
-예시:
-```
-feat(door): 문 검색 필터 조건 추가
-fix(user): 본인 소유가 아닌 리소스 접근 허용 버그 수정
-refactor(service): DoorFacade N+1 쿼리 제거
-```
+## PR 형식
 
-## PR 본문 템플릿
-
-```markdown
-## 변경 요약
-<!-- 이 PR이 해결하는 문제와 변경 내용을 2-4줄로 요약 -->
-
-## 변경 유형
-- [ ] feat: 새 기능
-- [ ] fix: 버그 수정
-- [ ] refactor: 리팩토링
-- [ ] perf: 성능 개선
-- [ ] test: 테스트 추가/수정
-- [ ] docs: 문서 변경
-- [ ] ci: CI/CD 변경
-
-## 주요 변경 파일
-<!-- 리뷰어가 집중해야 할 파일을 나열 -->
-- `omnibus-api/.../DoorController.java` — 엔드포인트 추가
-- `omnibus-service/.../DoorService.java` — 비즈니스 로직
-
-## 스크린샷 / API 응답 예시
-<!-- UI 변경이나 API 응답이 있으면 첨부 -->
-
-## 테스트 방법
-<!-- 로컬에서 이 PR을 검증하는 방법 -->
-1. `docker compose up -d` 로 로컬 환경 실행
-2. `./gradlew test` 로 테스트 실행
-3. Swagger UI (`/swagger`) 에서 엔드포인트 확인
-
-## 체크리스트
-- [ ] 테스트 추가 또는 기존 테스트 통과 확인
-- [ ] `@MockBean` → `@MockitoBean` 교체 확인 (Spring Boot 3.4+)
-- [ ] N+1 쿼리 발생 없음 확인
-- [ ] API 응답이 `ApiEntity<T>` 로 감싸져 있음
-- [ ] Breaking change 가 있으면 팀에 사전 공유
-
-## 관련 이슈
-<!-- Closes #이슈번호 -->
-```
-
-## gh CLI 로 PR 생성
+제목·본문·이슈 연결·라벨 규칙은 **REQUIRED:** `omnibus-github-conventions` 를 따른다 (본문은 `.github/PULL_REQUEST_TEMPLATE.md`). 손으로 만들 때만 아래 명령을 쓰고, 보통은 ship gate `--publish` 가 같은 규칙으로 만든다.
 
 ```bash
-gh pr create \
-  --title "feat(door): 문 검색 필터 조건 추가" \
-  --body "$(cat <<'EOF'
-## 변경 요약
-Door 목록 조회 시 이름, 소유자로 필터링할 수 있는 검색 조건을 추가합니다.
-
-## 변경 유형
-- [x] feat: 새 기능
-
-## 주요 변경 파일
-- `DoorController.java` — 검색 파라미터 추가
-- `DoorRepository.java` — QueryDSL 동적 조건 구현
-
-## 테스트 방법
-1. `GET /api/door?name=테스트` 요청
-2. 응답에 필터링된 결과 확인
-
-## 체크리스트
-- [x] 테스트 추가 완료
-- [x] N+1 쿼리 없음 확인
-EOF
-)" \
-  --base main \
-  --draft
+gh pr create --base main --draft --title "<omnibus-github-conventions 의 PR 제목>" --body-file <PR 템플릿을 채운 임시파일>
 ```
 
 ## PR 리뷰 기준 (리뷰어 관점)
 
 ### 반드시 확인
-- 계층 위반 없음 (Controller → Facade → Service → Repository)
+- 계층 위반 없음 (Controller → Facade → UseCase → Port → Adapter, 판정은 `architecture-review`)
 - `@Transactional` 범위 적절
 - N+1 쿼리 없음
 - 예외 처리 — `BusinessException` + `ErrorCode` 패턴
 - 보안 — 본인 소유 리소스 검증
 
 ### 권장 확인
-- 테스트 커버리지 (Service 80% 이상)
+- AC 항목마다 대응 테스트 존재 (`test-quality`)
 - QueryDSL Projection 사용 여부
 - DTO `static of()` 팩터리 존재
 

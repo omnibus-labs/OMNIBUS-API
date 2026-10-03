@@ -1,72 +1,69 @@
-# architecture-review
+---
+name: architecture-review
+description: Use when deciding where omnibus-api code belongs, adding a feature or module, reviewing dependency direction, or judging a design with OOD principles (SRP, OCP, DIP, cohesion, coupling, encapsulation) — "어디에 둬야 해?", "구조 맞아?", "OOD 관점으로 봐줘".
+---
 
-## 언제 사용하나
-새 모듈 추가, 의존성 방향 검토, 패키지 구조 설계 질문 시 적용한다.
-"아키텍처 맞아?", "모듈 어디 넣어야 해?", "의존성 방향" 키워드에 반응한다.
+# architecture-review — OOD 판단
 
-## 의존성 방향 규칙
+## 입력 · 출력
+- **입력**: 판단 대상 (클래스·패키지·모듈·diff·설계안)
+- **출력**: 차원 좌표, 원칙별 판정 (`OK` / `위반` / `해당 없음`), 위반마다 근거 위치와 고칠 방향
+- **하지 않음**: 코드 수정. 계층별 세부 규칙은 아래 SKILL 에 맡긴다.
 
-```
-omnibus-api  →  omnibus-service  →  omnibus-domain
-                      ↓
-                omnibus-data  →  omnibus-domain
-                      ↓
-                omnibus-core
-```
+## 1. 좌표 정하기 — 4차원
+모든 클래스의 위치는 네 좌표로 정해지며, 패키지는 모듈을 따라 움직이지 않는다.
+- **D1 배포**: `service/*` 모듈 하나 = 배포 하나 (main 클래스 포함). app-service → `omnibus.jar`, account-service-webflux → `omnibus-account.jar`, seed-launcher → `omnibus-seed.jar`
+- **D2 저장 기술**: `data-rdb` · `data-redis` · `data-redis-reactive` · `data-*-core`. 모듈 이름 = 저장 기술, 포트와 어댑터가 함께 산다
+- **D3 계층**: Controller → Facade → UseCase → Port → Adapter → Repository, 바깥 → 안쪽 한 방향
+- **D4 도메인**: 같은 feature 는 모듈이 달라도 `umonaz.omnibus.{feature}` 패키지
 
-- `api` → `service` → `domain` ← `data` ← `service`
-- `core` 는 모든 모듈이 의존 (반대 방향 금지)
-- `domain` 은 Spring, JPA 등 프레임워크에 의존하지 않는 것이 이상적
-- 순환 의존성 절대 금지
+의존은 `service → core:core-web → data`, `service → data`, 전부 → `core:common-core`. 역방향 · 순환 금지.
+대상마다 `(D1, D2, D3, D4)` 을 적는다. 좌표가 둘 이상 나오면 그 자체가 SRP 위반 신호다.
 
-## 새 도메인 추가 체크리스트
+| 계층 D3 | 모듈 | 패키지 |
+|---|---|---|
+| Controller · Request · Response · Swagger | `service/app-service` | `umonaz.omnibus.api.{feature}.controller` / `request` / `response` / `swagger` |
+| Facade (`{Feature}Service` 구현) | `service/app-service` | `umonaz.omnibus.{feature}.facade` |
+| UseCase · Validator | `service/app-service` | `umonaz.omnibus.{feature}.usecase` / `validator` |
+| Port in/out · `{Feature}Service` 계약 | `data/data-rdb` (Redis 면 `data-redis`) | `umonaz.omnibus.{feature}.port.in` / `port.out` / `service` |
+| Adapter (`@Loader` · `@Saver` · `@Updater` · `@Deleter`) · Repository | `data/data-rdb` | `umonaz.omnibus.{feature}.adapter` / `repository` |
+| Entity · VO · Command · Exception | `data/data-rdb` | `umonaz.omnibus.{feature}.domain.*` / `exception` |
+| 외부 연동 | `client/{nice,kakao,fcm,admob,s3,http}-client` | — |
+| 비동기 | `event/*` 발행 → `worker/*` 처리 | — |
 
-새 도메인 `{feature}` 을 추가할 때 생성해야 하는 파일:
+## 2. 원칙별 판정 (이 코드베이스 기준)
 
-```
-omnibus-domain/api-domain
-  └── umonaz/omnibus/{feature}/domain/model/{Feature}.java         — 엔티티
-  └── umonaz/omnibus/{feature}/domain/exception/{Feature}*Exception.java
-  └── umonaz/omnibus/{feature}/domain/exception/{Feature}ErrorCode.java
+| 원칙 | 이렇게 보면 OK | 위반 신호 |
+|---|---|---|
+| SRP | UseCase 하나 = 유스케이스 하나 (`Get` / `Register` / `Edit` / `Delete`) | 한 UseCase 가 여러 동작, Controller 에 비즈니스 분기 |
+| OCP | 새 규칙은 Validator · 새 UseCase · 새 Adapter 를 추가해 확장 | 기존 UseCase 에 `if (type == …)` 가지를 계속 추가 |
+| DIP | UseCase 는 `port.out` 인터페이스에만 의존 | UseCase 가 `*Repository` 나 `JPAQueryFactory` 를 직접 주입 |
+| Cohesion | 같은 feature 클래스가 같은 `{feature}` 패키지 | feature 로직이 `global` · `common` 으로 새어 나감 |
+| Coupling | 다른 도메인은 Facade 에서 그 도메인의 `port.in` 으로 조율 | UseCase 가 다른 도메인의 UseCase · Adapter 를 직접 호출 |
+| Encapsulation | Controller 는 Request → Command, Facade 는 Entity → Response 변환 | Entity 가 응답으로 노출, setter 로 상태 변경 |
+| 의존 방향 | `service → core-web → data`, 전부 → `common-core` | `data` 가 `service` 를 import, 순환 |
 
-omnibus-data/data-jpa
-  └── umonaz/omnibus/{feature}/repository/{Feature}Repository.java
+원칙을 기계적으로 적용하지 않는다. 클래스가 하나뿐이고 변경 이유도 하나면 인터페이스 추출을 요구하지 않는다.
 
-omnibus-service/api-service
-  └── umonaz/omnibus/{feature}/{Feature}Service.java
-  └── umonaz/omnibus/{feature}/facade/{Feature}Facade.java
-
-omnibus-api/app-api
-  └── umonaz/omnibus/api/{feature}/controller/{Feature}Controller.java
-  └── umonaz/omnibus/api/{feature}/controller/{Feature}ControllerSwagger.java
-  └── umonaz/omnibus/api/{feature}/dto/{Feature}Request.java
-  └── umonaz/omnibus/api/{feature}/dto/{Feature}Response.java
-```
-
-## 패키지 구조 원칙
-
-- 계층별이 아닌 **도메인별** 패키지 구조: `umonaz.omnibus.{feature}.*`
-- 같은 도메인의 클래스끼리 같은 패키지 (단, 모듈로 분리)
-- 내부 구현 클래스는 `package-private` 으로 노출 최소화
-
-## 모듈별 책임 위반 감지
-
-| 위반 패턴 | 설명 |
+## 3. 세부 규칙 위임
+| 판정 중 필요한 것 | SKILL |
 |---|---|
-| `omnibus-api` 에 `@Entity` | 도메인 모듈로 이동 |
-| `omnibus-service` 에 `@RestController` | API 모듈로 이동 |
-| `omnibus-domain` 에 `@Repository` | Data 모듈로 이동 |
-| `omnibus-data` 에서 `omnibus-api` 클래스 import | 의존성 역전 |
-| `omnibus-domain` 에서 Spring 어노테이션 import | 도메인 오염 |
+| 계층별 코드 규칙 (Controller ~ Adapter) | `spring-boot-patterns` |
+| 엔티티 · 쿼리 · 트랜잭션 | `jpa-patterns` |
+| ErrorCode · 예외 배치 | `exception-handling` |
 
-## 외부 클라이언트 위치
+## 4. 위임 (컨텍스트 ≥ 200k)
+모듈 전체 스캔은 `Explore` 서브에이전트에 맡긴다. 프롬프트는 "대상 feature 의 클래스를 위 표의 좌표로 분류하고, DIP 와 Coupling 위반 후보를 파일:라인으로 반환" 으로 준다. 메인은 반환된 후보만 판정한다.
 
-HTTP, S3, NICE 같은 외부 시스템 클라이언트는 `omnibus-api-client` 에 위치.
-- Service 에서 직접 호출 (Facade 에서 Client + Service 를 조율)
-- 클라이언트 인터페이스 추상화로 테스트 가능성 확보
+## 출력 형식
+```
+## 좌표
+- PostItFacade → (app-service, -, Facade, postit)
 
-## 이벤트 & 비동기 작업
+## 판정
+| 원칙 | 판정 | 근거 |
+|---|---|---|
+| DIP | 위반 | RegisterPostItUseCase.java:23 — PostItRepository 직접 주입 → PostItSaver 포트로 |
 
-- 도메인 이벤트 발행: `omnibus-event`
-- 비동기 처리 (배치, 스케줄): `omnibus-worker`
-- Service 에서 직접 처리하지 않고 이벤트로 분리하면 트랜잭션 경계 명확해짐
+## 새 feature 추가 시 생성 목록 (해당할 때만)
+```
