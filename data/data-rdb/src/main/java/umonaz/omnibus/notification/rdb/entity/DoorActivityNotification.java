@@ -21,6 +21,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.notification.rdb.constant.DoorActivityType;
 import umonaz.omnibus.users.domain.model.entity.Users;
@@ -60,11 +62,13 @@ public class DoorActivityNotification extends BasicTime {
 
     /** 알림을 받는 사람. 활동이 일어난 문의 주인이다. */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "recipient_user_id", referencedColumnName = "id", nullable = false)
     private Users recipient;
 
     /** 활동을 한 사람. 목록에 이름과 프로필이 뜨는 쪽이다. */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "actor_user_id", referencedColumnName = "id", nullable = false)
     private Users actor;
 

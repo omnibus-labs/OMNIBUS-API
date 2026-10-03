@@ -24,6 +24,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.knock.exception.KnockAlreadyGrantedException;
 import umonaz.omnibus.knock.exception.KnockExpiredException;
@@ -84,11 +86,13 @@ public class Knock extends BasicTime {
 
     /** 노크한 사람. 허가가 떨어지면 방문자가 된다. */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "knocker_user_id", referencedColumnName = "id", nullable = false)
     private Users knocker;
 
     /** 노크를 받은 문의 주인. 허가 여부를 정하는 쪽이다. */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "door_owner_user_id", referencedColumnName = "id", nullable = false)
     private Users doorOwner;
 

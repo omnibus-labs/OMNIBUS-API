@@ -20,6 +20,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
@@ -63,6 +65,7 @@ public class OwnerOnlyEntitlement extends BasicTime {
 
     /** 권한을 산 사람. 이 사람의 포스트잇 저장에만 쓸 수 있다. */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "user_id", referencedColumnName = "id", nullable = false)
     private Users user;
 

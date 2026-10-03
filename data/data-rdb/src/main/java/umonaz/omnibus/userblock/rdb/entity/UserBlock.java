@@ -18,6 +18,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
@@ -52,11 +54,13 @@ public class UserBlock extends BasicTime {
 
     /** 차단한 사람. 항상 로그인 사용자다. */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "blocker_user_id", referencedColumnName = "id", nullable = false)
     private Users blocker;
 
     /** 차단당한 사람. */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "blocked_user_id", referencedColumnName = "id", nullable = false)
     private Users blocked;
 
