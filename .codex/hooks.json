@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python 'C:\\Users\\ncsua\\OneDrive\\바탕 화면\\workspace\\omnibus\\api\\.codex\\hooks\\finish_on_stop.py'",
+            "timeout": 1800,
+            "statusMessage": "ship gate 영수증 확인 — 있으면 spotlessApply → test 로 마무리"
+          }
+        ]
+      }
+    ]
+  }
+}
