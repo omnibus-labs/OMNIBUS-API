@@ -22,6 +22,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import umonaz.omnibus.ad.domain.model.constant.DeleteSource;
 import umonaz.omnibus.ad.domain.model.constant.RewardPurchaseType;
 import umonaz.omnibus.ad.exception.RewardSignatureNotVerifiedException;
@@ -104,6 +106,7 @@ public class RewardedAdVerification extends BasicTime {
      * {@link #consumeBy} 의 본인 확인에서 걸려 쓸 수 없다 — 안전한 쪽으로 자연히 떨어진다.
      */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     @JoinColumn(name = "login_user_id", referencedColumnName = "id")
     private Users loginUser;
 

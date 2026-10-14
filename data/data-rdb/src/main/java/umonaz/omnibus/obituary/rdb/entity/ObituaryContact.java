@@ -17,6 +17,8 @@ import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
@@ -52,6 +54,7 @@ public class ObituaryContact extends BasicTime {
      * 부고 연락처 소유자 (부고를 전달하는 사람)
      */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "owner_user_id", nullable = false)
     private Users ownerUser;
 
@@ -73,6 +76,7 @@ public class ObituaryContact extends BasicTime {
      * phoneNumber와 targetUser 중 하나는 반드시 존재해야 함
      */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "target_user_id")
     private Users targetUser;
 

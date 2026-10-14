@@ -22,6 +22,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import umonaz.omnibus.ad.domain.model.constant.DeleteSource;
 import umonaz.omnibus.ad.domain.model.constant.DoorAdStatus;
 import umonaz.omnibus.ad.domain.model.vo.AdPosition;
@@ -71,6 +73,7 @@ public class DoorAd extends BasicTime {
      * 문 주인이 바뀌어도 흔들리면 안 된다.
      */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "door_owner_user_id", referencedColumnName = "id", nullable = false)
     private Users doorOwner;
 
@@ -92,6 +95,7 @@ public class DoorAd extends BasicTime {
 
     /** 지운 사람. 문 주인일 수도, 피드에서 본 방문자일 수도 있다. */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.SET_NULL)
     @JoinColumn(name = "deleted_by_user_id", referencedColumnName = "id")
     private Users deletedBy;
 

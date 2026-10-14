@@ -20,6 +20,8 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.BatchSize;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.utils.KstTime;
@@ -63,11 +65,13 @@ public class RoomVisit extends BasicTime {
 
     /** 방 주인. 조회수를 보는 쪽이다. */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "owner_user_id", referencedColumnName = "id", nullable = false)
     private Users owner;
 
     /** 들어온 사람. 주인과 같을 수 없다. */
     @ManyToOne(fetch = FetchType.LAZY)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     @JoinColumn(name = "visitor_user_id", referencedColumnName = "id", nullable = false)
     private Users visitor;
 
