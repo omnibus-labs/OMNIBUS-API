@@ -23,11 +23,10 @@
         }
       ],
       "logConfiguration": {
-        "logDriver": "awslogs",
+        "logDriver": "json-file",
         "options": {
-          "awslogs-group": "/ecs/omnibus",
-          "awslogs-region": "ap-northeast-2",
-          "awslogs-stream-prefix": "omnibus"
+          "max-size": "20m",
+          "max-file": "3"
         }
       }
     }
