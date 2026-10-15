@@ -26,7 +26,7 @@ door(문) · room/myroom(방) · interior(소품·카탈로그) · postIt(포스
 | `service/app-service` (omnibus.jar) | REST API 대부분, NICE 로그인, 보안·세션 |
 | `service/account-service-webflux` (omnibus-account.jar) | NICE 계정 (reactive) |
 | `worker/*` + `event/*` | asset·ad·notification 비동기 처리 |
-| `bootstrap/seed-launcher` | 초기 데이터 시드 |
+| `service/seed-service` (omnibus-seed.jar) | 초기 데이터 시드 |
 | `data/data-rdb` | 스키마 변경 → Flyway 마이그레이션 동반 |
 
 ## 외부 연동

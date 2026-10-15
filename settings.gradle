@@ -3,7 +3,7 @@ rootProject.name = "omnibus"
 include (
 		"data","core",
 		"service","client",
-		"event","bootstrap","worker",
+		"event","worker",
 		"test-support"
 		)
 
@@ -45,10 +45,9 @@ include "service:common-service"
 
 findProject(':service:common-service')?.name = 'common-service'
 
-//bootstrap modules
-include "bootstrap:seed-launcher"
+include "service:seed-service"
 
-findProject(':bootstrap:seed-launcher')?.name = 'seed-launcher'
+findProject(':service:seed-service')?.name = 'seed-service'
 
 //core modules
 include "core:core-web"
