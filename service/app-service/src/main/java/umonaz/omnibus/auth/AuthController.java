@@ -14,11 +14,10 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
-import umonaz.omnibus.request.ReissueTokenRequest;
+import umonaz.omnibus.auth.dto.ReissueTokenRequest;
+import umonaz.omnibus.auth.dto.TokenResponse;
 import umonaz.omnibus.response.ApiEntity;
-import umonaz.omnibus.response.TokenResponse;
 import umonaz.omnibus.support.LoginToken;
-import umonaz.omnibus.swagger.AuthControllerSwagger;
 
 @RestController
 @Validated

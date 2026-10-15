@@ -1,4 +1,4 @@
-package umonaz.omnibus.response;
+package umonaz.omnibus.auth.dto;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
