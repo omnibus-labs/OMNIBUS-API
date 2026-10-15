@@ -10,11 +10,11 @@ description: Use when writing or reviewing omnibus-api Controller, Facade, UseCa
 ## 흐름
 ```
 Controller ─▶ {Feature}Service (포트) ◀─ Facade ─▶ port.in.*Service ◀─ UseCase ─▶ port.out.*Loader/Saver ◀─ Adapter ─▶ Repository
-app-service      data-rdb                app-service   data-rdb                 app-service   data-rdb                    data-rdb
+app-service      domain-rdb                app-service   domain-rdb                 app-service   domain-rdb                    domain-rdb
 ```
 
-## Controller — `api/{feature}/controller`
-- `@RestController` + `@Validated`, `{Feature}ControllerSwagger` 구현 (Swagger 어노테이션은 `api/{feature}/swagger` 인터페이스에만)
+## Controller — `{feature}/`
+- `@RestController` + `@Validated`, `{Feature}ControllerSwagger` 구현 (Swagger 어노테이션은 같은 `{feature}/` 의 Swagger 인터페이스에만)
 - `{Feature}Service` 포트에만 의존, 비즈니스 분기 없음
 - Request → Command 변환, 응답은 `ApiEntity.ok(...)`. 로그인 사용자는 `@LoginToken` / `@LoginUser`
 
@@ -54,13 +54,13 @@ public class GetPostItUseCase implements GetPostItService {
 ## Validator — `{feature}/validator`, `@Validator`
 - 여러 UseCase 가 공유하는 비즈니스 규칙 (소유·공개 범위·한도). 새 규칙은 UseCase 수정 대신 Validator 추가
 
-## Port · Adapter — `data-rdb` `{feature}/port`, `{feature}/adapter`
+## Port · Adapter — `domain-rdb` `{feature}/port`, `{feature}/adapter`
 - `port.out` 은 `{Feature}Loader` / `Saver` / `Updater` / `Deleter` 로 역할을 나눈다
 - Adapter 는 `{Feature}Jpa{Role}` + `@Loader` 등. Repository 호출과 쿼리는 여기까지만
 
 ## DTO
-- Request: `api/{feature}/request`, record + Jakarta validation
-- Response: `api/{feature}/response`, 항상 `static of(...)` 팩터리
+- Request: `{feature}/dto`, record + Jakarta validation
+- Response: `{feature}/dto`, 항상 `static of(...)` 팩터리
 
 ## 금지
 | 위반 | 고칠 곳 |

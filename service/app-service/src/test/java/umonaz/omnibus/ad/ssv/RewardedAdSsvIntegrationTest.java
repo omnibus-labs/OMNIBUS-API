@@ -13,6 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.context.annotation.Import;
@@ -49,6 +50,7 @@ import umonaz.omnibus.ad.validator.RewardedAdVerificationGuard;
 import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.domain.model.constant.AssetType;
 import umonaz.omnibus.asset.repository.AssetRepository;
+import umonaz.omnibus.client.admob.AdMobSsvProperties;
 import umonaz.omnibus.client.admob.AdMobSsvSignatureVerifier;
 import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.event.publisher.EventPublisher;
@@ -76,6 +78,7 @@ import umonaz.omnibus.users.repository.UserRepository;
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
 @Transactional(propagation = Propagation.NOT_SUPPORTED)
+@EnableConfigurationProperties(AdMobSsvProperties.class)
 @Import({
     VerifyRewardedAdSsvUseCase.class,
     RewardedAdSsvFacade.class,

@@ -15,7 +15,7 @@ CONTRACT_MARKER = "<!-- contract:{} -->"  # Issue·PR 본문 끝 표식 — 재�
 # omnibus-github-conventions: Issue 유형 → PR 제목의 Conventional Commits 타입
 COMMIT_TYPES = {"feature": "feat", "bug": "fix", "fix": "fix", "refactor": "refactor", "test": "test", "chore": "chore"}
 # PR 스코프로 쓰지 않는 실행 단위 이름 (스코프는 도메인 이름을 쓴다)
-DEPLOY_UNITS = {"app-service", "account-service-webflux", "worker", "seed-launcher", "data-rdb", "data-redis"}
+DEPLOY_UNITS = {"app-service", "account-service-webflux", "worker", "seed-service", "domain-rdb", "domain-redis"}
 PR_TITLE_MAX = 70
 
 ENTRY_DOC = "CLAUDE.md"
@@ -48,7 +48,7 @@ COVERAGE_STATUSES = ("clear", "resolved", "na", "gap")
 TIERS = ("lightweight", "harnessed")
 LIGHT_TYPES = {"bug", "fix", "chore"}
 LIGHT_MAX_SCOPE = 3  # 영향 실행 단위 + 도메인 개수
-LIGHT_BLOCKED_SCOPE = {"data-rdb"}  # 스키마 변경은 Lightweight 로 처리하지 않는다
+LIGHT_BLOCKED_SCOPE = {"domain-rdb"}  # 스키마 변경은 Lightweight 로 처리하지 않는다
 LIGHT_REQUIRED_SKILLS = {"omnibus-research", "omnibus-github-conventions"}
 ADR_FINAL_STATUSES = ("Proposed", "Accepted")
 ADR_PLAN_PATH = re.compile(r"^docs/adr/(\{ISSUE_NUMBER\}|\d+)-[a-z0-9-]+\.md$")

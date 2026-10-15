@@ -19,7 +19,7 @@ HEAD = "a" * 40
 GIT = GitState(head=HEAD, clean=True)
 PLAN = json.loads((HARNESS / "templates" / "planning.json").read_text(encoding="utf-8"))
 ADR_PLAN = json.loads((FIXTURES / "planning_adr.json").read_text(encoding="utf-8"))
-IMPL = "data/data-rdb/src/main/java/umonaz/omnibus/postit/exception/PostItBlockedException.java"
+IMPL = "domain/domain-rdb/src/main/java/umonaz/omnibus/postit/exception/PostItBlockedException.java"
 TEST = "service/app-service/src/test/java/umonaz/omnibus/postit/usecase/DeletePostItUseCaseTest.java"
 COVERAGE = [{"id": c, "status": "ok", "note": ""} for c in config.CLARIFY_COVERAGE]
 

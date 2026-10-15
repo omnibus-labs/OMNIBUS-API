@@ -1,36 +1,36 @@
 rootProject.name = "omnibus"
 
 include (
-		"data","core",
+		"domain","core",
 		"service","client",
-		"event","bootstrap","worker",
+		"event","worker",
 		"test-support"
 		)
 
-//data modules
-include "data:data-rdb"
+//domain modules
+include "domain:domain-rdb"
 
-findProject(':data:data-rdb')?.name = 'data-rdb'
+findProject(':domain:domain-rdb')?.name = 'domain-rdb'
 
-include "data:data-redis"
+include "domain:domain-redis"
 
-findProject(':data:data-redis')?.name = 'data-redis'
+findProject(':domain:domain-redis')?.name = 'domain-redis'
 
-include "data:data-redis-reactive"
+include "domain:domain-redis-reactive"
 
-findProject(':data:data-redis-reactive')?.name = 'data-redis-reactive'
+findProject(':domain:domain-redis-reactive')?.name = 'domain-redis-reactive'
 
-include "data:data-auth-core"
+include "domain:domain-auth-core"
 
-findProject(':data:data-auth-core')?.name = 'data-auth-core'
+findProject(':domain:domain-auth-core')?.name = 'domain-auth-core'
 
-include "data:data-account-core"
+include "domain:domain-account-core"
 
-findProject(':data:data-account-core')?.name = 'data-account-core'
+findProject(':domain:domain-account-core')?.name = 'domain-account-core'
 
-include "data:data-common"
+include "domain:domain-common"
 
-findProject(':data:data-common')?.name = 'data-common'
+findProject(':domain:domain-common')?.name = 'domain-common'
 
 //service modules
 include "service:app-service"
@@ -45,10 +45,9 @@ include "service:common-service"
 
 findProject(':service:common-service')?.name = 'common-service'
 
-//bootstrap modules
-include "bootstrap:seed-launcher"
+include "service:seed-service"
 
-findProject(':bootstrap:seed-launcher')?.name = 'seed-launcher'
+findProject(':service:seed-service')?.name = 'seed-service'
 
 //core modules
 include "core:core-web"

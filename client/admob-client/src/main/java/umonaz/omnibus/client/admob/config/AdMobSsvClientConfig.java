@@ -1,5 +1,6 @@
 package umonaz.omnibus.client.admob.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
 import org.springframework.boot.http.client.ClientHttpRequestFactorySettings;
@@ -17,9 +18,17 @@ import umonaz.omnibus.client.admob.AdMobSsvProperties;
  */
 @Configuration
 @EnableConfigurationProperties(AdMobSsvProperties.class)
+@Slf4j
 public class AdMobSsvClientConfig {
 
     public static final String REST_CLIENT_BEAN_NAME = "adMobSsvRestClient";
+
+    /** 허용 ad unit 을 비워 둔 환경을 기동 로그로 드러낸다. 비어 있으면 다른 AdMob 앱의 콜백도 리워드가 된다. */
+    public AdMobSsvClientConfig(final AdMobSsvProperties adMobSsvProperties) {
+        if (adMobSsvProperties.allowedAdUnits().isEmpty()) {
+            log.warn("[AdMobSsv] omnibus.admob.ssv.allowed-ad-units 가 비어 있어 모든 ad unit 의 콜백을 리워드로 받습니다.");
+        }
+    }
 
     @Bean(REST_CLIENT_BEAN_NAME)
     RestClient adMobSsvRestClient(

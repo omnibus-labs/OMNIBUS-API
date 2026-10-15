@@ -42,7 +42,7 @@ class AdMobVerifierKeyStoreTest {
     }
 
     private AdMobVerifierKeyStore store(final Duration ttl) {
-        return new AdMobVerifierKeyStore(client, new AdMobSsvProperties(null, null, null, null, ttl));
+        return new AdMobVerifierKeyStore(client, new AdMobSsvProperties(null, null, null, null, ttl, null));
     }
 
     private AdMobVerifierKeysResponse keys(final long keyId, final String base64) {

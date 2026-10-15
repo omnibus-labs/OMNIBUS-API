@@ -1,0 +1,23 @@
+package umonaz.omnibus.room.dto;
+
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import java.util.Map;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+
+@SuperBuilder
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PUBLIC)
+public abstract class CurrentInteriorResponse {
+
+    private String id;
+
+    private String imageUrl;
+
+    @JsonAnyGetter
+    private Map<String, Object> settings;
+}

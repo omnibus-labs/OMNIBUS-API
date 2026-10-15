@@ -127,9 +127,9 @@ subprojects {
 	}
 }
 
-// data-rdb, app-service 2개 모듈에 공통 설정 적용
+// domain-rdb, app-service 2개 모듈에 공통 설정 적용
 configure([
-	project(":data:data-rdb"),
+	project(":domain:domain-rdb"),
 	project(":service:app-service")
 ]) {
 	dependencies {

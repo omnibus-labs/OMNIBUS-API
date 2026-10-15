@@ -45,6 +45,9 @@
   대신 서명 검증을 통과하지 못한 요청은 **아무것도 저장하지 않습니다.** 응답은 200 입니다 —
   Google 은 200 만 성공으로 보고, AdMob 콘솔의 **URL 확인**도 200 이 아니면 통과하지 않습니다
   (403 으로 답하던 때 콘솔에 「HTTP 응답 코드 403」이 떴습니다).
+- **서명은 「Google 이 보냈다」만 증명합니다.** 누구든 자기 AdMob 앱의 SSV URL 에 이 주소를 넣으면 서명까지 맞는
+  콜백이 옵니다. 그래서 콜백의 `ad_unit` 이 우리 unit 인지 `omnibus.admob.ssv.allowed-ad-units` 로 한 번 더 봅니다
+  (4절). 목록에 없는 unit 의 콜백도 응답은 200 이고 저장하지 않습니다.
 - 서버가 Google 공개키를 받아 와야 하므로 **아웃바운드로 `https://www.gstatic.com` 접근**이 필요합니다
   (`/admob/reward/verifier-keys.json`). 키는 기본 6시간 캐시하며, 모르는 `key_id` 가 오면 최소 5분
   간격으로만 다시 받아 옵니다.
@@ -173,6 +176,7 @@ Google 콜백이 앱의 요청보다 늦을 수 있습니다. 그때는 서버�
 | 키 | 기본값 | 설명 |
 |---|---|---|
 | `omnibus.ad.ssv.required` | `true` | 유료 기능 6종에 리워드를 요구할지. 끄면 쓸 리워드가 없어도 진행된다 |
+| `omnibus.admob.ssv.allowed-ad-units` | (비어 있음) | 리워드로 받을 보상형 ad unit 목록(쉼표 구분). 콘솔의 `ca-app-pub-…/1234567890` 이나 숫자 `1234567890` 모두 됩니다. 비어 있으면 모든 unit 을 받고 기동 시 WARN 을 남깁니다 |
 | `omnibus.admob.ssv.base-url` | `https://www.gstatic.com` | 공개키 호스트 |
 | `omnibus.admob.ssv.verifier-keys-path` | `/admob/reward/verifier-keys.json` | 공개키 경로 |
 | `omnibus.admob.ssv.key-cache-ttl` | `6h` | 공개키 캐시 수명 |
@@ -186,8 +190,11 @@ Google 콜백이 앱의 요청보다 늦을 수 있습니다. 그때는 서버�
 | 환경 | 권장 |
 |---|---|
 | local / dev | `OMNIBUS_AD_SSV_REQUIRED=false` — AdMob 없이 개발할 수 있게 |
-| staging | 기본값(켬) + Google 테스트 ad unit |
-| prod | 기본값(켬) + 운영 ad unit |
+| staging | `OMNIBUS_AD_SSV_REQUIRED=false` + Google 테스트 ad unit — 테스트 광고는 쓸 수 있는 SSV 리워드를 남기지 않으므로 끄지 않으면 유료 기능이 모두 `AD-006` 입니다 |
+| prod | 기본값(켬) + 운영 ad unit + `OMNIBUS_ADMOB_SSV_ALLOWED_AD_UNITS` 에 운영 unit 12개 |
+
+> **허용 목록은 운영 unit 12개를 모두 넣습니다.** 하나라도 빠지면 그 기능·플랫폼의 콜백이 버려져 사용자가 본 광고가
+> 리워드가 되지 않습니다(`AD-006`). 콘솔에서 unit 을 새로 만들면 이 목록부터 고칩니다.
 
 > 끈 환경에서도 **쓸 수 있는 리워드가 있으면 그대로 소비합니다.** 스테이징이 실제 흐름을 확인할 수
 > 있어야 하고, 「끄면 아무것도 안 본다」로 두면 그 확인이 운영 첫 배포로 미뤄집니다.
@@ -198,6 +205,25 @@ Google 콜백이 앱의 요청보다 늦을 수 있습니다. 그때는 서버�
 
 > 끈 환경에서 구매 API 에 `paymentId` 도 리워드도 없으면 `AD-006` 입니다. 멱등 키가 없는 적립은
 > 재시도가 크레딧을 두 번 만들기 때문입니다. local·dev 의 앱은 지금도 `paymentId` 를 보냅니다.
+
+---
+
+### iOS TestFlight 오픈 베타
+
+App Store 정식 출시 전까지 iOS TestFlight 빌드는 Google 공식 테스트 보상형 unit
+(`ca-app-pub-3940256099942544/1712485313`)을 씁니다. 테스트 광고로는 이 서버에 쓸 수 있는 SSV 리워드가 남지 않습니다.
+
+| 환경 | 결과 | 용도 |
+|---|---|---|
+| prod + iOS TestFlight | 광고는 끝까지 재생되지만 유료 API 6종은 **언제나 `AD-006`** 입니다. 재시도해도 바뀌지 않습니다 | 광고 UX 확인만. QA 체크리스트의 known issue |
+| staging(`OMNIBUS_AD_SSV_REQUIRED=false`) + iOS TestFlight | 유료 API 6종이 리워드 없이 진행됩니다. 구매 API 는 `paymentId` 가 멱등 키라 꼭 보냅니다 | 유료 기능 E2E |
+| prod + Android Play 베타 | 지금과 같은 SSV 흐름 | 유료 기능 E2E |
+
+- **prod 에서 iOS TestFlight 만 SSV 를 풀어 주는 길은 두지 않습니다.** `omnibus.ad.ssv.required` 는 전역 플래그라
+  끄는 순간 모든 사용자의 유료 기능이 무료가 되고, 플랫폼 헤더나 빌드 번호는 앱 밖에서 얼마든지 꾸밀 수 있습니다.
+  공개 베타 바이너리에 넣는 서명 키도 꺼낼 수 있어 같은 결과입니다.
+- **App Store 정식 출시**: 앱이 `iosOpenBetaUsesGoogleTestRewardedAds = false` 로 iOS 운영 unit 과 SSV 옵션을 되돌리면
+  서버는 손댈 것이 없습니다. iOS 운영 unit 6개가 허용 목록에 있는지만 확인합니다.
 
 ---
 
@@ -212,6 +238,8 @@ Google 콜백이 앱의 요청보다 늦을 수 있습니다. 그때는 서버�
 4. **앱 배포** — `ServerSideVerificationOptions` 에 `userId` 와 기능별 `customData` 를 넣은 빌드를
    올립니다. 요청 본문은 바뀌지 않습니다.
 5. **검증 켜기** — 앱 배포가 충분히 퍼진 뒤 `OMNIBUS_AD_SSV_REQUIRED` 를 지웁니다(기본값 = 켬).
+6. **허용 ad unit 채우기** — `OMNIBUS_ADMOB_SSV_ALLOWED_AD_UNITS` 에 운영 unit 12개를 넣고, 기동 로그에
+   `allowed-ad-units 가 비어 있어` WARN 이 사라졌는지 봅니다.
 
 > 5번을 앱 배포보다 먼저 하면 구버전 앱 사용자의 전단지 삭제와 목업 구매가 `AD-006` 으로 전부 막힙니다.
 > 반대로 5번을 끝내기 전까지는 `mock_*` 문자열만으로 크레딧·노크가 만들어집니다.
@@ -256,11 +284,12 @@ SELECT * FROM rewarded_ad_verification WHERE consumed_door_ad_id = ?;
 
 SSV 콜백은 서명 검증에 실패해도 **200** 으로 답하므로(1절), 응답 코드로는 실패를 알 수 없습니다.
 콜백을 받았는데 `rewarded_ad_verification` 에 행이 없다면 서버 로그의 `[AdMobSsv]` WARN 을 봅니다.
-`서명 검증을 통과하지 못한 콜백을 버립니다` 바로 앞에 남는 로그가 이유를 가릅니다.
+`서명 검증을 통과하지 못한 콜백을 버립니다` 바로 앞에 남는 로그가 이유를 가리고, 서명은 맞는데 버려졌다면 `허용하지 않은 ad unit` 로그가 남습니다.
 
 | 로그 | 뜻 | 조치 |
 |---|---|---|
 | `서명 검증에 실패했습니다` | 서명 대상 문자열이 Google 이 서명한 것과 다름 | 아래 「서명 대상 규칙」, 프록시가 쿼리를 바꾸는지 확인 |
+| `허용하지 않은 ad unit 의 콜백을 버립니다. adUnit=…` | 서명은 맞지만 허용 목록에 없는 unit | 우리 unit 이면 목록에 추가, 아니면 다른 AdMob 앱이 우리 URL 을 등록한 것 |
 | `알 수 없는 key_id 입니다. keyId=…` | 운영 공개키 목록(`verifier-keys.json`)에 없는 키 | 로그의 keyId 가 `https://www.gstatic.com/admob/reward/verifier-keys-test.json` 에 있으면 테스트 키로 서명된 요청이다 |
 | `쿼리 문자열을 URI 로 읽지 못했습니다` | 퍼센트 인코딩이 깨진 요청 | Google 이 보낸 요청이 아니다 |
 

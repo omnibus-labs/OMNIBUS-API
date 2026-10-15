@@ -174,4 +174,4 @@ default Optional<Door> findActiveById(UUID id) {
 - [ ] 대용량 목록 API에 cursor 기반 페이지네이션 적용 고려
 - [ ] `findById` 실패 시 `BusinessException` throw (null 반환 금지)
 - [ ] 읽기 전용 조회에 `@QueryHint(readOnly = true)` 적용 고려
-- [ ] 엔티티 필드를 바꿨다면 `data-rdb` 의 Flyway `db/migration/V{yyyy.MM.dd}__*.sql` 을 함께 추가 (`ddl-auto` 는 `validate` 유지)
+- [ ] 엔티티 필드를 바꿨다면 `domain-rdb` 의 Flyway `db/migration/V{yyyy.MM.dd}__*.sql` 을 함께 추가 (`ddl-auto` 는 `validate` 유지)

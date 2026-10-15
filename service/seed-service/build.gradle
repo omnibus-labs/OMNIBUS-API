@@ -1,0 +1,21 @@
+jar{
+    enabled = true
+}
+
+bootJar {
+    enabled = true
+    archiveFileName = "omnibus-seed.jar"
+}
+
+dependencies {
+
+    // 리소스 명세(seed/resources.yml) 를 record 로 바인딩한다.
+    implementation 'com.fasterxml.jackson.dataformat:jackson-dataformat-yaml'
+
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    implementation project(":client:s3-client")
+    implementation project(":domain:domain-rdb")
+
+    testImplementation 'com.h2database:h2'
+}

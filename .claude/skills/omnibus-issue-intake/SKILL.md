@@ -14,7 +14,7 @@ description: Use when a new omnibus-api feature, bug, or change request first ar
 - **하지 않음**: 코드 구현, 설계(HOW), branch·commit·PR 생성, ADR 파일 생성
 
 ## 0. 위험도 분기 — 먼저 정한다
-- **Lightweight**: 유형이 `bug` · `fix` · `chore` 이고, 영향 범위(`spec.scope` 의 실행 단위 + 도메인)가 3개 이하이며, `data-rdb`(스키마) 변경이 없을 때. `harness/templates/planning.lightweight.json` 을 쓴다. 절차는 1 → 2 → 3 → 6 → 7 이고 interview · clarify · ADR 은 생략한다. `success_criteria` 는 선택이다.
+- **Lightweight**: 유형이 `bug` · `fix` · `chore` 이고, 영향 범위(`spec.scope` 의 실행 단위 + 도메인)가 3개 이하이며, `domain-rdb`(스키마) 변경이 없을 때. `harness/templates/planning.lightweight.json` 을 쓴다. 절차는 1 → 2 → 3 → 6 → 7 이고 interview · clarify · ADR 은 생략한다. `success_criteria` 는 선택이다.
 - **Harnessed**: 그 밖의 모든 요청. `harness/templates/planning.json` 을 쓰고 아래 절차 전체를 따른다.
 - 조건을 벗어난 Lightweight 는 plan gate 가 hold 한다. 그때는 Harnessed 로 다시 기획한다. 애매하면 Harnessed 로 한다.
 

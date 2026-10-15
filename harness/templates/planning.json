@@ -54,11 +54,11 @@
     "facts": [
       {
         "claim": "포스트잇 차단 예외가 이미 정의되어 있다",
-        "source": "data/data-rdb/src/main/java/umonaz/omnibus/postit/exception/PostItBlockedException.java"
+        "source": "domain/domain-rdb/src/main/java/umonaz/omnibus/postit/exception/PostItBlockedException.java"
       },
       {
         "claim": "포스트잇 에러 코드는 postIt-NNN 형식이다",
-        "source": "data/data-rdb/src/main/java/umonaz/omnibus/postit/exception/PostItErrorCode.java"
+        "source": "domain/domain-rdb/src/main/java/umonaz/omnibus/postit/exception/PostItErrorCode.java"
       }
     ],
     "decisions": [

@@ -30,7 +30,7 @@ description: Use when committing omnibus-api changes or writing a commit message
 모듈 이름 또는 도메인 이름을 스코프로 사용한다.
 
 - 도메인 (우선): `{feature}` 패키지 이름 — `door`, `room`, `postit`, `relation`, `asset`, `ad`, `place`, `doodle`, `knock`, `notification`, `auth`, `user` 등
-- 모듈 (여러 도메인에 걸친 변경): `api`, `service`, `data`, `core`, `client`, `event`, `worker`, `bootstrap`, `security`
+- 모듈 (여러 도메인에 걸친 변경): `api`, `service`, `domain`, `core`, `client`, `event`, `worker`, `security`
 - 스키마: `db` (Flyway 마이그레이션)
 - 설정: `config`, `project`, `ci`, `docker`
 

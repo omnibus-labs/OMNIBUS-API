@@ -86,7 +86,7 @@ interface ErrorCode
 
 ### AUTH — 인증
 
-> **위치** `omnibus-data/data-auth-core` · `umonaz.omnibus.auth.exception.AuthErrorCode`
+> **위치** `domain/domain-auth-core` · `umonaz.omnibus.auth.exception.AuthErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -97,7 +97,7 @@ interface ErrorCode
 
 ### ACCOUNT — 본인인증 (NICE)
 
-> **위치** `omnibus-data/data-account-core` · `umonaz.omnibus.account.domain.exception.AccountErrorCode`
+> **위치** `domain/domain-account-core` · `umonaz.omnibus.account.domain.exception.AccountErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -113,7 +113,7 @@ interface ErrorCode
 
 ### USER — 사용자
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.users.exception.UserErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.users.exception.UserErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -125,7 +125,7 @@ interface ErrorCode
 
 ### DOOR — 문
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.door.exception.DoorErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.door.exception.DoorErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -144,7 +144,7 @@ interface ErrorCode
 
 ### DECORATION — 문 꾸미기
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.decoration.exception.DoorDecorationErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.decoration.exception.DoorDecorationErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -156,7 +156,7 @@ interface ErrorCode
 
 ### INTERIOR — 인테리어
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.interior.exception.InteriorErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.interior.exception.InteriorErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -168,7 +168,7 @@ interface ErrorCode
 
 ### ROOM — 방
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.room.RoomErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.room.RoomErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -198,7 +198,7 @@ interface ErrorCode
 
 ### postIt — 포스트잇
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.postit.exception.PostItErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.postit.exception.PostItErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -248,7 +248,7 @@ interface ErrorCode
 
 ### DOODLE — 낙서
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.doodle.exception.DoodleErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.doodle.exception.DoodleErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -259,7 +259,7 @@ interface ErrorCode
 
 ### RELATION — 인연
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.relation.exception.RelationErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.relation.exception.RelationErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -292,7 +292,7 @@ interface ErrorCode
 
 ### SECRET — 비밀
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.secrets.exception.SecretErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.secrets.exception.SecretErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -303,7 +303,7 @@ interface ErrorCode
 
 ### TIMELINE — 인생 연혁
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.timeline.exception.TimeLineErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.timeline.exception.TimeLineErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -313,7 +313,7 @@ interface ErrorCode
 
 ### ASSET — 에셋 (이미지)
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.asset.exception.AssetErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.asset.exception.AssetErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -334,7 +334,7 @@ interface ErrorCode
 
 ### OBITUARY-CONTACT — 부고 연락처 (설정 > 주소록)
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.obituary.ObituaryContactErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.obituary.ObituaryContactErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -357,7 +357,7 @@ interface ErrorCode
 
 ### KNOCK — 노크·방문 허가 (피드 > 문 두드리기)
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.knock.KnockErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.knock.KnockErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -398,7 +398,7 @@ interface ErrorCode
 
 ### NOTIFICATION — 문 활동 알림함 (알림 페이지 > 활동 탭 > 포스트잇·낙서)
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.notification.NotificationErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.notification.NotificationErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -427,7 +427,7 @@ interface ErrorCode
 
 ### NEWS — 소식 (알림 페이지 > 소식 탭)
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.news.NewsErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.news.NewsErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -461,7 +461,7 @@ interface ErrorCode
 
 ### PLACE — 빈소 위치 검색 (부고 작성 > 빈소 위치)
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.place.PlaceErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.place.PlaceErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
@@ -489,7 +489,7 @@ interface ErrorCode
 
 ### AD — 전단지(광고지)·보상형 광고
 
-> **위치** `omnibus-data/data-rdb` · `umonaz.omnibus.ad.exception.AdErrorCode`
+> **위치** `domain/domain-rdb` · `umonaz.omnibus.ad.exception.AdErrorCode`
 
 | 코드 | 상수명 | 메시지 | HTTP |
 |---|---|---|---|
