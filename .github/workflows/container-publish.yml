@@ -40,8 +40,8 @@ jobs:
         env:
           APPLICATION_YML_FILE: ${{ secrets.SEED_APPLICATION_YML }}
         run: |
-          mkdir -p bootstrap/seed-launcher/src/main/resources
-          echo "$APPLICATION_YML_FILE" | base64 --decode > bootstrap/seed-launcher/src/main/resources/application.yml
+          mkdir -p service/seed-service/src/main/resources
+          echo "$APPLICATION_YML_FILE" | base64 --decode > service/seed-service/src/main/resources/application.yml
 
       # application.yml 복사(Account Launcher)
       - name: Copy Account Launcher application.yml
@@ -57,7 +57,7 @@ jobs:
 
       # build(Seed Launcher)
       - name: Build Seed Launcher
-        run: ./gradlew --no-daemon :bootstrap:seed-launcher:clean :bootstrap:seed-launcher:bootJar
+        run: ./gradlew --no-daemon :service:seed-service:clean :service:seed-service:bootJar
 
       # build(Account Launcher)
       - name: Build Account Launcher
@@ -103,8 +103,8 @@ jobs:
         env:
             APPLICATION_YML_FILE: ${{ secrets.SEED_LOCAL_APPLICATION_YML }}
         run: |
-            mkdir -p bootstrap/seed-launcher/src/main/resources
-            echo "$APPLICATION_YML_FILE" | base64 --decode > bootstrap/seed-launcher/src/main/resources/application.yml
+            mkdir -p service/seed-service/src/main/resources
+            echo "$APPLICATION_YML_FILE" | base64 --decode > service/seed-service/src/main/resources/application.yml
 
         # 로컬 build(API Launcher)
       - name: Build API Launcher local
@@ -112,7 +112,7 @@ jobs:
 
         # 로컬 build(Seed Launcher)
       - name: Build Seed Launcher local
-        run: ./gradlew --no-daemon :bootstrap:seed-launcher:clean :bootstrap:seed-launcher:bootJar
+        run: ./gradlew --no-daemon :service:seed-service:clean :service:seed-service:bootJar
 
         # 깃허브 컨테이너 패키지 푸시(LOCAL SERVICE)
       - name: Docker build & push to GitHub Container Registry(LOCAL SERVICE)

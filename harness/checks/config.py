@@ -15,7 +15,7 @@ CONTRACT_MARKER = "<!-- contract:{} -->"  # Issue·PR 본문 끝 표식 — 재�
 # omnibus-github-conventions: Issue 유형 → PR 제목의 Conventional Commits 타입
 COMMIT_TYPES = {"feature": "feat", "bug": "fix", "fix": "fix", "refactor": "refactor", "test": "test", "chore": "chore"}
 # PR 스코프로 쓰지 않는 실행 단위 이름 (스코프는 도메인 이름을 쓴다)
-DEPLOY_UNITS = {"app-service", "account-service-webflux", "worker", "seed-launcher", "data-rdb", "data-redis"}
+DEPLOY_UNITS = {"app-service", "account-service-webflux", "worker", "seed-service", "data-rdb", "data-redis"}
 PR_TITLE_MAX = 70
 
 ENTRY_DOC = "CLAUDE.md"

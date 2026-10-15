@@ -12,7 +12,7 @@ description: Use when deciding where omnibus-api code belongs, adding a feature 
 
 ## 1. 좌표 정하기 — 4차원
 모든 클래스의 위치는 네 좌표로 정해지며, 패키지는 모듈을 따라 움직이지 않는다.
-- **D1 배포**: `service/*` 모듈 하나 = 배포 하나 (main 클래스 포함). app-service → `omnibus.jar`, account-service-webflux → `omnibus-account.jar`, seed-launcher → `omnibus-seed.jar`
+- **D1 배포**: `service/*` 모듈 하나 = 배포 하나 (main 클래스 포함). app-service → `omnibus.jar`, account-service-webflux → `omnibus-account.jar`, seed-service → `omnibus-seed.jar`
 - **D2 저장 기술**: `data-rdb` · `data-redis` · `data-redis-reactive` · `data-*-core`. 모듈 이름 = 저장 기술, 포트와 어댑터가 함께 산다
 - **D3 계층**: Controller → Facade → UseCase → Port → Adapter → Repository, 바깥 → 안쪽 한 방향
 - **D4 도메인**: 같은 feature 는 모듈이 달라도 `umonaz.omnibus.{feature}` 패키지
