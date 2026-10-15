@@ -19,6 +19,6 @@ dependencies {
 
     implementation "commons-io:commons-io:2.16.1"
 
-    implementation project(":data:data-rdb")
-    implementation project(":data:data-auth-core")
+    implementation project(":domain:domain-rdb")
+    implementation project(":domain:domain-auth-core")
 }

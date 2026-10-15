@@ -36,8 +36,8 @@ dependencies {
     //test
     testRuntimeOnly 'com.h2database:h2'
 
-    implementation project(":data:data-auth-core")
-    implementation project(":data:data-common")
+    implementation project(":domain:domain-auth-core")
+    implementation project(":domain:domain-common")
 }
 
 //Querydsl 설정

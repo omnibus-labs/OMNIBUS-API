@@ -12,7 +12,7 @@ dependencies {
     //webflux 기반
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
 
-    implementation project(":data:data-account-core")
-    implementation project(":data:data-common")
+    implementation project(":domain:domain-account-core")
+    implementation project(":domain:domain-common")
     implementation project(":client:nice-client")
 }

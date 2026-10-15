@@ -30,7 +30,7 @@
     "facts": [
       {
         "claim": "포스트잇 상태는 Status 상수로 구분한다",
-        "source": "data/data-rdb/src/main/java/umonaz/omnibus/postit/domain/model/constant/Status.java"
+        "source": "domain/domain-rdb/src/main/java/umonaz/omnibus/postit/domain/model/constant/Status.java"
       }
     ],
     "decisions": [],

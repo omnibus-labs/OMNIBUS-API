@@ -17,9 +17,9 @@ dependencies {
 	developmentOnly 'org.springframework.boot:spring-boot-devtools'
 
     implementation project(":service:common-service")
-    implementation project(":data:data-redis-reactive")
-    implementation project(":data:data-account-core")
-    implementation project(":data:data-auth-core")
+    implementation project(":domain:domain-redis-reactive")
+    implementation project(":domain:domain-account-core")
+    implementation project(":domain:domain-auth-core")
     implementation project(":client:nice-client")
     implementation project(":client:http-client")
 }
