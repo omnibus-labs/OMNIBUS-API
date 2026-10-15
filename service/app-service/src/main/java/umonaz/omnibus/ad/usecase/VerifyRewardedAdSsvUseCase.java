@@ -12,6 +12,7 @@ import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
 import umonaz.omnibus.ad.port.in.VerifyRewardedAdSsvService;
 import umonaz.omnibus.ad.port.out.RewardedAdVerificationLoader;
 import umonaz.omnibus.ad.port.out.RewardedAdVerificationSaver;
+import umonaz.omnibus.client.admob.AdMobSsvProperties;
 import umonaz.omnibus.client.admob.AdMobSsvSignatureVerifier;
 import umonaz.omnibus.service.annotation.UseCase;
 import umonaz.omnibus.users.domain.model.entity.Users;
@@ -23,6 +24,9 @@ import umonaz.omnibus.users.repository.UserRepository;
  * <p>이 흐름의 요점은 <b>서명을 먼저 보고, 통과한 것만 저장한다</b>는 것이다. 이 엔드포인트는 Google 서버가
  * 부르는 자리라 JWT 가 없고, 그래서 누구나 두드릴 수 있다. 저장을 먼저 하거나 실패한 것까지 남기면 아무나
  * 이 표를 무한히 불릴 수 있다. 서명이 곧 인증이다.
+ *
+ * <p>서명 다음에 <b>ad unit 이 우리 것인지</b> 본다. 서명은 Google 이 보냈다는 것만 증명하므로, 다른 AdMob 앱이 SSV URL 에
+ * 우리 주소를 넣으면 서명까지 맞는 콜백이 온다. 허용 목록은 {@link AdMobSsvProperties#allowsAdUnit} 이 가진다.
  *
  * <p>같은 {@code transaction_id} 가 다시 오면 저장하지 않고 있던 기록을 그대로 돌려준다. Google 은 응답을
  * 받지 못하면 같은 콜백을 다시 보내므로, 한 번의 리워드가 두 개의 기록이 되지 않게 한다.
@@ -40,6 +44,7 @@ public class VerifyRewardedAdSsvUseCase implements VerifyRewardedAdSsvService {
     private final RewardedAdVerificationLoader rewardedAdVerificationLoader;
     private final RewardedAdVerificationSaver rewardedAdVerificationSaver;
     private final UserRepository userRepository;
+    private final AdMobSsvProperties adMobSsvProperties;
 
     @Override
     @Transactional
@@ -48,6 +53,15 @@ public class VerifyRewardedAdSsvUseCase implements VerifyRewardedAdSsvService {
             // 위조이거나, Google 이 서명한 뒤 누군가 값을 고친 콜백이다. 기록을 남기지 않는다.
             // 응답은 200 으로 둔다 — Google 은 200 이 아니면 같은 콜백을 다시 보내고, AdMob 콘솔의 URL 확인도 막힌다.
             log.warn("[AdMobSsv] 서명 검증을 통과하지 못한 콜백을 버립니다. transactionId={}", callback.transactionId());
+            return Optional.empty();
+        }
+
+        if (!adMobSsvProperties.allowsAdUnit(callback.adUnitId())) {
+            // 서명은 맞지만 우리 앱의 ad unit 이 아니다. 다른 AdMob 앱이 SSV URL 에 우리 주소를 넣은 콜백이다.
+            log.warn(
+                    "[AdMobSsv] 허용하지 않은 ad unit 의 콜백을 버립니다. adUnit={}, transactionId={}",
+                    callback.adUnitId(),
+                    callback.transactionId());
             return Optional.empty();
         }
 
