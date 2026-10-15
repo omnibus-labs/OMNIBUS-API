@@ -1,0 +1,23 @@
+package umonaz.omnibus.door.dto;
+
+import static umonaz.omnibus.common.CrudGroup.*;
+
+import java.util.Map;
+import lombok.Builder;
+import umonaz.omnibus.door.domain.command.param.CurrentPaintParam;
+import umonaz.omnibus.global.annotation.ExistDoorDecoration;
+import umonaz.omnibus.validator.ValidUUID;
+
+@Builder
+public record CurrentPaintRequest(
+        @ExistDoorDecoration(
+                        message = "해당 ID가 존재하지 않습니다",
+                        groups = {Create.class, Update.class, Patch.class})
+                @ValidUUID(groups = {Create.class, Update.class, Patch.class})
+                String paintId,
+        Map<String, Object> settings) {
+
+    public CurrentPaintParam toParam() {
+        return CurrentPaintParam.builder().paintId(paintId).settings(settings).build();
+    }
+}
