@@ -22,7 +22,7 @@ description: Use when deciding where omnibus-api code belongs, adding a feature 
 
 | 계층 D3 | 모듈 | 패키지 |
 |---|---|---|
-| Controller · Request · Response · Swagger | `service/app-service` | `umonaz.omnibus.api.{feature}.controller` / `request` / `response` / `swagger` |
+| Controller · Request · Response · Swagger | `service/app-service` | `umonaz.omnibus.{feature}` (Controller · Swagger) / `{feature}.dto` (Request · Response) |
 | Facade (`{Feature}Service` 구현) | `service/app-service` | `umonaz.omnibus.{feature}.facade` |
 | UseCase · Validator | `service/app-service` | `umonaz.omnibus.{feature}.usecase` / `validator` |
 | Port in/out · `{Feature}Service` 계약 | `data/data-rdb` (Redis 면 `data-redis`) | `umonaz.omnibus.{feature}.port.in` / `port.out` / `service` |

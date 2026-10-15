@@ -13,8 +13,8 @@ Controller ─▶ {Feature}Service (포트) ◀─ Facade ─▶ port.in.*Servic
 app-service      data-rdb                app-service   data-rdb                 app-service   data-rdb                    data-rdb
 ```
 
-## Controller — `api/{feature}/controller`
-- `@RestController` + `@Validated`, `{Feature}ControllerSwagger` 구현 (Swagger 어노테이션은 `api/{feature}/swagger` 인터페이스에만)
+## Controller — `{feature}/`
+- `@RestController` + `@Validated`, `{Feature}ControllerSwagger` 구현 (Swagger 어노테이션은 같은 `{feature}/` 의 Swagger 인터페이스에만)
 - `{Feature}Service` 포트에만 의존, 비즈니스 분기 없음
 - Request → Command 변환, 응답은 `ApiEntity.ok(...)`. 로그인 사용자는 `@LoginToken` / `@LoginUser`
 
@@ -59,8 +59,8 @@ public class GetPostItUseCase implements GetPostItService {
 - Adapter 는 `{Feature}Jpa{Role}` + `@Loader` 등. Repository 호출과 쿼리는 여기까지만
 
 ## DTO
-- Request: `api/{feature}/request`, record + Jakarta validation
-- Response: `api/{feature}/response`, 항상 `static of(...)` 팩터리
+- Request: `{feature}/dto`, record + Jakarta validation
+- Response: `{feature}/dto`, 항상 `static of(...)` 팩터리
 
 ## 금지
 | 위반 | 고칠 곳 |
