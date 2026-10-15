@@ -9,6 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,6 +23,7 @@ import umonaz.omnibus.ad.domain.model.constant.RewardPurchaseType;
 import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
 import umonaz.omnibus.ad.port.out.RewardedAdVerificationLoader;
 import umonaz.omnibus.ad.port.out.RewardedAdVerificationSaver;
+import umonaz.omnibus.client.admob.AdMobSsvProperties;
 import umonaz.omnibus.client.admob.AdMobSsvSignatureVerifier;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.repository.UserRepository;
@@ -46,7 +48,7 @@ class VerifyRewardedAdSsvUseCaseTest {
         loader = mock(RewardedAdVerificationLoader.class);
         saver = mock(RewardedAdVerificationSaver.class);
         userRepository = mock(UserRepository.class);
-        useCase = new VerifyRewardedAdSsvUseCase(signatureVerifier, loader, saver, userRepository);
+        useCase = useCaseAllowing(List.of());
 
         viewer = Users.builder().id(UUID.randomUUID()).name("시청자").build();
         doorAdId = UUID.randomUUID();
@@ -54,9 +56,18 @@ class VerifyRewardedAdSsvUseCaseTest {
         given(saver.execute(any())).willAnswer(invocation -> invocation.getArgument(0));
     }
 
+    private VerifyRewardedAdSsvUseCase useCaseAllowing(final List<String> allowedAdUnits) {
+        return new VerifyRewardedAdSsvUseCase(
+                signatureVerifier,
+                loader,
+                saver,
+                userRepository,
+                new AdMobSsvProperties(null, null, null, null, null, allowedAdUnits));
+    }
+
     private RewardedAdSsvCallback callback(final String userId, final String customData) {
         return new RewardedAdSsvCallback(
-                "ca-app-pub-1/2",
+                "1234567890",
                 1,
                 "flyer",
                 1_757_000_000_000L,
@@ -120,6 +131,36 @@ class VerifyRewardedAdSsvUseCaseTest {
             useCase.verifyAndRecord(callback(viewer.getId().toString(), customData()));
 
             verifyNoInteractions(userRepository);
+        }
+    }
+
+    @Nested
+    @DisplayName("허용 ad unit")
+    class AdUnitAllowlist {
+
+        @Test
+        @DisplayName("목록에 없는 ad unit 의 콜백은 서명이 맞아도 저장하지 않는다 — 다른 AdMob 앱이 우리 URL 을 등록할 수 있다")
+        void foreignAdUnitIsNotRecorded() {
+            givenSignatureValid(true);
+            useCase = useCaseAllowing(List.of("9999999999"));
+
+            assertThat(useCase.verifyAndRecord(callback(viewer.getId().toString(), customData())))
+                    .isEmpty();
+
+            verifyNoInteractions(loader);
+            verifyNoInteractions(saver);
+        }
+
+        @Test
+        @DisplayName("목록에 있는 ad unit 의 콜백은 기록한다")
+        void allowedAdUnitIsRecorded() {
+            givenSignatureValid(true);
+            useCase = useCaseAllowing(List.of("1234567890"));
+            given(loader.loadByTransactionId(TRANSACTION_ID)).willReturn(Optional.empty());
+            given(userRepository.findById(viewer.getId())).willReturn(Optional.of(viewer));
+
+            assertThat(useCase.verifyAndRecord(callback(viewer.getId().toString(), customData())))
+                    .isPresent();
         }
     }
 
