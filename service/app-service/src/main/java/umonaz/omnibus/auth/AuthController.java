@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RestController;
 import umonaz.omnibus.request.ReissueTokenRequest;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.response.TokenResponse;
-import umonaz.omnibus.service.UserCredentialService;
 import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.swagger.AuthControllerSwagger;
 
