@@ -1,4 +1,4 @@
-package umonaz.omnibus.swagger;
+package umonaz.omnibus.auth;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -10,9 +10,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.UUID;
 import org.springframework.security.core.Authentication;
-import umonaz.omnibus.request.ReissueTokenRequest;
+import umonaz.omnibus.auth.dto.ReissueTokenRequest;
+import umonaz.omnibus.auth.dto.TokenResponse;
 import umonaz.omnibus.response.ApiEntity;
-import umonaz.omnibus.response.TokenResponse;
 import umonaz.omnibus.support.LoginToken;
 
 @Tag(name = "Auth", description = "인증 API")
