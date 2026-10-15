@@ -27,7 +27,7 @@ door(문) · room/myroom(방) · interior(소품·카탈로그) · postIt(포스
 | `service/account-service-webflux` (omnibus-account.jar) | NICE 계정 (reactive) |
 | `worker/*` + `event/*` | asset·ad·notification 비동기 처리 |
 | `service/seed-service` (omnibus-seed.jar) | 초기 데이터 시드 |
-| `data/data-rdb` | 스키마 변경 → Flyway 마이그레이션 동반 |
+| `domain/domain-rdb` | 스키마 변경 → Flyway 마이그레이션 동반 |
 
 ## 외부 연동
 NICE(본인인증) · Kakao(로그인, 장소 검색) · FCM(푸시) · AdMob(SSV 리워드) · MinIO/S3(이미지)

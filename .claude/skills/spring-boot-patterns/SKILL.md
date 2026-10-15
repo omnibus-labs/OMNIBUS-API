@@ -10,7 +10,7 @@ description: Use when writing or reviewing omnibus-api Controller, Facade, UseCa
 ## 흐름
 ```
 Controller ─▶ {Feature}Service (포트) ◀─ Facade ─▶ port.in.*Service ◀─ UseCase ─▶ port.out.*Loader/Saver ◀─ Adapter ─▶ Repository
-app-service      data-rdb                app-service   data-rdb                 app-service   data-rdb                    data-rdb
+app-service      domain-rdb                app-service   domain-rdb                 app-service   domain-rdb                    domain-rdb
 ```
 
 ## Controller — `{feature}/`
@@ -54,7 +54,7 @@ public class GetPostItUseCase implements GetPostItService {
 ## Validator — `{feature}/validator`, `@Validator`
 - 여러 UseCase 가 공유하는 비즈니스 규칙 (소유·공개 범위·한도). 새 규칙은 UseCase 수정 대신 Validator 추가
 
-## Port · Adapter — `data-rdb` `{feature}/port`, `{feature}/adapter`
+## Port · Adapter — `domain-rdb` `{feature}/port`, `{feature}/adapter`
 - `port.out` 은 `{Feature}Loader` / `Saver` / `Updater` / `Deleter` 로 역할을 나눈다
 - Adapter 는 `{Feature}Jpa{Role}` + `@Loader` 등. Repository 호출과 쿼리는 여기까지만
 

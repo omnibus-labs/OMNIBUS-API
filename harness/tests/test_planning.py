@@ -364,7 +364,7 @@ class LightweightTest(unittest.TestCase):
         self.assertIn("영향 범위는 3개 이하", missing(light(**{"spec.scope": ["app-service", "door", "postit", "room"]})))
 
     def test_schema_change_is_not_lightweight(self):
-        self.assertIn("'data-rdb' 변경(스키마)", missing(light(**{"spec.scope": ["app-service", "data-rdb"]})))
+        self.assertIn("'domain-rdb' 변경(스키마)", missing(light(**{"spec.scope": ["app-service", "domain-rdb"]})))
 
     def test_reduced_chain_still_requires_research_and_conventions(self):
         p = light()

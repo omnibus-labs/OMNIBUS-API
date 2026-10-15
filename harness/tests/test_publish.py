@@ -140,7 +140,7 @@ class PullRequestTest(unittest.TestCase):
 
     def test_migration_changes_need_human_checks(self):
         gh = Fake({("pr", "list"): (0, "[]"), ("pr", "create"): (0, PR_URL)})
-        pull_request.publish(PLAN, record(PLAN), 412, gh, self.git(diff="data/data-rdb/src/main/resources/db/migration/V2026.10.03__x.sql"))
+        pull_request.publish(PLAN, record(PLAN), 412, gh, self.git(diff="domain/domain-rdb/src/main/resources/db/migration/V2026.10.03__x.sql"))
         body = gh.bodies[0]
         self.assertIn("- [x] **엔티티 필드를", body)
         self.assertIn("빈 DB와 기존 DB 양쪽에서 검증했다 — 사람 확인 필요", body)

@@ -9,11 +9,11 @@ description: Use when adding or reviewing an omnibus-api exception or ErrorCode,
 ```
 ErrorCode (interface)            core/common-core  umonaz.omnibus.error
 BusinessException (class)        core/common-core  umonaz.omnibus.exception
-{Feature}ErrorCode (enum)        data/data-rdb     umonaz.omnibus.{feature}.exception
-{Feature}{Variant}Exception      data/data-rdb     umonaz.omnibus.{feature}.exception
+{Feature}ErrorCode (enum)        domain/domain-rdb     umonaz.omnibus.{feature}.exception
+{Feature}{Variant}Exception      domain/domain-rdb     umonaz.omnibus.{feature}.exception
 GlobalExceptionAdvice            core/core-web     umonaz.omnibus.advice  → ApiEntity.fail(ErrorDto)
 ```
-Redis 전용 도메인은 `data-redis`, 인증은 `data-auth-core` 처럼 **그 도메인을 가진 data 모듈**에 둔다.
+Redis 전용 도메인은 `domain-redis`, 인증은 `domain-auth-core` 처럼 **그 도메인을 가진 domain 모듈**에 둔다.
 
 ## ErrorCode enum
 코드 형식은 `{도메인}-NNN` 이며 기존 표기(`postIt-001`, `DOOR-001`, `USER-001`)를 도메인별로 그대로 따른다. 번호는 enum 마지막 번호 + 1.

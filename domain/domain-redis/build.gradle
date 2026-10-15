@@ -8,10 +8,10 @@ bootJar {
 
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
-    implementation project(":data:data-account-core")
-    implementation project(":data:data-auth-core")
+    implementation project(":domain:domain-account-core")
+    implementation project(":domain:domain-auth-core")
     // 고유번호 hold 포트/모델(umonaz.omnibus.usercode)
-    implementation project(":data:data-rdb")
-    implementation project(":data:data-common")
+    implementation project(":domain:domain-rdb")
+    implementation project(":domain:domain-common")
     implementation project(":client:nice-client")
 }
