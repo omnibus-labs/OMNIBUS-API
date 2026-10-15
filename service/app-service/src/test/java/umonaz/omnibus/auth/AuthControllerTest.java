@@ -24,7 +24,6 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import umonaz.omnibus.advice.GlobalExceptionAdvice;
 import umonaz.omnibus.auth.domain.nice.NiceAuthenticationToken;
-import umonaz.omnibus.service.UserCredentialService;
 import umonaz.omnibus.support.LoginTokenResolver;
 
 @DisplayName("AuthController")
