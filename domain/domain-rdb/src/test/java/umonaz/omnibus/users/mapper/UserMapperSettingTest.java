@@ -75,6 +75,18 @@ class UserMapperSettingTest {
     }
 
     @Test
+    @DisplayName("신규 가입자는 앱 진입 시 잠금 해제를 요구받는다")
+    void niceMap_requiresAppLockOnLaunch() {
+        assertThat(mapNewUser().getSetting().getRequireAppLockOnLaunch()).isTrue();
+    }
+
+    @Test
+    @DisplayName("방어값(createDefault)도 앱 진입 잠금은 true 다 — 컬럼 DEFAULT 와 같다")
+    void createDefault_requiresAppLockOnLaunch() {
+        assertThat(Setting.createDefault().getRequireAppLockOnLaunch()).isTrue();
+    }
+
+    @Test
     @DisplayName("설정이 NULL 인 기존 사용자용 방어값(createDefault)은 알림이 전부 false 로 남는다")
     void createDefault_keepsNotificationsOff() {
         NotificationSetting notification = Setting.createDefault().getNotificationSetting();
