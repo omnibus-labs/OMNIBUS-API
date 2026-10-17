@@ -71,6 +71,37 @@ class EditUserSettingUseCaseTest {
         }
 
         @Test
+        @DisplayName("앱 진입 잠금만 보내면 그 값만 바뀌고 나머지는 유지한다")
+        void patch_requireAppLockOnLaunchOnly() {
+            Users user = userWith(Setting.builder().allowPhoneSearch(true).build());
+            given(userLoader.loadById(user.getId())).willReturn(user);
+
+            editUserSettingUseCase.patch(
+                    user.getId(),
+                    UserSettingsPatchCommand.builder()
+                            .requireAppLockOnLaunch(false)
+                            .build());
+
+            assertThat(user.getSetting().getRequireAppLockOnLaunch()).isFalse();
+            assertThat(user.getSetting().getAllowPhoneSearch()).isTrue();
+            then(userConsentHistorySaver).should(never()).execute(anyList());
+        }
+
+        @Test
+        @DisplayName("앱 진입 잠금을 보내지 않으면 기존 값을 유지한다")
+        void patch_withoutRequireAppLockOnLaunch_keepsValue() {
+            Users user =
+                    userWith(Setting.builder().requireAppLockOnLaunch(false).build());
+            given(userLoader.loadById(user.getId())).willReturn(user);
+
+            editUserSettingUseCase.patch(
+                    user.getId(),
+                    UserSettingsPatchCommand.builder().allowPhoneSearch(true).build());
+
+            assertThat(user.getSetting().getRequireAppLockOnLaunch()).isFalse();
+        }
+
+        @Test
         @DisplayName("알림 설정도 전달한 항목만 바뀐다")
         void patch_appliesOnlyProvidedNotifications() {
             Users user = userWith(Setting.createDefault());

@@ -90,9 +90,11 @@ public interface UserControllerSwagger {
             @Parameter(hidden = true) @LoginToken UUID loginUserId, UserMePatchRequest userMePatchRequest);
 
     @Operation(
-            description = "현재 로그인한 사용자의 설정을 조회합니다. 연락처 검색 허용, 마케팅·광고 동의, 비인연 부고 수신, 알림 10종, 저장 용량을 반환합니다. "
+            description = "현재 로그인한 사용자의 설정을 조회합니다. 연락처 검색 허용, 마케팅·광고 동의, 비인연 부고 수신, 앱 진입 잠금, 알림 10종, 저장 용량을 반환합니다. "
                     + "usedStorage 는 삭제되지 않은 업로드 자산의 합계이며, totalStorage 가 비어 있으면 기본값 524288000(500MB)로 응답합니다. "
-                    + "알림 10종은 가입 시 전부 true 로 시작하며(신규 가입자 한정), 그 이전에 가입한 사용자는 기존 값을 그대로 유지합니다.",
+                    + "알림 10종은 가입 시 전부 true 로 시작하며(신규 가입자 한정), 그 이전에 가입한 사용자는 기존 값을 그대로 유지합니다. "
+                    + "requireAppLockOnLaunch 는 앱 진입(로그인·세션 복구) 시 잠금 해제 여부이며 모든 사용자가 true 로 시작합니다. "
+                    + "민감 작업(비밀번호 변경·MY ROOM 비밀 설정)의 잠금 해제 검증과는 무관합니다.",
             summary = "내 설정 조회")
     @ApiResponses({
         @ApiResponse(responseCode = "200", description = "조회 성공"),
@@ -106,6 +108,7 @@ public interface UserControllerSwagger {
             description = "현재 로그인한 사용자의 설정을 부분 수정합니다. 전달한 필드만 반영되고 나머지는 기존 값이 유지되며, "
                     + "notificationSettings 도 전달한 알림만 변경됩니다. 수정할 필드가 하나도 없으면 400 입니다. "
                     + "marketingConsent / adConsent 는 값이 실제로 바뀔 때만 동의 이력이 기록됩니다. "
+                    + "requireAppLockOnLaunch 를 false 로 바꿔도 앱 진입 잠금만 생략되고, 민감 작업의 잠금 해제 검증은 그대로 요구됩니다. "
                     + "응답은 GET /api/users/me/settings 와 동일한 형태의 갱신된 전체 설정입니다.",
             summary = "내 설정 부분 수정")
     @ApiResponses({
