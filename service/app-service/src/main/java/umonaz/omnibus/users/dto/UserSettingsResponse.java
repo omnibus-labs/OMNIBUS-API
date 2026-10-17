@@ -25,6 +25,11 @@ public final class UserSettingsResponse {
     @Schema(description = "비인연 사용자의 부고 수신 여부", example = "false")
     private final Boolean receiveNonRelationObituary;
 
+    @Schema(
+            description = "앱 진입(로그인·세션 복구) 시 잠금 해제 요구 여부. 비밀번호 변경·MY ROOM 비밀 설정 같은 민감 작업의 잠금 해제 검증과는 무관하다.",
+            example = "true")
+    private final Boolean requireAppLockOnLaunch;
+
     @Schema(description = "알림 10종 설정")
     private final NotificationSettingResponse notificationSettings;
 
@@ -41,6 +46,7 @@ public final class UserSettingsResponse {
                 .marketingConsent(setting.getMarketingConsent())
                 .adConsent(setting.getAdConsent())
                 .receiveNonRelationObituary(setting.getReceiveNonRelationObituary())
+                .requireAppLockOnLaunch(setting.getRequireAppLockOnLaunch())
                 .notificationSettings(NotificationSettingResponse.of(setting.getNotificationSetting()))
                 .usedStorage(Objects.requireNonNullElse(user.getUsedStorage(), 0L))
                 .totalStorage(user.totalStorageOrDefault())
