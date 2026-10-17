@@ -569,6 +569,7 @@ class UserControllerTest {
                     .marketingConsent(false)
                     .adConsent(true)
                     .receiveNonRelationObituary(false)
+                    .requireAppLockOnLaunch(false)
                     .build();
             setting.getNotificationSetting().setNewPostit(true);
             setting.getNotificationSetting().setKnockReceived(true);
@@ -586,6 +587,7 @@ class UserControllerTest {
                     .andExpect(jsonPath("$.data.marketingConsent").value(false))
                     .andExpect(jsonPath("$.data.adConsent").value(true))
                     .andExpect(jsonPath("$.data.receiveNonRelationObituary").value(false))
+                    .andExpect(jsonPath("$.data.requireAppLockOnLaunch").value(false))
                     .andExpect(jsonPath("$.data.notificationSettings.newPostit").value(true))
                     .andExpect(jsonPath("$.data.notificationSettings.eventNoti").value(false))
                     .andExpect(jsonPath("$.data.notificationSettings.knockReceived")
@@ -605,6 +607,7 @@ class UserControllerTest {
             mockMvc.perform(get("/api/users/me/settings"))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.data.allowPhoneSearch").value(false))
+                    .andExpect(jsonPath("$.data.requireAppLockOnLaunch").value(true))
                     .andExpect(jsonPath("$.data.notificationSettings.inyeonRequest")
                             .value(false))
                     .andExpect(jsonPath("$.data.usedStorage").value(0))
@@ -645,6 +648,36 @@ class UserControllerTest {
             assertThat(captor.getValue().allowPhoneSearch()).isTrue();
             assertThat(captor.getValue().marketingConsent()).isNull();
             assertThat(captor.getValue().notificationSetting()).isNull();
+        }
+
+        @Test
+        @DisplayName("앱 진입 잠금만 보내도 Command 에 담기고 갱신된 값을 반환한다")
+        void patchMySettings_requireAppLockOnLaunch() throws Exception {
+            Setting updated = Setting.builder().requireAppLockOnLaunch(false).build();
+            given(userFacade.patchUserSetting(eq(loginUserId), any(UserSettingsPatchCommand.class)))
+                    .willReturn(Users.builder().id(loginUserId).setting(updated).build());
+
+            mockMvc.perform(patch("/api/users/me/settings")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"requireAppLockOnLaunch\": false}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.requireAppLockOnLaunch").value(false));
+
+            ArgumentCaptor<UserSettingsPatchCommand> captor = ArgumentCaptor.forClass(UserSettingsPatchCommand.class);
+            verify(userFacade).patchUserSetting(eq(loginUserId), captor.capture());
+            assertThat(captor.getValue().requireAppLockOnLaunch()).isFalse();
+            assertThat(captor.getValue().allowPhoneSearch()).isNull();
+        }
+
+        @Test
+        @DisplayName("앱 진입 잠금을 null 로만 보내면 수정할 필드가 없어 400 반환")
+        void patchMySettings_nullRequireAppLockOnLaunch_returns400() throws Exception {
+            mockMvc.perform(patch("/api/users/me/settings")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"requireAppLockOnLaunch\": null}"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(userFacade);
         }
 
         @Test
