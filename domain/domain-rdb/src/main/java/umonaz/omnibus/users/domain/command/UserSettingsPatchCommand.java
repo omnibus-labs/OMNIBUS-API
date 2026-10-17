@@ -21,6 +21,7 @@ public record UserSettingsPatchCommand(
         Boolean marketingConsent,
         Boolean adConsent,
         Boolean receiveNonRelationObituary,
+        Boolean requireAppLockOnLaunch,
         NotificationSettingParam notificationSetting,
         ConsentContext context) {
 
@@ -35,6 +36,7 @@ public record UserSettingsPatchCommand(
                 && Objects.isNull(marketingConsent)
                 && Objects.isNull(adConsent)
                 && Objects.isNull(receiveNonRelationObituary)
+                && Objects.isNull(requireAppLockOnLaunch)
                 && (Objects.isNull(notificationSetting) || notificationSetting.isEmpty());
     }
 
@@ -66,6 +68,9 @@ public record UserSettingsPatchCommand(
         }
         if (Objects.nonNull(receiveNonRelationObituary)) {
             target.setReceiveNonRelationObituary(receiveNonRelationObituary);
+        }
+        if (Objects.nonNull(requireAppLockOnLaunch)) {
+            target.setRequireAppLockOnLaunch(requireAppLockOnLaunch);
         }
         if (Objects.nonNull(notificationSetting)) {
             notificationSetting.applyTo(target.getNotificationSetting());
