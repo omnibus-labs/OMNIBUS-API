@@ -22,6 +22,9 @@ import umonaz.omnibus.common.CrudGroup.Patch;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.users.dto.DeleteUserRequest;
+import umonaz.omnibus.users.dto.LockPasswordPatchRequest;
+import umonaz.omnibus.users.dto.LockPasswordRequest;
+import umonaz.omnibus.users.dto.LockPasswordStatusResponse;
 import umonaz.omnibus.users.dto.OnboardRequest;
 import umonaz.omnibus.users.dto.OnboardResponse;
 import umonaz.omnibus.users.dto.UserMePatchRequest;
@@ -108,6 +111,37 @@ public class UserController implements UserControllerSwagger {
             HttpServletRequest request) {
         return ApiEntity.ok(UserSettingsResponse.of(userService.patchUserSetting(
                 loginUserId, userSettingsPatchRequest.toCommand(ConsentContexts.from(request)))));
+    }
+
+    @Override
+    @RequestMapping(value = "/me/lock-password", method = RequestMethod.GET)
+    public ApiEntity<LockPasswordStatusResponse> requestFindMyLockPassword(@LoginToken UUID loginUserId) {
+        return ApiEntity.ok(LockPasswordStatusResponse.of(userService.hasLockPassword(loginUserId)));
+    }
+
+    @Override
+    @RequestMapping(value = "/me/lock-password", method = RequestMethod.POST)
+    public ApiEntity<Void> requestRegisterLockPassword(
+            @LoginToken UUID loginUserId, @RequestBody @Validated LockPasswordRequest lockPasswordRequest) {
+        userService.registerLockPassword(loginUserId, lockPasswordRequest.password());
+        return ApiEntity.ok();
+    }
+
+    @Override
+    @RequestMapping(value = "/me/lock-password/verify", method = RequestMethod.POST)
+    public ApiEntity<Void> requestVerifyLockPassword(
+            @LoginToken UUID loginUserId, @RequestBody @Validated LockPasswordRequest lockPasswordRequest) {
+        userService.verifyLockPassword(loginUserId, lockPasswordRequest.password());
+        return ApiEntity.ok();
+    }
+
+    @Override
+    @RequestMapping(value = "/me/lock-password", method = RequestMethod.PATCH)
+    public ApiEntity<Void> requestChangeLockPassword(
+            @LoginToken UUID loginUserId, @RequestBody @Validated LockPasswordPatchRequest lockPasswordPatchRequest) {
+        userService.changeLockPassword(
+                loginUserId, lockPasswordPatchRequest.currentPassword(), lockPasswordPatchRequest.newPassword());
+        return ApiEntity.ok();
     }
 
     @Override

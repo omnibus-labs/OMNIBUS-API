@@ -36,4 +36,12 @@ public interface UserService {
     public Users findUserSetting(UUID userId);
 
     public Users patchUserSetting(UUID userId, UserSettingsPatchCommand command);
+
+    public boolean hasLockPassword(UUID userId);
+
+    public void registerLockPassword(UUID userId, String password);
+
+    public void verifyLockPassword(UUID userId, String password);
+
+    public void changeLockPassword(UUID userId, String currentPassword, String newPassword);
 }

@@ -12,6 +12,9 @@ import java.util.UUID;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.users.dto.DeleteUserRequest;
+import umonaz.omnibus.users.dto.LockPasswordPatchRequest;
+import umonaz.omnibus.users.dto.LockPasswordRequest;
+import umonaz.omnibus.users.dto.LockPasswordStatusResponse;
 import umonaz.omnibus.users.dto.OnboardRequest;
 import umonaz.omnibus.users.dto.OnboardResponse;
 import umonaz.omnibus.users.dto.UserMePatchRequest;
@@ -120,6 +123,56 @@ public interface UserControllerSwagger {
             @Parameter(hidden = true) @LoginToken UUID loginUserId,
             UserSettingsPatchRequest userSettingsPatchRequest,
             @Parameter(hidden = true) HttpServletRequest request);
+
+    @Operation(
+            description = "앱 잠금 비밀번호(4자리)를 설정했는지 조회합니다. 가입 직후 최초 설정 화면과 잠금 해제 화면을 가르는 데 씁니다.",
+            summary = "내 잠금 비밀번호 설정 여부 조회")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "조회 성공"),
+        @ApiResponse(responseCode = "401", description = "인증 필요")
+    })
+    public ApiEntity<LockPasswordStatusResponse> requestFindMyLockPassword(
+            @Parameter(hidden = true) @LoginToken UUID loginUserId);
+
+    @Operation(
+            description = "앱 잠금 비밀번호(숫자 4자리)를 처음 설정합니다. 서버에는 해시로만 저장됩니다. "
+                    + "이미 설정한 사용자는 409(USER-LOCK-002)이며, 바꾸려면 PATCH /api/users/me/lock-password 를 씁니다.",
+            summary = "잠금 비밀번호 최초 설정")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "설정 성공"),
+        @ApiResponse(responseCode = "400", description = "숫자 4자리가 아님"),
+        @ApiResponse(responseCode = "401", description = "인증 필요"),
+        @ApiResponse(responseCode = "409", description = "USER-LOCK-002 이미 설정함")
+    })
+    public ApiEntity<Void> requestRegisterLockPassword(
+            @Parameter(hidden = true) @LoginToken UUID loginUserId, LockPasswordRequest lockPasswordRequest);
+
+    @Operation(
+            description = "민감 작업(비밀번호 변경·MY ROOM 비밀 설정) 전 잠금 해제를 위해 비밀번호를 검증합니다. 성공은 success:true, 실패는 4xx 입니다. "
+                    + "연속 5회 틀리면 5분 동안 맞는 비밀번호여도 429(USER-LOCK-004)이며, 성공하면 실패 횟수가 초기화됩니다.",
+            summary = "잠금 해제(비밀번호 검증)")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "일치"),
+        @ApiResponse(responseCode = "400", description = "USER-LOCK-001 비밀번호 불일치 또는 숫자 4자리가 아님"),
+        @ApiResponse(responseCode = "401", description = "인증 필요"),
+        @ApiResponse(responseCode = "409", description = "USER-LOCK-003 잠금 비밀번호 미설정"),
+        @ApiResponse(responseCode = "429", description = "USER-LOCK-004 연속 실패로 잠김")
+    })
+    public ApiEntity<Void> requestVerifyLockPassword(
+            @Parameter(hidden = true) @LoginToken UUID loginUserId, LockPasswordRequest lockPasswordRequest);
+
+    @Operation(
+            description = "현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다. 현재 비밀번호 확인은 잠금 해제와 같은 실패 횟수·잠금을 씁니다.",
+            summary = "잠금 비밀번호 변경")
+    @ApiResponses({
+        @ApiResponse(responseCode = "200", description = "변경 성공"),
+        @ApiResponse(responseCode = "400", description = "USER-LOCK-001 현재 비밀번호 불일치 또는 숫자 4자리가 아님"),
+        @ApiResponse(responseCode = "401", description = "인증 필요"),
+        @ApiResponse(responseCode = "409", description = "USER-LOCK-003 잠금 비밀번호 미설정"),
+        @ApiResponse(responseCode = "429", description = "USER-LOCK-004 연속 실패로 잠김")
+    })
+    public ApiEntity<Void> requestChangeLockPassword(
+            @Parameter(hidden = true) @LoginToken UUID loginUserId, LockPasswordPatchRequest lockPasswordPatchRequest);
 
     @Operation(
             description = "현재 로그인한 사용자의 계정과 모든 데이터를 영구 삭제합니다. 탈퇴 사유(reasonCode)는 필수이며, "
