@@ -15,12 +15,16 @@ import umonaz.omnibus.door.domain.model.Door;
 import umonaz.omnibus.users.domain.command.UserSettingsPatchCommand;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.in.DeleteUserService;
+import umonaz.omnibus.users.port.in.EditLockPasswordService;
 import umonaz.omnibus.users.port.in.EditMyProfileService;
 import umonaz.omnibus.users.port.in.EditUserService;
 import umonaz.omnibus.users.port.in.EditUserSettingService;
 import umonaz.omnibus.users.port.in.EnrollUserService;
+import umonaz.omnibus.users.port.in.GetLockPasswordService;
 import umonaz.omnibus.users.port.in.GetUserService;
 import umonaz.omnibus.users.port.in.GetUserSettingService;
+import umonaz.omnibus.users.port.in.RegisterLockPasswordService;
+import umonaz.omnibus.users.port.in.VerifyLockPasswordService;
 import umonaz.omnibus.users.service.UserService;
 
 @Service
@@ -34,6 +38,10 @@ public class UserFacade implements UserService {
     private final GetUserSettingService getUserSettingService;
     private final EditUserSettingService editUserSettingService;
     private final EditMyProfileService editMyProfileService;
+    private final GetLockPasswordService getLockPasswordService;
+    private final RegisterLockPasswordService registerLockPasswordService;
+    private final VerifyLockPasswordService verifyLockPasswordService;
+    private final EditLockPasswordService editLockPasswordService;
     private final TokenLoader tokenLoader;
     private final TokenDeleter tokenDeleter;
 
@@ -104,5 +112,25 @@ public class UserFacade implements UserService {
     @Override
     public Users patchUserSetting(UUID userId, UserSettingsPatchCommand command) {
         return editUserSettingService.patch(userId, command);
+    }
+
+    @Override
+    public boolean hasLockPassword(UUID userId) {
+        return getLockPasswordService.isRegistered(userId);
+    }
+
+    @Override
+    public void registerLockPassword(UUID userId, String password) {
+        registerLockPasswordService.register(userId, password);
+    }
+
+    @Override
+    public void verifyLockPassword(UUID userId, String password) {
+        verifyLockPasswordService.verify(userId, password);
+    }
+
+    @Override
+    public void changeLockPassword(UUID userId, String currentPassword, String newPassword) {
+        editLockPasswordService.change(userId, currentPassword, newPassword);
     }
 }
