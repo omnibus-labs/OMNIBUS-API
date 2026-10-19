@@ -28,6 +28,7 @@ interface ErrorCode
 
 | 버전 | 날짜 | 변경 내용 |
 |---|---|---|
+| v1.12 | 2026-10-19 | 앱 잠금 비밀번호 코드(`USER-LOCK-001` ~ `USER-LOCK-004`) 추가 |
 | v1.11 | 2026-09-24 | AdMob SSV 리워드를 유료 기능 6종이 함께 씀 — `AD-006` ~ `AD-009` 가 포스트잇 구매·노크·낙서·지우개에서도 나옴. `AD-008` 의 뜻을 「다른 전단지」에서 「다른 기능이나 다른 대상」으로 넓힘. `DOOR-005` 에 `rewarded` 재원 추가 |
 | v1.10 | 2026-09-17 | SSV 콜백은 서명 검증에 실패해도 `AD-010` 이 아니라 200 — AdMob 콘솔 URL 확인이 403 으로 막혀 바꿈. `AD-010` 은 삭제 시점 판정에만 남음 |
 | v1.9 | 2026-09-17 | `NotificationErrorCode`(문 활동 알림함) · `NewsErrorCode`(소식) 추가 |
@@ -120,6 +121,12 @@ interface ErrorCode
 | `USER-001` | `INVALID_USER` | 사용자 검증 중, 오류가 발생했습니다. | 400 |
 | `USER-002` | `USER_NOT_SUPPORTED_TYPE` | 해당 값은 지원하지 않습니다! | 400 |
 | `USER-003` | `USER_NOT_FOUND` | 등록된 사용자가 아닙니다. | 400 |
+| `USER-LOCK-001` | `LOCK_PASSWORD_MISMATCH` | 비밀번호가 일치하지 않습니다. | 400 |
+| `USER-LOCK-002` | `LOCK_PASSWORD_ALREADY_REGISTERED` | 이미 잠금 비밀번호를 설정했습니다. | 409 |
+| `USER-LOCK-003` | `LOCK_PASSWORD_NOT_REGISTERED` | 잠금 비밀번호를 먼저 설정해 주세요. | 409 |
+| `USER-LOCK-004` | `LOCK_PASSWORD_ATTEMPTS_EXCEEDED` | 비밀번호를 여러 번 틀렸습니다. 잠시 후 다시 시도해 주세요. | 429 |
+
+> 잠금 해제·변경은 연속 5회 실패하면 5분 동안 맞는 비밀번호여도 `USER-LOCK-004` 입니다. 5번째 실패 응답부터 `USER-LOCK-004` 가 나갑니다.
 
 ---
 
