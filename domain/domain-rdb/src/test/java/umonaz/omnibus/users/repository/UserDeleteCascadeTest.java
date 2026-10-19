@@ -36,6 +36,7 @@ import umonaz.omnibus.room.rdb.entity.RoomVisit;
 import umonaz.omnibus.userblock.rdb.entity.UserBlock;
 import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
+import umonaz.omnibus.users.domain.model.entity.UserLockPassword;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
 /**
@@ -82,6 +83,7 @@ class UserDeleteCascadeTest {
             entityManager.persist(PostItAttachCredit.freeUsed(pair[0], pair[1], NOW));
         }
         entityManager.persist(OwnerOnlyEntitlement.purchased(withdrawn, "pay-1"));
+        entityManager.persist(UserLockPassword.register(withdrawn, "1234"));
         entityManager.persist(ObituaryContact.ofPhoneNumber(withdrawn, "가족", "01000000000"));
         entityManager.persist(ObituaryContact.ofMember(other, "친구", withdrawn));
         entityManager.persist(doorAd(withdrawn, adImage));
@@ -119,6 +121,8 @@ class UserDeleteCascadeTest {
                             id))
                     .isZero();
             softly.assertThat(count("select count(e) from OwnerOnlyEntitlement e where e.user.id = :id", id))
+                    .isZero();
+            softly.assertThat(count("select count(l) from UserLockPassword l where l.user.id = :id", id))
                     .isZero();
             softly.assertThat(count(
                             "select count(o) from ObituaryContact o where o.ownerUser.id = :id or o.targetUser.id = :id",
