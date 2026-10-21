@@ -55,9 +55,6 @@ public interface DeviceTokenRepository extends JpaRepository<DeviceToken, UUID> 
      *
      * <p>설정 embeddable 이 통째로 NULL 인 예전 사용자는 {@code = true} 가 참이 되지 않아 빠진다. 켠 적이 없으니 꺼진
      * 것으로 보는 편이 맞다. {@code eventNoti} 는 가입 때 마케팅 동의로 채워지는 값이라 더 그렇다.
-     *
-     * <p>ponytail: 한 번에 전부 읽는다. 사용자당 토큰 상한이 5개라 수만 명까지는 문자열 목록으로 버틴다. 그 이상이면
-     * 페이지로 끊어 읽거나 FCM 토픽 구독으로 옮긴다.
      */
     @Query(
             """

@@ -74,7 +74,6 @@ public interface AssetWorker {
             try {
                 s3Client.deleteObject(deleteObjectRequest);
             } catch (Exception e) {
-                // ponytail: 고아 객체는 로그로만 남긴다. 쌓이는 게 문제가 되면 회수 표시된 asset 을 훑는 배치로 올린다.
                 log.error("S3 이미지 삭제 실패: key={}, error={}", event.fileName(), e.getMessage(), e);
             }
         }
