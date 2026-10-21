@@ -50,6 +50,10 @@ import umonaz.omnibus.users.domain.command.UserSettingsPatchCommand;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.domain.model.vo.Setting;
 import umonaz.omnibus.users.exception.ConsentRequiredException;
+import umonaz.omnibus.users.exception.LockPasswordAlreadyRegisteredException;
+import umonaz.omnibus.users.exception.LockPasswordAttemptsExceededException;
+import umonaz.omnibus.users.exception.LockPasswordMismatchException;
+import umonaz.omnibus.users.exception.LockPasswordNotRegisteredException;
 import umonaz.omnibus.users.exception.UserNotInvalidException;
 import umonaz.omnibus.users.facade.UserFacade;
 
@@ -756,6 +760,142 @@ class UserControllerTest {
                             .content("{\"allowPhoneSearch\": true}"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.error.errorCode").value("AUTH-001"));
+        }
+    }
+
+    @Nested
+    @DisplayName("/api/users/me/lock-password — 앱 잠금 비밀번호")
+    class LockPassword {
+
+        @Test
+        @DisplayName("GET 은 본인의 설정 여부를 내린다")
+        void 설정_여부를_조회한다() throws Exception {
+            given(userFacade.hasLockPassword(loginUserId)).willReturn(true);
+
+            mockMvc.perform(get("/api/users/me/lock-password"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true))
+                    .andExpect(jsonPath("$.data.registered").value(true));
+        }
+
+        @Test
+        @DisplayName("POST 는 본인 계정에 최초 설정한다")
+        void 최초_설정한다() throws Exception {
+            mockMvc.perform(post("/api/users/me/lock-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"password\": \"1234\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            verify(userFacade).registerLockPassword(loginUserId, "1234");
+        }
+
+        @Test
+        @DisplayName("이미 설정했으면 409 USER-LOCK-002")
+        void 이미_설정했으면_409() throws Exception {
+            doThrow(new LockPasswordAlreadyRegisteredException())
+                    .when(userFacade)
+                    .registerLockPassword(loginUserId, "1234");
+
+            mockMvc.perform(post("/api/users/me/lock-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"password\": \"1234\"}"))
+                    .andExpect(status().isConflict())
+                    .andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.error.errorCode").value("USER-LOCK-002"));
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"{}", "{\"password\": \"123\"}", "{\"password\": \"12a4\"}"})
+        @DisplayName("숫자 4자리 문자열이 아니면 400 이고 서비스까지 가지 않는다")
+        void 형식이_틀리면_400(final String body) throws Exception {
+            mockMvc.perform(post("/api/users/me/lock-password/verify")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(body))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(userFacade);
+        }
+
+        @Test
+        @DisplayName("잠금 해제가 맞으면 success:true")
+        void 잠금_해제_성공() throws Exception {
+            mockMvc.perform(post("/api/users/me/lock-password/verify")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"password\": \"1234\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            verify(userFacade).verifyLockPassword(loginUserId, "1234");
+        }
+
+        static Stream<Arguments> 잠금_해제_실패() {
+            return Stream.of(
+                    Arguments.of(new LockPasswordMismatchException(), 400, "USER-LOCK-001"),
+                    Arguments.of(new LockPasswordNotRegisteredException(), 409, "USER-LOCK-003"),
+                    Arguments.of(new LockPasswordAttemptsExceededException(), 429, "USER-LOCK-004"));
+        }
+
+        @ParameterizedTest
+        @MethodSource("잠금_해제_실패")
+        @DisplayName("잠금 해제 실패는 사유별 상태와 에러 코드를 낸다")
+        void 잠금_해제_실패(final RuntimeException failure, final int status, final String errorCode) throws Exception {
+            doThrow(failure).when(userFacade).verifyLockPassword(loginUserId, "0000");
+
+            mockMvc.perform(post("/api/users/me/lock-password/verify")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"password\": \"0000\"}"))
+                    .andExpect(status().is(status))
+                    .andExpect(jsonPath("$.success").value(false))
+                    .andExpect(jsonPath("$.error.errorCode").value(errorCode));
+        }
+
+        @Test
+        @DisplayName("불일치 메시지는 「비밀번호가 일치하지 않습니다」 수준으로만 알린다")
+        void 불일치_메시지() throws Exception {
+            doThrow(new LockPasswordMismatchException()).when(userFacade).verifyLockPassword(loginUserId, "0000");
+
+            mockMvc.perform(post("/api/users/me/lock-password/verify")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"password\": \"0000\"}"))
+                    .andExpect(jsonPath("$.error.message").value("비밀번호가 일치하지 않습니다."));
+        }
+
+        @Test
+        @DisplayName("PATCH 는 현재 비밀번호와 새 비밀번호를 넘긴다")
+        void 비밀번호를_변경한다() throws Exception {
+            mockMvc.perform(patch("/api/users/me/lock-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"currentPassword\": \"1234\", \"newPassword\": \"5678\"}"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.success").value(true));
+
+            verify(userFacade).changeLockPassword(loginUserId, "1234", "5678");
+        }
+
+        @Test
+        @DisplayName("현재 비밀번호가 틀리면 400 USER-LOCK-001")
+        void 현재_비밀번호가_틀리면_400() throws Exception {
+            doThrow(new LockPasswordMismatchException())
+                    .when(userFacade)
+                    .changeLockPassword(loginUserId, "0000", "5678");
+
+            mockMvc.perform(patch("/api/users/me/lock-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"currentPassword\": \"0000\", \"newPassword\": \"5678\"}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.error.errorCode").value("USER-LOCK-001"));
+        }
+
+        @Test
+        @DisplayName("새 비밀번호가 숫자 4자리가 아니면 400")
+        void 새_비밀번호_형식이_틀리면_400() throws Exception {
+            mockMvc.perform(patch("/api/users/me/lock-password")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"currentPassword\": \"1234\", \"newPassword\": \"56789\"}"))
+                    .andExpect(status().isBadRequest());
+
+            verifyNoInteractions(userFacade);
         }
     }
 
