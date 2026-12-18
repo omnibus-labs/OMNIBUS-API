@@ -39,12 +39,6 @@ import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.UserLockPassword;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 탈퇴(users 하드 삭제)가 users 를 가리키는 표를 FK 의 ON DELETE 로 정리하는지.
- *
- * <p>스키마는 엔티티 매핑에서 만들어지므로 이 테스트는 엔티티의 {@code @OnDelete} 를 확인한다. ddl-mode validate 는 ON DELETE 를
- * 검사하지 않아, V2026.10.03 마이그레이션과 {@code @OnDelete} 가 어긋나도 서버는 뜬다. 둘을 맞추는 자리가 이 테스트다.
- */
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -101,7 +95,6 @@ class UserDeleteCascadeTest {
         entityManager.clear();
 
         UUID id = withdrawn.getId();
-        // 표마다 독립된 판정이라 하나가 실패해도 나머지 결과를 함께 본다.
         assertSoftly(softly -> {
             softly.assertThat(count(
                             "select count(b) from UserBlock b where b.blocker.id = :id or b.blocked.id = :id", id))

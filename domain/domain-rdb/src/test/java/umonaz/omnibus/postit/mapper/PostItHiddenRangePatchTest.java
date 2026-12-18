@@ -32,13 +32,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 본문 가림 구간(hiddenRanges)이 수정으로 실제 DB 까지 반영되는지 확인한다.
- *
- * <p>매퍼만 단위로 보면 알 수 없는 것이 하나 있다. hiddenRanges 는 {@code @ElementCollection} 이라
- * 컬렉션 인스턴스를 통째로 갈아끼우면 Hibernate 가 자식 행을 정리하지 못하는 경우가 있다. 실제로 flush
- * 까지 태워 자식 행 수를 세야 그 차이가 드러난다.
- */
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -149,7 +142,6 @@ class PostItHiddenRangePatchTest {
         return postItRepository.findById(postItId).orElseThrow();
     }
 
-    /** 가림 구간 자식 행 수. 컬렉션을 비웠을 때 행까지 지워지는지 보려면 엔티티가 아니라 테이블을 세야 한다. */
     private long hiddenRangeRowCount() {
         Number count = (Number) entityManager
                 .getEntityManager()

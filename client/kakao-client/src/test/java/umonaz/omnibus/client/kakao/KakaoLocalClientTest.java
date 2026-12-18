@@ -21,12 +21,6 @@ import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 import umonaz.omnibus.client.kakao.config.KakaoLocalClientConfig;
 
-/**
- * 카카오 호출이 실제로 어떤 요청으로 나가는지 고정한다.
- *
- * <p>세 가지를 본다. 인증 헤더가 붙는가, 검색어가 URL 에 이어 붙지 않고 파라미터로 인코딩되는가, 카카오가 준 오류가 우리 예외로 바뀌는가. 셋 다
- * 「값이 맞는가」가 아니라 「밖으로 무엇이 나가고 무엇이 새지 않는가」의 문제라 응답 매핑 테스트와 따로 둔다.
- */
 @DisplayName("KakaoLocalClient")
 class KakaoLocalClientTest {
 
@@ -46,7 +40,6 @@ class KakaoLocalClientTest {
     }
 
     private KakaoLocalClient client(final KakaoLocalProperties kakaoLocalProperties) {
-        // 실제 빈 설정을 그대로 쓴 뒤 요청 팩토리만 목으로 바꾼다. 설정을 테스트에 베껴 쓰면 헤더 검증이 테스트 자신을 확인하게 된다.
         final RestClient.Builder builder = KakaoLocalClientConfig.configure(RestClient.builder(), kakaoLocalProperties);
         server = MockRestServiceServer.bindTo(builder).build();
         return new KakaoLocalClient(builder.build(), kakaoLocalProperties);
@@ -66,8 +59,6 @@ class KakaoLocalClientTest {
     @Test
     @DisplayName("검색어를 URL 에 이어 붙이지 않고 query 파라미터로 넘긴다")
     void sendsQueryAsParameter() {
-        // 문자열로 이어 붙이면 검색어에 &size=100 을 섞어 카카오로 나가는 파라미터를 호출자가 바꿔 칠 수 있다.
-        // 인코딩되어 %26 %3D 로 나가므로 검색어의 & 와 = 는 파라미터 구분자가 되지 못한다.
         server.expect(queryParam("query", "gangnam%26size%3D100"))
                 .andExpect(queryParam("size", "15"))
                 .andRespond(withSuccess(EMPTY_RESULT, MediaType.APPLICATION_JSON));
@@ -80,8 +71,6 @@ class KakaoLocalClientTest {
     @Test
     @DisplayName("중괄호가 든 검색어도 터지지 않는다")
     void sendsQueryContainingCurlyBraces() {
-        // 값을 URL 에 그 자리에 적으면 다시 URI 템플릿으로 읽혀, 채울 값이 없다며 IllegalArgumentException 이 난다.
-        // 사용자가 「{」 한 글자만 쳐도 500 이 나가던 자리다.
         server.expect(queryParam("query", "%24%7Bjndi%3Aldap%3A%2F%2Fx%7D"))
                 .andRespond(withSuccess(EMPTY_RESULT, MediaType.APPLICATION_JSON));
 
@@ -133,7 +122,6 @@ class KakaoLocalClientTest {
     @Test
     @DisplayName("200 인데 본문이 비면 결과 없음이 아니라 실패로 다룬다")
     void treatsEmptyBodyAsFailure() {
-        // 부르는 쪽이 null 을 받아 그 자리에서 NPE 로 터지지 않게 여기서 끊는다.
         server.expect(requestTo(any(String.class))).andRespond(withSuccess().contentType(MediaType.APPLICATION_JSON));
 
         assertThatThrownBy(() -> kakaoLocalClient.searchKeyword("테헤란로 123")).isInstanceOf(KakaoLocalApiException.class);
@@ -146,7 +134,6 @@ class KakaoLocalClientTest {
 
         assertThatThrownBy(() -> unconfigured.searchKeyword("테헤란로 123")).isInstanceOf(KakaoLocalApiException.class);
 
-        // 요청이 한 건도 나가지 않아야 한다. 나갔다면 401 을 받으러 다녀오는 셈이다.
         server.verify();
     }
 
@@ -162,7 +149,6 @@ class KakaoLocalClientTest {
     @Test
     @DisplayName("설정 객체를 문자열로 찍어도 키가 드러나지 않는다")
     void masksRestApiKeyInToString() {
-        // record 의 자동 생성 toString() 은 모든 필드를 찍는다. 로그 한 줄에 키가 통째로 남는 길이다.
         assertThat(properties("super-secret-key").toString())
                 .doesNotContain("super-secret-key")
                 .contains("****");
@@ -172,7 +158,6 @@ class KakaoLocalClientTest {
     @Test
     @DisplayName("설정을 주지 않으면 주소·타임아웃 기본값이 채워진다")
     void fillsDefaults() {
-        // application.yml 이 gitignore 라 실제 배포에는 키 하나만 들어온다. 나머지가 null 이면 그 자리에서 터진다.
         final KakaoLocalProperties defaults = properties(REST_API_KEY);
 
         assertThat(defaults.baseUrl()).isEqualTo("https://dapi.kakao.com");

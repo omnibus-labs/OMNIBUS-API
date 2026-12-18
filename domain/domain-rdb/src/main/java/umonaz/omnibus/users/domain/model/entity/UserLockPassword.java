@@ -39,10 +39,8 @@ import umonaz.omnibus.users.exception.LockPasswordMismatchException;
 @Getter
 public class UserLockPassword extends BasicTime {
 
-    /** 숫자 4자리. 요청 검증과 같은 규칙이다 */
     public static final String FORMAT = "^\\d{4}$";
 
-    /** 이 횟수만큼 연속으로 틀리면 잠근다 */
     public static final int MAX_FAILED_ATTEMPTS = 5;
 
     /** 연속 실패 뒤 잠그는 시간 */
@@ -50,7 +48,6 @@ public class UserLockPassword extends BasicTime {
 
     private static final Pattern FORMAT_PATTERN = Pattern.compile(FORMAT);
 
-    /** {bcrypt} 접두를 남겨 해시 방식을 바꿔도 기존 행을 읽을 수 있다 */
     private static final PasswordEncoder ENCODER = PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
     @Id
@@ -82,7 +79,6 @@ public class UserLockPassword extends BasicTime {
         return new UserLockPassword(Objects.requireNonNull(user), encode(rawPassword));
     }
 
-    /** 잠겨 있으면 비밀번호와 무관하게 거부하고, 틀리면 실패를 세며, 맞으면 실패 기록을 지운다 */
     public void verify(final String rawPassword, final LocalDateTime now) {
         if (isLocked(now)) {
             throw new LockPasswordAttemptsExceededException();

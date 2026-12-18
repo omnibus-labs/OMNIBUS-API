@@ -127,10 +127,6 @@ class UserControllerTest {
             assertThat(captor.getValue().marketingConsent()).isFalse();
         }
 
-        /**
-         * 온보딩은 door/room 을 모두 채워 돌아오지만, 응답 조립이 그 전제에 기대어 NPE 를 내면 가입이 커밋된 뒤에도 앱은 500 을 받아 「본인인증
-         * 실패」로 보여 준다.
-         */
         @Test
         @DisplayName("방이 비어 있는 사용자가 돌아와도 500 이 아니라 200 과 roomId null 을 반환한다")
         void enrollUser_userWithoutRoom_returns200WithNullRoomId() throws Exception {
@@ -150,14 +146,6 @@ class UserControllerTest {
                     .andExpect(jsonPath("$.data.roomId").doesNotExist());
         }
 
-        /**
-         * IP 는 헤더가 아니라 서블릿 컨테이너가 판정한 값에서 온다.
-         *
-         * <p>앞서는 {@code X-Forwarded-For} 의 맨 앞 값을 그대로 기록했다. nginx 가
-         * {@code $proxy_add_x_forwarded_for} 로 클라이언트가 보낸 XFF <b>뒤에</b> 실제 IP 를 덧붙이므로,
-         * 맨 앞을 고르면 사용자가 적어 넣은 값이 동의 증적에 남는다. 신뢰 프록시 판정은 Tomcat 의
-         * {@code RemoteIpValve} 가 맡고, 여기서는 그 결과만 읽는다.
-         */
         @Test
         @DisplayName("요청 환경(IP·User-Agent)이 동의 이력용 컨텍스트에 담긴다 — IP 는 헤더를 믿지 않는다")
         void enrollUser_capturesConsentContext() throws Exception {
@@ -174,7 +162,6 @@ class UserControllerTest {
                                 request.setRemoteAddr("203.0.113.7");
                                 return request;
                             })
-                            // 공격자가 심어 둔 값. 기록되면 안 된다.
                             .header("X-Forwarded-For", "8.8.8.8, 203.0.113.7")
                             .header("User-Agent", "omnibus-app/1.0")
                             .content(VALID_BODY))

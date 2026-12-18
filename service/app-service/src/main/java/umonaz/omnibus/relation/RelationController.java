@@ -104,9 +104,6 @@ public class RelationController implements RelationControllerSwagger {
         return ApiEntity.ok("삭제를 완료하였습니다.");
     }
 
-    /**
-     * 사용자 검증 로직 추가 필요 (현재는 테스트 유저로 고정) - 추후 인증/인가 로직이 추가되면 해당 로직과 연동하여 사용자 검증을 수행해야 함
-     */
     @Override
     @RequestMapping(value = "/{relationId}", method = RequestMethod.PATCH)
     public ApiEntity<RelationResponse> requestPatchRelation(

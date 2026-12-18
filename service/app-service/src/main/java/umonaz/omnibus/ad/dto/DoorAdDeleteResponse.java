@@ -7,12 +7,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.ad.domain.model.entity.DoorAd;
 
-/**
- * 전단지 삭제 결과.
- *
- * <p>서버가 이력으로 남긴 값을 그대로 되돌려 준다. 클라이언트가 다시 쓰지는 않지만, 「누가 누구의 문에서
- * 무엇을 언제 지웠는지」가 응답에 드러나야 보상형 광고 정산 문의가 들어올 때 앱 로그만으로 대조할 수 있다.
- */
 @RequiredArgsConstructor
 @Getter
 @Builder

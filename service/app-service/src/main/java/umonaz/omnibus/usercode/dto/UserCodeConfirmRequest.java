@@ -8,7 +8,6 @@ import umonaz.omnibus.common.CrudGroup.Create;
 import umonaz.omnibus.usercode.domain.command.UserCodeConfirmCommand;
 import umonaz.omnibus.validator.ValidUUID;
 
-/** 고유번호 확정 요청. hold 와 화면에 보였던 번호가 모두 일치해야 확정된다. */
 public record UserCodeConfirmRequest(
         @Schema(description = "미리보기 응답의 holdId", example = "660e8400-e29b-41d4-a716-446655440000")
                 @NotBlank(message = "holdId 는 필수입니다.", groups = Create.class)

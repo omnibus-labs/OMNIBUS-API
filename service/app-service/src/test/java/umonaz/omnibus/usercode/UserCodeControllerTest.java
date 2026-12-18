@@ -194,8 +194,6 @@ class UserCodeControllerTest {
         private Users confirmedUser() {
             Users user =
                     Users.builder().id(UUID.randomUUID()).userCode("APPLE-1832").build();
-            // Timestamp.valueOf 는 JVM 기본 타임존의 벽시계를 순간으로 바꾼다. 순간을 KST 로 못박아
-            // KST 머신과 UTC 러너에서 같은 값이 나오게 한다.
             user.setUpdatedAt(Timestamp.from(ZonedDateTime.of(LocalDateTime.of(2026, 8, 16, 0, 58, 12), KstTime.ZONE)
                     .toInstant()));
             return user;

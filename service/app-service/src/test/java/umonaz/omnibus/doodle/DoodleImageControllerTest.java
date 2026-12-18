@@ -91,7 +91,6 @@ class DoodleImageControllerTest {
                 .andExpect(jsonPath("$.data.doodleImageUrl").value(DOODLE_URL));
     }
 
-    /** 낙서가 붙는 대상은 경로의 문이고, 올린 사람은 로그인 토큰의 사용자다. 둘이 뒤바뀌면 남의 문 낙서가 자기 문에 저장된다. */
     @Test
     @DisplayName("경로의 문에 로그인 사용자 이름으로 저장한다")
     void 대상은_경로의_문_업로더는_로그인_사용자다() throws Exception {

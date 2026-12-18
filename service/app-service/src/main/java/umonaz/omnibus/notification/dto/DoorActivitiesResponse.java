@@ -9,13 +9,6 @@ import org.springframework.data.domain.Page;
 import umonaz.omnibus.common.response.Pagination;
 import umonaz.omnibus.notification.projection.DoorActivity;
 
-/**
- * 문 활동 알림 목록 응답.
- *
- * <p>인연 요청 목록({@code RelationRequestsResponse})과 같은 모양이다 — 목록 + {@code pagination}, 그리고
- * 뱃지에 쓰는 {@code unreadCount} 를 {@code pagination} 안에 함께 싣는다. {@code totalElements} 는 목록
- * 전체 건수라 미읽음 수로 바꿔 쓸 수 없다. 바꾸면 페이지 수와 어긋난다.
- */
 @Getter
 @RequiredArgsConstructor
 @Builder

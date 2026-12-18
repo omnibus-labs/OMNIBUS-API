@@ -17,9 +17,6 @@ public class AdSeedRepository {
 
     private final NamedParameterJdbcTemplate jdbcTemplate;
 
-    /**
-     * @return 쿼리별 새로 들어간 행 수
-     */
     public Map<AdInsertQuery, Integer> saveAll(final List<AdImage> adImages) {
         Map<AdInsertQuery, Integer> inserted = new EnumMap<>(AdInsertQuery.class);
 

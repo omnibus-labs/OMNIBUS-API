@@ -18,13 +18,6 @@ import umonaz.omnibus.seed.spec.ResourceSpec;
 import umonaz.omnibus.seed.spec.SeedEntityFactory;
 import umonaz.omnibus.seed.util.SeedProgress;
 
-/**
- * 데이터베이스에 자원을 반영한다.
- *
- * <p>asset, 인테리어, 문 장식이 한 트랜잭션 안에서 처리된다. 예전처럼 단계를 나눠 두면 중간에 실패했을 때 asset 만 남고 그것을 참조해야 할 행은 없는 상태가 된다.
- *
- * <p>모든 INSERT 가 IGNORE 라서 이미 들어간 행은 건너뛴다. 반환값은 테이블별로 실제 새로 들어간 행 수다.
- */
 @Component
 @RequiredArgsConstructor
 public class DatabaseProvisioner {
@@ -43,7 +36,6 @@ public class DatabaseProvisioner {
     public Map<String, Integer> execute(final ResourceSpec spec, final List<SeedResource> resources) {
         Map<String, Integer> inserted = new LinkedHashMap<>();
 
-        // asset 이 먼저다. 도메인 행이 asset_id 를 외래키로 참조한다.
         SeedProgress.run(
                 "DB 반영 · 자원",
                 ProgressBarColorCode.MAGENTA,

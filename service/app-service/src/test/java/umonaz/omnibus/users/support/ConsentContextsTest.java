@@ -7,12 +7,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import umonaz.omnibus.consent.domain.model.entity.ConsentContext;
 
-/**
- * 동의 증적의 IP 가 위조되지 않는지 검증한다.
- *
- * <p>nginx 는 {@code $proxy_add_x_forwarded_for} 로 클라이언트가 보낸 XFF 뒤에 실제 IP 를 덧붙인다.
- * 앞서는 그 헤더의 맨 앞 값을 그대로 기록해, 사용자가 자기 동의 기록의 IP 칸을 직접 채울 수 있었다.
- */
 @DisplayName("ConsentContexts — 동의 증적 요청 환경 추출")
 class ConsentContextsTest {
 

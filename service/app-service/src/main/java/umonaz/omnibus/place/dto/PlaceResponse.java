@@ -6,14 +6,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.place.projection.PlaceView;
 
-/**
- * 빈소 위치 검색 결과 한 곳.
- *
- * <p>필드 이름과 구성은 앱이 네이버 Geocoding 을 직접 부르던 시절의 {@code Place} 모델 그대로다. 서버로 옮기는 것이 이번 변경의 전부이므로
- * 앱의 파싱 코드가 손대지 않아도 되게 맞춰 둔다.
- *
- * <p>도로명 주소를 뺀 대부분이 {@code null} 로 내려올 수 있다. 「역삼동」처럼 지번만 있는 곳에는 도로명·건물번호가 없다.
- */
 @Getter
 @RequiredArgsConstructor
 @Builder

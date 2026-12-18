@@ -14,11 +14,6 @@ import umonaz.omnibus.seed.common.SeedException;
 import umonaz.omnibus.seed.util.SeedId;
 import umonaz.omnibus.utils.Sha256Generator;
 
-/**
- * 클래스패스에서 찾은 이미지 한 장과, 그것으로 만들 asset 행.
- *
- * <p>모든 식별자를 파일 이름에서 유도한다. 그래서 폴더에 새 이미지를 넣고 시드를 다시 돌리면 그 이미지만 새로 들어가고, 이미 있던 것은 같은 기본키에 걸려 그대로 남는다.
- */
 public record SeedResource(String fileName, RequiredBucketName bucket, byte[] bytes, Asset asset) {
 
     public static SeedResource of(
@@ -44,7 +39,6 @@ public record SeedResource(String fileName, RequiredBucketName bucket, byte[] by
         return new SeedResource(fileName, bucket, readBytes(resource), asset);
     }
 
-    /** 이미지가 아닌 파일(.gitkeep 등)은 시드 대상이 아니다. */
     public static boolean isImage(final Resource resource) {
         return contentTypeOf(resource).startsWith("image/");
     }

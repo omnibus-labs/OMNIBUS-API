@@ -68,7 +68,6 @@ class DoorFacadeInyeonTest {
         @Test
         @DisplayName("관계가 없거나 신청 대기면 false 다")
         void 인연이_아니면_false() {
-            // 신청 대기(pending)는 ACCEPTED 가 아니라 조회에서 빠진다.
             given(relationLoader.existsAcceptedBetween(viewerId, targetUserId)).willReturn(false);
 
             assertThat(doorFacade.isInyeonWith(viewerId, targetUserId)).isFalse();
@@ -101,7 +100,6 @@ class DoorFacadeInyeonTest {
         @Test
         @DisplayName("주인이 없는 고아 문은 후보에서 빼고 NPE 를 내지 않는다")
         void 고아_문은_후보에서_뺀다() {
-            // 고아 문 한 건 때문에 Universe 페이지 전체가 500 이 됐다(Door.getUser() 가 null).
             Door orphan = mock(Door.class);
             given(orphan.getUser()).willReturn(null);
             Page<Door> doors = new PageImpl<>(List.of(door(targetUserId), orphan));

@@ -152,10 +152,6 @@ class ChangeDoodleImageUseCaseTest {
         then(releaseAssetService).should(never()).execute(any(), any());
     }
 
-    /**
-     * 피드 낙서는 올린 사람과 이전 낙서를 올린 사람이 다르다. 「지금 요청한 사람」을 회수 주인으로 넘기면 {@code isUploadedBy} 가 false 라
-     * 남이 올린 이전 낙서 파일이 영영 스토리지에 남는다.
-     */
     @Test
     @DisplayName("교체하면 이전 자산을 그 자산의 업로더 앞으로 회수에 넘긴다")
     void 교체하면_이전_자산을_회수에_넘긴다() {
@@ -171,7 +167,6 @@ class ChangeDoodleImageUseCaseTest {
         then(releaseAssetService).should().execute(previous, previousUploaderId);
     }
 
-    /** 거절할 요청이 스토리지에 파일을 하나 남긴 뒤여서는 안 된다. */
     @Test
     @DisplayName("PNG 가 아니면 문을 읽지도, 자산을 만들지도 않고 거절한다")
     void png_가_아니면_저장_전에_거절한다() {
@@ -195,7 +190,6 @@ class ChangeDoodleImageUseCaseTest {
         then(releaseAssetService).should().execute(previous, uploaderId);
     }
 
-    /** 두 번 눌러도 결과가 같아야 앱이 삭제 버튼을 언제 열어 둘지 따로 계산하지 않는다. */
     @Test
     @DisplayName("낙서가 없는 문을 삭제해도 오류 없이 넘어간다")
     void 낙서가_없어도_삭제는_성공한다() {
@@ -207,13 +201,6 @@ class ChangeDoodleImageUseCaseTest {
         then(releaseAssetService).should(never()).execute(any(), any());
     }
 
-    /**
-     * 낙서를 그릴 자격.
-     *
-     * <p>{@code POST /api/doodles/{doorId}} 는 {@code doorId} 를 경로에서 그대로 받는다. 검사가 없으면
-     * 로그인한 아무나 남의 문 낙서를 덮어쓸 수 있고, 특히 자신을 차단한 사용자의 문에도 계속 그릴 수
-     * 있어 차단이 막으려던 접촉이 낙서 경로로만 살아남는다.
-     */
     @Nested
     @DisplayName("차단 검사")
     class 차단_검사 {
@@ -251,7 +238,6 @@ class ChangeDoodleImageUseCaseTest {
                     .isInstanceOf(DoodleBlockedException.class);
         }
 
-        /** 거절이 자산 생성보다 앞서야 주인 없는 파일이 스토리지에 남지 않는다. */
         @Test
         @DisplayName("차단으로 거절되면 자산을 만들지 않는다")
         void 거절되면_자산을_만들지_않는다() {
@@ -280,7 +266,6 @@ class ChangeDoodleImageUseCaseTest {
             assertThat(door.getDoodleImage()).isEqualTo(uploaded);
         }
 
-        /** 자기 차단은 만들어질 수 없으므로 조회해 봐야 늘 false 다. MY DOOR 경로에 쿼리를 늘리지 않는다. */
         @Test
         @DisplayName("자기 문에 그릴 때는 차단을 조회하지 않는다")
         void 자기_문은_차단을_조회하지_않는다() {
@@ -304,10 +289,6 @@ class ChangeDoodleImageUseCaseTest {
         }
     }
 
-    /**
-     * 피드 낙서만 광고 리워드를 쓴다. 유료·무료를 가르는 것은 요청이 아니라 「올린 사람이 문 주인인가」다 —
-     * 요청에 실어 받으면 앱이 false 로 보내 무료로 만들 수 있다.
-     */
     @Nested
     @DisplayName("광고 리워드")
     class 광고_리워드 {
@@ -358,7 +339,6 @@ class ChangeDoodleImageUseCaseTest {
             then(rewardedAdVerificationGuard).shouldHaveNoInteractions();
         }
 
-        /** 거절이 자산 생성보다 앞서야 주인 없는 파일이 스토리지에 남지 않는다. */
         @Test
         @DisplayName("리워드가 없으면 자산을 만들지 않는다")
         void 리워드가_없으면_자산을_만들지_않는다() {

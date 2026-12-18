@@ -23,7 +23,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -48,7 +47,6 @@ class UserDoorLinkRepositoryTest {
 
     private UUID userId;
 
-    /** NICE 인증만 마친 가입 직후 사용자. 문도 방도 없다. */
     @BeforeEach
     void setUp() {
         userId = entityManager
@@ -69,10 +67,8 @@ class UserDoorLinkRepositoryTest {
     @Test
     @DisplayName("방을 만들어 저장해도, 읽은 뒤에 다른 요청이 연결한 문을 NULL 로 되돌리지 않는다")
     void 방_저장이_그사이_생긴_문을_지우지_않는다() {
-        // 방 조회(방 lazy 생성)가 사용자를 읽은 시점 — 문이 아직 없다.
         Users stale = userRepository.findById(userId).orElseThrow();
 
-        // 그 사이 GET /api/mydoor 가 문을 만들어 커밋한다. 벌크 UPDATE 라 위에서 읽어 둔 사용자에는 반영되지 않는다.
         Door door = entityManager.persist(Door.builder().build());
         entityManager.flush();
         em.createQuery("update Users u set u.door = :door where u.id = :id")
@@ -80,7 +76,6 @@ class UserDoorLinkRepositoryTest {
                 .setParameter("id", userId)
                 .executeUpdate();
 
-        // 방 조회가 방을 만들어 저장한다. 전 칼럼 UPDATE 면 읽어 둔 door_id(NULL)가 그대로 다시 쓰여 문이 고아가 된다.
         userRepository.saveAndFlush(stale.setRelationShip(Room.empty()));
         entityManager.clear();
 

@@ -8,12 +8,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.knock.projection.KnockResult;
 
-/**
- * 노크 실행 결과 응답.
- *
- * <p>무료를 다 썼을 때 실패로 응답하지 않는다. 결제 화면으로 넘어가는 것은 정상 흐름이라, 앱이 에러 처리 경로에서 결제를 띄우게 만들 이유가 없다.
- * {@code requiresPayment} 가 true 면 {@code knockNotificationId} 는 없다.
- */
 @Getter
 @RequiredArgsConstructor
 @Builder

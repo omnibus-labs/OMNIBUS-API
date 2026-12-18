@@ -36,13 +36,6 @@ public interface RelationRepository extends JpaRepository<Relation, UUID> {
             """)
     boolean existsBetweenByStatus(Status status, UUID userId, UUID relationUserId);
 
-    /**
-     * 뷰어와 후보 사용자들 사이의 수락된 관계에서 상대방 id 만 골라 돌려준다.
-     * 수락된 인연은 방향별 두 행으로 저장되므로 어느 쪽 행이 잡히든 상대방으로 정규화한다.
-     *
-     * <p>목록 화면이 문마다 존재 여부를 묻지 않도록 페이지 단위로 모아 조회한다. 후보 수가 페이지 크기로
-     * 묶여 있어 IN 목록도 그만큼만 길어진다.
-     */
     @Query(
             value =
                     """
@@ -57,10 +50,6 @@ public interface RelationRepository extends JpaRepository<Relation, UUID> {
     @EntityGraph(attributePaths = {"relationUser"})
     Optional<Relation> findByIdAndRelationUserId(UUID relationId, UUID relationUserId);
 
-    /**
-     * 관계의 어느 쪽 당사자로든 참여한 사용자에게 해당 행을 돌려준다.
-     * 인연 끊기(established)와 받은 요청 거절(pending)이 같은 DELETE 를 쓰기 때문에 owner/target 을 가리지 않는다.
-     */
     @Query(
             value =
                     """
@@ -88,10 +77,6 @@ public interface RelationRepository extends JpaRepository<Relation, UUID> {
         """)
     void deleteByIdAndUserId(UUID relationId, UUID userId);
 
-    /**
-     * 두 사용자 사이의 해당 상태 관계를 방향에 상관없이 모두 지우고, 지운 행 수를 반환한다.
-     * 수락된 인연은 방향별 두 행으로 저장되므로 한 행만 지우면 상대방 목록에 그대로 남는다.
-     */
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query(
             value =

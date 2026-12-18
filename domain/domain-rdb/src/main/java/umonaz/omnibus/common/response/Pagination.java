@@ -16,7 +16,6 @@ public final class Pagination {
     private final Long totalElements;
     private final Integer totalPages;
 
-    /** 목록 안에서 아직 확인하지 않은 건수. 미확인 개념이 있는 목록만 채우며, 없으면 응답에서 빠진다. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private final Long unreadCount;
 

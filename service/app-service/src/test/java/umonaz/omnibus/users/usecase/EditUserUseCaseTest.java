@@ -51,7 +51,6 @@ class EditUserUseCaseTest {
     @Test
     @DisplayName("잠그고 읽었을 때 다른 요청이 이미 문을 붙였으면 새 문을 버리고 저장하지 않는다 — 고아 문 방지")
     void 이미_문이_있으면_저장하지_않는다() {
-        // 가입 직후 GET /api/mydoor 가 겹쳐 불려, 앞 요청이 문을 만들고 커밋한 뒤 이 요청이 잠금을 얻은 상황이다.
         Door existing = Door.builder().id(UUID.randomUUID()).build();
         Users user = Users.builder().id(userId).door(existing).build();
         given(userLoader.loadForUpdateById(userId)).willReturn(user);

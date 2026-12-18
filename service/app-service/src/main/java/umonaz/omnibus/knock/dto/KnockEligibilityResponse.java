@@ -6,12 +6,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.knock.projection.KnockEligibility;
 
-/**
- * 노크 가능 여부 응답.
- *
- * <p>「추가 노크 1회」가 오버레이 노출과 노크 전송을 한 결제로 묶은 단일 상품이라 지금은 두 값이 항상 같다. 상품이 쪼개지면 서버에서만 갈라지도록 필드를
- * 따로 둔다.
- */
 @Getter
 @RequiredArgsConstructor
 @Builder

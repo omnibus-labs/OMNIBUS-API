@@ -13,13 +13,6 @@ import umonaz.omnibus.timeline.rdb.command.TimeLineCommand;
 import umonaz.omnibus.timeline.rdb.entity.TimeLine;
 import umonaz.omnibus.timeline.repository.TimeLineRepository;
 
-/**
- * 이야기 엔티티의 필드 매핑.
- *
- * <p>이미지는 여기서 붙이지 않는다. 앞서는 {@code @AfterMapping} 훅이 자산 id 를 받아 직접 조회해 붙였는데, 이 자리에는 요청한 사용자가 없어
- * 소유자를 볼 수 없었다. 자산 id 만 알면 남이 올린 사진이 그대로 붙었다. 이미지를 붙이는 일은 사용자를 아는
- * {@code TimeLineService} 로 옮겼다.
- */
 @Mapper(
         componentModel = "spring",
         unmappedTargetPolicy = ReportingPolicy.IGNORE,

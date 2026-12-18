@@ -127,7 +127,6 @@ class UserLockPasswordTest {
             try {
                 lockPassword.verify("0000", NOW);
             } catch (LockPasswordMismatchException | LockPasswordAttemptsExceededException ignored) {
-                // 실패를 쌓는 것이 목적이다
             }
         });
     }

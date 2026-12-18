@@ -7,12 +7,6 @@ import java.util.stream.IntStream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * 버킷에서 지울 키를 묶는 규칙을 확인한다.
- *
- * <p>DeleteObjects 는 한 번에 1000 개까지만 받는다. 한 개를 넘겨도, 딱 1000 개를 넘겨도, 1000 개를 넘겨도 빠지는 키가 없어야 한다. 본서버에는
- * 이미지 46 장이 시드를 돌린 횟수만큼 쌓여 있어 실제로 여러 묶음이 나온다.
- */
 @DisplayName("LegacyResourceSweeper — 삭제 묶음")
 class LegacyResourceSweeperTest {
 

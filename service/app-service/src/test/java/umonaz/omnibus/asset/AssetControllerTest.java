@@ -69,12 +69,6 @@ class AssetControllerTest {
         SecurityContextHolder.clearContext();
     }
 
-    /**
-     * 진짜 PNG 바이트로 만든 업로드 파일.
-     *
-     * <p>앞서는 아무 바이트에 {@code image/png} 헤더만 붙여 썼다. 이제 MIME 은 헤더가 아니라 파일 내용으로 판정하므로, 그 픽스처로는
-     * {@code text/plain} 이 나온다. 검증이 실제 동작을 흉내 내려면 진짜 PNG 여야 한다.
-     */
     private static MockMultipartFile imageFile() {
         return new MockMultipartFile("file", "profile.png", "image/png", pngBytes());
     }
@@ -249,12 +243,6 @@ class AssetControllerTest {
                     .andExpect(header().string("Content-Type", "image/png"));
         }
 
-        /**
-         * 업로드 관문이 닫히기 전에 저장된 행을 막는 자리다.
-         *
-         * <p>여기가 열리면 {@code text/html} 로 저장된 자산이 서비스 도메인에서 문서로 렌더링된다. 세션 쿠키가 같은 도메인에 있으므로
-         * 그대로 계정 탈취로 이어진다.
-         */
         @Test
         @DisplayName("이미지가 아닌 자산은 스트리밍하지 않는다")
         void load_nonImage_rejected() throws Exception {

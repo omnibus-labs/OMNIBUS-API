@@ -17,7 +17,6 @@ class DoorAdPlacementPolicyTest {
 
     private static final UUID DOOR_ID = UUID.randomUUID();
 
-    /** 운영 기본값과 같은 설정. 전단지는 문 너비의 15%, 세로는 그 4/3. */
     private final DoorAdPlacementPolicy policy = new DoorAdPlacementPolicy(0.15, 1.3333, 0.18, 20);
 
     @Nested
@@ -56,7 +55,6 @@ class DoorAdPlacementPolicyTest {
         @Test
         @DisplayName("이미 전단지가 덮은 띠를 피해 아래쪽에 놓는다")
         void 차있는쪽을_피한다() {
-            // 문 위쪽에 전단지를 가로로 촘촘히 깐다. 전단지 높이가 0.2 라 dy 0.3 아래가 전부 막힌다.
             List<DoorPosition> occupied = strip(0.1);
 
             List<AdPosition> positions = IntStream.range(0, 200)
@@ -86,7 +84,6 @@ class DoorAdPlacementPolicyTest {
         @Test
         @DisplayName("포스트잇도 피한다 — 문 표면은 전단지와 포스트잇이 나눠 쓴다")
         void 포스트잇도_피한다() {
-            // 포스트잇 한 장을 0.18 로 보므로 dy 0.28 아래가 막힌다.
             List<DoorPosition> postits = strip(0.1);
 
             List<AdPosition> positions = IntStream.range(0, 200)
@@ -98,7 +95,6 @@ class DoorAdPlacementPolicyTest {
         }
     }
 
-    /** 문 위쪽을 가로로 덮는 띠. dx 는 전부 채우고 dy 는 0 부터 주어진 값까지다. */
     private static List<DoorPosition> strip(final double maxDy) {
         List<DoorPosition> occupied = new ArrayList<>();
         for (double dx = 0.0; dx <= 0.9; dx += 0.05) {

@@ -28,14 +28,6 @@ import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.repository.UserRepository;
 import umonaz.omnibus.users.usecase.GetUserForRoomUseCase;
 
-/**
- * 방에 놓인 소품을 요청 목록으로 갈아 끼우는지 확인한다.
- *
- * <p>예전에는 {@code CurrentInterior} 가 받은 목록을 기존 컬렉션에 더하기만 했다. 그래서 소품을 치운 요청이 「남은 소품을 다시 붙이는」 요청이 되어, 치운
- * 소품이 방에 그대로 남았다. 저장은 200 으로 끝나 사용자에게는 삭제만 먹지 않는 것으로 보였다.
- *
- * <p>고아 제거는 컬렉션에서 빠진 행을 지운다. 그러니 여기서 확인할 것은 「컬렉션에 무엇이 남았는가」다.
- */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("RoomService — 방 소품 갈아 끼우기")
 class RoomPropReplacementTest {
@@ -139,11 +131,6 @@ class RoomPropReplacementTest {
         verify(getInteriorUseCase, never()).execute(anyList(), eq(Prop.class));
     }
 
-    /**
-     * 남는 소품은 방에 이미 있던 인스턴스를 그대로 쓴다.
-     *
-     * <p>같은 자리에 새 인스턴스를 넣으면 하이버네이트가 지웠다 다시 넣는 것으로 보아, 좌표만 옮긴 저장에도 삭제와 삽입이 나간다.
-     */
     @Test
     @DisplayName("남는 소품은 있던 인스턴스를 그대로 쓰고 설정만 덮어쓴다")
     void 남는_소품은_설정만_바뀐다() {

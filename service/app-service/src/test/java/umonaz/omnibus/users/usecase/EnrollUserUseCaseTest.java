@@ -227,12 +227,6 @@ class EnrollUserUseCaseTest {
             assertThat(result.getRoom()).isSameAs(existingRoom);
         }
 
-        /**
-         * 가입 직후 앱이 {@code GET /api/mydoor} 를 온보딩보다 먼저 부르면 문만 만들어진 채로 이 API 에 들어온다.
-         *
-         * <p>예전에는 문만 보고 온보딩을 마친 사용자로 여겨 그대로 돌려보냈다. 방이 끝내 비어 응답 조립에서 NPE(500)가 났고, 동의 이력도 남지
-         * 않았다.
-         */
         @Test
         @DisplayName("도어만 있고 방이 없으면 기존 도어는 두고 방만 만들어 저장하며, 동의 이력도 남긴다")
         void enroll_doorWithoutRoom_createsRoomOnlyAndSavesConsent() {

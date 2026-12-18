@@ -17,15 +17,6 @@ import umonaz.omnibus.common.CrudGroup.Create;
 import umonaz.omnibus.common.CrudGroup.Patch;
 import umonaz.omnibus.common.CrudGroup.Update;
 
-/**
- * 이야기 저장 요청의 자산 아이디 검증.
- *
- * <p>{@code assets} 에 {@code @ValidUUID} 가 걸려 있었지만 그룹이 없어 {@code Default} 그룹에만 속했다. 컨트롤러는 {@code Create} ·
- * {@code Update} · {@code Patch} 로만 검증하므로 이 제약은 세 경로 어디에서도 실행되지 않았고, 형식이 아닌 아이디가 그대로
- * {@code TimeLineMapper} 의 {@code UUID.fromString} 까지 흘러가 400 이 아니라 500 이 됐다.
- *
- * <p>「걸어 두었으니 돌 것」이라고 믿기 쉬운 자리라 세 그룹 모두를 못 박아 둔다.
- */
 @DisplayName("이야기 저장 요청 — 자산 아이디 검증")
 class TimeLineRequestValidationTest {
 

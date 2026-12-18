@@ -5,7 +5,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.usercode.domain.model.UserCodeAvailability;
 
-/** prefix 가용성 응답. */
 @Getter
 @RequiredArgsConstructor
 @Builder

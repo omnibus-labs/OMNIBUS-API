@@ -82,16 +82,6 @@ public class CurrentInterior extends BasicTime {
         return this;
     }
 
-    /**
-     * 방에 놓인 소품을 받은 목록 그대로 갈아 끼운다. 목록에 없는 소품은 고아 제거로 지워진다.
-     *
-     * <p>예전에는 {@code addAll} 만 했다. 그래서 소품을 치운 요청이 「남은 소품을 다시 붙이는」 요청이 되어, 치운 소품이
-     * 방에 그대로 남았다. 저장은 200 으로 끝나 사용자에게는 삭제가 먹지 않는 것으로만 보였다.
-     *
-     * <p>컬렉션을 새 인스턴스로 갈아 끼우지 않고 지금 것을 비웠다 채운다. 고아 제거가 걸린 컬렉션은 참조를 바꾸는 순간
-     * 하이버네이트가 변경 추적을 잃는다. 남을 소품은 호출부가 방에서 꺼내 온 그 인스턴스를 그대로 넘기므로, 플러시 때
-     * 비교되는 것은 지워진 행뿐이고 남은 행은 다시 넣었다 빼는 일 없이 그대로 있는다.
-     */
     public CurrentInterior setRelationShip(final List<CurrentProp> currentProps) {
         currentProps.forEach(cp -> cp.setCurrentInterior(this));
         this.currentProps.clear();

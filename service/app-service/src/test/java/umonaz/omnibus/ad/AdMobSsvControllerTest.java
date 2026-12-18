@@ -92,7 +92,6 @@ class AdMobSsvControllerTest {
         ArgumentCaptor<RewardedAdSsvCallback> captor = ArgumentCaptor.forClass(RewardedAdSsvCallback.class);
         verify(rewardedAdSsvFacade).recordVerification(captor.capture());
 
-        // 재조립하면 인코딩·순서가 Google 이 서명한 원본과 어긋난다. 받은 그대로여야 한다.
         Assertions.assertThat(captor.getValue().rawQueryString())
                 .isEqualTo("transaction_id=ssv-transaction-1&signature=sig&key_id=1");
     }

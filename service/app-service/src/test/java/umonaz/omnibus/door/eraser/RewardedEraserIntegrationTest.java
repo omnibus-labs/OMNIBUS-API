@@ -34,18 +34,6 @@ import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.facade.UserFacade;
 import umonaz.omnibus.users.repository.UserRepository;
 
-/**
- * 광고로 받은 지우개 1회가 <b>실제로 한 번만</b> 쓰이는지 본다.
- *
- * <p>단위 테스트는 가드를 목으로 세우므로 「불렀다」까지만 본다. 여기서 보려는 것은 그 뒤다 — 소비 표시가
- * DB 에 남는가. 리워드 소비는 「잠그고 읽어 → 쓴 것으로 표시한다」가 한 트랜잭션 안에서 끝나야 하는데,
- * {@code DoorFacade} 는 무료 차감만 있던 동안 트랜잭션 경계가 없었다({@code DoorService.useFreeEraser} 가
- * 자기 것을 들고 있었다). 경계 없이 소비하면 <b>표시가 flush 되지 않아 같은 리워드를 몇 번이고 다시 쓸 수
- * 있다.</b> 이 테스트가 그 자리를 지킨다.
- *
- * <p>테스트 자신은 트랜잭션을 열지 않는다({@code NOT_SUPPORTED}). 바깥 트랜잭션을 쥐고 있으면 파사드의
- * 경계가 그 안으로 합쳐져 경계가 있든 없든 통과해 버린다. 실제 서비스에서도 요청 두 번은 트랜잭션 두 개다.
- */
 @DataJpaTest(properties = {"spring.flyway.enabled=false", "omnibus.ad.ssv.required=true"})
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -63,19 +51,15 @@ class RewardedEraserIntegrationTest {
     @Autowired
     private UserRepository userRepository;
 
-    /** 문 꾸미기 카탈로그는 이 흐름과 무관하다. 문은 아래에서 직접 만들어 붙인다. */
     @MockitoBean
     private DoorDecorationService doorDecorationService;
 
-    /** 인연 판정은 지우개와 무관하다. */
     @MockitoBean
     private RelationLoader relationLoader;
 
-    /** 무료 차감 경로만 쓰는 협력자다. 광고 재원은 이쪽을 지나지 않는다. */
     @MockitoBean
     private DoorService doorService;
 
-    /** 문 조회 경로만 쓰므로 로그인 사용자를 그대로 돌려주게 둔다. */
     @MockitoBean
     private UserFacade userFacade;
 

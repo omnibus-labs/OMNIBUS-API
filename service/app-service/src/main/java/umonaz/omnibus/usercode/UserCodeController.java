@@ -18,12 +18,6 @@ import umonaz.omnibus.usercode.dto.UserCodePreviewRequest;
 import umonaz.omnibus.usercode.dto.UserCodePreviewResponse;
 import umonaz.omnibus.usercode.facade.UserCodeFacade;
 
-/**
- * 회원가입 고유번호 API.
- *
- * <p>NICE 본인인증으로 토큰이 발급된 뒤, PIN 설정 이전 단계에서 쓰인다. 회원가입 흐름에 속하므로 {@code /api} 가 아니라 {@code /account}
- * 아래에 둔다. 인증은 {@code SecurityConfig} 의 기본 정책(permitAll 목록 외 전부 authenticated)이 강제한다.
- */
 @Validated
 @RestController
 @RequiredArgsConstructor

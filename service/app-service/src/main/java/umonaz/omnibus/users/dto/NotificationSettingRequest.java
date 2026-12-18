@@ -3,7 +3,6 @@ package umonaz.omnibus.users.dto;
 import io.swagger.v3.oas.annotations.media.Schema;
 import umonaz.omnibus.users.domain.command.NotificationSettingParam;
 
-/** 알림 설정 부분 수정. 전달한 필드만 반영되고 나머지는 기존 값이 유지된다. */
 public record NotificationSettingRequest(
         @Schema(description = "인연 요청 알림", example = "true") Boolean inyeonRequest,
         @Schema(description = "인연 수락 알림", example = "true") Boolean inyeonAcceptance,

@@ -30,9 +30,6 @@ public class DoorDecorationSeedRepository {
 
     private final ObjectMapper objectMapper;
 
-    /**
-     * @return 쿼리별 새로 들어간 행 수
-     */
     public Map<DoorDecorationInsertQuery, Integer> saveAll(final List<DoorDecoration> decorations) {
         Map<DoorDecorationInsertQuery, List<AbstractInsertRowMapper>> rows = emptyRows();
 
@@ -45,7 +42,6 @@ public class DoorDecorationSeedRepository {
                     HandleInsertRowMapper row = toRow(handle);
                     rows.get(DoorDecorationInsertQuery.HANDLE_QUERY).add(row);
 
-                    // 손잡이 변형은 손잡이와 같은 배치에서 함께 넣는다.
                     rows.get(DoorDecorationInsertQuery.HANDLE_VARIANT_QUERY)
                             .addAll(HandleVariantInsertRowMapper.convert(row.getId(), handle.getVariants()));
                 }
@@ -61,7 +57,6 @@ public class DoorDecorationSeedRepository {
         return bulkInsert(rows);
     }
 
-    /** 선언 순서대로 넣는다. 손잡이가 손잡이 변형보다 먼저 들어가야 외래키가 걸리지 않는다. */
     private static Map<DoorDecorationInsertQuery, List<AbstractInsertRowMapper>> emptyRows() {
         Map<DoorDecorationInsertQuery, List<AbstractInsertRowMapper>> rows =
                 new EnumMap<>(DoorDecorationInsertQuery.class);

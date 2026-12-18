@@ -10,7 +10,6 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
-/** {@link NewsRead} 의 복합 키. 「어떤 소식을 · 누가」 한 쌍이 곧 식별자다. */
 @Embeddable
 @AllArgsConstructor(access = AccessLevel.PUBLIC)
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

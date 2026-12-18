@@ -11,14 +11,6 @@ import umonaz.omnibus.notification.projection.DoorActivity;
 import umonaz.omnibus.notification.rdb.constant.DoorActivityType;
 import umonaz.omnibus.utils.KstTime;
 
-/**
- * 문 활동 알림 한 줄.
- *
- * <p>노크 알림({@code KnockNotificationResponse})과 같은 평면 스키마다. 알림 페이지가 활동·소식·노크를 한
- * 화면에서 그리므로 「누가 · 무엇을 · 언제」의 모양이 탭마다 달라지면 클라이언트가 모델을 따로 두게 된다.
- *
- * <p>받는 사람은 항상 로그인 사용자라 내려주지 않는다. {@code userId} 는 활동을 남긴 상대다.
- */
 @Getter
 @RequiredArgsConstructor
 @Builder

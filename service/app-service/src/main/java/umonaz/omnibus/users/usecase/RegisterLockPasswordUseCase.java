@@ -19,7 +19,6 @@ public class RegisterLockPasswordUseCase implements RegisterLockPasswordService 
     private final LockPasswordLoader lockPasswordLoader;
     private final LockPasswordSaver lockPasswordSaver;
 
-    /** 최초 1회만 받는다. 바꾸려면 현재 비밀번호를 확인하는 변경을 거친다 */
     @Override
     @Transactional
     public void register(final UUID userId, final String rawPassword) {

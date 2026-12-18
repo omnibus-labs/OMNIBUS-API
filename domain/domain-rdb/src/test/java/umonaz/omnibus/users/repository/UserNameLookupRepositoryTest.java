@@ -19,13 +19,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 푸시 문구에 실을 이름 한 칸을 읽는 조회.
- *
- * <p>발송 경로는 커밋 뒤 별도 스레드라 여기서 터져도 업무는 성공한 채로 남고, 잠금화면만 조용히 비는 것으로 끝난다. JPQL 문자열은
- * 애플리케이션이 뜰 때까지 검증되지 않으므로 실제 쿼리를 한 번 태운다.
- */
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)

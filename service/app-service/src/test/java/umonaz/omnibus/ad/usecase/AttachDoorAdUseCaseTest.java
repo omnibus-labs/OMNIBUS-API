@@ -30,12 +30,6 @@ import umonaz.omnibus.postit.port.out.PostItLoader;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.out.UserLoader;
 
-/**
- * 요청서의 부착 규칙을 그대로 못 박는다.
- *
- * <p>"미접속 36h · 활성 2장 → 3장 부착(총 5장)", "미접속 7일 · 활성 15장 → 부착 없음" 이 두 예시가 규칙의
- * 전부이고, 나머지는 그 사이의 경계다.
- */
 @DisplayName("AttachDoorAdUseCase — 미접속 문에 밀린 전단지 붙이기")
 class AttachDoorAdUseCaseTest {
 

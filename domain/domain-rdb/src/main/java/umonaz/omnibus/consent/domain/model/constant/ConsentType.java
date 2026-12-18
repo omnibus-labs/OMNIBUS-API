@@ -1,6 +1,5 @@
 package umonaz.omnibus.consent.domain.model.constant;
 
-/** 동의 항목 종류. 필수 2종(TERMS, PRIVACY)과 선택 2종(MARKETING, AD) 으로 나뉜다. */
 public enum ConsentType {
 
     /** 이용약관 (필수) */

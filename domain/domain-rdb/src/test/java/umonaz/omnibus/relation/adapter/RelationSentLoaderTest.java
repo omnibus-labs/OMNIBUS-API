@@ -31,11 +31,9 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-// 부트 설정은 relation 테스트끼리 공유한다. 패키지가 달라 자동 탐색으로는 잡히지 않아 직접 지정한다.
 @ContextConfiguration(classes = RelationRepositoryTestConfig.class)
 @DisplayName("RelationJpaLoader — 보낸 인연 요청 목록")
 class RelationSentLoaderTest {
@@ -174,7 +172,6 @@ class RelationSentLoaderTest {
         entityManager.flush();
     }
 
-    /** 생성 시각은 감사(auditing)가 채우고 수정 대상이 아니므로, 보관 기간 경계는 벌크 update 로 만든다. */
     private void backdate(final Relation relation, final int daysAgo) {
         em.createQuery("update Relation r set r.createdAt = :createdAt where r.id = :id")
                 .setParameter("createdAt", Timestamp.from(Instant.now().minus(daysAgo, ChronoUnit.DAYS)))

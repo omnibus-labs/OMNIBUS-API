@@ -51,13 +51,6 @@ public class GetDoorDecorationUseCase implements GetDoorDecorationService {
         throw new DoorDecorationNotFoundException();
     }
 
-    /**
-     * 카탈로그 이름으로 특정 타입의 꾸미기를 찾는다. 없으면 빈 값이다.
-     *
-     * <p>이름에 유니크 제약이 없어 목록으로 받아 타입이 맞는 첫 건을 집는다. 없을 때 예외로 던지지 않는 것은 호출부가
-     * 문 생성의 기본 꾸미기를 고르는 자리이기 때문이다. 기본값을 못 골랐다고 문을 못 만들게 두면, 카탈로그가 비어 있는
-     * 환경에서 신규 사용자가 통째로 막힌다.
-     */
     @Override
     @Transactional(readOnly = true)
     public <T extends DoorDecoration> Optional<T> executeByName(final String name, final Class<T> classInstance) {

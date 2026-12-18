@@ -37,12 +37,6 @@ import umonaz.omnibus.users.domain.model.vo.NotificationSetting;
 import umonaz.omnibus.users.domain.model.vo.Setting;
 import umonaz.omnibus.users.repository.UserRepository;
 
-/**
- * 「보낼지」와 「무엇을 지울지」를 고정한다.
- *
- * <p>알림함 레코드는 설정과 무관하게 이미 남아 있다. 여기서 틀리면 사용자가 끈 알림이 잠금화면에 뜨거나(설정 무시), 켠 알림이
- * 오지 않거나(매핑 오류), 차단한 사람 때문에 잠금화면이 울리거나(차단 무시), 멀쩡한 기기가 푸시 대상에서 영영 빠진다(토큰 오삭제).
- */
 @DisplayName("PushDispatcher — 설정을 보고 FCM 푸시를 보낸다")
 class PushDispatcherTest {
 
@@ -148,10 +142,6 @@ class PushDispatcherTest {
     @DisplayName("차단")
     class Blocked {
 
-        /**
-         * 인연 요청은 차단한 상대도 보낼 수 있다(요청 경로가 차단을 보지 않는다). 그대로 두면 차단한 사람이 요청을 보낼 때마다 받는
-         * 사람의 잠금화면이 울린다. 푸시는 사용자를 깨우는 채널이라, 차단이 막으려던 접촉이 여기서 가장 크게 새어 나간다.
-         */
         @ParameterizedTest(name = "{0}")
         @EnumSource(value = PushCategory.class, names = "NEWS", mode = EnumSource.Mode.EXCLUDE)
         @DisplayName("받는 사람이 차단한 상대가 일으킨 알림은 보내지 않는다")
@@ -332,7 +322,6 @@ class PushDispatcherTest {
                         Users.builder().id(recipientUserId).setting(setting).build()));
     }
 
-    /** 전부 켠 설정에서 이 종류의 설정 하나만 끈다. 끈 설정이 정확히 그 종류를 막는지 보려는 것이다. */
     private static NotificationSetting settingWithout(final PushCategory category) {
         NotificationSetting setting = NotificationSetting.allEnabled();
         switch (category) {

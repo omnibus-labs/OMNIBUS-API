@@ -19,13 +19,6 @@ import umonaz.omnibus.news.facade.NewsAdminFacade;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.validator.ValidUUID;
 
-/**
- * 운영자가 소식을 올리고 내리는 API.
- *
- * <p>권한 검사를 이 클래스에 달지 않는다. {@code /api/admin/**} 경로 전체가 {@code SecurityConfig} 에서
- * ADMIN 권한을 요구한다. 메서드마다 애노테이션을 다는 방식이면 여기에 엔드포인트를 하나 더할 때 빠뜨린 것이
- * 그대로 열린 채로 배포된다. 경로로 묶어 두면 새 메서드도 규칙이 자동으로 덮는다.
- */
 @RestController
 @Validated
 @RequiredArgsConstructor

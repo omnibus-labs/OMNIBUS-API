@@ -129,7 +129,6 @@ class PostItPatchControllerTest {
         @Test
         @DisplayName("positionRequest 없이 내용만 보내도 500 이 아니다")
         void 위치없는_요청_정상처리() throws Exception {
-            // 예전에는 PostItsRequest.toCommand() 가 positionRequest 를 그대로 역참조해 500 이 났다.
             given(postitService.patchPostIt(any(), any(), any())).willReturn(storedPostIt(0.1, 0.2));
 
             mockMvc.perform(patch("/api/postIt/{postItId}", postItId)

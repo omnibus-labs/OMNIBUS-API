@@ -25,20 +25,11 @@ import umonaz.omnibus.seed.spec.ResourceSpec;
 import umonaz.omnibus.seed.spec.ResourceSpecLoader;
 import umonaz.omnibus.seed.spec.SeedEntityFactory;
 
-/**
- * 시드를 실제 데이터베이스에 두 번 돌려, 두 번째에는 아무것도 늘지 않는다는 것을 확인한다.
- *
- * <p>@JdbcTest 가 테스트마다 롤백해 주므로 각 검증은 빈 데이터베이스에서 시작한다.
- *
- * <p>설정을 파일이 아니라 여기에 둔다. application.yml 은 비밀값 때문에 .gitignore 에 걸려 있어, 파일로 두면 이 테스트가 내 PC 에서만 돌게 된다.
- */
 @JdbcTest
 @TestPropertySource(
         properties = {
-            // 운영 마이그레이션은 MySQL 전용 DDL 이라 H2 에서 돌지 않는다. 테스트 스키마는 schema.sql 로 만든다.
             "spring.flyway.enabled=false",
             "spring.datasource.driver-class-name=org.h2.Driver",
-            // CASE_INSENSITIVE_IDENTIFIERS 를 켜야 MySQL 처럼 CREATED_AT 과 created_at 을 같은 컬럼으로 본다.
             "spring.datasource.url=jdbc:h2:mem:seedtest;MODE=MySQL;DB_CLOSE_DELAY=-1;CASE_INSENSITIVE_IDENTIFIERS=TRUE",
             "spring.datasource.username=sa",
             "spring.datasource.password=",
@@ -105,7 +96,6 @@ class DatabaseProvisionerTest {
     @Test
     @DisplayName("리소스를 새로 추가하면 그것만 들어간다 — 최신 리소스 자동 적용")
     void execute_newResourceAdded_insertsOnlyTheNewOne() {
-        // 표지판 하나와 그 이미지를 뺀 상태로 먼저 시드를 돌린다.
         ResourceSpec.SignSpec newSign = spec.signs().getLast();
         ResourceSpec partialSpec = new ResourceSpec(
                 spec.paints(),
@@ -122,7 +112,6 @@ class DatabaseProvisionerTest {
         databaseProvisioner.execute(partialSpec, partialResources);
         Map<Object, Object> before = rowCounts();
 
-        // 이제 표지판과 이미지를 추가한 상태로 다시 돌린다.
         Map<String, Integer> secondRun = databaseProvisioner.execute(spec, resources);
 
         assertThat(secondRun).containsEntry("asset", 1).containsEntry("door_decoration", 1);
@@ -141,7 +130,6 @@ class DatabaseProvisionerTest {
     void execute_existingRowIsUpdatedToMatchSpec() {
         databaseProvisioner.execute(spec, resources);
 
-        // 예전 시드가 남긴 낡은 벽 행을 흉내낸다. 이름도 색도 틀렸고 이미지도 다른 갈래를 가리킨다.
         jdbcTemplate.update(
                 """
                 UPDATE interior SET name = 'string', colors = '["#XXXXXX","#XXXXXX"]',
@@ -239,12 +227,6 @@ class DatabaseProvisionerTest {
                 .isEmpty();
     }
 
-    /**
-     * 소품 행이 들고 있는 그림이 팔레트 첫 색의 그림과 같은지 본다.
-     *
-     * <p>탭 썸네일과 방 응답의 {@code imageUrl} 은 이 컬럼 하나에서 나온다. 이름만 맞추고 그림을 옮기지 않으면 팔레트는 갈색이 첫 자리인데 썸네일은
-     * 검정으로 남는다. 실제로 그 상태였다.
-     */
     @Test
     @DisplayName("소품 대표 이미지가 팔레트 첫 색의 그림으로 저장된다 — 썸네일과 팔레트가 같은 색을 가리킨다")
     void execute_persistsThePropImageOfTheFirstPaletteColor() {
@@ -263,7 +245,6 @@ class DatabaseProvisionerTest {
                 .isEmpty();
     }
 
-    /** 팔레트 첫 자리(colorIndex 0)에 놓인 옵션 이름. */
     private String firstPaletteOptionOf(final String propName) {
         return jdbcTemplate.queryForObject(
                 """

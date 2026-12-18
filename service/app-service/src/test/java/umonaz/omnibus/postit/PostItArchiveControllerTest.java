@@ -52,7 +52,6 @@ class PostItArchiveControllerTest {
                         .door(Door.builder().id(doorId).build())
                         .build());
 
-        // @LoginUser 는 LoginUserResolver 가 채운다. standalone MockMvc 는 리졸버를 자동 등록하지 않아 직접 넣는다.
         mockMvc = MockMvcBuilders.standaloneSetup(new PostItController(postitService))
                 .setCustomArgumentResolvers(new LoginUserResolver(userLoader))
                 .setControllerAdvice(new GlobalExceptionAdvice())
@@ -72,7 +71,6 @@ class PostItArchiveControllerTest {
     @Test
     @DisplayName("보관 해제는 로그인 사용자의 문 ID 로 위임한다")
     void unarchive_delegatesWithLoginUserDoorId() throws Exception {
-        // 경로에 문 ID 가 없다. 클라이언트가 보낸 값이 아니라 로그인 사용자의 문으로만 범위가 좁혀져야 한다.
         mockMvc.perform(patch("/api/postIt/unarchive/{postItId}", postItId)).andExpect(status().isOk());
 
         verify(postitService).unarchivePostIt(postItId.toString(), doorId.toString());

@@ -20,12 +20,6 @@ import org.hibernate.annotations.BatchSize;
 import umonaz.omnibus.basic.rdb.BasicTime;
 import umonaz.omnibus.consent.domain.model.constant.ConsentType;
 
-/**
- * 동의 증적(履歷). 사용자가 언제·어떤 버전의 문서에·어떤 환경에서 동의했는지를 append-only 로 남긴다.
- *
- * <p>users 테이블과 FK 로 묶지 않는다. 증적 테이블은 대상 엔티티의 생명주기와 분리해 두는 편이 삭제 순서 제약을 만들지 않기 때문이다. 탈퇴 시에는 개인정보 파기 원칙에 따라
- * {@code UserDeleter} 가 명시적으로 함께 지운다.
- */
 @Entity
 @Table(name = "user_consent_history", schema = "omnibus")
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -52,11 +46,9 @@ public class UserConsentHistory extends BasicTime {
     @Column(name = "agreed", nullable = false)
     private Boolean agreed;
 
-    /** 동의한 문서의 버전. 선택 동의(MARKETING/AD) 는 문서가 없어 null 이다. */
     @Column(name = "version")
     private String version;
 
-    /** 동의 시각. 클라이언트 시각을 믿지 않고 서버 시각을 쓴다. */
     @Column(name = "consented_at", nullable = false)
     private LocalDateTime consentedAt;
 

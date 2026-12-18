@@ -5,13 +5,6 @@ import jakarta.validation.constraints.Size;
 import umonaz.omnibus.ad.domain.command.DoorAdDeleteCommand;
 import umonaz.omnibus.ad.domain.model.entity.RewardedAdVerification;
 
-/**
- * 전단지 삭제 요청 본문.
- *
- * @param deleteSource 어느 화면에서 지웠는지 (MY_DOOR / FEED). 통계용이라 없어도 삭제는 진행된다
- * @param rewardTransactionId 지목할 SSV {@code transaction_id}. 앱은 이 값을 알 수 없어 보내지 않는다
- * @param rewardedAdCompleted 앱이 보내던 시청 완료 신고. 더 이상 삭제 가부를 가르지 않는다
- */
 @Schema(description = "전단지 삭제 요청")
 public record DoorAdDeleteRequest(
         @Schema(

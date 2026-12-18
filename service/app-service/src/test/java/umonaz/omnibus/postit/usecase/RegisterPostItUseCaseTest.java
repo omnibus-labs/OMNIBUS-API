@@ -70,11 +70,6 @@ class RegisterPostItUseCaseTest {
         registerPostItUseCase = useCaseWith(true);
     }
 
-    /**
-     * 권한 검증 스위치({@code omnibus.postit.owner-only.require-entitlement})를 켜거나 끈 유즈케이스.
-     *
-     * <p>켠 쪽이 기본이라 {@code setUp} 에서 만들어 두고, 끈 쪽은 완화 정책을 확인하는 테스트에서만 새로 만든다.
-     */
     private RegisterPostItUseCase useCaseWith(final boolean requireEntitlement) {
         return new RegisterPostItUseCase(
                 postitSaver,

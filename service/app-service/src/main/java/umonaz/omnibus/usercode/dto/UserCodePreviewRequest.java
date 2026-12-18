@@ -12,11 +12,6 @@ import umonaz.omnibus.common.CrudGroup.Create;
 import umonaz.omnibus.usercode.domain.command.UserCodePreviewCommand;
 import umonaz.omnibus.usercode.domain.model.UserCode;
 
-/**
- * 고유번호 미리보기 요청 (생성하기 / 다시 생성하기).
- *
- * <p>suffix 는 API 경계에서 항상 4자리 zero-padding 문자열이다. 앱이 화면에 보이는 표기를 그대로 보내면 되고, 정수 변환은 서버가 한다.
- */
 public record UserCodePreviewRequest(
         @Schema(description = "고유번호 이름. 영문 2~10자이며 서버에서 대문자로 정규화한다.", example = "APPLE")
                 @NotBlank(message = "고유번호 이름을 입력해 주세요.", groups = Create.class)
@@ -47,11 +42,6 @@ public record UserCodePreviewRequest(
                         .collect(Collectors.toUnmodifiableSet());
     }
 
-    /**
-     * 형식이 어긋난 holdId 는 "예약 없음" 으로 본다.
-     *
-     * <p>이전 예약 해제는 부수적인 정리 작업이라, 여기서 400 을 내면 정작 목적인 새 번호 발급이 막힌다.
-     */
     private UUID toPreviousHoldId() {
         if (Objects.isNull(holdId) || holdId.isBlank()) {
             return null;

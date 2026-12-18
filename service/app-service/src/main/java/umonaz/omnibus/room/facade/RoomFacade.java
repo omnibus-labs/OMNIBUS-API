@@ -45,43 +45,17 @@ public class RoomFacade {
     private final RoomRepository roomRepository;
     private final RoomVisitRepository roomVisitRepository;
 
-    // 유저 정보를 찾아서 개인 방을 조회
-    // 방이 존재하지 않으면 새로 생성
+    // 유저 정보를 찾아서 개인 방을 조회 방이 존재하지 않으면 새로 생성
     public Room findMyRoomOrDefault(final UUID userId) {
         return roomService.findMyRoomOrDefault(userId);
     }
 
-    /**
-     * 뷰어가 대상 사용자의 방에 들어갈 수 있는지 판단한다.
-     *
-     * <p>피드의 도어 목록은 캐시·페이지네이션으로 스냅샷이 낡을 수 있어, 문 손잡이를 누른 시점에 서버가 다시 판단한다. 목록을 받아 둔 뒤 상대가 권한을
-     * 좁혔더라도 이 조회가 최신 값을 본다.
-     *
-     * <p>방을 아직 만들지 않은 사용자는 컬럼 DEFAULT 와 같은 「나만 보기」로 본다. 방이 없다는 것은 아직 아무것도 열지 않았다는 뜻이라, 열려 있다고
-     * 보는 쪽이 사용자가 하지 않은 선택을 대신 하는 셈이다. 조회 경로라 대신 방을 만들어 주지 않는다.
-     */
     @Transactional(readOnly = true)
     public RoomEntry checkEntry(final UUID targetUserId, final UUID viewerUserId) {
         final VisitPermission visitPermission = findVisitPermission(targetUserId);
         return RoomEntry.of(visitPermission, allows(visitPermission, targetUserId, viewerUserId));
     }
 
-    /**
-     * 뷰어에게 보여 줄 대상 사용자의 방. 벽·바닥·소품까지 실어 준다.
-     *
-     * <p>입장 판정을 여기서 한 번 더 한다. {@link #checkEntry} 는 문 손잡이를 누른 시점의 판단일 뿐이고, 그 응답을 받은 뒤 상대가 권한을
-     * 좁히거나 노크 허가가 만료될 수 있다. 데이터를 실제로 내려보내는 쪽이 마지막으로 본다.
-     *
-     * <p>권한에 막혀도 노크로 받은 한시적 허가가 살아 있으면 들여보낸다. 「인연에게만」인 방을 노크로 여는 것이 노크 기능 자체라, 두 판단은 OR 이다.
-     * 권한으로 이미 통과한 뷰어에게는 노크를 조회하지 않는다.
-     *
-     * <p>방을 아직 만들지 않은 사용자도 판정을 통과하면 빈 방을 돌려준다. {@link #checkEntry} 가 그런 사용자를 「나만 보기」로 보므로 통과하는 쪽은
-     * 주인 자신이거나 노크 허가를 받은 뷰어이고, 그때 404 를 내면 판정과 데이터 조회의 결론이 어긋난다. 조회 경로라 대신 방을 만들어 주지는 않아
-     * {@code roomId} 는 비어 있다.
-     *
-     * <p>조회지만 쓰기 트랜잭션이다. 주인이 보는 조회수를 여기서 남긴다. 문을 열어 준 시점이 곧 방문이고, 막힌 요청은 위에서 예외로 끝나 세지 않는다.
-     * 입장 가부만 묻는 {@link #checkEntry} 로는 세지 않는다. 손잡이를 눌렀을 뿐 아직 들어오지 않았다.
-     */
     @Transactional
     public Room findVisitableRoom(final UUID targetUserId, final UUID viewerUserId) {
         final VisitPermission visitPermission = findVisitPermission(targetUserId);
@@ -97,41 +71,17 @@ public class RoomFacade {
         return Objects.isNull(target.getRoom()) ? emptyRoomOf(target) : target.getRoom();
     }
 
-    /**
-     * 꾸미기를 저장하고, 응답에 실을 방을 다시 읽어 돌려준다.
-     *
-     * <p>저장과 재조회를 갈라 둔 것은 응답을 트랜잭션 밖에서 만들기 때문이다. {@code open-in-view} 가 꺼져 있어
-     * {@code RoomResponse} 를 조립하는 컨트롤러 시점엔 세션이 닫혀 있고, 연관이 하나라도 지연 로딩 상태로 남으면 500 이 난다.
-     * 방 주인의 프로필 이미지와 소품 이미지가 그 자리다.
-     *
-     * <p>저장과 같은 트랜잭션 안에서 다시 읽는 것으로는 이 문제가 풀리지 않는다. 저장이 방을 영속성 컨텍스트에 올려 두면 이어지는 조회가
-     * 그 인스턴스를 그대로 돌려주고, 그때 만들어진 지연 로딩 프록시는 fetch join 을 걸어도 초기화되지 않는다. 저장은 커밋됐는데
-     * PATCH 응답만 500 으로 떨어지던 원인이다. {@code PATCH /api/mydoor} 에서 먼저 확인된 것과 같은 경로다.
-     *
-     * <p>{@link RoomService#patchRoom} 이 커밋되고 나서 {@link GetUserForRoomUseCase} 로 다시 읽는다. 새 트랜잭션이라
-     * 영속성 컨텍스트가 비어 있고, 연관을 처음부터 읽어 온다. 조회(GET /api/myRoom)가 쓰는 것과 같은 그래프다.
-     */
     public Room patchRoom(final RoomCommand roomCommand, final UUID userId) {
         roomService.patchRoom(roomCommand, userId);
 
         return getUserUseCase.execute(userId).getRoom();
     }
 
-    /**
-     * 방 주인이 보는 오늘·누적 조회수. 같은 사람이 같은 날 몇 번 들어와도 그 날짜에는 한 번으로 센다.
-     *
-     * <p>남의 조회수를 볼 일이 없어 로그인 사용자 자신만 부른다. 방을 아직 만들지 않았어도 기록은 주인 사용자에 붙으므로 그대로 0 이 나온다.
-     */
     @Transactional(readOnly = true)
     public RoomVisitCount countVisits(final UUID ownerUserId) {
         return roomVisitRepository.countVisits(ownerUserId, LocalDate.now(RoomVisit.VISIT_ZONE));
     }
 
-    /**
-     * 방문을 하루 한 행으로 남긴다. 이미 오늘 기록이 있으면 아무 일도 일어나지 않는다.
-     *
-     * <p>주인이 자기 방을 여는 것은 세지 않는다. 자기 방을 여는 것은 조회가 아니라 꾸미기의 시작이라, 세면 숫자가 사용자 행동과 어긋난다.
-     */
     private void recordVisit(final UUID targetUserId, final UUID viewerUserId) {
         if (targetUserId.equals(viewerUserId)) {
             return;
@@ -141,7 +91,6 @@ public class RoomFacade {
         roomVisitRepository.recordVisit(UUID.randomUUID(), now, targetUserId, viewerUserId, now.toLocalDate());
     }
 
-    /** 대상의 방문 권한. 방이 없으면 컬럼 DEFAULT 와 같은 「나만 보기」로 본다. */
     private VisitPermission findVisitPermission(final UUID targetUserId) {
         if (!userRepository.existsById(targetUserId)) {
             throw new UserNotFoundException();
@@ -150,7 +99,6 @@ public class RoomFacade {
         return roomRepository.findVisitPermissionByUserId(targetUserId).orElse(VisitPermission.PRIVATE_ONLY);
     }
 
-    /** 인연 조회는 「인연에게만」일 때만 한다. 나머지 두 설정은 결과가 인연 여부와 무관하다. */
     private boolean allows(final VisitPermission visitPermission, final UUID targetUserId, final UUID viewerUserId) {
         final boolean inyeon = visitPermission == VisitPermission.INYEON_ONLY
                 && relationLoader.existsAcceptedBetween(viewerUserId, targetUserId);
@@ -158,7 +106,6 @@ public class RoomFacade {
         return visitPermission.allows(targetUserId, viewerUserId, inyeon);
     }
 
-    /** 저장하지 않는 빈 방. 주인 정보만 실려 앱이 이름·프로필로 화면을 그릴 수 있다. */
     private Room emptyRoomOf(final Users user) {
         final Room room = Room.empty();
         room.setUser(user);

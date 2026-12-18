@@ -20,13 +20,6 @@ import umonaz.omnibus.seed.spec.ResourceSpec;
 import umonaz.omnibus.seed.spec.ResourceSpecLoader;
 import umonaz.omnibus.seed.spec.SeedEntityFactory;
 
-/**
- * MY ROOM 꾸미기 카탈로그가 앱과 약속한 값 그대로인지 확인한다.
- *
- * <p>벽은 테마 3색이고, 방 배경 이미지를 물고 있어야 한다. 바닥은 무늬 3종이고, 앱이 로컬에서 그릴 수 있게 종류만 내려주면 된다.
- *
- * <p>벽 이미지가 표지판 이미지로 연결됐던 사고가 있었다. 종류가 다른 이미지가 벽에 붙는 일이 다시 없도록 파일 이름까지 못 박는다.
- */
 class WallFloorCatalogTest {
 
     private final ResourceSpec spec = new ResourceSpecLoader(new ClassPathResource("seed/resources.yml")).load();
@@ -154,7 +147,6 @@ class WallFloorCatalogTest {
                 .collect(Collectors.toMap(Interior::getName, interior -> fileName(interior.getImage())));
     }
 
-    /** 저장된 이름은 "{uuid}{원본이름}" 이라 뒤쪽만 본다. */
     private static String fileName(final Asset asset) {
         return asset.getFileName().substring(36);
     }

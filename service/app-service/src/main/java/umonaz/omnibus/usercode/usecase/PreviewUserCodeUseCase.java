@@ -23,16 +23,6 @@ import umonaz.omnibus.usercode.port.out.UserCodeLoader;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.out.UserLoader;
 
-/**
- * 고유번호 미리보기(생성하기 / 다시 생성하기).
- *
- * <p>확정된 번호는 DB 가, 예약 중인 번호는 hold 저장소가 알고 있다. 두 곳을 미리 합쳐 "가용 목록" 을 만들면 그 사이에 다른 사용자가 예약을 끝내는 창이
- * 생긴다. 그래서 DB 로 후보를 좁힌 뒤, 실제 배제는 원자적 예약({@link UserCodeHoldSaver#reserve}) 의 성공 여부로 판정한다. 예약에 실패한
- * 후보는 그 순간 누군가 잡고 있다는 뜻이므로 건너뛴다.
- *
- * <p>트랜잭션을 걸지 않는다. DB 조회 1회뿐이고, 열린 JPA 트랜잭션 안에서 Redis I/O 를 하면 컨텍스트가 얽힌다({@code UserFacade#withdrawUser}
- * 와 같은 이유).
- */
 @UseCase
 @RequiredArgsConstructor
 public class PreviewUserCodeUseCase implements PreviewUserCodeService {
@@ -61,7 +51,6 @@ public class PreviewUserCodeUseCase implements PreviewUserCodeService {
                 candidates.add(suffix);
             }
         }
-        // 균등 무작위 배정. 섞어두고 앞에서부터 예약을 시도하면, 예약 경합으로 밀려도 남은 후보의 균등성이 유지된다.
         Collections.shuffle(candidates, random);
 
         final UserCodeHold hold = candidates.stream()

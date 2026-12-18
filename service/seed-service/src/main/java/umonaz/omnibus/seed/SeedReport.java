@@ -13,13 +13,6 @@ import org.springframework.stereotype.Component;
 import umonaz.omnibus.seed.common.constant.progress.ProgressBarColorCode;
 import umonaz.omnibus.seed.util.SeedProgress;
 
-/**
- * 시드 실행 결과를 한 화면에 정리해 보여준다.
- *
- * <p>로거 대신 표준 출력으로 그린다. 로그 패턴이 줄마다 시각과 스레드를 붙여 표가 어긋나기 때문이다.
- *
- * <p>테이블별 전체 행 수는 여기서 다시 센다. 삽입 단계는 "몇 건이 새로 들어갔는지"만 알고, 그것만으로는 시드가 심어야 할 것을 다 심었는지 확인할 수 없다.
- */
 @Component
 @RequiredArgsConstructor
 public class SeedReport {
@@ -112,7 +105,6 @@ public class SeedReport {
                 .append(String.format("소요 %.3fs%n", elapsed.toMillis() / 1000.0));
     }
 
-    /** table 은 삽입 쿼리 enum 이 준 이름이라 외부 입력이 섞이지 않는다. */
     private Map<String, Long> totals(final Iterable<String> tables) {
         Map<String, Long> totals = new LinkedHashMap<>();
 

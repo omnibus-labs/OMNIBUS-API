@@ -8,12 +8,6 @@ import umonaz.omnibus.postit.domain.command.PostItCommand;
 import umonaz.omnibus.postit.domain.command.param.PositionParam;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 
-/**
- * 수정 매핑이 공개 범위를 어떻게 다루는지 확인한다.
- *
- * <p>요청에 값이 없을 때(null) 기존 값을 덮어쓰면 「문 주인에게만 공개」 포스트잇이 조용히 공개로 바뀐다.
- * 실제 생성된 MapStruct 구현으로 검증한다.
- */
 @DisplayName("PostItMapper — 수정 시 공개 범위 매핑")
 class PostItMapperVisibilityTest {
 

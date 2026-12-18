@@ -21,14 +21,6 @@ import umonaz.omnibus.notification.repository.DoorActivityNotificationRepository
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.repository.UserRepository;
 
-/**
- * 알림을 <b>만들지 않는</b> 경우를 고정한다.
- *
- * <p>만드는 경우는 저장 한 번이라 실수가 끼어들 자리가 없지만, 만들지 않아야 하는 경우를 놓치면 사용자가 알아차린다 —
- * 내 문에 내가 쓴 포스트잇으로 뱃지가 차고, 남이 남긴 것이 그 아래로 밀린다.
- *
- * <p>푸시 요청은 알림함 레코드와 같은 조건을 따른다. 알림함에 없는 알림이 잠금화면에만 뜨면 눌러도 찾을 곳이 없다.
- */
 @DisplayName("DoorActivityNotifier — 문 활동 알림 생성")
 class DoorActivityNotifierTest {
 

@@ -28,7 +28,6 @@ import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.repository.UserRepository;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -207,9 +206,7 @@ class AssetReclaimRepositoryTest {
             UUID uploaderId = UUID.randomUUID();
             Asset mine = persistAsset(uploaderId, 1_024L);
             persistAsset(uploaderId, 1_024L).delete();
-            // 남이 올린 자산 — 비밀·타임라인 이미지일 수 있다
             persistAsset(UUID.randomUUID(), 1_024L);
-            // 시드가 넣은 공용 자산 — 업로더가 없다
             persistAsset(null, 1_024L);
             flushAndClear();
 

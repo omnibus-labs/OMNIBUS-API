@@ -39,21 +39,6 @@ import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.repository.UserRepository;
 
-/**
- * 「문 주인에게만 공개」 유료 권한의 구매 -> 소비를 실제 DB 로 확인한다.
- *
- * <p>요청서의 완료 기준 그대로다 — 비인연이 권한 없이 owner-only 로 쓰면 postIt-005, 구매하면 같은 요청이
- * 통과, 그리고 그 저장으로 권한이 소진된다. 단위 테스트는 소비 포트를 목으로 세워 이 세 단계가 실제로 한 줄로
- * 이어지는지는 보지 못한다.
- *
- * <p>테스트 자신은 트랜잭션을 열지 않는다({@code NOT_SUPPORTED}). @DataJpaTest 기본값처럼 테스트가 바깥
- * 트랜잭션을 쥐고 있으면, 첫 단계에서 유즈케이스가 던진 예외가 그 트랜잭션을 rollback-only 로 표시해 뒤따르는
- * 구매·재저장이 통째로 실패한다. 실제 서비스에서도 요청 세 번은 트랜잭션 세 개다.
- *
- * <p>일일 작성 한도({@code omnibus.postit.attach-quota.enforce})는 끈다. 같은 사람이 같은 문에 여러 번 쓰는 시나리오라
- * 켜 두면 두 번째 저장부터 postIt-010 이 postIt-005 보다 먼저 나와, 여기서 보려는 공개 범위 권한 흐름이 가려진다.
- * 한도는 {@code PostItAttachQuotaIntegrationTest} 가 따로 본다.
- */
 @DataJpaTest(
         properties = {
             "spring.flyway.enabled=false",
@@ -88,20 +73,12 @@ class OwnerOnlyEntitlementIntegrationTest {
     @Autowired
     private UserRepository userRepository;
 
-    /** 인연 판정은 관계 도메인의 일이라 여기서는 「비인연」으로 고정한다. */
     @MockitoBean
     private RelationLoader relationLoader;
 
-    /** 포스트잇 저장이 문 주인에게 푸시를 요청한다. 권한 흐름과 무관해 발행만 받아 둔다. */
     @MockitoBean
     private EventPublisher eventPublisher;
 
-    /**
-     * 광고 리워드 판정은 이 시나리오의 관심사가 아니다.
-     *
-     * <p>기본값인 {@code null} 반환이 「검증을 끈 환경에 쓸 리워드가 없다」와 같아, 요청 식별자가 그대로 멱등 키가
-     * 된다. 리워드 소비 자체는 {@code RewardedAdVerificationGuardTest} 가 본다.
-     */
     @MockitoBean
     private RewardedAdVerificationGuard rewardedAdVerificationGuard;
 
@@ -166,7 +143,6 @@ class OwnerOnlyEntitlementIntegrationTest {
         assertThat(saved.getVisibleToPublic()).isFalse();
         assertThat(remainingCredits()).isZero();
 
-        // 1회 소비형이라 산 만큼만 쓴다. 두 번째 저장은 다시 막힌다.
         assertThatThrownBy(() -> registerPostItUseCase.register(authorId, ownerId, ownerOnlyCommand()))
                 .isInstanceOf(OwnerOnlyVisibilityNotAllowedException.class);
     }

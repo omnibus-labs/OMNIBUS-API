@@ -24,11 +24,6 @@ import umonaz.omnibus.utils.ExceptionMapper;
 @Slf4j
 public class GlobalExceptionAdvice {
 
-    /**
-     * 저장 용량 초과 처리.
-     *
-     * <p>앱이 "남은 용량 N MB" 를 안내해야 해서 수치를 함께 내려준다. BusinessException 핸들러보다 구체적이라 이 쪽이 선택된다.
-     */
     @ExceptionHandler(StorageQuotaExceededException.class)
     public ResponseEntity<ApiEntity<?>> handleStorageQuotaExceededException(StorageQuotaExceededException ex) {
         log.warn(
@@ -47,15 +42,6 @@ public class GlobalExceptionAdvice {
                                 "availableBytes", ex.getAvailableBytes()))));
     }
 
-    /**
-     * 요청 본문 파싱 실패 처리.
-     *
-     * <p>enum 의 {@code @JsonCreator} 가 도메인 예외를 던져도 Jackson 이
-     * {@code HttpMessageNotReadableException} 으로 감싸 버려, 핸들러가 없던 동안은 값 하나가 잘못된 요청이 500 으로 나갔다.
-     * 원인 사슬에 비즈니스 예외가 있으면 그 에러 코드를 그대로 살려 클라이언트가 사유를 구분할 수 있게 한다.
-     *
-     * <p>깨진 JSON 처럼 도메인 예외가 없는 경우는 잘못된 요청이므로 400 으로 통일한다.
-     */
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiEntity<?>> handleHttpMessageNotReadableException(HttpMessageNotReadableException ex) {
         for (Throwable cause = ex.getCause(); cause != null; cause = cause.getCause()) {
@@ -96,15 +82,6 @@ public class GlobalExceptionAdvice {
         return ResponseEntity.badRequest().body(ApiEntity.fail(ErrorDto.of(ex.getMessage(), "VALIDATION_ERROR")));
     }
 
-    /**
-     * 필수 요청 파라미터·헤더 누락 처리.
-     *
-     * <p>핸들러가 없던 동안은 {@code Exception} 핸들러가 받아 500 으로 나갔다. 값을 빠뜨린 것은 클라이언트가 고칠 수 있는 잘못된 요청인데,
-     * 500 을 받으면 앱은 서버 장애로 보고 재시도하거나 「잠시 후 다시 시도」를 띄운다. 몇 번을 다시 보내도 결과는 같다.
-     *
-     * <p>같은 파라미터의 형식·범위 위반은 {@code @Validated} 가 400 으로 돌려주는데 누락만 500 이면, 검색어를 비워 보낸 요청과 한 글자
-     * 보낸 요청의 상태 코드가 갈린다.
-     */
     @ExceptionHandler(ServletRequestBindingException.class)
     public ResponseEntity<ApiEntity<?>> handleServletRequestBindingException(ServletRequestBindingException ex) {
         log.warn("[ServletRequestBinding] {}", ex.getMessage());

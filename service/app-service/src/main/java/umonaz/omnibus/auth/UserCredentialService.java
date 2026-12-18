@@ -54,7 +54,6 @@ public class UserCredentialService {
 
         final UUID uuidUserId = UUID.fromString(userId);
 
-        // 로그인 성공 시점의 접속 기록. 전단지 부착 배치가 12시간 미접속을 판단하는 유일한 기준이다.
         lastLoginRecorder.record(uuidUserId, LocalDateTime.now());
 
         final Optional<Token> optionalToken = tokenLoader.loadByUserId(uuidUserId);
@@ -86,12 +85,6 @@ public class UserCredentialService {
                 .build());
     }
 
-    /**
-     * 세션 재발급.
-     *
-     * <p>리프레시 토큰을 매번 새 값으로 교체한다(회전). 앞서는 받은 토큰을 그대로 다시 저장해서, 한 번 새어 나간 토큰이 Redis TTL 30일 내내 유효했다.
-     * 회전하면 유출된 토큰은 정당한 사용자가 다음에 재발급하는 순간 저장소에서 사라져 못 쓰게 된다.
-     */
     @Transactional
     public Token reissueToken(
             final String refreshToken, final HttpServletRequest request, final HttpServletResponse response) {
@@ -121,22 +114,11 @@ public class UserCredentialService {
                 .sessionId(request.getSession(false).getId())
                 .build();
 
-        // 자동 로그인·앱 기동 시 세션 확인이 모두 이 경로를 탄다. 접속으로 보고 시각을 갱신한다.
-        // 갱신 쿼리가 영속성 컨텍스트를 비우므로 userDetail 을 다 쓴 뒤에 부른다.
         lastLoginRecorder.record(userDetail.getId(), LocalDateTime.now());
 
         return tokenSaver.execute(newToken);
     }
 
-    /**
-     * 로그아웃 — 사용자의 refresh token 을 Redis 에서 삭제한다.
-     *
-     * <p>Token 은 userId 당 1건이므로 이 삭제가 곧 전 기기 로그아웃이다. 이미 토큰이 없으면 조용히 통과한다(멱등).
-     * HTTP 세션 무효화는 요청 컨텍스트를 가진 컨트롤러에서 수행한다.
-     *
-     * <p>기기 FCM 토큰도 함께 지운다. 전 기기에서 내보냈는데 토큰이 남으면 로그아웃한 기기의 잠금화면에 이 계정의 알림이
-     * 계속 뜬다. refresh token 이 이미 없어도 지운다 — 기기 토큰의 수명은 refresh token 과 따로 간다.
-     */
     public void logout(final UUID userId) {
         tokenLoader.loadByUserId(userId).ifPresent(token -> tokenDeleter.deleteById(token.getId()));
         deviceTokenDeleter.deleteAllByUserId(userId);

@@ -5,14 +5,6 @@ import jakarta.validation.constraints.Size;
 import umonaz.omnibus.common.CrudGroup.Create;
 import umonaz.omnibus.postit.domain.model.entity.OwnerOnlyEntitlement;
 
-/**
- * 「문 주인에게만 공개」 유료 권한 구매 요청.
- *
- * <p>「무엇을 냈는가」는 이 본문에 없다. 오픈 베타 동안 자격은 보상형 광고 시청 기록(AdMob SSV)이 판정하며,
- * 서버가 로그인 사용자로 그 기록을 찾는다. {@code paymentId} 는 재시도를 가려내는 멱등 키로만 남는다.
- *
- * @param paymentId 요청 식별자(멱등 키). 선택이며, 같은 값으로 다시 보내면 권한을 새로 적립하지 않는다
- */
 public record OwnerOnlyPurchaseRequest(
         @Schema(
                         description = "요청 식별자(멱등 키). 같은 값으로 다시 요청하면 권한을 새로 적립하지 않고"

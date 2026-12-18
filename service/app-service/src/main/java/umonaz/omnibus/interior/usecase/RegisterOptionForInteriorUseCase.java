@@ -23,12 +23,6 @@ public class RegisterOptionForInteriorUseCase {
     // repository
     private final InteriorRepository interiorRepository;
 
-    /**
-     * 특정 문 꾸미기 아이템에 옵션을 등록합니다.
-     * @param interiorId
-     * @param optionRequest
-     * @return Option
-     */
     @Transactional
     public Interior execute(UUID interiorId, OptionCommand optionRequest) {
 

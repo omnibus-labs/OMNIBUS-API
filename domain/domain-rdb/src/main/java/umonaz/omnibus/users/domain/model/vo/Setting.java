@@ -49,12 +49,10 @@ public class Setting {
     private NotificationSetting notificationSetting =
             NotificationSetting.builder().build();
 
-    /** 컬럼 DEFAULT 와 같은 최소 설정. 앱 진입 잠금만 true 이고 나머지는 false 다 */
     public static Setting createDefault() {
         return Setting.builder().build();
     }
 
-    /** 신규 가입자의 기본 설정. 알림 10종과 앱 진입 잠금만 켜고 나머지는 false 다 */
     public static Setting createForEnrollment() {
         return Setting.builder()
                 .notificationSetting(NotificationSetting.allEnabled())

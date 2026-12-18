@@ -79,9 +79,6 @@ class DoorEraserUseTest {
                     .isEqualTo(DoorErrorCode.DOOR_INSUFFICIENT_FREE_ERASER);
         }
 
-        /**
-         * 잔량 조회는 차감이 확정된 뒤에만 의미가 있다. 막힌 요청까지 읽으면 응답에 실을 수도 없는 값을 위해 조회가 한 번 더 나간다.
-         */
         @Test
         @DisplayName("차감이 막히면 잔량을 다시 읽지 않는다")
         void 차감이_막히면_조회하지_않는다() {
@@ -150,7 +147,6 @@ class DoorEraserUseTest {
                     .validateAndConsume(eq(userId), eq(RewardPurchaseType.PAID_ERASER), isNull(), any());
         }
 
-        /** 무료 잔량은 계정에 지급된 몫이다. 광고를 볼수록 그 잔량이 줄면 앱이 「남은 무료」를 읽을 수 없다. */
         @Test
         @DisplayName("광고 재원은 무료 잔량을 건드리지 않고 그대로 돌려준다")
         void 광고_재원은_무료_잔량을_건드리지_않는다() {

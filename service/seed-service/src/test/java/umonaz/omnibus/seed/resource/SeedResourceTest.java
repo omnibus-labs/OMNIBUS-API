@@ -8,12 +8,6 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
 import umonaz.omnibus.constant.required.RequiredBucketName;
 
-/**
- * 버킷에 올라가는 오브젝트 키가 어떻게 정해지는지 못 박는다.
- *
- * <p>키는 파일 이름 하나에서만 나온다. 그래서 같은 이름으로 이미지를 갈아끼우면 그 자리에 덮이고, 실행할 때마다 사본이 쌓이지 않는다. 예전 시드는 실행마다 임의의 키를 만들어 같은
- * 그림이 버킷에 수백 개씩 남았다.
- */
 class SeedResourceTest {
 
     private static final String URL_PREFIX = "http://localhost:8808/api/asset/";

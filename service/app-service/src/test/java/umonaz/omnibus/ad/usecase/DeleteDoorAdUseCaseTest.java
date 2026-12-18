@@ -54,8 +54,6 @@ class DeleteDoorAdUseCaseTest {
         doorAdSaver = mock(DoorAdSaver.class);
         userLoader = mock(UserLoader.class);
         eventPublisher = mock(EventPublisher.class);
-        // 보상형 광고 검증은 RewardedAdVerificationGuardTest 가 따로 본다.
-        // 여기서는 「통과했을 때 삭제 이력이 어떻게 남는가」만 확인하므로 목으로 세운다.
         rewardedAdVerificationGuard = mock(RewardedAdVerificationGuard.class);
         useCase = new DeleteDoorAdUseCase(
                 doorAdLoader, doorAdSaver, userLoader, eventPublisher, rewardedAdVerificationGuard);

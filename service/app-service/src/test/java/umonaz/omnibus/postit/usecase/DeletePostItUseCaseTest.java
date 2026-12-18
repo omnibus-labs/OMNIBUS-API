@@ -55,7 +55,6 @@ class DeletePostItUseCaseTest {
     @Test
     @DisplayName("보관된 포스트잇도 같은 경로로 삭제한다")
     void delete_archivedPostIt_isDeletedToo() {
-        // 보관함에서 고른 항목도 같은 DELETE 를 탄다. 상태로 거르면 보관함에서 지울 방법이 없어진다.
         PostIt postIt = postItWith(Status.ARCHIVED);
         given(postitLoader.loadDeletableById(postItId, requesterUserId)).willReturn(postIt);
 
@@ -67,7 +66,6 @@ class DeletePostItUseCaseTest {
     @Test
     @DisplayName("권한이 없으면 조회 단계에서 미존재로 끝나고 삭제는 일어나지 않는다")
     void delete_withoutPermission_throwsNotFoundAndSkipsDelete() {
-        // 로더가 문 주인·작성자 조건을 조회에 함께 걸므로, 제3자의 요청은 조회 단계에서 비어 돌아온다.
         given(postitLoader.loadDeletableById(postItId, requesterUserId))
                 .willThrow(new PostItNotFoundException("해당 포스트잇은 없습니다."));
 

@@ -20,13 +20,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 읽음 기록의 세 쓰기가 「여러 번 불러도 결과가 같다」를 지키는지 본다.
- *
- * <p>소식 탭 진입과 상세 진입은 연달아 두드릴 수 있는 화면이라, 같은 요청이 두 번 오는 것이 정상 흐름이다.
- * 조회하고 저장하는 방식이었다면 두 번째가 유니크 키 위반으로 트랜잭션을 통째로 되돌린다. 한 문장에 맡긴 판단이
- * 실제로 서는지가 여기서 드러난다.
- */
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)

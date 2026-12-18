@@ -29,15 +29,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 문에서 뗀 표지판이 데이터베이스에서도 사라지는지 확인한다.
- *
- * <p>{@code DoorFacade.patchDoor} 가 하는 그대로를 흉내 낸다 — 트랜잭션이 끝나 분리된 문 그래프의 표지판 목록을 갈아 끼우고 {@code save} 로 병합한다.
- * 남길 표지판이 하나도 없는 경우가 사용자가 마지막 한 장을 떼고 「완료」를 누른 상황이며, 보고된 「지워지지 않는 표지판」이 바로 이 자리였다.
- *
- * <p>고아 제거({@code orphanRemoval})가 병합 경로에서도 도는지가 핵심이라 실제 스키마에 붙여 본다. 단위 테스트로는 컬렉션에서 빠졌다는 것까지만 알 수 있고,
- * 행이 지워졌는지는 알 수 없다.
- */
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -66,11 +57,6 @@ class DoorSignRemovalRepositoryTest {
         entityManager.clear();
     }
 
-    /**
-     * 저장 요청 한 번을 흉내 낸다.
-     *
-     * <p>앞의 {@code clear} 로 문 그래프를 분리해 트랜잭션이 갈린 상태를 만들고, 뒤의 {@code clear} 로 저장이 커밋된 뒤 다시 읽는 상황을 만든다.
-     */
     private List<String> 표지판을_남기고_저장한다(final int keepCount) {
         Door door = doorRepository.findWithDetailsById(doorId).orElseThrow();
         CurrentDoorDecoration decoration = door.getCurrentDoorDecoration();

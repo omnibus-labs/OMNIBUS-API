@@ -33,7 +33,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -71,7 +70,6 @@ class DoorAdRepositoryTest {
         adImage = entityManager.persist(
                 AdImage.builder().image(asset).linkUrl(null).build());
 
-        // Door.user 는 mappedBy(역방향)이라 FK 는 users.door_id 에 있다. 문 주인은 Users 쪽에 문을 달아 저장한다.
         door = entityManager.persist(Door.builder().build());
         doorOwner = entityManager.persist(user("문주인").toBuilder().door(door).build());
     }
@@ -125,7 +123,6 @@ class DoorAdRepositoryTest {
             assertThat(targets.get(0).doorId()).isEqualTo(door.getId());
             assertThat(targets.get(0).doorOwnerUserId()).isEqualTo(doorOwner.getId());
             assertThat(targets.get(0).lastLoginAt()).isEqualTo(NOW.minusHours(36));
-            // 활성은 지워지지 않은 1장, 마지막 부착 시각은 지워진 전단지까지 포함해 센다.
             assertThat(targets.get(0).activeCount()).isEqualTo(1);
             assertThat(targets.get(0).lastAttachedAt()).isEqualTo(NOW.minusHours(20));
         }
@@ -245,7 +242,6 @@ class DoorAdRepositoryTest {
         return entityManager.persist(doorAd);
     }
 
-    /** lastLoginAt 은 인증 경로에서 갱신 쿼리로만 채워지므로 테스트에서도 같은 방식으로 넣는다. */
     private void setLastLoginAt(final Users user, final LocalDateTime lastLoginAt) {
         entityManager
                 .getEntityManager()

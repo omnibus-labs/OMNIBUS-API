@@ -25,7 +25,6 @@ import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.domain.model.vo.Setting;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -83,12 +82,10 @@ class UserSearchRepositoryTest {
         return entityManager.persist(user);
     }
 
-    /** setUp 에서 clear 한 뒤라 준영속 인스턴스를 그대로 연관에 걸면 안 된다. 같은 행을 가리키는 참조를 다시 얻는다. */
     private Users reference(final Users user) {
         return entityManager.getEntityManager().getReference(Users.class, user.getId());
     }
 
-    /** 실제 호출부(UserSearchFacade)가 만드는 것과 같은 부분 일치 패턴. */
     private List<UUID> searchIds(final String keyword) {
         return searchIds(keyword, null);
     }
@@ -122,7 +119,6 @@ class UserSearchRepositoryTest {
     @Test
     @DisplayName("고유번호는 대소문자를 가리지 않는다")
     void findsUserCodeIgnoringCase() {
-        // MySQL 콜레이션은 이미 대소문자를 무시하지만 H2 는 가린다. lower 비교가 빠지면 여기서 걸린다.
         assertThat(searchIds("BANANA")).containsExactly(hongGilSun.getId());
     }
 
@@ -141,7 +137,6 @@ class UserSearchRepositoryTest {
     @Test
     @DisplayName("연락처 검색을 껐어도 이름·고유번호로는 그대로 찾힌다")
     void keepsNameSearchWhenPhoneSearchDisabled() {
-        // 설정이 가리는 것은 「번호로 찾히는 것」이지 존재 자체가 아니다.
         assertThat(searchIds("길동")).containsExactly(hongGilDong.getId());
     }
 
@@ -178,7 +173,6 @@ class UserSearchRepositoryTest {
     @Test
     @DisplayName("나를 차단한 사용자도 결과에서 뺀다")
     void excludesUsersWhoBlockedMe() {
-        // 검색으로 상대를 찾아 문까지 갈 수 있으면 차단이 막으려던 접촉이 그대로 남는다.
         entityManager.persist(UserBlock.of(reference(hongGilDong), reference(viewer)));
         entityManager.flush();
         entityManager.clear();
@@ -189,7 +183,6 @@ class UserSearchRepositoryTest {
     @Test
     @DisplayName("문이 없는 사용자는 결과에서 뺀다")
     void excludesUsersWithoutDoor() {
-        // 결과를 누르면 그 사람의 문으로 간다. 갈 곳이 없는 온보딩 미완료 사용자는 목록에 있어도 쓸모가 없다.
         Users notOnboarded =
                 persist(newUser("홍길삼", "APPLE-0099", "01033334444", true).build());
         entityManager.flush();
@@ -201,7 +194,6 @@ class UserSearchRepositoryTest {
     @Test
     @DisplayName("와일드카드를 escape 한 검색어는 전체를 긁지 않는다")
     void doesNotMatchEveryoneOnEscapedWildcard() {
-        // 호출부가 '%' 를 '!%' 로 바꿔 넘긴다. escape 가 빠지면 이 검색어 하나에 전 사용자가 실려 나간다.
         assertThat(userRepository.searchUsers(viewer.getId(), "%!%%", null, PageRequest.of(0, 20)))
                 .isEmpty();
     }

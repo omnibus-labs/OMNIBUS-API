@@ -14,13 +14,6 @@ public class UserCodeJpaLoader implements UserCodeLoader {
 
     private final UserRepository userRepository;
 
-    /**
-     * prefix 가 같은 확정 번호에서 suffix 만 추린다.
-     *
-     * <p>형식에 맞지 않는 값은 버린다. 서버가 쓰는 경로는 항상 검증된 번호만 저장하지만, 운영 중 손으로 넣은 값 하나가 회원가입 전체를 막게 두지는 않는다.
-     *
-     * <p>가입 초기에 발급되던 옛 형식({@code M4Ab3}) 은 하이픈이 없어 애초에 조회에 걸리지 않는다.
-     */
     @Override
     public List<Integer> loadAssignedSuffixes(final String prefix) {
         return userRepository.findUserCodesByPrefix(prefix).stream()

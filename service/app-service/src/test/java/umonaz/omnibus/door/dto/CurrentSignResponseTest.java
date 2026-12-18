@@ -86,7 +86,6 @@ class CurrentSignResponseTest {
         Sign signA = sign_생성(signIdA, "signA", "http://imageA.png");
         Sign signB = sign_생성(signIdB, "signB", "http://imageB.png");
 
-        // A, B, A(중복) 순서 입력 → A, B 순서로 반환되어야 함
         List<CurrentSignResponse> result = CurrentSignResponse.of(
                 List.of(currentSign_from(signA), currentSign_from(signB), currentSign_from(signA)));
 
@@ -183,7 +182,6 @@ class CurrentSignResponseTest {
             JsonNode got = objectMapper.valueToTree(CurrentSignResponse.of(List.of(currentSign_from(sign, saved)))
                     .get(0));
 
-            // PATCH: 앱이 catalogId 를 signId 로, 배치값을 settings 로 보낸다
             ObjectNode settings = got.deepCopy();
             settings.remove(List.of("id", "catalogId", "name", "imageUrl"));
             ObjectNode signRequest = objectMapper.createObjectNode();

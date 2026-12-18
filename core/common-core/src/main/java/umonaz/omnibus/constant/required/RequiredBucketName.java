@@ -2,9 +2,6 @@ package umonaz.omnibus.constant.required;
 
 import lombok.Getter;
 
-/**
- * 운영에 반드시 필요한 버킷 이름 상수 모음
- */
 @Getter
 public enum RequiredBucketName {
     PAINT("omnibus-api-022038145160-ap-northeast-2-an", RequiredFolderName.PAINT, "문 장식 리소스를 저장하는 버킷"),

@@ -31,12 +31,6 @@ import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.facade.UserFacade;
 
-/**
- * 문에 붙은 표지판을 요청 목록으로 갈아 끼우는지 확인한다.
- *
- * <p>표지판을 마지막 한 장까지 떼고 저장한 요청({@code "currentSign": []})이 표지판을 아예 보내지 않은 부분 수정과 똑같이 취급되던 자리다. 저장은 200 으로
- * 끝나는데 문에는 뗀 표지판이 그대로 남아 「지워지지 않는 표지판」으로 보고됐다.
- */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("DoorFacade — 문 표지판 갈아 끼우기")
 class DoorSignReplacementTest {
@@ -115,11 +109,6 @@ class DoorSignReplacementTest {
         assertThat(저장된_꾸미기().getSigns()).isEmpty();
     }
 
-    /**
-     * 빈 목록이면 카탈로그를 조회하지 않는다.
-     *
-     * <p>아이디가 하나도 없는 {@code in ()} 질의는 데이터베이스에 따라 문법 오류가 된다. 결과가 빈 목록인 것은 어느 쪽이든 같으니 아예 나가지 않게 한다.
-     */
     @Test
     @DisplayName("빈 목록이면 카탈로그를 조회하지 않는다")
     void 빈_목록은_조회하지_않는다() {

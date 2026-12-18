@@ -6,9 +6,6 @@ import org.springframework.stereotype.Component;
 import umonaz.omnibus.relation.port.in.ExpireRelationService;
 import umonaz.omnibus.scheduler.ScheduledJob;
 
-/**
- * 보관 기간이 지난 친구 요청을 주기적으로 만료 처리하는 배치.
- */
 @Slf4j
 @Component
 public class ExpireRelationJob implements ScheduledJob {

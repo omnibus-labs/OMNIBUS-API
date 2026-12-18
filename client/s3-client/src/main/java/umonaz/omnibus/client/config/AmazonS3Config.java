@@ -37,17 +37,6 @@ public class AmazonS3Config {
                 .region(Region.AP_NORTHEAST_2);
 
         // 로컬 환경 여부에 따른 클라이언트 빌더 설정
-        /**
-         * MinIO는 기본적으로 path-style URL 필요
-         * path-style URL 이란
-         * S3 요청 URL 형식 중 하나로
-         * ex) http://localhost:8091/mybucket/myobject
-         *
-         * 반대 개념: virtual-host–style URL
-         * AWS S3 최신 방식:
-         * http://mybucket.s3.amazonaws.com/myobject
-         * 즉, bucket이 host 앞에 붙는 방식.(기본 값)
-         */
         if (amazonS3Properties.local()) {
             return s3AsyncClientBuilder
                     // endpoint 설정

@@ -12,9 +12,6 @@ import org.springframework.stereotype.Service;
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @Service
-/**
- *  이 어노테이션이 붙은 클래스는 이벤트 워커임을 나타낸다.
- */
 @Primary
 @Documented
 public @interface Worker {

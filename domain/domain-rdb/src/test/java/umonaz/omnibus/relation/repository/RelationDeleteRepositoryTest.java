@@ -18,7 +18,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -66,7 +65,6 @@ class RelationDeleteRepositoryTest {
         @Test
         @DisplayName("행의 target 도 같은 행을 자기 관계로 조회한다")
         void targetCanLoad() {
-            // 인연 목록(friendships)은 target 기준이라, 끊기 요청은 target 쪽 id 로도 들어온다.
             assertThat(relationRepository.findByIdAndParticipantId(aToB.getId(), userB.getId()))
                     .isPresent();
         }
@@ -105,7 +103,6 @@ class RelationDeleteRepositoryTest {
         @Test
         @DisplayName("같은 pair 라도 수락 전 상태의 행은 남는다")
         void keepsRowsInOtherStatus() {
-            // 지난 요청 이력을 함께 지우면 재요청 횟수 제한(RELATION-007)이 초기화된다.
             Relation rejected = persistRelation(userA, userB, Status.REJECTED);
             entityManager.flush();
             entityManager.clear();
@@ -130,7 +127,6 @@ class RelationDeleteRepositoryTest {
         @Test
         @DisplayName("삭제 후에는 두 사용자 사이에 수락된 관계가 남지 않아 재신청을 막지 않는다")
         void reRequestIsNoLongerBlocked() {
-            // 남은 ACCEPTED 행이 RELATION-002(이미 등록된 인연)의 원인이었다.
             relationRepository.deleteBetweenByStatus(Status.ACCEPTED, userA.getId(), userB.getId());
 
             assertThat(relationRepository.existsBetweenByStatus(Status.ACCEPTED, userA.getId(), userB.getId()))

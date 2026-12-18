@@ -20,7 +20,6 @@ public final class RelationRequesterReponse {
 
     private final String createdAt;
 
-    // 확인 여부와 확인 시각은 read_at 한 컬럼에서 나온다. (NULL = 미확인)
     @JsonProperty("isRead")
     private final boolean read;
 

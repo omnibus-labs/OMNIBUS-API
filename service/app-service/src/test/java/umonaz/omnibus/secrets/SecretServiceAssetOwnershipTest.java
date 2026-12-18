@@ -23,12 +23,6 @@ import umonaz.omnibus.secrets.rdb.core.constant.SecretsType;
 import umonaz.omnibus.secrets.repository.SecretsRepository;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 비밀에 붙일 자산의 소유권 검증.
- *
- * <p>앞서는 요청에 실린 자산 id 를 그대로 조회해 붙였다. 자산 id 만 알면 남이 올린 파일을 자기 비밀에 매달 수 있었고, 그 비밀을 열람하는 경로로 남의
- * 이미지가 새어 나갔다.
- */
 @DisplayName("SecretService — 비밀에 붙일 자산의 소유권")
 class SecretServiceAssetOwnershipTest {
 

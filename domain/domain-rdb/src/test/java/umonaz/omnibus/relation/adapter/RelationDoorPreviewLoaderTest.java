@@ -45,26 +45,21 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-// 부트 설정은 relation 테스트끼리 공유한다. 패키지가 달라 자동 탐색으로는 잡히지 않아 직접 지정한다.
 @ContextConfiguration(classes = RelationRepositoryTestConfig.class)
 @DisplayName("RelationJpaLoader — 인연 목록의 문 미리보기")
 class RelationDoorPreviewLoaderTest {
 
-    /** 카탈로그에 등록된 손잡이 기본 좌표. 문 주인이 손잡이를 옮기기 전의 값이다. */
     private static final Position CATALOG_POSITION =
             Position.builder().dx(0.1).dy(0.508).build();
 
     private static final Map<String, Double> CATALOG_SIZE = Map.of("width", 0.1);
 
-    /** 문 주인이 저장한 손잡이 layout. My Door 와 피드가 그리는 값이다. */
     private static final Map<String, Object> SAVED_LAYOUT =
             Map.of("position", Map.of("dx", 0.78, "dy", 0.42), "size", Map.of("width", 0.12));
 
-    /** 표찰 카탈로그 기본값. 문 주인이 표찰을 옮기기 전의 값이다. */
     private static final Double SIGN_CATALOG_DX = 0.2;
 
     private static final Double SIGN_CATALOG_DY = 0.3;
@@ -73,7 +68,6 @@ class RelationDoorPreviewLoaderTest {
 
     private static final Double SIGN_CATALOG_ASPECT_RATIO = 1.2;
 
-    /** 문 주인이 MY DOOR 에서 표찰을 옮겨 저장한 값. */
     private static final Double SIGN_SAVED_DX = 0.55;
 
     private static final Double SIGN_SAVED_DY = 0.65;
@@ -278,7 +272,6 @@ class RelationDoorPreviewLoaderTest {
         return signs.get(0);
     }
 
-    /** {@link CurrentSign#of} 를 거치지 않고 저장한다 — 카탈로그 값을 깔지 않은 행을 만들기 위해서다. */
     private void persistPartnerWithRawSignSettings(final Map<String, Object> settings) {
         persistPartnerWithDecoratedDoor();
 
@@ -314,9 +307,6 @@ class RelationDoorPreviewLoaderTest {
         return persistPartnerWithDecoratedDoor(CurrentSignSetting.builder().build());
     }
 
-    /**
-     * @param signSetting 문 주인이 저장한 표찰 layout. 비어 있으면 {@link CurrentSign#of} 가 카탈로그 값을 깔아 준다.
-     */
     private Users persistPartnerWithDecoratedDoor(final CurrentSignSetting signSetting) {
         Users partner = persistUser("인연");
 

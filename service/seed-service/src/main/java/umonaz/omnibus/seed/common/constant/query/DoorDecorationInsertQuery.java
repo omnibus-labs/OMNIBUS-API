@@ -4,13 +4,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 
-/**
- * 문 장식 벌크 UPSERT 문.
- *
- * <p>기본키를 명세의 key 에서 유도하므로 같은 항목은 항상 같은 행이 된다. 처음 보는 것은 들어가고, 이미 있는 것은 명세의 현재 값으로 덮인다.
- *
- * <p>IGNORE 가 아니라 UPDATE 인 이유가 있다. 건너뛰면 명세에서 이름이나 색을 고쳐도 데이터베이스는 옛날 값을 그대로 들고 있어, 명세 파일이 진실이 아니게 된다.
- */
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
 public enum DoorDecorationInsertQuery {
@@ -88,7 +81,6 @@ public enum DoorDecorationInsertQuery {
 
     private final String query;
 
-    /** 삽입 건수를 세는 대상 테이블. */
     private final String table;
 
     private final String description;

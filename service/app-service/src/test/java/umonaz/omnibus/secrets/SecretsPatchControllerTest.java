@@ -34,13 +34,6 @@ import umonaz.omnibus.secrets.rdb.core.vo.Position;
 import umonaz.omnibus.secrets.rdb.entity.Secrets;
 import umonaz.omnibus.support.LoginTokenResolver;
 
-/**
- * 비밀 orb 위치 수정(PATCH)이 좌표를 실제로 실어 보내는지 확인한다.
- *
- * <p>앱은 200 과 성공 토스트를 받고도 재실행하면 예전 좌표를 다시 봤다. 요청이 명령까지 좌표를 들고
- * 가는지, 응답에 갱신된 좌표가 담기는지를 여기서 못 박는다. 좌표가 저장까지 반영되는지는
- * {@code SecretsPositionPatchTest} 가 본다.
- */
 @DisplayName("SecretsController — 비밀 수정(PATCH)")
 class SecretsPatchControllerTest {
 

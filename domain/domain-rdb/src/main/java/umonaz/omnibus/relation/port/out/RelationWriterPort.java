@@ -16,16 +16,10 @@ public sealed interface RelationWriterPort
 
         public boolean execute(final UUID relationId, final UUID userId);
 
-        /**
-         * 두 사용자 사이의 수락된 관계를 방향에 상관없이 모두 지우고, 지운 행 수를 반환한다.
-         */
         public int executeAcceptedBetween(final UUID userId, final UUID relationUserId);
     }
 
     non-sealed interface Expirer extends RelationWriterPort {
-        /**
-         * threshold 이전에 생성된 대기중 요청을 만료 처리하고, 처리된 건수를 반환한다.
-         */
         public int execute(final Timestamp threshold);
     }
 }

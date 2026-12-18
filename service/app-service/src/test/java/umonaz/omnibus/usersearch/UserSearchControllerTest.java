@@ -76,7 +76,6 @@ class UserSearchControllerTest {
     @Test
     @DisplayName("이름을 마스킹하지 않는다")
     void doesNotMaskName() throws Exception {
-        // GET /api/users 는 이름을 안내 문구로 덮어쓴다. 검색은 실명을 그대로 내려준다.
         given(userSearchFacade.search(any(), any()))
                 .willReturn(List.of(new UserSearchResult(foundUserId, "홍길동", "APPLE-0042", null, foundDoorId)));
 

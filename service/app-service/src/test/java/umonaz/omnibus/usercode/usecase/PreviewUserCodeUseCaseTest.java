@@ -58,14 +58,12 @@ class PreviewUserCodeUseCaseTest {
         given(userLoader.loadById(userId)).willReturn(Users.builder().id(userId).build());
     }
 
-    /** 요청받은 번호를 그대로 예약해 주는 저장소. */
     private void givenAllSuffixesFree() {
         willAnswer(invocation -> Optional.of(hold(invocation.getArgument(1))))
                 .given(userCodeHoldSaver)
                 .reserve(eq(userId), any(UserCode.class));
     }
 
-    /** suffix 1, 2 만 남기고 나머지를 확정 처리한다. */
     private List<Integer> allAssignedExceptFirstTwo() {
         return IntStream.rangeClosed(3, UserCode.MAX_SUFFIX).boxed().toList();
     }
@@ -132,7 +130,6 @@ class PreviewUserCodeUseCaseTest {
         void preview_skipsHeldSuffixes() {
             givenUserWithoutUserCode();
             given(userCodeLoader.loadAssignedSuffixes("APPLE")).willReturn(allAssignedExceptFirstTwo());
-            // 1 번은 다른 사용자가 잡고 있고 2 번만 비어 있다
             willAnswer(invocation -> {
                         UserCode candidate = invocation.getArgument(1);
                         return candidate.suffix() == 2 ? Optional.of(hold(candidate)) : Optional.empty();

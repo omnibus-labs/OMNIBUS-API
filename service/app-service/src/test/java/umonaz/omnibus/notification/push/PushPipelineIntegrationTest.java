@@ -60,16 +60,6 @@ import umonaz.omnibus.users.domain.model.vo.NotificationSetting;
 import umonaz.omnibus.users.domain.model.vo.Setting;
 import umonaz.omnibus.users.repository.UserRepository;
 
-/**
- * 포스트잇 저장부터 FCM 호출까지를 실제 빈·실제 트랜잭션·실제 비동기 스레드로 잇는다. FCM 만 목이다.
- *
- * <p>단위 테스트는 각 조각을 따로 본다 — 알림함이 이벤트를 내는지, 디스패처가 설정을 보는지. 조각 사이의 약속은 보지 못한다.
- * 「커밋된 뒤에만」({@code AFTER_COMMIT}), 「다른 스레드에서」({@code @Async}), 「롤백되면 없음」은 스프링이 이어 주는
- * 부분이라, 애노테이션 하나가 빠지거나 바뀌어도 단위 테스트는 전부 초록불이다. 여기서는 그 이음새를 실제로 태운다.
- *
- * <p>테스트 자신은 트랜잭션을 열지 않는다({@code NOT_SUPPORTED}). 테스트가 바깥 트랜잭션을 쥐고 있으면 유즈케이스의
- * 커밋이 일어나지 않아 {@code AFTER_COMMIT} 리스너가 영영 불리지 않는다.
- */
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -97,10 +87,8 @@ class PushPipelineIntegrationTest {
     @EnableAsync
     static class TestConfig {}
 
-    /** 비동기 발송을 기다리는 상한. 넘으면 발송이 일어나지 않은 것으로 본다. */
     private static final long ASYNC_TIMEOUT_MILLIS = 5_000;
 
-    /** 「보내지 않았다」를 확인할 때 기다리는 시간. 보낼 것이었다면 이 안에 보냈다. */
     private static final long QUIET_PERIOD_MILLIS = 1_500;
 
     @Autowired
@@ -124,7 +112,6 @@ class PushPipelineIntegrationTest {
     @MockitoBean
     private RelationLoader relationLoader;
 
-    /** 「문 주인에게만 공개」 구매가 광고 리워드를 지나지만, 이 시나리오는 푸시 발송만 본다. */
     @MockitoBean
     private RewardedAdVerificationGuard rewardedAdVerificationGuard;
 
@@ -210,7 +197,6 @@ class PushPipelineIntegrationTest {
                 .toList();
     }
 
-    /** 발송 스레드가 토큰을 지울 때까지 기다린다. 상한을 넘기면 그때의 토큰 목록을 돌려준다. */
     private List<String> awaitTokensOf(final UUID userId) throws InterruptedException {
         final long deadline = System.currentTimeMillis() + ASYNC_TIMEOUT_MILLIS;
         List<String> tokens = deviceTokenRepository.findTokensByUserId(userId);

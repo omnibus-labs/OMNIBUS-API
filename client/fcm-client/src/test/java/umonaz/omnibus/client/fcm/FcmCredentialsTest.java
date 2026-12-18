@@ -42,7 +42,6 @@ class FcmCredentialsTest {
         return new FcmProperties(credentials, null, null, null);
     }
 
-    /** 실제 형식을 갖춘 서비스 계정 JSON. 개인키는 매번 새로 만든 것이라 어디에도 쓸 수 없다. */
     static String serviceAccount(final String projectId) throws Exception {
         KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA");
         generator.initialize(2048);

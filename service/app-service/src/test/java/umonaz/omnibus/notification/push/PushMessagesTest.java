@@ -12,9 +12,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import umonaz.omnibus.client.fcm.FcmMessage;
 import umonaz.omnibus.event.PushCategory;
 
-/**
- * 앱과의 계약인 payload 모양을 고정한다. 여기 적힌 키와 링크를 앱이 그대로 읽는다(docs/FCM_PUSH_SPEC.md).
- */
 @DisplayName("PushMessages — payload·딥링크")
 class PushMessagesTest {
 

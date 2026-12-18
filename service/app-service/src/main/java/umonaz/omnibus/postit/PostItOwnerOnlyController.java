@@ -17,13 +17,6 @@ import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.validator.ValidUUID;
 
-/**
- * 「문 주인에게만 공개」 유료 권한의 구매·사전 확인 엔드포인트.
- *
- * <p>포스트잇 CRUD 와 컨트롤러를 나눈 것은 다루는 자원이 다르기 때문이다. 여기서 오가는 것은 포스트잇이
- * 아니라 사용자의 권한이고, 구매 시점에는 어느 문에 무엇을 쓸지 아직 정해지지 않았다.
- * 경로만 {@code /api/postIt} 아래에 둔 것은 앱이 이 권한을 포스트잇 기능의 일부로 부르기 때문이다.
- */
 @RestController
 @Validated
 @RequiredArgsConstructor

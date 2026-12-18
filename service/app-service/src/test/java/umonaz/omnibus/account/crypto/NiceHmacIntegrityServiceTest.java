@@ -7,13 +7,6 @@ import org.junit.jupiter.api.Test;
 import umonaz.omnibus.account.domain.credential.NiceSymmetricSalt;
 import umonaz.omnibus.account.domain.port.in.HmacIntegrityService.VerifyHmac;
 
-/**
- * 무결성 비교가 상수 시간인지, 그리고 상수 시간으로 바꾸면서 판정 자체가 바뀌지 않았는지 검증한다.
- *
- * <p>{@code String.equals} 는 첫 불일치 문자에서 즉시 빠져나와 비교 시간이 「앞에서 몇 글자가 맞았는가」에
- * 비례한다. {@code MessageDigest.isEqual} 로 바꿨으므로, 바뀐 것은 시간 특성뿐이고 참·거짓은 그대로여야
- * 한다.
- */
 @DisplayName("NiceHmacIntegrityService — 무결성 검증")
 class NiceHmacIntegrityServiceTest {
 
@@ -61,7 +54,6 @@ class NiceHmacIntegrityServiceTest {
                 .isFalse();
     }
 
-    /** 길이가 다른 값은 그 자체로 불일치다. 예외 없이 false 여야 한다. */
     @Test
     @DisplayName("길이가 다른 값은 예외 없이 거절한다")
     void rejectsDifferentLengthWithoutThrowing() {

@@ -11,11 +11,6 @@ public interface GetUserService {
 
     public Users execute(final UUID userId);
 
-    /**
-     * 본인 프로필 조회용. 프로필 이미지(LAZY)까지 함께 로딩한다.
-     *
-     * <p>{@link #execute(UUID)} 는 도어 장식·낙서·포스트잇까지 fetch join 하므로 프로필 카드에는 과하다.
-     */
     public Users executeForProfile(final UUID userId);
 
     public List<Users> execute();

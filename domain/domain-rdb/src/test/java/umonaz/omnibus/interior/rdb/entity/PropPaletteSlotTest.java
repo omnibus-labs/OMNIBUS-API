@@ -9,14 +9,6 @@ import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.interior.rdb.entity.variant.InteriorVariant;
 import umonaz.omnibus.interior.rdb.entity.variant.Option;
 
-/**
- * 소품에 색상 옵션을 붙일 때 팔레트 자리가 정해지는지 확인한다.
- *
- * <p>앱은 팔레트의 배열 위치(colorIndex)로 색을 고르고, 첫 자리를 소품 탭 썸네일로 쓴다. 자리를 비운 채 저장하면 새로 등록한 색이 0 번을 차지해 기본색을
- * 밀어내고, {@code option_sort_order} 가 {@code NOT NULL} 이라 저장 자체가 실패하기도 한다.
- *
- * <p>{@code POST /api/interior/option/{id}} 가 이 자리를 지나간다. 옵션이 소품에 붙는 유일한 경로다.
- */
 @DisplayName("Prop — 색상 옵션의 팔레트 자리")
 class PropPaletteSlotTest {
 
@@ -69,12 +61,6 @@ class PropPaletteSlotTest {
         assertThat(색을_등록한다(prop, "DEFAULT").getSortOrder()).isZero();
     }
 
-    /**
-     * 중간의 색을 지운 팔레트에서도 자리가 겹치지 않아야 한다.
-     *
-     * <p>개수를 세어 자리를 정하면 0 · 2 만 남은 팔레트에 2 를 또 내주게 된다. 자리가 겹치면 둘 사이의 순서가 보장되지 않아, 앱이 팔레트 위치로 고르는 색이
-     * 조회할 때마다 달라진다.
-     */
     @Test
     @DisplayName("중간 색을 지운 팔레트에서도 자리가 겹치지 않는다")
     void 자리가_겹치지_않는다() {

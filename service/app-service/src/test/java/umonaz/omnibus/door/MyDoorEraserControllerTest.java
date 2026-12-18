@@ -79,9 +79,6 @@ class MyDoorEraserControllerTest {
                 .andExpect(jsonPath("$.data.eraserCount").value(2));
     }
 
-    /**
-     * 문 id 를 받지 않으므로 대상은 로그인 토큰의 사용자로만 정해진다. 남의 문을 지목할 경로가 없다는 것을 계약으로 못 박는다.
-     */
     @Test
     @DisplayName("차감 대상은 요청 본문이 아니라 로그인 사용자로 정해진다")
     void 대상은_로그인_사용자다() throws Exception {
@@ -105,10 +102,6 @@ class MyDoorEraserControllerTest {
                 .andExpect(jsonPath("$.error.errorCode").value("DOOR-004"));
     }
 
-    /**
-     * Jackson 기본 enum 변환은 알 수 없는 값을 HttpMessageNotReadableException 으로 감싸 오류 코드를 잃는다. 앱이 잔량 부족과
-     * 잘못된 요청을 구분해야 하므로 코드가 살아 내려오는지 확인한다.
-     */
     @Test
     @DisplayName("지원하지 않는 source 는 DOOR-005 로 거절한다")
     void 잘못된_source_는_거절한다() throws Exception {

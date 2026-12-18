@@ -13,7 +13,6 @@ public class DeviceTokenJpaDeleter implements DeviceTokenDeleter {
 
     private final DeviceTokenRepository deviceTokenRepository;
 
-    /** 로그아웃 경로는 트랜잭션 없이 Redis 만 만지던 흐름이라 여기서 연다. */
     @Override
     @Transactional
     public void deleteAllByUserId(final UUID userId) {

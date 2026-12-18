@@ -59,15 +59,6 @@ class PlaceSearchControllerTest {
         SecurityContextHolder.clearContext();
     }
 
-    /**
-     * 컨트롤러를 실제 앱과 같은 검증 프록시로 감싼다.
-     *
-     * <p>{@code @Validated} 는 AOP 로 도는 규칙이라 {@code standaloneSetup} 이 만든 맨 객체에는 걸리지 않는다. 감싸지 않으면
-     * {@code @Size} 를 지워도 이 테스트가 통과해, 「검증이 있다」가 아니라 「검증이 없어도 된다」를 고정하게 된다.
-     *
-     * <p>{@code proxyTargetClass} 를 켜는 이유는 CGLIB 로 클래스를 상속해야 {@code @RequestMapping} 이 프록시에 남기
-     * 때문이다. 기본값인 JDK 프록시는 인터페이스만 남겨 MockMvc 가 경로를 찾지 못한다.
-     */
     private static PlaceSearchController validated(final PlaceSearchController controller) {
         final MethodValidationPostProcessor processor = new MethodValidationPostProcessor();
         processor.setProxyTargetClass(true);
@@ -75,7 +66,6 @@ class PlaceSearchControllerTest {
         return (PlaceSearchController) processor.postProcessAfterInitialization(controller, "placeSearchController");
     }
 
-    /** 실제로 내려가는 모양. 장소 검색은 행정구역 조각을 주지 않아 그 자리가 모두 {@code null} 이다. */
     private static PlaceView place() {
         return new PlaceView(
                 "서울 서초구 반포대로 222",
@@ -108,7 +98,6 @@ class PlaceSearchControllerTest {
     @Test
     @DisplayName("행정구역·도로명·건물번호 자리는 null 로 내려간다")
     void respondsNullRegionFields() throws Exception {
-        // 앱이 「없다」를 알아야 그 줄을 그리지 않는다. 서버가 주소를 잘라 지어내지 않기로 한 결과다.
         given(placeSearchFacade.search(any(), any())).willReturn(List.of(place()));
 
         mockMvc.perform(get("/api/places/search").param("query", "서울성모병원"))
@@ -122,7 +111,6 @@ class PlaceSearchControllerTest {
     @Test
     @DisplayName("검색어가 공백뿐이어도 400 이 아니라 빈 배열을 내려준다")
     void respondsEmptyArrayForBlankQuery() throws Exception {
-        // 검색창을 지우는 중인 상태이지 잘못된 요청이 아니다. 400 을 받으면 앱이 오류 문구를 띄워야 한다.
         given(placeSearchFacade.search(any(), any())).willReturn(List.of());
 
         mockMvc.perform(get("/api/places/search").param("query", "   "))
@@ -189,7 +177,6 @@ class PlaceSearchControllerTest {
     @Test
     @DisplayName("실패 응답에 카카오가 준 상태·본문을 싣지 않는다")
     void doesNotLeakUpstreamDetail() throws Exception {
-        // 프록시가 위쪽 응답을 그대로 비추면 키가 잘못됐는지 할당량이 찼는지가 밖에서 읽힌다.
         willThrow(new PlaceSearchUnavailableException())
                 .given(placeSearchFacade)
                 .search(any(), any());

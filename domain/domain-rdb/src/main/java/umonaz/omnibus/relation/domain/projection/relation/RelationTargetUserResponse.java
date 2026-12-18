@@ -19,8 +19,6 @@ public final class RelationTargetUserResponse {
     @JsonProperty("targetUser")
     private final RequesterResponse requesterResponse;
 
-    // 목록에 남는 상태는 대기중(pending)과 수락됨(accepted) 두 가지뿐이다.
-    // 거절/만료는 애초에 조회되지 않으므로 값으로 내려가지 않는다.
     private final String status;
 
     private final String createdAt;

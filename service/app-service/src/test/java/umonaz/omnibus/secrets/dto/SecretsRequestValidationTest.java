@@ -17,13 +17,6 @@ import umonaz.omnibus.common.CrudGroup.Create;
 import umonaz.omnibus.common.CrudGroup.Patch;
 import umonaz.omnibus.secrets.rdb.core.constant.SecretsType;
 
-/**
- * 비밀 저장 요청의 검증 규칙.
- *
- * <p>이미지·음성 없이 텍스트만 남기는 것은 정상 사용이다. 그런데 {@code assetIds} 에 {@code @NotNull} · {@code @NotEmpty} 가 걸려 있어
- * {@code "assetIds": []} 가 「값이 빈 값입니다.」 로 400 이 됐다. 서비스는 처음부터 빈 목록을 지원했고 같은 모양인 이야기 저장도 통과하므로, 검증만
- * 어긋나 있었다.
- */
 @DisplayName("비밀 저장 요청 — 검증 규칙")
 class SecretsRequestValidationTest {
 
@@ -101,9 +94,6 @@ class SecretsRequestValidationTest {
                 .containsExactly("assetIds 올바른 UUID 형식이 아닙니다.");
     }
 
-    /**
-     * 컨트롤러가 {@code @Validated(Patch.class)} 로 검증하므로, 제약이 {@code Create} 그룹에만 있으면 수정 경로에서는 아무것도 검사하지 않는다.
-     */
     @Test
     @DisplayName("같은 검증이 수정 경로에서도 돈다")
     void 수정에서도_형식을_본다() {

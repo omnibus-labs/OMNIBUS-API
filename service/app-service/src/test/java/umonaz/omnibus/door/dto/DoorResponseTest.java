@@ -366,7 +366,6 @@ class DoorResponseTest {
         return door;
     }
 
-    /** 페인트를 칠한 문. 손잡이는 그 색에 맞는 variant 를 하나 갖는다. */
     private Door door_생성_with_paint(UUID handleId, String imageUrl, String handleColorName) {
         Asset variantImage = mock(Asset.class);
         when(variantImage.getFullURI()).thenReturn("http://handle_" + handleColorName + ".png");

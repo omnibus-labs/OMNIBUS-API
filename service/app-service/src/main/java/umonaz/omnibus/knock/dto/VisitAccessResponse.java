@@ -6,11 +6,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.knock.projection.VisitAccess;
 
-/**
- * 방문 가능 여부 응답.
- *
- * <p>방 입장 판단 API 와는 다른 값이다. 그쪽은 문 주인이 정한 방문 권한 설정을, 이쪽은 노크로 받은 한시적 허가가 살아 있는지를 본다.
- */
 @Getter
 @RequiredArgsConstructor
 @Builder

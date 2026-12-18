@@ -61,10 +61,6 @@ class DoorResponseDoodleImageTest {
                 .isNull();
     }
 
-    /**
-     * Universe(우주맵) 목록은 문 하나를 작게 그리는 화면이라 낙서가 보이지 않는다. 담으면 페이지 하나당 자산 조인이 그만큼 늘어난다 — 프로필
-     * 이미지·전단지를 목록에서 빼는 것과 같은 이유다.
-     */
     @Test
     @DisplayName("Universe 목록에는 낙서를 담지 않는다")
     void ofUniverse_낙서를_담지_않는다() {

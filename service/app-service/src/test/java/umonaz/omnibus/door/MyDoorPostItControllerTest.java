@@ -32,10 +32,6 @@ import umonaz.omnibus.postit.domain.model.vo.Position;
 import umonaz.omnibus.support.LoginTokenResolver;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 앱 기동 직후 축소된 문을 그리는 경로다. 보관한 포스트잇이 여기 섞여 오면 문을 확대해
- * {@code GET /api/postIt/by-user/{doorId}} 로 다시 맞출 때까지 문에 남아 있었다.
- */
 @DisplayName("GET /api/mydoor — 문 표면 postits")
 class MyDoorPostItControllerTest {
 

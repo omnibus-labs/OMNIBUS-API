@@ -31,12 +31,6 @@ import umonaz.omnibus.relation.validator.RegisterRelationValidator;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.port.out.UserLoader;
 
-/**
- * 인연 인원 제한(최대 50명)이 신청(POST)과 수락(PATCH) 두 시점에서 각각 누구를 검사하는지 확인하는 플로우 테스트.
- *
- * <p>신청 시점에는 요청자만, 수락 시점에는 수락자만 검사하므로 요청자의 정원이 남아 있어도 수락자의 정원이 찼다면
- * 수락 단계에서 비로소 차단된다.
- */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("인연 인원 제한 플로우")
 class RelationLimitFlowTest {

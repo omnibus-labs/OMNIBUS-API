@@ -9,12 +9,6 @@ import umonaz.omnibus.common.CrudGroup.Create;
 import umonaz.omnibus.consent.domain.command.OnboardConsentCommand;
 import umonaz.omnibus.consent.domain.model.entity.ConsentContext;
 
-/**
- * 회원가입 화면에서 체크한 4가지 동의.
- *
- * <p>필수 2종은 true 여야 하고 대응 문서 버전이 함께 와야 한다. 선택 2종은 값 자체가 필수다 — 사용자가 "선택했다"는 사실을 증적으로 남기기 위해 미전송(null) 을
- * 허용하지 않는다.
- */
 public record OnboardRequest(
         @Schema(description = "이용약관 동의 (필수, true 여야 함)", example = "true")
                 @NotNull(message = "이용약관 동의 여부는 필수입니다.", groups = Create.class) Boolean termsAccepted,

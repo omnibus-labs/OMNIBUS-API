@@ -8,9 +8,6 @@ import org.junit.jupiter.api.Test;
 import umonaz.omnibus.room.rdb.command.RoomCommand;
 import umonaz.omnibus.room.rdb.core.constant.VisitPermission;
 
-/**
- * 방 꾸미기 저장 요청이 「소품을 안 보냄」과 「소품을 전부 치움」을 가르는지 확인한다. 문 표지판과 같은 규칙이다.
- */
 @DisplayName("RoomRequest — PATCH /api/myRoom 요청 해석")
 class RoomRequestTest {
 

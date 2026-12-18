@@ -58,7 +58,6 @@ public class RelationJpaLoader implements RelationLoader {
         return relationRepository.existsBetweenByStatus(Status.ACCEPTED, userId, relationUserId);
     }
 
-    /** 후보가 비면 조회하지 않는다. 빈 IN 목록은 JPA 구현마다 다루는 방식이 갈린다. */
     @Override
     public Set<UUID> loadAcceptedPartnerIds(UUID userId, Collection<UUID> candidateUserIds) {
         if (candidateUserIds.isEmpty()) {
@@ -153,10 +152,6 @@ public class RelationJpaLoader implements RelationLoader {
                         .fetchOne());
     }
 
-    /**
-     * 미확인 건수는 목록과 같은 조건(받은 요청 + 대기중 + 보관 기간 내)에 확인 시각 없음만 더해 센다.
-     * 목록에서 빠지는 요청(수락/거절/만료)이 뱃지에만 남지 않도록 조건을 공유한다.
-     */
     @Override
     public long countUnreadReceived(UUID userId) {
         Long unreadCount = jpaQueryFactory
@@ -198,14 +193,6 @@ public class RelationJpaLoader implements RelationLoader {
                 .fetch();
     }
 
-    /**
-     * 보낸 요청 목록: 대기중인 요청과 수락된 요청을 함께 노출한다.
-     * 수락 뒤에도 사용자가 직접 숨기기 전까지 남으므로, 발신자는 자신이 신청한 이력을 계속 확인할 수 있다.
-     * 거절(rejected)/만료(expired)된 요청은 그대로 제외되므로, 발신자는 여전히 사라진 사유를 구분할 수 없다.
-     *
-     * <p>보관 기간은 응답을 기다리는 동안에만 의미가 있으므로 수락된 요청에는 적용하지 않는다.
-     * 수락 시 생기는 역방향 관계는 숨김 상태로 저장되어 수락자의 목록에는 잡히지 않는다.
-     */
     private BooleanExpression sentCondition(final UUID userId) {
         return relation.user
                 .id
@@ -214,9 +201,6 @@ public class RelationJpaLoader implements RelationLoader {
                 .and(relation.status.eq(Status.PENDING).and(notOverdue()).or(relation.status.eq(Status.ACCEPTED)));
     }
 
-    /**
-     * 받은 요청 목록: 보관 기간이 지난 요청은 만료 배치 실행 전이라도 노출하지 않는다.
-     */
     private BooleanExpression receivedPendingCondition(final UUID userId) {
         return relation.relationUser
                 .id
@@ -225,16 +209,10 @@ public class RelationJpaLoader implements RelationLoader {
                 .and(notOverdue());
     }
 
-    /**
-     * 친구 목록: 수락된 관계만 노출한다. (거절/만료된 요청이 친구로 보이지 않도록 한다.)
-     */
     private BooleanExpression concludedCondition(final UUID userId) {
         return relation.relationUser.id.eq(userId).and(relation.status.eq(Status.ACCEPTED));
     }
 
-    /**
-     * 만료 배치가 아직 실행되지 않아 status 가 pending 으로 남아 있는 요청도 조회 시점에 동일하게 제외한다.
-     */
     private BooleanExpression notOverdue() {
         return relation.createdAt.goe(relationRequestPolicy.expirationThreshold());
     }

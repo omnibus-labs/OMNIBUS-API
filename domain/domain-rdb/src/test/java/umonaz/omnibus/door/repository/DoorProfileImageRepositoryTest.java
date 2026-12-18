@@ -22,7 +22,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -69,7 +68,6 @@ class DoorProfileImageRepositoryTest {
                 .build();
     }
 
-    /** 조회 결과를 세션에서 떼어 낸다. 트랜잭션이 끝난 뒤 컨트롤러가 응답 DTO 를 만드는 시점과 같은 상태다. */
     private Door detached(final Door door) {
         entityManager.clear();
         return door;
@@ -78,8 +76,6 @@ class DoorProfileImageRepositoryTest {
     @Test
     @DisplayName("사용자 기준 조회 — 세션이 닫힌 뒤에도 주인의 프로필 이미지를 읽을 수 있다")
     void findByUserId_initializesOwnerProfileImage() {
-        // 프로필 이미지를 함께 읽지 않으면 여기서 LazyInitializationException 이 난다.
-        // 피드가 GET /api/door/by-user/{id} 로 문 주인을 읽어 오다 500 으로 떨어지던 경로다.
         Users user = persistUserWithDoor(profileImage());
 
         Door door = detached(doorRepository.findByUserId(user.getId()).orElseThrow());

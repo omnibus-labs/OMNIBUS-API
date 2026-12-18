@@ -4,11 +4,6 @@ import java.util.Objects;
 import lombok.Builder;
 import umonaz.omnibus.users.domain.model.vo.NotificationSetting;
 
-/**
- * 알림 설정 부분 수정 파라미터.
- *
- * <p>모든 필드가 wrapper 타입이며 null 은 "요청에 없음 = 기존 값 유지" 를 뜻한다. 저장소의 다른 PATCH 와 동일하게 명시적 null 과 미전송을 구분하지 않는다.
- */
 @Builder
 public record NotificationSettingParam(
         Boolean inyeonRequest,

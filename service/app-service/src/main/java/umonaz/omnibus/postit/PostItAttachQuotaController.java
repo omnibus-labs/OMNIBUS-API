@@ -17,12 +17,6 @@ import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.support.LoginToken;
 import umonaz.omnibus.validator.ValidUUID;
 
-/**
- * 포스트잇 일일 작성 한도의 사전 확인과 「추가 작성 1회」 구매 엔드포인트.
- *
- * <p>포스트잇 CRUD 와 컨트롤러를 나눈 것은 다루는 자원이 포스트잇이 아니라 작성 기회이기 때문이다. 「문 주인에게만 공개」 권한을
- * {@code PostItOwnerOnlyController} 로 나눈 것과 같은 이유다.
- */
 @RestController
 @Validated
 @RequiredArgsConstructor

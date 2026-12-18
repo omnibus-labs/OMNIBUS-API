@@ -32,12 +32,6 @@ public class DoodleFacade implements DoodleService {
                 .build());
     }
 
-    /**
-     * 내 문의 낙서를 저장한다. 문을 고르는 규칙만 피드와 다르고, 저장 자체는 같은 흐름을 지난다.
-     *
-     * <p>{@code findMyDoorOrDefault} 로 문을 찾는다. 조회(GET /api/mydoor)·지우개 차감과 같은 규칙이라,
-     * 문을 아직 만들지 않은 사용자가 낙서만 저장하지 못하는 일이 없다.
-     */
     @Override
     public Asset saveMyDoodleImage(final String userId, final UploadFile image) {
         return saveDoodleImage(doorFacade.findMyDoorOrDefault(userId).getId(), UUID.fromString(userId), image);

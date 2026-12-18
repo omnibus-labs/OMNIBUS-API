@@ -7,13 +7,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 본인 프로필 응답.
- *
- * <p>타인 조회용 {@link UserResponse} 는 name·phoneNumber 를 마스킹 문자열로 덮어쓴다. 본인 조회는 마스킹하지 않으므로 응답 타입을 분리한다.
- *
- * <p>알림·마케팅·저장 용량은 {@link UserSettingsResponse} 담당이라 여기에 넣지 않는다.
- */
 @Getter
 @RequiredArgsConstructor
 @Builder
@@ -31,7 +24,6 @@ public final class UserMeResponse {
             nullable = true)
     private final String userCode;
 
-    /** 하이픈 없는 DB 원본. 표시 형식은 앱이 정한다. */
     @Schema(description = "NICE 본인인증 휴대폰 번호(하이픈 없음)", example = "01012345678")
     private final String phoneNumber;
 

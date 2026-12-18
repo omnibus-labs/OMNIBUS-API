@@ -9,10 +9,7 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.core.annotation.AliasFor;
 import org.springframework.stereotype.Service;
 
-/**
- * UseCase Layer 를 나타내는 어노테이션
- * Service Layer 와 구분하기 위해 별도의 어노테이션으로 정의
- */
+// UseCase Layer 를 나타내는 어노테이션 Service Layer 와 구분하기 위해 별도의 어노테이션으로 정의
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)
 @Documented

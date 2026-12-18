@@ -26,15 +26,9 @@ import umonaz.omnibus.interior.rdb.entity.variant.Option;
 import umonaz.omnibus.seed.common.SeedException;
 import umonaz.omnibus.seed.util.SeedId;
 
-/**
- * 명세와 asset 목록을 받아 저장할 도메인 엔티티를 만든다.
- *
- * <p>모든 기본키는 명세의 key 에서 유도한다. 같은 key 는 항상 같은 행이 되므로, 시드를 다시 돌려도 중복이 생기지 않는다.
- */
 @Component
 public class SeedEntityFactory {
 
-    /** 소품이 uiProperties 를 생략했을 때 쓰는 기본 조작 옵션. */
     private static final Map<String, Object> DEFAULT_PROP_UI_PROPERTIES =
             Map.of("anchor", "center", "draggable", true, "rotatable", true, "scalable", false);
 
@@ -47,7 +41,6 @@ public class SeedEntityFactory {
         nullSafe(spec.handles()).forEach(handle -> decorations.add(toHandle(handle, assets)));
         nullSafe(spec.signs()).forEach(sign -> decorations.add(toSign(sign, assets)));
 
-        // 명세에 적은 순서가 곧 꾸미기 탭 순서다. 순서를 적는 필드를 따로 두면 명세와 어긋날 자리가 생긴다.
         forEachOrdered(spec.walls(), (wall, order) -> interiors.add(toWall(wall, assets, order)));
         forEachOrdered(spec.floors(), (floor, order) -> interiors.add(toFloor(floor, assets, order)));
         forEachOrdered(spec.props(), (prop, order) -> interiors.add(toProp(prop, assets, order)));
@@ -57,12 +50,6 @@ public class SeedEntityFactory {
         return new SeedEntities(decorations, interiors, adImages);
     }
 
-    /**
-     * 전단지 이미지 카탈로그 한 행.
-     *
-     * <p>캠페인은 붙이지 않는다. 1차의 전단지는 광고주 없이 운영자가 넣는 테스트용이라 예산·게재 기간이 없다.
-     * 유료 광고가 들어오면 명세에 캠페인을 추가하고 여기서 연결한다.
-     */
     private static AdImage toAdImage(final ResourceSpec.FlyerSpec spec, final Map<String, Asset> assets) {
         Timestamp now = Timestamp.from(Instant.now());
 
@@ -74,7 +61,6 @@ public class SeedEntityFactory {
                 .active(true)
                 .build();
 
-        // AdImage 는 @SuperBuilder 가 아니라 상위 BasicTime 필드가 빌더에 없다.
         adImage.setCreatedAt(now);
         adImage.setUpdatedAt(now);
 
@@ -235,7 +221,6 @@ public class SeedEntityFactory {
                 .options(new ArrayList<>())
                 .build();
 
-        // InteriorVariant 는 @SuperBuilder 가 아니라 상위 BasicTime 필드가 빌더에 없다.
         Timestamp now = Timestamp.from(Instant.now());
         variant.setCreatedAt(now);
         variant.setUpdatedAt(now);
@@ -282,7 +267,6 @@ public class SeedEntityFactory {
         return Objects.isNull(items) ? List.of() : items;
     }
 
-    /** 명세에 적힌 자리를 그대로 순서로 넘긴다. */
     private static <T> void forEachOrdered(final List<T> specs, final ObjIntConsumer<T> consumer) {
         List<T> items = nullSafe(specs);
 
@@ -291,6 +275,5 @@ public class SeedEntityFactory {
         }
     }
 
-    /** 저장 순서가 다른 두 갈래라 나눠서 돌려준다. */
     public record SeedEntities(List<DoorDecoration> decorations, List<Interior> interiors, List<AdImage> adImages) {}
 }

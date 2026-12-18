@@ -19,26 +19,11 @@ import umonaz.omnibus.seed.spec.ResourceSpec;
 import umonaz.omnibus.seed.spec.ResourceSpecLoader;
 import umonaz.omnibus.seed.spec.SeedEntityFactory;
 
-/**
- * 방 꾸미기 소품 카탈로그가 기획표 그대로인지 확인한다.
- *
- * <p>앱은 배열 위치로 소품과 색을 고른다. 소품 탭은 props 배열 순서대로 그리고, 색상 팔레트는 options 배열 위치를 colorIndex 로 쓴다. 조회 순서는 보장되지
- * 않으므로 순서를 값으로 들고 있어야 한다.
- *
- * <p>실제로 순서가 흔들려 탭에 다른 소품이 뜨고, 팔레트에서 고른 색과 다른 이미지가 칠해지는 사고가 있었다.
- */
 class PropCatalogTest {
 
-    /** 기획이 정한 소품 탭 순서. */
     private static final List<String> TAB_ORDER =
             List.of("Address Book", "Desk & Chair", "Book Shelf", "Rug", "Floor Lamp", "Lamp", "Wall Clock");
 
-    /**
-     * 기획 시안(my room 방 꾸미기 tab1~tab7)이 정한 색상 팔레트. 배열 위치가 곧 앱의 colorIndex 다.
-     *
-     * <p>tab2_책상 · tab3_책선반은 갈색, tab7_시계는 민트가 첫 색이다. 이 셋은 첫 색의 그림이 {@code _0} 이 아니라 소품의 대표 이미지도 함께
-     * 옮겨야 한다.
-     */
     private static final Map<String, List<String>> SWATCHES_BY_PROP = Map.of(
             "Address Book", List.of("#EF4546"),
             "Desk & Chair", List.of("#CE9B63", "#363636", "#FAFAFA", "#FFF1DA"),
@@ -48,7 +33,6 @@ class PropCatalogTest {
             "Lamp", List.of("#7F8C8D"),
             "Wall Clock", List.of("#CEE5D0", "#363636"));
 
-    /** 기획 시안의 소품 탭 썸네일. 팔레트 첫 색의 그림이 그대로 썸네일이 된다. */
     private static final Map<String, String> THUMBNAIL_BY_PROP = Map.of(
             "Address Book", "book_0.png",
             "Desk & Chair", "desk_chair_brown.png",
@@ -151,8 +135,6 @@ class PropCatalogTest {
     @DisplayName("색상 변형 이미지가 자기 소품의 이미지 무리를 벗어나지 않는다")
     void props_variantImagesStayWithinTheirOwnFamily() {
         assertThat(propsWithVariant()).allSatisfy(prop -> {
-            // 무리 이름은 팔레트 안의 _0 그림에서 얻는다. 소품 대표 이미지는 기획이 정한 첫 색이라
-            // 갈색(desk_chair_brown)·민트(clock_mint)일 수 있어 기준으로 쓸 수 없다.
             String family = prop.getVariant().getOptions().stream()
                     .map(option -> fileName(option.getImage()))
                     .filter(image -> image.endsWith("_0.png"))
@@ -183,7 +165,6 @@ class PropCatalogTest {
         return props().filter(prop -> prop.getVariant() != null);
     }
 
-    /** 저장된 이름은 "{uuid}{원본이름}" 이라 뒤쪽만 본다. */
     private static String fileName(final Asset asset) {
         return asset.getFileName().substring(36);
     }

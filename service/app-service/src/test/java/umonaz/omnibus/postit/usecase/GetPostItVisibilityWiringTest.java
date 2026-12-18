@@ -15,9 +15,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.port.out.PostItLoader;
 
-/**
- * 조회 유스케이스가 공개 범위를 무시하는 경로로 새지 않고, 조회자 기준 로더를 쓰는지 확인한다.
- */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("포스트잇 조회 유스케이스 — 조회자 기준 로더 사용")
 class GetPostItVisibilityWiringTest {

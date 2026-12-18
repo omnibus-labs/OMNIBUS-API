@@ -14,7 +14,6 @@ public final class RelationReadResponse {
 
     private final String relationId;
 
-    // 확인 여부와 확인 시각은 같은 값에서 나온다. (readAt 이 없으면 미확인)
     @JsonProperty("isRead")
     private final boolean read;
 

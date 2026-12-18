@@ -17,6 +17,5 @@ public interface SecretsRepository extends JpaRepository<Secrets, UUID> {
 
     void deleteByIdAndUserId(UUID id, UUID userId);
 
-    /** 이 자산을 담고 있는 비밀이 있는지. 자산 회수 전 참조 확인용이다. */
     boolean existsByImages_Id(final UUID assetId);
 }

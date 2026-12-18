@@ -24,14 +24,6 @@ import umonaz.omnibus.secrets.rdb.entity.Secrets;
 import umonaz.omnibus.secrets.repository.SecretsRepository;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 요청에 실린 자산 목록이 비밀에 붙는 이미지의 전부라는 규칙.
- *
- * <p>앞서는 빈 목록을 「안 보냈다」와 같이 다뤘다. 그래서 두 가지가 함께 어긋났다 — 이미지 없이 텍스트만 남기는 저장이 검증에서 400 으로 막혔고(그 제약을
- * 걷어내도 서비스가 빈 목록을 건너뛰었고), 붙어 있던 이미지를 모두 뗀 수정이 조용히 무시됐다.
- *
- * <p>필드를 보내지 않는 것이 부분 수정이고 빈 배열은 「이 목록을 비운다」는 지시다. 문 표지판·방 소품이 앞서 같은 규칙으로 정리됐다.
- */
 @DisplayName("SecretService — 비밀에 붙는 이미지의 교체 규칙")
 class SecretImageReplacementTest {
 
@@ -69,7 +61,6 @@ class SecretImageReplacementTest {
                 .build();
     }
 
-    /** 이미지가 이미 붙어 있는 비밀. 수정 경로의 출발점이다. */
     private Secrets storedSecretWithImage() {
         final Secrets secret = Secrets.builder().id(UUID.randomUUID()).build();
         secret.assignImages(List.of(image(ownerId)));

@@ -17,13 +17,6 @@ import umonaz.omnibus.seed.spec.ResourceSpec;
 import umonaz.omnibus.seed.spec.ResourceSpecLoader;
 import umonaz.omnibus.seed.spec.SeedEntityFactory;
 
-/**
- * 문 꾸미기 손잡이 카탈로그가 기획 에셋과 붙어 있는지 확인한다.
- *
- * <p>손잡이 하나가 자기 이미지, 자기 크기, 자기 색상 변형을 들고 있어야 한다. 큰 손잡이 자리에 작은 손잡이 이미지가 들어가 앱에서 다른 손잡이가 보이던 사고가 있었다.
- *
- * <p>기준값은 기획 스펙이다. handle_0 은 큰 손잡이(0.2187), handle_2 는 작은 손잡이(0.0933).
- */
 class HandleCatalogTest {
 
     private final ResourceSpec spec = new ResourceSpecLoader(new ClassPathResource("seed/resources.yml")).load();
@@ -109,7 +102,6 @@ class HandleCatalogTest {
         return handles().collect(Collectors.toMap(Handle::getName, handle -> fileName(handle.getImage())));
     }
 
-    /** 저장된 이름은 "{uuid}{원본이름}" 이라 뒤쪽만 본다. */
     private static String fileName(final Asset asset) {
         return asset.getFileName().substring(36);
     }

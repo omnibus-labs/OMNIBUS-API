@@ -93,7 +93,6 @@ class MyDoorDoodleControllerTest {
                 .andExpect(jsonPath("$.data.doodleImageUrl").value(DOODLE_URL));
     }
 
-    /** 문 id 를 받지 않으므로 대상은 로그인 토큰의 사용자로만 정해진다. 남의 문을 지목할 경로가 없다는 것을 계약으로 못 박는다. */
     @Test
     @DisplayName("저장 대상은 요청이 아니라 로그인 사용자의 문으로 정해진다")
     void 저장_대상은_로그인_사용자의_문이다() throws Exception {
@@ -118,7 +117,6 @@ class MyDoorDoodleControllerTest {
                 .andExpect(jsonPath("$.error.errorCode").value("DOODLE-003"));
     }
 
-    /** 삭제 응답이 저장과 같은 모양이라야 앱이 두 결과를 같은 방식으로 화면에 반영한다. */
     @Test
     @DisplayName("삭제하면 doodleImageUrl 이 null 인 응답을 내려준다")
     void 삭제하면_null_을_내려준다() throws Exception {

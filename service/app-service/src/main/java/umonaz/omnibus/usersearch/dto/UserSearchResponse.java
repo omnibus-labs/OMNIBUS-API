@@ -7,15 +7,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.users.domain.projection.UserSearchResult;
 
-/**
- * 인연 찾기 검색 결과 한 명.
- *
- * <p>타인 조회용 {@code UserResponse} 는 name 을 마스킹하지만 여기서는 실명을 그대로 내려준다. 이름으로 찾은 결과를 이름으로 못 알아보면 목록에서
- * 누구를 고를지 정할 수 없다.
- *
- * <p>연락처(phoneNumber)는 넣지 않는다. 번호는 「찾는 열쇠」로만 쓰고 결과로는 돌려주지 않는다. 검색된 것만으로 상대 번호가 확인되면 「연락처 검색 허용」이
- * 번호를 알려 주는 설정이 되어 버린다.
- */
 @Getter
 @RequiredArgsConstructor
 @Builder

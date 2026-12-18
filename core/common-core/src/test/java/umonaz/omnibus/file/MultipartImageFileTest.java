@@ -31,12 +31,6 @@ class MultipartImageFileTest {
         assertThat(file.contentType()).isEqualTo("image/png");
     }
 
-    /**
-     * 이 검증이 깨지면 저장형 XSS 가 되살아난다.
-     *
-     * <p>저장된 content_type 은 조회 응답의 헤더로 그대로 나간다. 클라이언트가 적어 보낸 {@code text/html} 이 저장되면 서비스 도메인에서
-     * 문서가 렌더링되고, 세션 쿠키가 같은 도메인에 있으므로 그대로 계정 탈취로 이어진다.
-     */
     @Test
     @DisplayName("text/html 을 적어 보낸 스크립트 파일은 헤더를 믿지 않고 내용으로 판정한다")
     void doesNotTrustDeclaredHtmlContentType() {
@@ -58,12 +52,6 @@ class MultipartImageFileTest {
         assertThat(file.contentType()).doesNotStartWith("image/");
     }
 
-    /**
-     * {@code uuidFileName} 은 그대로 S3 오브젝트 키가 된다({@code AssetWorker.uploadImage}).
-     *
-     * <p>여기에 클라이언트가 보낸 파일명이 섞이면 구분자로 버킷 안 임의 프리픽스에 객체를 만들 수 있고,
-     * 219자를 넘는 이름은 {@code asset.file_name}({@code varchar(255)}) 저장을 깨뜨린다.
-     */
     @Test
     @DisplayName("저장 키에 클라이언트가 보낸 파일명을 섞지 않는다")
     void storageKeyExcludesClientFilename() throws IOException {
@@ -102,7 +90,6 @@ class MultipartImageFileTest {
         assertThat(first.encryptFileName()).isNotEqualTo(second.encryptFileName());
     }
 
-    /** 원본 파일명 자체는 표시용으로 남는다. 키에서 뺐을 뿐 값을 버린 것이 아니다. */
     @Test
     @DisplayName("원본 파일명은 그대로 읽을 수 있다")
     void keepsOriginalFilename() throws IOException {

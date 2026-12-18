@@ -12,7 +12,6 @@ import umonaz.omnibus.seed.common.SeedException;
 import umonaz.omnibus.seed.resource.SeedResource;
 import umonaz.omnibus.seed.util.UuidToBytesConverter;
 
-/** 이미지 파일에 대응하는 asset 행을 넣는다. asset_id 를 파일 이름에서 유도하므로 재실행해도 중복이 생기지 않는다. */
 @Repository
 @RequiredArgsConstructor
 public class AssetProvisioningRepository {
@@ -25,7 +24,6 @@ public class AssetProvisioningRepository {
 
     private final JdbcTemplate jdbcTemplate;
 
-    /** @return 새로 들어간 행 수 */
     public int saveAll(final List<SeedResource> resources) {
         if (resources.isEmpty()) {
             return 0;

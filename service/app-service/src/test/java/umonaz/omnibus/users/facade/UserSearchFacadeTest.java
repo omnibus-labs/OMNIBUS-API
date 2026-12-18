@@ -32,7 +32,6 @@ class UserSearchFacadeTest {
         given(userRepository.searchUsers(any(), any(), any(), any())).willReturn(List.of());
     }
 
-    /** 한 테스트에서 검색어 여러 개를 확인할 수 있도록 호출마다 새 mock 으로 잰다. */
     private String capturedKeyword(final String query) {
         UserRepository repository = search(query);
 
@@ -83,7 +82,6 @@ class UserSearchFacadeTest {
         @Test
         @DisplayName("검색어에 섞인 와일드카드는 escape 한다")
         void escapesWildcards() {
-            // escape 하지 않으면 '%' 한 글자로 상한만큼의 사용자가 무작위로 실려 나간다.
             assertThat(capturedKeyword("%")).isEqualTo("%!%%");
             assertThat(capturedKeyword("_")).isEqualTo("%!_%");
         }
@@ -91,7 +89,6 @@ class UserSearchFacadeTest {
         @Test
         @DisplayName("escape 문자 자신도 escape 한다")
         void escapesEscapeCharacter() {
-            // '!' 를 먼저 치환하지 않으면 뒤에 붙인 escape 접두어가 다시 escape 되어 패턴이 깨진다.
             assertThat(capturedKeyword("!%")).isEqualTo("%!!!%%");
         }
     }
@@ -111,14 +108,12 @@ class UserSearchFacadeTest {
         @ValueSource(strings = {"홍길동", "APPLE-0042", "0042", "01012345678901", "1012345678"})
         @DisplayName("번호 형태가 아니면 연락처 갈래를 끈다")
         void skipsNonPhoneNumber(final String query) {
-            // null 은 쿼리에서 어떤 행과도 같지 않아 연락처 조건이 통째로 꺼진 것과 같다.
             assertThat(capturedPhoneNumber(query)).isNull();
         }
 
         @Test
         @DisplayName("번호 일부만으로는 연락처 검색이 되지 않는다")
         void rejectsPartialPhoneNumber() {
-            // 뒷자리 몇 개로 걸리면 무작위 조합으로 남의 번호를 훑을 수 있다.
             assertThat(capturedPhoneNumber("5678")).isNull();
         }
     }

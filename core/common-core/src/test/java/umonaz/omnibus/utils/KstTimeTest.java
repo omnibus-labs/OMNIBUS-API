@@ -14,7 +14,6 @@ import org.junit.jupiter.api.Test;
 @DisplayName("KstTime — 응답 시각의 기준")
 class KstTimeTest {
 
-    /** KST 2026-09-01 01:23:51 에 해당하는 순간. UTC 로는 하루 전인 08-31 16:23:51 이다. */
     private static final Timestamp WRITTEN_AT = Timestamp.from(Instant.parse("2026-08-31T16:23:51Z"));
 
     private TimeZone 원래_타임존;
@@ -22,7 +21,6 @@ class KstTimeTest {
     @BeforeEach
     void setUp() {
         원래_타임존 = TimeZone.getDefault();
-        // 컨테이너가 UTC 로 뜬 상태. 시각 필드가 하루 밀려 나가던 환경이다.
         TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
     }
 
@@ -40,7 +38,6 @@ class KstTimeTest {
     @Test
     @DisplayName("한글 날짜도 같은 기준으로 적는다")
     void 한글_날짜도_KST_로_적는다() {
-        // JVM 기본 타임존을 쓰던 시절엔 "2026년 08월 31일 16시 23분 51초" 로 내려가 날짜가 하루 밀렸다.
         assertThat(HangulGenerator.getHangulDate(WRITTEN_AT)).isEqualTo("2026년 09월 01일 01시 23분 51초");
     }
 

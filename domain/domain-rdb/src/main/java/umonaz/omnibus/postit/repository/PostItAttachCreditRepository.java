@@ -14,11 +14,9 @@ import umonaz.omnibus.postit.domain.model.entity.PostItAttachCredit;
 
 public interface PostItAttachCreditRepository extends JpaRepository<PostItAttachCredit, UUID> {
 
-    /** 이 날 이 문에 무료를 이미 썼는지. uk_postit_attach_free_daily 를 그대로 짚는다. */
     boolean existsByAuthorIdAndDoorOwnerIdAndFreeAttachedOn(
             UUID authorUserId, UUID doorOwnerUserId, LocalDate freeAttachedOn);
 
-    /** 결제 식별자로 이미 적립한 크레딧을 찾는다. 같은 결제가 두 번 들어와도 하나만 적립하기 위한 조회다. */
     @Query(
             value =
                     """
@@ -30,7 +28,6 @@ public interface PostItAttachCreditRepository extends JpaRepository<PostItAttach
             """)
     Optional<PostItAttachCredit> findByPaymentId(@Param("paymentId") String paymentId);
 
-    /** 이 문에 아직 쓰지 않은 유료 크레딧 수. 무료 행은 만들 때 소비되므로 결제 행만 남는다. */
     @Query(
             value =
                     """
@@ -43,12 +40,6 @@ public interface PostItAttachCreditRepository extends JpaRepository<PostItAttach
             """)
     long countUnconsumedPaid(@Param("authorUserId") UUID authorUserId, @Param("doorOwnerUserId") UUID doorOwnerUserId);
 
-    /**
-     * 차감할 유료 크레딧 하나를 잠그고 가져온다. 산 순서대로 쓴다.
-     *
-     * <p>잠그지 않으면 같은 사람이 같은 문에 동시에 보낸 저장 두 건이 같은 행을 보고 각자 통과한다. 잠금을 놓친 경우까지는
-     * {@code PostItAttachCredit#consume} 이 한 번 더 막는다. {@code Pageable} 로 한 건만 잠가 나머지 크레딧까지 기다리게 하지 않는다.
-     */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(
             value =

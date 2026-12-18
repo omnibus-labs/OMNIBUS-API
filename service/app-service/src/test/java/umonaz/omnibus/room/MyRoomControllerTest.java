@@ -107,7 +107,6 @@ class MyRoomControllerTest {
         RoomCommand command = captor.getValue();
         assertThat(command.visitPermission()).isEqualTo(VisitPermission.PRIVATE_ONLY);
         assertThat(command.existsVisitPermission()).isTrue();
-        // 보내지 않은 꾸미기 필드는 비어 있어야 기존 값이 유지된다.
         assertThat(command.existsCurrentWall()).isFalse();
         assertThat(command.existsCurrentFloor()).isFalse();
         assertThat(command.existsCurrentProps()).isFalse();

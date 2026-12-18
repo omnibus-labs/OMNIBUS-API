@@ -15,10 +15,6 @@ public class ExpireRelationUseCase implements ExpireRelationService {
 
     private final RelationRequestPolicy relationRequestPolicy;
 
-    /**
-     * 보관 기간이 지난 대기중 요청을 만료 처리한다.
-     * 발신자에게는 거절과 동일하게 "목록에서 사라짐"으로만 보이며, 별도의 알림은 발생시키지 않는다.
-     */
     @Override
     @Transactional
     public int expireOverdueRequests() {

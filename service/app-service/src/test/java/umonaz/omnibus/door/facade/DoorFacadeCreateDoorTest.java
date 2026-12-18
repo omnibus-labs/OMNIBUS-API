@@ -31,7 +31,6 @@ import umonaz.omnibus.users.facade.UserFacade;
 @DisplayName("DoorFacade — 문 생성 시 기본 꾸미기 저장")
 class DoorFacadeCreateDoorTest {
 
-    /** DoorFacade 가 카탈로그에서 기본 꾸미기를 찾을 때 쓰는 이름. 시드 카탈로그의 값과 같아야 한다. */
     private static final String DEFAULT_HANDLE_NAME = "클래식 손잡이";
 
     private static final String DEFAULT_PAINT_NAME = "퍼플 도어";
@@ -87,7 +86,6 @@ class DoorFacadeCreateDoorTest {
 
     private CurrentDoorDecoration 문을_만든다() {
         given(userFacade.findUser(user.getId().toString())).willReturn(user);
-        // 잠근 채 문이 없음을 확인하고 붙인 것처럼 흉내 낸다. 붙인 뒤 다시 읽으면 문이 붙은 이 사용자가 나온다.
         given(userFacade.attachDoorIfAbsent(eq(user.getId()), any(Door.class)))
                 .willAnswer(invocation -> user.setRelationShip(invocation.<Door>getArgument(1)));
 
@@ -110,7 +108,6 @@ class DoorFacadeCreateDoorTest {
     @Test
     @DisplayName("기본 꾸미기는 id 리터럴이 아니라 카탈로그 이름으로 찾는다")
     void createDoor_기본_꾸미기를_이름으로_찾는다() {
-        // id 를 코드에 박아 두면 시드 key 가 바뀌거나 다른 경로로 채운 환경에서 그 행이 없어 문 생성이 통째로 실패한다.
         카탈로그에_기본_장식이_있다();
 
         CurrentDoorDecoration decoration = 문을_만든다();
@@ -122,7 +119,6 @@ class DoorFacadeCreateDoorTest {
     @Test
     @DisplayName("카탈로그에 기본 꾸미기가 없으면 그 항목만 건너뛰고 문은 만든다")
     void createDoor_카탈로그가_비어도_문은_만든다() {
-        // 기본값을 못 골랐다고 문을 못 만들게 두면 신규 사용자의 GET /api/mydoor 가 통째로 막힌다.
         given(doorDecorationService.findDoorDecorationByName(DEFAULT_HANDLE_NAME, Handle.class))
                 .willReturn(Optional.empty());
         given(doorDecorationService.findDoorDecorationByName(DEFAULT_PAINT_NAME, Paint.class))
@@ -166,14 +162,12 @@ class DoorFacadeCreateDoorTest {
 
         문을_만든다();
 
-        // 저장이 갈리면 카탈로그 조회가 실패했을 때 꾸미기가 빈 문만 남아 이 버그가 그대로 재현된다.
         verifyNoInteractions(doorService);
     }
 
     @Test
     @DisplayName("겹친 요청이 먼저 문을 붙였으면 새로 만든 문이 아니라 그 문을 돌려준다 — 고아 문 방지")
     void createDoor_먼저_붙은_문을_돌려준다() {
-        // 가입 직후 GET /api/mydoor 가 겹쳐 불린 상황. 이 요청이 읽을 땐 문이 없었지만, 잠금을 얻었을 땐 앞 요청의 문이 붙어 있다.
         카탈로그에_기본_장식이_있다();
         Door existing = Door.builder().id(UUID.randomUUID()).build();
         Users reloaded = Users.builder().id(user.getId()).build().setRelationShip(existing);

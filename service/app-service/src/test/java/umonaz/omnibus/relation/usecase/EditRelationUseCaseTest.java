@@ -146,10 +146,8 @@ class EditRelationUseCaseTest {
             assertThat(reverseRelation.getRelationUser()).isEqualTo(requester);
             assertThat(reverseRelation.getStatus()).isEqualTo(Status.ACCEPTED);
             assertThat(reverseRelation.getRelationName()).isEqualTo("동료");
-            // 수락자가 보낸 적 없는 요청이므로 수락자의 보낸 요청 목록에는 잡히지 않아야 한다.
             assertThat(reverseRelation.isDismissed()).isTrue();
             then(relationMapper).should().patchMap(relation, command);
-            // 요청을 보낸 사람에게 「수락되었다」를 알린다. 수락한 본인에게는 보내지 않는다.
             then(eventPublisher)
                     .should()
                     .publish(new PushRequestedEvent(
@@ -346,7 +344,6 @@ class EditRelationUseCaseTest {
             Relation result = editRelationUseCase.dismissSent(relationId, userId);
 
             assertThat(relation.isDismissed()).isTrue();
-            // 숨김은 목록 노출만 끄므로 인연(status)은 그대로 유지된다.
             assertThat(relation.getStatus()).isEqualTo(Status.ACCEPTED);
             assertThat(result).isEqualTo(relation);
             then(relationSaver).should(times(1)).execute(relation);

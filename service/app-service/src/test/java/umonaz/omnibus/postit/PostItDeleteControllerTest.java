@@ -54,7 +54,6 @@ class PostItDeleteControllerTest {
                         .door(Door.builder().id(doorId).build())
                         .build());
 
-        // standalone MockMvc 는 리졸버를 자동 등록하지 않는다. 삭제는 @LoginToken, 보관은 @LoginUser 라 둘 다 넣는다.
         mockMvc = MockMvcBuilders.standaloneSetup(new PostItController(postitService))
                 .setCustomArgumentResolvers(new LoginTokenResolver(), new LoginUserResolver(userLoader))
                 .setControllerAdvice(new GlobalExceptionAdvice())
@@ -74,7 +73,6 @@ class PostItDeleteControllerTest {
     @Test
     @DisplayName("삭제는 로그인 사용자 ID 로 위임한다")
     void delete_delegatesWithLoginUserId() throws Exception {
-        // 호출자 ID 는 경로가 아니라 인증 컨텍스트에서만 나온다. 여기가 바뀌면 남의 포스트잇을 지울 수 있는 변경이 된다.
         mockMvc.perform(delete("/api/postIt/{postItId}", postItId)).andExpect(status().isOk());
 
         verify(postitService).deletePostIt(postItId.toString(), loginUserId);
@@ -106,7 +104,6 @@ class PostItDeleteControllerTest {
     @Test
     @DisplayName("삭제와 보관은 같은 경로에서 메서드로 갈린다")
     void deleteAndArchive_routeSeparately() throws Exception {
-        // DELETE /{postItId} 는 PATCH /archive/{postItId} 와 세그먼트 수가 달라 겹치지 않는다.
         mockMvc.perform(delete("/api/postIt/{postItId}", postItId)).andExpect(status().isOk());
         mockMvc.perform(patch("/api/postIt/archive/{postItId}", postItId)).andExpect(status().isOk());
 

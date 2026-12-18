@@ -92,7 +92,6 @@ public class EditDoorDecorationUseCase implements EditDoorDecorationService {
                         // 처리 후 필터링에서 제외
                         return false;
                     }
-                    // 기존 이미지에 포함되어 있지 않다면, 신규 이미지이므로 필터링에서 포함
                     return true;
                 })
                 .toList();

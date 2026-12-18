@@ -148,7 +148,6 @@ class DoorControllerTest {
         @Test
         @DisplayName("주인이 없는 고아 문이 섞여도 500 이 아니라 200 이고, 노드에서 빠진다")
         void 고아_문이_섞여도_200() throws Exception {
-            // 고아 문 한 건 때문에 PageDoorResponse 조립에서 NPE 가 나 Universe 탭 전체가 에러였다.
             Door orphan = mock(Door.class);
             given(orphan.getUser()).willReturn(null);
             Page<Door> doors = new PageImpl<>(List.of(door, orphan), PageRequest.of(0, 2), 2);

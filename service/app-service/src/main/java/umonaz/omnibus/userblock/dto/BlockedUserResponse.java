@@ -6,12 +6,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.userblock.projection.BlockedUser;
 
-/**
- * 차단한 사용자 응답.
- *
- * <p>타인 조회용 {@code UserResponse} 는 name 을 마스킹하지만 여기서는 실명을 그대로 내려준다. 본인이 직접 차단한 상대라 이미 아는 정보이고,
- * 마스킹하면 목록에서 누구를 해제하는지 분간할 수 없다.
- */
 @Getter
 @RequiredArgsConstructor
 @Builder

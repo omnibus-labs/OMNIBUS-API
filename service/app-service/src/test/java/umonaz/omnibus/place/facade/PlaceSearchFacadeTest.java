@@ -32,12 +32,6 @@ import umonaz.omnibus.place.port.out.PlaceSearchCache;
 import umonaz.omnibus.place.port.out.PlaceSearchRateLimiter;
 import umonaz.omnibus.place.projection.PlaceView;
 
-/**
- * 빈소 검색.
- *
- * <p>고정하려는 것은 「빈소만 남는가」다. 아래 분류 문자열은 지어낸 것이 아니라 2026-09-05 카카오 응답에서 그대로 가져왔다. 빈소 449곳과 그
- * 언저리를 훑어 나온 분류가 이 목록이다.
- */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("PlaceSearchFacade")
 class PlaceSearchFacadeTest {
@@ -104,8 +98,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("글자·숫자가 하나도 없는 검색어는 카카오를 부르지 않는다")
         void doesNotCallKakaoForQueryWithoutLetters() {
-            // 「!@#$% 장례식장」으로 나가면 카카오가 앞부분을 무시하고 「장례식장」만 찾아,
-            // 아무 글자나 친 사람에게 전국 장례식장 15곳이 떠오른다. 그중 하나가 빈소로 실릴 수 있다.
             assertThat(placeSearchFacade.search(loginUserId, "!@#$%^&*()")).isEmpty();
             assertThat(placeSearchFacade.search(loginUserId, "😀🙏")).isEmpty();
             assertThat(placeSearchFacade.search(loginUserId, "...---...")).isEmpty();
@@ -117,7 +109,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("한 글자 검색어로는 카카오를 부르지 않는다")
         void doesNotCallKakaoForSingleCharacterQuery() {
-            // 실측에서 한 글자 검색어 여덟 개 중 여섯 개가 0건이었다. 앱은 첫 글자에서도 요청을 보낸다.
             assertThat(placeSearchFacade.search(loginUserId, "삼")).isEmpty();
             assertThat(placeSearchFacade.search(loginUserId, "서")).isEmpty();
             assertThat(placeSearchFacade.search(loginUserId, " 성 ")).isEmpty();
@@ -139,7 +130,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("한글·영문·숫자가 하나라도 있으면 검색한다")
         void callsKakaoWhenQueryHasAnyLetterOrDigit() {
-            // 문자를 열거해 허용하면 빠뜨린 문자가 곧 검색이 되지 않는 사용자가 된다.
             given(kakaoLocalClient.searchKeyword(any())).willReturn(response());
 
             placeSearchFacade.search(loginUserId, "!!!서울!!!");
@@ -175,7 +165,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("「장례」가 없는 검색어에는 「장례식장」을 붙여 묻는다")
         void appendsFuneralHallKeyword() {
-            // 「삼성서울병원」 그대로 물으면 카카오는 병원 832곳을 주고 장례식장은 한 곳도 주지 않는다.
             assertThat(PlaceSearchFacade.toFuneralHallQuery("삼성서울병원")).isEqualTo("삼성서울병원 장례식장");
             assertThat(PlaceSearchFacade.toFuneralHallQuery("부산")).isEqualTo("부산 장례식장");
             assertThat(PlaceSearchFacade.toFuneralHallQuery("테헤란로 123")).isEqualTo("테헤란로 123 장례식장");
@@ -184,7 +173,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("「장례」가 이미 있는 검색어에는 붙이지 않는다")
         void keepsQueryThatAlreadyMentionsFuneral() {
-            // 「서울성모장례식장 장례식장」으로 물으면 걸리는 곳이 오히려 줄었다.
             assertThat(PlaceSearchFacade.toFuneralHallQuery("서울성모장례식장")).isEqualTo("서울성모장례식장");
             assertThat(PlaceSearchFacade.toFuneralHallQuery("서울성모병원 장례식장")).isEqualTo("서울성모병원 장례식장");
             assertThat(PlaceSearchFacade.toFuneralHallQuery("복지장례문화원")).isEqualTo("복지장례문화원");
@@ -198,7 +186,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("이름이 「장례식장」으로 끝나지 않아도 분류가 장례식장이면 남긴다")
         void keepsFuneralHallsWithOtherNames() {
-            // 수집한 빈소 449곳 중 10% 는 이름에 「장례식장」이 없다. 이름으로 걸렀다면 통째로 사라졌을 곳들이다.
             given(kakaoLocalClient.searchKeyword(any()))
                     .willReturn(response(
                             document("계명대학교 동산병원 백합원", FUNERAL_HALL),
@@ -229,7 +216,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("같은 장례 분류라도 납골당·화장터·장의사는 뺀다")
         void dropsOtherFuneralCategories() {
-            // 유골을 모시거나 태우는 자리이지 조문을 받는 자리가 아니다.
             given(kakaoLocalClient.searchKeyword(any()))
                     .willReturn(response(
                             document("시민장례식장", FUNERAL_HALL),
@@ -243,7 +229,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("병원은 남기지 않는다")
         void dropsHospitals() {
-            // 「삼성서울병원」과 「삼성서울병원 장례식장」은 다른 자리다. 병원을 빈소로 고르면 조문객이 엉뚱한 곳으로 간다.
             given(kakaoLocalClient.searchKeyword(any()))
                     .willReturn(response(document("삼성서울병원", HOSPITAL), document("삼성서울병원 장례식장", FUNERAL_HALL)));
 
@@ -298,7 +283,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("행정구역·도로명·건물번호는 지어내지 않고 비워 둔다")
         void leavesRegionFieldsEmpty() {
-            // 「서울 서초구 반포동 505」를 잘라 채울 수도 있지만 「경기 성남시 분당구」에서 바로 어긋난다.
             given(kakaoLocalClient.searchKeyword(any())).willReturn(response(document("서울성모장례식장", FUNERAL_HALL)));
 
             final PlaceView place =
@@ -314,7 +298,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("카카오가 빈 문자열로 준 값은 null 로 바꾼다")
         void convertsEmptyStringToNull() {
-            // 그대로 내보내면 앱의 null 검사에 걸리지 않아 도로명 자리에 빈칸 한 줄이 그려진다.
             given(kakaoLocalClient.searchKeyword(any()))
                     .willReturn(response(new KakaoKeywordSearchResponse.Document(
                             "시민장례식장", FUNERAL_HALL, "서울 강남구 역삼동 1", "", "127.0", "37.5")));
@@ -342,7 +325,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("검색어가 비어 카카오를 부르지 않는 요청은 한도를 깎지 않는다")
         void doesNotConsumeForBlankQuery() {
-            // 깎으면 검색어를 지웠다 다시 치는 것만으로 남은 횟수가 줄어든다.
             placeSearchFacade.search(loginUserId, "   ");
 
             then(placeSearchRateLimiter).should(never()).tryConsume(any());
@@ -387,7 +369,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("보관분을 써도 호출량은 차감한다")
         void consumesEvenOnCacheHit() {
-            // 순서를 뒤집으면 같은 검색어를 반복하는 것만으로 한도를 무한히 피할 수 있다.
             given(placeSearchCache.find(any())).willReturn(Optional.of(List.of()));
 
             placeSearchFacade.search(loginUserId, "삼성서울병원");
@@ -402,14 +383,12 @@ class PlaceSearchFacadeTest {
 
             placeSearchFacade.search(loginUserId, "  삼성서울병원  ");
 
-            // 앞뒤 공백을 걷어낸 검색어로 보관해야 「삼성서울병원 」이 따로 쌓이지 않는다.
             then(placeSearchCache).should().put(eq("삼성서울병원"), anyList());
         }
 
         @Test
         @DisplayName("걸리는 곳이 없다는 답도 보관한다")
         void storesEmptyResult() {
-            // 오타나 엉뚱한 검색어가 반복될 때도 카카오까지 가지 않게 한다.
             given(kakaoLocalClient.searchKeyword(any())).willReturn(response());
 
             placeSearchFacade.search(loginUserId, "없는장례식장zzzz");
@@ -420,7 +399,6 @@ class PlaceSearchFacadeTest {
         @Test
         @DisplayName("카카오가 실패하면 보관하지 않는다")
         void doesNotStoreFailure() {
-            // 장애를 한 시간 동안 되풀이해 보여 주게 된다.
             willThrow(new KakaoLocalApiException("kakao local api call failed"))
                     .given(kakaoLocalClient)
                     .searchKeyword(any());

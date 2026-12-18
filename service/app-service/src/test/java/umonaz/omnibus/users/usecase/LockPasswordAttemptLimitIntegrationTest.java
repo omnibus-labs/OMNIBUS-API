@@ -32,7 +32,6 @@ import umonaz.omnibus.users.port.in.RegisterLockPasswordService;
 import umonaz.omnibus.users.port.in.VerifyLockPasswordService;
 import umonaz.omnibus.users.repository.UserRepository;
 
-/** 틀린 시도가 예외로 끝나도 실패 횟수가 실제 트랜잭션에서 커밋되는지 확인한다 */
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)

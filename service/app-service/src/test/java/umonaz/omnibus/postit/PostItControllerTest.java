@@ -46,7 +46,6 @@ class PostItControllerTest {
     @MockitoBean
     private PostItService postitService;
 
-    // @WebMvcTest 는 LoginTokenResolver 를 자동 등록하지 않는다. 등록하지 않으면 @LoginToken 파라미터가 null 로 들어온다.
     @TestConfiguration
     static class LoginTokenResolverConfig implements WebMvcConfigurer {
         @Override
@@ -55,7 +54,6 @@ class PostItControllerTest {
         }
     }
 
-    // 조회 API 가 @LoginToken 으로 조회자를 받으므로, 인증 컨텍스트가 있어야 LoginTokenResolver 가 동작한다.
     @BeforeEach
     void setUpAuthentication() {
         NiceAuthenticationToken auth = NiceAuthenticationToken.of(List.of(), UUID.randomUUID(), "token");

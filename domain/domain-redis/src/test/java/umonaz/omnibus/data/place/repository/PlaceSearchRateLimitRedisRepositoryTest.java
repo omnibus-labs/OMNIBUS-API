@@ -75,7 +75,6 @@ class PlaceSearchRateLimitRedisRepositoryTest {
     @Test
     @DisplayName("두 번째 호출부터는 TTL 을 다시 걸지 않는다")
     void doesNotRefreshTtl() {
-        // 매번 다시 걸면 꾸준히 부르는 호출자의 창이 영영 닫히지 않아, 결국 아무도 통과하지 못한다.
         givenCount(2L);
 
         placeSearchRateLimitRedisRepository.tryConsume(userId);
@@ -86,7 +85,6 @@ class PlaceSearchRateLimitRedisRepositoryTest {
     @Test
     @DisplayName("Redis 가 답을 주지 못하면 검색을 막지 않는다")
     void allowsWhenRedisReturnsNothing() {
-        // 세션 저장소도 Redis 라, Redis 가 죽은 상황이면 로그인 자체가 서 있지 못한다. 여기서 더 막을 것이 없다.
         givenCount(null);
 
         assertThat(placeSearchRateLimitRedisRepository.tryConsume(userId)).isTrue();

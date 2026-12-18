@@ -21,12 +21,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 소식 목록·미읽음 수·상세가 「게시된 것만, 내 기록 기준으로」 나오는지 본다.
- *
- * <p>읽음 기록을 왼쪽 조인으로 붙이는 조회라, 기록이 <b>없는</b> 소식이 조건에서 빠지지 않는지가 이 조회의
- * 가장 쉬운 실수다. 아무도 읽지 않은 소식이 목록에서 통째로 사라지는 형태로 나타난다.
- */
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)

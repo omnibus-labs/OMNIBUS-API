@@ -9,11 +9,6 @@ import org.junit.jupiter.api.Test;
 import umonaz.omnibus.interior.rdb.core.constant.FloorType;
 import umonaz.omnibus.interior.rdb.entity.Floor;
 
-/**
- * 방에 저장하는 바닥 설정이 고른 바닥과 어긋나지 않는지 확인한다.
- *
- * <p>무늬 종류는 이 값으로 정하고 색은 벽 테마를 따른다. 둘 다 방 설정에 있어야 앱이 카탈로그 없이 바닥을 그린다.
- */
 @DisplayName("CurrentFloorParam")
 class CurrentFloorParamTest {
 

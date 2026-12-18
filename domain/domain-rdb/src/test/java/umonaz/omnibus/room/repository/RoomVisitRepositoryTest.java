@@ -24,12 +24,6 @@ import umonaz.omnibus.users.domain.model.constant.Role;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 방 조회수의 중복 제거가 DB 에서 서는지 확인한다.
- *
- * <p>「같은 사람이 같은 날 몇 번 들어와도 한 번」이 이 기능의 규칙이다. 애플리케이션에서 조회한 뒤 저장하면 문을 연달아 두드릴 때 두 요청이 같은 답을 읽어
- * 두 행이 들어가므로, 유니크 키와 INSERT IGNORE 한 문장에 규칙을 맡겼다. 그 한 문장이 실제로 두 번째 저장을 버리는지 본다.
- */
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)

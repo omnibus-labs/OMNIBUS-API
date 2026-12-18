@@ -23,13 +23,6 @@ public record CurrentSignRequest(
         return CurrentSignParam.builder().signId(signId).settings(settings).build();
     }
 
-    /**
-     * 같은 표지판을 두 번 보낸 요청은 한 장으로 본다. 문에 붙는 표지판은 {@code (문, 표지판)} 이 유일해 두 벌이 될 수 없다.
-     *
-     * <p>{@code hashCode} 를 함께 재정의한다. 요청 목록은 {@code Set} 으로 받는데, 레코드가 만들어 준 기본
-     * {@code hashCode} 는 {@code settings} 까지 섞어 계산한다. 그러면 같은 표지판이라도 좌표가 다르면 다른 버킷에 들어가
-     * {@code equals} 가 불릴 일이 없어, 여기서 걸러 내려던 중복이 그대로 통과한다.
-     */
     @Override
     public boolean equals(Object obj) {
         if (this == obj) return true;

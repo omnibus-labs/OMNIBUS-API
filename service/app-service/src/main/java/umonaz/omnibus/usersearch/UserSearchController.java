@@ -23,10 +23,6 @@ public class UserSearchController implements UserSearchControllerSwagger {
 
     private final UserSearchFacade userSearchFacade;
 
-    /**
-     * {@code /api/users/{userId}} 와 같은 경로 공간을 쓰지만 충돌하지 않는다. Spring 은 경로 변수보다 글자 그대로 일치하는 패턴을 먼저
-     * 고른다.
-     */
     @Override
     @RequestMapping(method = RequestMethod.GET)
     public ApiEntity<List<UserSearchResponse>> requestSearchUsers(

@@ -29,7 +29,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -225,12 +224,6 @@ class DoorActivityNotificationRepositoryTest {
         return doorActivityNotificationRepository.findReceived(doorOwner.getId(), PageRequest.of(0, 20));
     }
 
-    /**
-     * 알림 하나를 남긴다.
-     *
-     * <p>CREATED_AT 을 뒤에서 다시 적는 것은 목록 순서가 그 값에 달려 있기 때문이다. 감사 리스너가 넣는 값은 저장한
-     * 순간의 시각이라, 연달아 저장하면 같은 마이크로초에 걸려 순서가 흔들린다.
-     */
     private DoorActivityNotification persist(
             final Users actorUser, final DoorActivityType activityType, final LocalDateTime occurredAt) {
         DoorActivityNotification notification = entityManager.persist(

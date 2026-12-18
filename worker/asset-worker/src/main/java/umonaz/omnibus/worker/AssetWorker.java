@@ -55,12 +55,6 @@ public interface AssetWorker {
             }
         }
 
-        /**
-         * 회수된 이미지를 스토리지에서 지운다.
-         *
-         * <p>업로드와 달리 실패해도 예외를 올리지 않는다. 이미 커밋된 회수를 되돌릴 수 없는 시점인 데다, 남은 객체는 asset 행이 회수 표시된 채로 있어
-         * 사용 용량에도 잡히지 않는다. 요금만 조금 새는 고아 파일이라 로그로 남기고 넘어간다.
-         */
         @Async
         @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT, fallbackExecution = true)
         @Override

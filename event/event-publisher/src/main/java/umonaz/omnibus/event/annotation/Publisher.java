@@ -14,9 +14,6 @@ import org.springframework.stereotype.Component;
 @Primary
 @Documented
 @Component
-/**
- * 이 어노테이션이 붙은 클래스는 이벤트 발행기임을 나타낸다.
- */
 public @interface Publisher {
 
     @AliasFor(annotation = Component.class)

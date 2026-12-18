@@ -65,7 +65,6 @@ class EditPostItArchiveTest {
     @Test
     @DisplayName("이미 활성인 포스트잇을 해제해도 ACTIVE 그대로 성공한다")
     void unarchive_alreadyActive_staysActive() {
-        // 보관함에서 중복 탭이나 재시도가 그대로 들어온다. 여기서 예외를 던지면 클라이언트가 되돌릴 이유 없는 UI 를 롤백한다.
         PostIt postIt = postItWith(Status.ACTIVE);
         given(postitLoader.loadByIdAndDoorId(postItId, doorId)).willReturn(postIt);
 
@@ -77,7 +76,6 @@ class EditPostItArchiveTest {
     @Test
     @DisplayName("내 문에 없는 포스트잇은 해제되지 않고 미존재로 끝난다")
     void unarchive_otherDoorPostIt_throwsNotFound() {
-        // 로더가 문 ID 를 함께 걸어 조회하므로, 남의 문 포스트잇 ID 는 조회 단계에서 비어 돌아온다.
         given(postitLoader.loadByIdAndDoorId(postItId, doorId))
                 .willThrow(new PostItNotFoundException("해당 포스트잇은 없습니다."));
 

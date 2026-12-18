@@ -23,23 +23,15 @@ import umonaz.omnibus.seed.common.SeedException;
 import umonaz.omnibus.seed.common.constant.progress.ProgressBarColorCode;
 import umonaz.omnibus.seed.util.SeedProgress;
 
-/**
- * 운영에 필요한 버킷이 존재하는지 확인하고, 없으면 만든다.
- *
- * <p>비동기 클라이언트 대신 동기 S3Client 를 쓴다. 버킷 준비는 뒤 단계가 반드시 기다려야 하는 작업이라 어차피 전부 join 해야 하고, 그럴 바에는 future 를 흘려보내 삭제가
- * 끝나기 전에 다음 요청이 나가는 사고를 없애는 편이 낫다.
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class BucketProvisioner {
 
-    /** 이름에 이 조각이 들어간 버킷은 초기화 대상에서 뺀다. */
     private static final String PROTECTED_BUCKET_MARKER = "service";
 
     private final S3Client s3Client;
 
-    /** 기본은 꺼져 있다. 켜면 보호 버킷을 뺀 모든 버킷을 통째로 지우고 처음부터 다시 만든다. */
     @Value("${seed.reset-buckets:false}")
     private boolean resetBuckets;
 
@@ -54,7 +46,6 @@ public class BucketProvisioner {
         }
     }
 
-    /** 여러 리소스 종류가 같은 버킷을 쓰므로 중복을 걷어낸다. */
     private static List<String> requiredBucketNames() {
         return Arrays.stream(RequiredBucketName.values())
                 .map(RequiredBucketName::getBucketName)
@@ -82,7 +73,6 @@ public class BucketProvisioner {
         } catch (NoSuchBucketException e) {
             return false;
         } catch (S3Exception e) {
-            // MinIO 는 없는 버킷에 대해 NoSuchBucketException 으로 매핑되지 않는 404 를 주기도 한다.
             if (e.statusCode() == 404) {
                 return false;
             }
@@ -107,7 +97,6 @@ public class BucketProvisioner {
         }
     }
 
-    /** 버전과 삭제 마커를 모두 지운다. 한 번에 1000 개까지만 오므로 페이지를 끝까지 따라간다. */
     private void deleteAllObjects(final String bucketName) {
         ListObjectVersionsRequest request =
                 ListObjectVersionsRequest.builder().bucket(bucketName).build();

@@ -163,10 +163,6 @@ class UserCredentialServiceTest {
             verify(tokenDeleter, never()).deleteById(any(UUID.class));
         }
 
-        /**
-         * 로그아웃은 refresh token 을 지워 전 기기를 한꺼번에 내보낸다. 토큰이 남으면 로그아웃한 기기의 잠금화면에 그 계정의
-         * 알림이 계속 뜬다.
-         */
         @Test
         @DisplayName("사용자의 기기 FCM 토큰을 전부 지운다 — 로그아웃한 기기로 알림이 가지 않게")
         void logout_deletesDeviceTokens() {
@@ -212,11 +208,6 @@ class UserCredentialServiceTest {
             return captor.getValue();
         }
 
-        /**
-         * 회전하지 않으면 한 번 새어 나간 토큰이 Redis TTL 30일 내내 유효하다.
-         *
-         * <p>여기가 깨지면 유출된 토큰을 무효화할 계기가 사라진다.
-         */
         @Test
         @DisplayName("저장되는 토큰이 요청에 쓴 토큰과 다르다")
         void reissue_rotatesStoredToken() {
@@ -226,7 +217,6 @@ class UserCredentialServiceTest {
             org.assertj.core.api.Assertions.assertThat(saved.getRefreshToken()).isNotBlank();
         }
 
-        /** 같은 행을 갱신해야 {@code @Indexed} 인 refreshToken 의 옛 인덱스가 함께 지워진다. */
         @Test
         @DisplayName("같은 Token id 를 그대로 써서 이전 토큰의 인덱스가 지워지게 한다")
         void reissue_keepsTokenId() {

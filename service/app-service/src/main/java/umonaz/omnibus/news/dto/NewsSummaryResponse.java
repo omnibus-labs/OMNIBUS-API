@@ -8,12 +8,6 @@ import umonaz.omnibus.news.projection.NewsSummary;
 import umonaz.omnibus.news.rdb.constant.NewsContentType;
 import umonaz.omnibus.utils.KstTime;
 
-/**
- * 소식 목록에 뜨는 한 줄.
- *
- * <p>본문과 링크는 싣지 않는다. 목록은 제목과 시각만 그리고, WEBVIEW 소식의 주소를 목록에 미리 내려 주면
- * 상세를 열지 않은 사용자에게까지 나간다.
- */
 @Getter
 @RequiredArgsConstructor
 @Builder

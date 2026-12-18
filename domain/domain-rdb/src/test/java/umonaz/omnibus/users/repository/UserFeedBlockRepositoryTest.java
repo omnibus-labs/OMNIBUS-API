@@ -24,7 +24,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -88,8 +87,6 @@ class UserFeedBlockRepositoryTest {
     @Test
     @DisplayName("나를 차단한 사용자도 피드에 뜨지 않는다")
     void excludesUsersWhoBlockedMe() {
-        // 차단 행은 한 방향이지만 피드는 양방향으로 가린다. 차단당한 쪽 피드에 상대가 남으면
-        // 방문·노크 같은 접촉이 그대로 살아 있어 차단이 막으려던 것이 남는다.
         assertThat(feedCandidateIds()).doesNotContain(blockerOfViewer.getId());
     }
 

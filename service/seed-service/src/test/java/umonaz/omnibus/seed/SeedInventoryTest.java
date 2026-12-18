@@ -24,17 +24,8 @@ import umonaz.omnibus.seed.spec.ResourceSpecLoader;
 import umonaz.omnibus.seed.spec.SeedEntityFactory;
 import umonaz.omnibus.seed.util.SeedId;
 
-/**
- * 리팩터링 전 시드가 심던 것이 하나도 빠지지 않았는지 못 박는다.
- *
- * <p>아래 목록은 예전 {@code ImageDescriptor} 와 {@code *Template} enum 에 적혀 있던 것을 그대로 옮긴 것이다. 명세에서 한 줄이 빠지거나 폴더에서
- * 이미지가 사라지면 여기서 걸린다.
- *
- * <p>리소스를 새로 추가할 때는 이 목록에도 추가한다. 실수로 지운 것과 일부러 넣은 것을 구별하기 위한 장치다.
- */
 class SeedInventoryTest {
 
-    /** 예전 ImageDescriptor 의 전체 항목. */
     private static final List<String> IMAGES = List.of(
             "door_green.png",
             "door_purple.png",

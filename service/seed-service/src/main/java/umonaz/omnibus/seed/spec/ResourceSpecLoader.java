@@ -17,11 +17,6 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 import umonaz.omnibus.seed.common.SeedException;
 
-/**
- * 리소스 명세 파일을 읽어 검증한다.
- *
- * <p>모르는 필드가 있으면 실패한다. 오타 난 키를 조용히 무시한 채 값이 비어 있는 상태로 시드가 도는 것보다, 로딩에서 뜨는 편이 낫다.
- */
 @Component
 public class ResourceSpecLoader {
 
@@ -47,7 +42,6 @@ public class ResourceSpecLoader {
         }
     }
 
-    /** 명세가 참조하는 이미지 이름 전부. 폴더 스캔 결과에 다 있는지 확인하는 데 쓴다. */
     public static Set<String> referencedImages(final ResourceSpec spec) {
         return Stream.of(
                         nullSafe(spec.paints()).stream().map(ResourceSpec.PaintSpec::image),
@@ -69,7 +63,6 @@ public class ResourceSpecLoader {
                 .collect(Collectors.toSet());
     }
 
-    /** key 가 겹치면 기본키가 겹쳐 뒤엣것이 조용히 사라진다. */
     private static void verifyKeysUnique(final ResourceSpec spec) {
         List<String> keys = Stream.of(
                         keysOf(spec.paints(), ResourceSpec.PaintSpec::key),
@@ -91,12 +84,6 @@ public class ResourceSpecLoader {
         }
     }
 
-    /**
-     * 소품 색상 팔레트의 첫 자리는 기본 옵션이어야 한다.
-     *
-     * <p>앱은 소품 탭 썸네일과 방에 놓이는 그림을 팔레트 첫 색(colorIndex 0)으로 그린다. 첫 자리가 기본 옵션이 아니면, 서버가 방에 처음 심어 주는
-     * {@code selectedColorName}(= 기본 옵션 이름)과 앱이 그리는 색이 서로 다른 색을 가리킨다.
-     */
     private static void verifyDefaultOptionComesFirst(final ResourceSpec spec) {
         List<String> misplaced = nullSafe(spec.props()).stream()
                 .filter(prop -> Objects.nonNull(prop.variant()))
@@ -109,15 +96,6 @@ public class ResourceSpecLoader {
         }
     }
 
-    /**
-     * 소품의 대표 이미지는 팔레트 첫 색의 그림이어야 한다.
-     *
-     * <p>탭 썸네일과 방 응답({@code CurrentPropResponse.imageUrl})이 쓰는 그림은 소품의 image 하나뿐인데, 앱이 고르는 색은 팔레트
-     * 첫 자리다. 둘이 어긋나면 탭에 뜨는 색과 방에 놓이는 색이 달라진다.
-     *
-     * <p>이름만 보던 {@link #verifyDefaultOptionComesFirst} 로는 이 어긋남을 잡지 못한다. 기본 옵션이 첫 자리에 있어도 소품의 image 가
-     * 다른 색의 그림이면 증상은 그대로다. 실제로 책상·책선반·시계 세 종이 이 상태였다.
-     */
     private static void verifyPropImageIsTheFirstPaletteColor(final ResourceSpec spec) {
         List<String> mismatched = nullSafe(spec.props()).stream()
                 .filter(prop -> Objects.nonNull(prop.variant()))

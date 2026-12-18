@@ -41,7 +41,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -107,7 +106,6 @@ class DoorUniverseLoaderTest {
     @Test
     @DisplayName("주인(users)이 없는 고아 문은 목록과 개수에서 빠진다")
     void loadWithPageAndSort_excludesOrphanDoor() {
-        // 어느 사용자도 door_id 로 가리키지 않는 문. 한 건만 섞여도 응답 조립에서 NPE 가 나 Universe 가 500 이 됐다.
         Door orphan = entityManager.persist(Door.builder().build());
         entityManager.flush();
         entityManager.clear();
@@ -123,7 +121,6 @@ class DoorUniverseLoaderTest {
     @Test
     @DisplayName("고아 문이 페이지 칸을 차지하지 않는다")
     void loadWithPageAndSort_orphanDoesNotTakePageSlot() {
-        // id 조회에서 거르지 않고 응답에서만 빼면, 고아 문이 페이지 칸을 차지해 노드가 pageSize 보다 적게 내려간다.
         entityManager.persist(Door.builder().build());
         entityManager.flush();
         entityManager.clear();
@@ -135,7 +132,6 @@ class DoorUniverseLoaderTest {
         assertThat(page.getTotalPages()).isEqualTo(1);
     }
 
-    /** 조회 결과를 세션에서 떼어 낸다. 트랜잭션이 끝난 뒤 컨트롤러가 응답 DTO 를 만드는 시점과 같은 상태다. */
     private Door detached() {
         Door door = doorJpaLoader
                 .loadWithPageAndSort(PageRequest.of(0, 10), DoorSortBy.LASTED)

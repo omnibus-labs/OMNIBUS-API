@@ -15,13 +15,6 @@ import umonaz.omnibus.seed.common.constant.progress.ProgressBarColorCode;
 import umonaz.omnibus.seed.resource.SeedResource;
 import umonaz.omnibus.seed.util.SeedProgress;
 
-/**
- * 이미지를 버킷에 올린다.
- *
- * <p>비동기 클라이언트로 한 번에 던지고 마지막에 한 번만 기다린다. 파일 하나하나가 작아서 왕복 지연이 시간의 대부분을 차지하기 때문에, 순차 업로드보다 훨씬 빠르다.
- *
- * <p>오브젝트 키(asset.fileName)가 파일 이름에서 유도돼 실행마다 같다. 같은 파일을 다시 올리면 덮어써질 뿐, 쓰레기 오브젝트가 쌓이지 않는다.
- */
 @Component
 @RequiredArgsConstructor
 @Slf4j

@@ -24,12 +24,6 @@ import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.RestClient;
 import umonaz.omnibus.client.fcm.config.FcmClientConfig;
 
-/**
- * FCM HTTP v1 로 무엇이 나가고, FCM 의 답을 어떻게 가르는지 고정한다.
- *
- * <p>가르는 쪽이 더 중요하다. 「이 토큰은 끝났다」를 놓치면 죽은 토큰에 영원히 보내고, 일시 장애를 「끝났다」로 읽으면 멀쩡한
- * 사용자의 토큰을 지워 그 사람에게 다시는 알림이 가지 않는다.
- */
 @DisplayName("FcmClient")
 class FcmClientTest {
 
@@ -48,7 +42,6 @@ class FcmClientTest {
         given(fcmCredentials.projectId()).willReturn(PROJECT_ID);
         given(fcmCredentials.accessToken()).willReturn("access-token");
 
-        // 실제 빈 설정을 그대로 쓴 뒤 요청 팩토리만 목으로 바꾼다. 설정을 베껴 쓰면 주소 검증이 테스트 자신을 확인하게 된다.
         final RestClient.Builder builder =
                 FcmClientConfig.configure(RestClient.builder(), new FcmProperties(null, null, null, null));
         server = MockRestServiceServer.bindTo(builder).build();

@@ -50,7 +50,6 @@ class PostItListProfileImageTest {
     }
 
     private PostIt postIt(final String authorImageUrl, final String ownerImageUrl) {
-        // 중첩 stubbing 은 UnfinishedStubbingException 이 되므로 when() 밖에서 먼저 만든다.
         Users owner = user("문주인", ownerImageUrl);
         Users author = user("작성자", authorImageUrl);
 

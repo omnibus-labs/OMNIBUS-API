@@ -34,13 +34,6 @@ import umonaz.omnibus.account.domain.port.in.nice.GetNiceSymmetricContextService
 import umonaz.omnibus.account.domain.port.in.nice.NiceVerificationService;
 import umonaz.omnibus.client.properties.NiceProperties;
 
-/**
- * 본인인증 콜백 처리의 재사용 차단과 결과 코드 검증.
- *
- * <p>{@code request_no} 와 {@code web_transaction_id} 는 콜백 URL 의 쿼리스트링에 실려 오므로 nginx 접근
- * 로그·브라우저 기록·Referer 헤더에 남는다. 컨텍스트를 지우지 않으면 그 URL 한 줄로 TTL(600초) 내내
- * 같은 사용자의 세션을 새로 발급받을 수 있다.
- */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("NiceAccountFacade — 본인인증 콜백 검증")
 class NiceAccountFacadeTest {
@@ -127,12 +120,6 @@ class NiceAccountFacadeTest {
         then(niceSymmetricContextDeleter).should().deleteById(REQUEST_NO);
     }
 
-    /**
-     * 실패했을 때도 지워야 한다.
-     *
-     * <p>성공했을 때만 지우면 실패를 유도해 컨텍스트를 살려 둔 채 재시도할 수 있다. 인증 코드를 한 번만
-     * 쓰게 하는 규칙은 결과와 무관해야 한다.
-     */
     @Test
     @DisplayName("결과 API 가 실패해도 컨텍스트를 회수한다")
     void burnsContextEvenWhenResultApiFails() {
@@ -145,12 +132,6 @@ class NiceAccountFacadeTest {
         then(niceSymmetricContextDeleter).should().deleteById(REQUEST_NO);
     }
 
-    /**
-     * HMAC 무결성은 「NICE 가 보낸 값이 맞다」만 말한다.
-     *
-     * <p>실패 결과도 같은 키로 서명되어 오므로 무결성 검증은 그대로 통과한다. 본인확인이 실제로 끝났는지는
-     * 페이로드의 {@code resultcode} 가 답한다.
-     */
     @Test
     @DisplayName("결과 코드가 성공이 아니면 무결성을 통과해도 거절한다")
     void rejectsNonSuccessResultCode() {

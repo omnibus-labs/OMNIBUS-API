@@ -8,9 +8,6 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import umonaz.omnibus.ad.domain.model.entity.DoorAd;
 
-/**
- * 문에 붙어 있는 전단지 한 장. 문 조회 응답의 {@code ads[]} 원소다.
- */
 @RequiredArgsConstructor
 @Getter
 @Builder

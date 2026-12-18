@@ -9,12 +9,6 @@ import umonaz.omnibus.news.projection.NewsDetail;
 import umonaz.omnibus.news.rdb.constant.NewsContentType;
 import umonaz.omnibus.utils.KstTime;
 
-/**
- * 소식 상세.
- *
- * <p>{@code contentType} 에 따라 {@code body} 와 {@code linkUrl} 중 하나만 온다. 저장할 때 나머지 한쪽을
- * 비우므로 「본문도 있고 링크도 있는」 소식은 만들어지지 않는다. 앱은 이 값 하나로 화면을 고르면 된다.
- */
 @Getter
 @RequiredArgsConstructor
 @Builder

@@ -23,7 +23,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -73,10 +72,6 @@ class DoorDoodleImageRepositoryTest {
         return user;
     }
 
-    /**
-     * 응답을 만드는 시점엔 세션이 닫혀 있다({@code open-in-view: false}). 낙서 자산이 그래프에서 빠지면 낙서를 올린 문에서만 500 이 나고, 낙서가
-     * 없는 문은 그냥 지나가 한동안 드러나지 않는다.
-     */
     @Test
     @DisplayName("문 단건 조회가 낙서 자산을 함께 읽어 온다")
     void findWithDetailsById_낙서_자산을_함께_읽는다() {
@@ -91,7 +86,6 @@ class DoorDoodleImageRepositoryTest {
         assertThat(found.getDoodleImage().getFullURI()).startsWith("http://localhost:8808/api/asset/");
     }
 
-    /** 피드가 쓰는 조회다. 한쪽 그래프만 고치면 피드에서만 터진다. */
     @Test
     @DisplayName("사용자 기준 문 조회도 같은 범위를 읽는다")
     void findByUserId_낙서_자산을_함께_읽는다() {
@@ -105,9 +99,6 @@ class DoorDoodleImageRepositoryTest {
         assertThat(found.getDoodleImage().getFullURI()).startsWith("http://localhost:8808/api/asset/");
     }
 
-    /**
-     * 자산 회수가 「아직 쓰이는지」를 물을 때 보는 자리다. 문이 참조처로 빠져 있으면 같은 이미지를 프로필에서 떼어 낸 순간 문에 붙은 낙서 파일까지 함께 지워진다.
-     */
     @Test
     @DisplayName("낙서로 쓰이고 있는 자산은 참조 중으로 잡힌다")
     void existsByDoodleImage_쓰이는_자산은_참조로_잡힌다() {

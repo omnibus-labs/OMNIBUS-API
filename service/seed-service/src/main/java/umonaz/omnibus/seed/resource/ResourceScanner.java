@@ -19,14 +19,6 @@ import umonaz.omnibus.seed.spec.ResourceSpec;
 import umonaz.omnibus.seed.spec.ResourceSpecLoader;
 import umonaz.omnibus.seed.util.SeedProgress;
 
-/**
- * 시드가 심을 이미지를 클래스패스에서 모은다.
- *
- * <p>폴더에 있는 이미지는 전부 asset 대상이다. 명세에 적을 필요가 없고, 새 이미지를 넣으면 다음 실행에 그대로 딸려 들어간다.
- *
- * <p>검사는 폴더 존재 여부가 아니라 "명세가 참조하는 이미지가 전부 발견됐는지"로 한다. 폴더가 통째로 없어도, 폴더는 있는데 파일 하나가 빠져도 같은 방식으로 걸리고, 리소스가 없는 게
- * 정상인 버킷(SERVICE)은 자연히 통과한다.
- */
 @Component
 @Slf4j
 public class ResourceScanner {
@@ -66,12 +58,6 @@ public class ResourceScanner {
         }
     }
 
-    /**
-     * 폴더가 달라도 파일 이름이 겹치면 세운다.
-     *
-     * <p>asset 의 기본키는 폴더를 뺀 파일 이름에서만 유도한다. 그래서 같은 이름이 두 폴더에 있으면 두 이미지가 같은 asset 행을 가리키고, 명세가 어느 쪽을
-     * 참조했든 나중에 올라간 이미지가 내려간다. 이름을 붙이는 규칙을 바꾸면 이미 심긴 asset 의 기본키가 전부 달라지므로, 규칙은 두고 겹치는 순간을 막는다.
-     */
     static void verifyFileNamesUnique(final List<SeedResource> resources) {
         Set<String> seen = new HashSet<>();
         List<String> duplicates = resources.stream()

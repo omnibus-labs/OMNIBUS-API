@@ -33,9 +33,6 @@ public class InteriorSeedRepository {
 
     private final ObjectMapper objectMapper;
 
-    /**
-     * @return 쿼리별 새로 들어간 행 수
-     */
     public Map<InteriorInsertQuery, Integer> saveAll(final List<Interior> interiors) {
         Map<InteriorInsertQuery, List<AbstractInsertRowMapper>> rows = emptyRows();
 
@@ -56,7 +53,6 @@ public class InteriorSeedRepository {
         return bulkInsert(rows);
     }
 
-    /** 소품은 변형과 옵션을 함께 만든다. 변형이 먼저 들어가야 소품의 외래키가 걸리지 않는다. */
     private void addProp(final Prop prop, final Map<InteriorInsertQuery, List<AbstractInsertRowMapper>> rows) {
         InteriorVariant variant = prop.getVariant();
         byte[] variantId = null;
@@ -74,7 +70,6 @@ public class InteriorSeedRepository {
         rows.get(InteriorInsertQuery.PROP_QUERY).add(toRow(variantId, prop));
     }
 
-    /** 선언 순서대로 넣는다. interior_variant -> prop -> option 순서를 지켜야 외래키가 걸리지 않는다. */
     private static Map<InteriorInsertQuery, List<AbstractInsertRowMapper>> emptyRows() {
         Map<InteriorInsertQuery, List<AbstractInsertRowMapper>> rows = new EnumMap<>(InteriorInsertQuery.class);
 

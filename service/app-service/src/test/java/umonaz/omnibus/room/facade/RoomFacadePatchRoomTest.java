@@ -53,7 +53,6 @@ class RoomFacadePatchRoomTest {
 
     private final UUID userId = UUID.randomUUID();
 
-    /** 저장이 커밋된 뒤 조회(GET /api/myRoom)와 같은 loader 로 다시 읽어 온 방. */
     private Room 다시_읽은_방;
 
     @BeforeEach
@@ -76,15 +75,12 @@ class RoomFacadePatchRoomTest {
     @Test
     @DisplayName("응답에 실리는 방은 저장이 끝난 뒤 다시 읽어 온 방이다")
     void patchRoom_저장_뒤_다시_읽은_방을_돌려준다() {
-        // 저장 트랜잭션이 돌려준 방을 그대로 쓰면, 그 트랜잭션이 올려 둔 인스턴스라 지연 로딩 프록시가
-        // 초기화되지 않은 채 컨트롤러까지 나가 500 이 난다. 재조회는 GET 과 같은 fetch join 그래프를 쓴다.
         assertThat(꾸미기를_저장한다()).isSameAs(다시_읽은_방);
     }
 
     @Test
     @DisplayName("재조회는 저장이 커밋된 뒤에 한다")
     void patchRoom_저장_뒤에_재조회한다() {
-        // 순서가 뒤집히면 같은 트랜잭션 안에서 읽는 셈이라, 조회에 fetch join 을 걸어도 연관이 채워지지 않는다.
         꾸미기를_저장한다();
 
         InOrder inOrder = inOrder(roomService, getUserUseCase);

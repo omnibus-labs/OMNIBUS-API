@@ -34,16 +34,6 @@ public class AssetFacade implements AssetService {
     // event publisher
     private final EventPublisher eventPublisher;
 
-    /**
-     * 자산 업로드.
-     *
-     * <p>형식 검사가 한도 검사보다 앞선다. 이미지가 아닌 파일은 용량을 따질 것도 없이 들어오면 안 되고, 저장된 {@code content_type} 은 조회 응답의
-     * 헤더로 그대로 나가므로 여기가 마지막 관문이다.
-     *
-     * <p>한도 검사는 저장 전에 한다. 스토리지에 올린 뒤 거절하면 주인 없는 파일이 남는다.
-     *
-     * <p>기준값은 users.used_storage 가 아니라 asset 합계다. 카운터는 삭제 회수를 한 번만 놓쳐도 영구히 어긋나지만, 합계는 그럴 수 없다.
-     */
     @Override
     public Asset createAsset(AssetCommand assetCommmand) {
         AssetImagePolicy.validate(assetCommmand.file());

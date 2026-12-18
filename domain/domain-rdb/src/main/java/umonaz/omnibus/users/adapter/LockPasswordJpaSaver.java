@@ -16,7 +16,6 @@ public class LockPasswordJpaSaver implements LockPasswordSaver {
 
     private final UserLockPasswordRepository userLockPasswordRepository;
 
-    /** 동시에 들어온 최초 설정이 유니크 키에 걸리면 이미 설정한 것으로 번역한다 */
     @Override
     public void register(final UserLockPassword lockPassword) {
         try {

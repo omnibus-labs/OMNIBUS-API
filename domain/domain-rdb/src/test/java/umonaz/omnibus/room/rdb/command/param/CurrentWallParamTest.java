@@ -8,11 +8,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import umonaz.omnibus.interior.rdb.entity.Wall;
 
-/**
- * 방에 저장하는 벽 설정이 고른 벽과 어긋나지 않는지 확인한다.
- *
- * <p>앱은 바닥 무늬 색을 벽 테마 인덱스로 정한다. 이 값이 wallId 와 어긋나면 같은 방을 주인과 방문자가 다른 색으로 본다.
- */
 @DisplayName("CurrentWallParam")
 class CurrentWallParamTest {
 

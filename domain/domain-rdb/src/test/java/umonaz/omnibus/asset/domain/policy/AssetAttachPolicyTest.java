@@ -11,11 +11,6 @@ import umonaz.omnibus.asset.domain.model.Asset;
 import umonaz.omnibus.asset.exception.AssetNotImageException;
 import umonaz.omnibus.asset.exception.AssetNotOwnedException;
 
-/**
- * 자산을 자기 글에 붙일 수 있는지 판정하는 규칙.
- *
- * <p>같은 규칙이 비밀 저장에는 있고 이야기 저장에는 없었다. 사본이 갈라지면 한쪽만 열리므로 한 곳으로 모았고, 그 한 곳을 여기서 못 박는다.
- */
 @DisplayName("AssetAttachPolicy — 자산을 붙일 수 있는지 판정")
 class AssetAttachPolicyTest {
 
@@ -65,7 +60,6 @@ class AssetAttachPolicyTest {
                 .isInstanceOf(AssetNotImageException.class);
     }
 
-    /** 부분 성공을 두면 「일부만 붙은 저장」이 사용자에게 성공으로 보인다. */
     @Test
     @DisplayName("여럿 중 하나라도 어긋나면 통째로 거절한다")
     void 하나라도_어긋나면_거절한다() {

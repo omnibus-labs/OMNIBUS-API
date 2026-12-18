@@ -10,13 +10,6 @@ import umonaz.omnibus.secrets.rdb.core.constant.SecretsType;
 import umonaz.omnibus.secrets.rdb.core.vo.Position;
 import umonaz.omnibus.secrets.rdb.entity.Secrets;
 
-/**
- * 수정 매핑이 orb 좌표를 실제로 옮기는지 확인한다.
- *
- * <p>명령의 필드 이름({@code positionParam})과 엔티티의 필드 이름({@code position})이 달라 MapStruct 가
- * 짝을 찾지 못했고, {@code unmappedTargetPolicy = IGNORE} 라 컴파일 경고조차 없이 좌표만 조용히
- * 빠졌다. 이 조용함이 문제의 핵심이라, 생성된 구현으로 직접 확인한다.
- */
 @DisplayName("SecretsMapper.patchMap — 비밀 위치 수정")
 class SecretsPositionPatchTest {
 

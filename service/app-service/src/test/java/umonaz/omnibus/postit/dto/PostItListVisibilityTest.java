@@ -12,10 +12,6 @@ import umonaz.omnibus.postit.domain.model.entity.PostIt;
 import umonaz.omnibus.postit.domain.model.vo.Position;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * My Door 는 목록으로 그린다. 목록 응답이 공개 범위를 싣지 않으면 앱은 비공개로 남긴 포스트잇도
- * 「전체 공개」로 표시할 수밖에 없다.
- */
 @DisplayName("포스트잇 목록 응답 — visibleToPublic")
 class PostItListVisibilityTest {
 

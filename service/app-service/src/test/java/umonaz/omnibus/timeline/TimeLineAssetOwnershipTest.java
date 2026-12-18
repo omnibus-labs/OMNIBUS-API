@@ -28,16 +28,6 @@ import umonaz.omnibus.timeline.rdb.entity.TimeLine;
 import umonaz.omnibus.timeline.repository.TimeLineRepository;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 이야기에 붙일 자산의 소유권.
- *
- * <p>이야기 저장은 요청에 실린 자산 id 를 그대로 조회해 붙였다. 붙이는 일을 {@code TimeLineMapper} 의 {@code @AfterMapping} 훅이 맡고
- * 있었고, 그 자리에는 요청한 사용자가 없어 소유자를 볼 수 없었다. 자산 id 만 알면 남이 올린 사진을 자기 이야기에 매달 수 있었고, 붙은 사진은
- * {@code GET /api/timeline} 응답으로 그대로 내려갔다.
- *
- * <p>같은 검사가 비밀 저장에는 이미 있었다({@code SecretServiceAssetOwnershipTest}). 규칙을 {@code AssetAttachPolicy} 로 모으고,
- * 이야기 쪽에서도 실제로 돌아가는지 여기서 못 박는다.
- */
 @DisplayName("TimeLineService — 이야기에 붙일 자산의 소유권")
 class TimeLineAssetOwnershipTest {
 
@@ -49,7 +39,6 @@ class TimeLineAssetOwnershipTest {
     private UUID ownerId;
     private Users owner;
 
-    /** {@code timeLineMapper.map} 이 돌려주는 새 이야기. 저장소는 목이라 이 인스턴스를 직접 본다. */
     private TimeLine mapped;
 
     @BeforeEach

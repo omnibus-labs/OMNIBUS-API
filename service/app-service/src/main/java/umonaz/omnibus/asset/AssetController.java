@@ -54,8 +54,6 @@ public class AssetController implements AssetControllerSwagger {
 
         Asset image = assetService.findAsset(path);
 
-        // 업로드 관문이 이미지만 통과시키지만, 그 관문이 생기기 전에 저장된 행이 남아 있다. 저장된 값을 그대로
-        // 헤더에 싣는 자리라 여기서 한 번 더 막는다. 관문 하나가 뚫려도 서비스 도메인에서 문서가 렌더링되지는 않는다.
         if (!image.isImage()) {
             throw new AssetNotImageException();
         }
@@ -63,7 +61,6 @@ public class AssetController implements AssetControllerSwagger {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.maxAge(15, TimeUnit.DAYS).cachePublic())
                 .contentType(MediaType.parseMediaType(image.getContentType()))
-                // 이미지를 그리는 데 필요 없는 능력을 모두 끈다. 이 응답이 문서로 해석되더라도 스크립트가 돌지 않는다.
                 .header("Content-Security-Policy", "default-src 'none'; sandbox")
                 .header(HttpHeaders.CONTENT_DISPOSITION, "inline")
                 .body(assetService.findImage(image));

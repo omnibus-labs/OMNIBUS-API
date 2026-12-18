@@ -32,12 +32,6 @@ import umonaz.omnibus.postit.validator.OwnerOnlyVisibilityValidator;
 import umonaz.omnibus.relation.port.out.RelationLoader;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-/**
- * 역할별로 고칠 수 있는 필드가 갈리는지 확인한다.
- *
- * <p>작성자는 위치를 못 옮기고, 문 주인은 위치만 옮긴다. 두 규칙이 서로를 막아 주지 않으면 남의 문에 붙인
- * 사람이 배치를 흐트러뜨리거나, 문 주인이 남의 말을 대신 고쳐 쓰게 된다.
- */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("EditPostItUseCase — 역할별 수정 가능 필드")
 class EditPostItPositionTest {
@@ -237,7 +231,6 @@ class EditPostItPositionTest {
         PostIt stored = storedPostIt();
         given(postitLoader.loadEditableById(postItId, ownerId)).willReturn(stored);
 
-        // 작성자가 아니면 문 주인 경로로 간다. 조회가 「문 주인이거나 작성자」만 돌려주기 때문이다.
         assertThat(stored.isAuthoredBy(ownerId)).isFalse();
 
         editPostItUseCase.patch(postItId, ownerId, positionCommand(0.9, 0.9));

@@ -14,7 +14,6 @@ public final class OptionResponse {
 
     private final String imageUrl;
 
-    /** 팔레트에 찍는 색. 앱은 이 값으로 색상칩을 그리고, 없을 때만 이미지를 크롭한다. */
     private final String swatchColor;
 
     private final Boolean isPaid;

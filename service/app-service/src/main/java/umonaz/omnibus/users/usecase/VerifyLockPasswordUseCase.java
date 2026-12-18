@@ -16,7 +16,6 @@ public class VerifyLockPasswordUseCase implements VerifyLockPasswordService {
 
     private final LockPasswordLoader lockPasswordLoader;
 
-    /** 틀려도 실패 횟수는 남아야 하므로 실패 예외에는 롤백하지 않는다 */
     @Override
     @Transactional(noRollbackFor = {LockPasswordMismatchException.class, LockPasswordAttemptsExceededException.class})
     public void verify(final UUID userId, final String rawPassword) {

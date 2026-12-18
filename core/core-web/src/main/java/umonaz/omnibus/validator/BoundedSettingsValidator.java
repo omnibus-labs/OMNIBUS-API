@@ -8,13 +8,6 @@ import java.util.Deque;
 import java.util.Map;
 import java.util.Objects;
 
-/**
- * 설정 맵을 한 번 훑어 노드 수 · 깊이 · 문자열 길이를 확인한다.
- *
- * <p>재귀 대신 스택으로 훑는다. 깊이를 재는 검사가 깊은 입력에 {@code StackOverflowError} 로 죽으면 막으려던 것을 그대로 당한다.
- *
- * <p>상한을 넘는 순간 멈춘다. 전부 세고 나서 판단하면 「너무 큰 입력」을 끝까지 읽어야 알 수 있다.
- */
 public class BoundedSettingsValidator implements ConstraintValidator<BoundedSettings, Object> {
 
     private int maxNodes;
@@ -64,9 +57,7 @@ public class BoundedSettingsValidator implements ConstraintValidator<BoundedSett
                         return false;
                     }
                 }
-                default -> {
-                    /* 숫자 · 불리언 · null 은 노드 하나로만 센다. */
-                }
+                default -> {}
             }
         }
 

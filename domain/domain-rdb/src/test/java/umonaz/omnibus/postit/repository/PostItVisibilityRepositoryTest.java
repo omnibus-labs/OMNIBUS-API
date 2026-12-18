@@ -20,7 +20,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -45,7 +44,6 @@ class PostItVisibilityRepositoryTest {
         author = persistUser("작성자");
         stranger = persistUser("제3자");
 
-        // Door.user 는 mappedBy(역방향)이라 FK 는 users.door_id 에 있다. 문 주인은 Users 쪽에 문을 달아 저장한다.
         door = entityManager.persist(Door.builder().build());
         doorOwner = entityManager.persist(newUser("문주인").toBuilder().door(door).build());
 
@@ -116,8 +114,6 @@ class PostItVisibilityRepositoryTest {
         @Test
         @DisplayName("문에 연결된 사용자가 없어도 전체 공개 포스트잇은 사라지지 않는다")
         void publicPostItSurvivesWhenDoorHasNoOwnerUser() {
-            // 문 주인 판별을 postIt.ownerDoor.user 경로로 쓰면 암묵적 INNER JOIN 때문에
-            // 문에 연결된 사용자가 없을 때 전체 공개 포스트잇까지 통째로 사라진다. 그 회귀를 막는다.
             Door orphanDoor = entityManager.persist(Door.builder().build());
             PostIt orphanPublic = entityManager.persist(PostIt.builder()
                     .message("주인 없는 문의 전체 공개")

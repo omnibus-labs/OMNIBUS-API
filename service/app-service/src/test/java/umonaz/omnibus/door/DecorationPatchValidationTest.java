@@ -34,19 +34,9 @@ import umonaz.omnibus.interior.usecase.CheckInteriorUseCase;
 import umonaz.omnibus.room.dto.CurrentPropRequest;
 import umonaz.omnibus.room.dto.RoomRequest;
 
-/**
- * 꾸미기 저장 요청의 아이디 검증이 실제로 돌아가는지 확인한다.
- *
- * <p>중첩 필드에 {@code @Valid} 가 없으면 Bean Validation 은 그 아래로 내려가지 않는다. 그래서 {@code signId} · {@code propId} 에 걸어 둔 제약이 한
- * 번도 실행되지 않았고, UUID 형식이 아닌 아이디가 그대로 통과해 {@code UUID.fromString} 에서 터졌다. 사용자에게는 400 이 아니라 500 으로 보였다.
- *
- * <p>제약이 {@code Patch} 그룹에 들어 있는지도 함께 본다. 두 컨트롤러 모두 {@code @Validated(Patch.class)} 로 검증하는데 제약이 {@code Create} ·
- * {@code Update} 에만 걸려 있으면 저장 경로에서는 아무것도 검사하지 않는다.
- */
 @DisplayName("꾸미기 저장 요청 — 아이디 검증")
 class DecorationPatchValidationTest {
 
-    /** 카탈로그에 실제로 있는 아이디. 이것만 통과해야 한다. */
     private static final UUID KNOWN_ID = UUID.randomUUID();
 
     private ValidatorFactory validatorFactory;
@@ -206,10 +196,6 @@ class DecorationPatchValidationTest {
         }
     }
 
-    /**
-     * 설정 맵은 서버가 뜻을 읽지 않고 JSON 컬럼에 넣었다가 조회에서 그대로 돌려주는 값이다. 형식을 강제할 수는 없어도 크기는 막아야 한다. 막지 않으면
-     * 가입한 사용자 누구나 자기 방 하나로 저장소와 응답 크기를 원하는 만큼 부풀릴 수 있고, 그 방은 방문자에게도 그대로 내려간다.
-     */
     @Nested
     @DisplayName("방 소품 — 설정 크기")
     class RoomPropSettings {
@@ -299,12 +285,6 @@ class DecorationPatchValidationTest {
         return violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.toSet());
     }
 
-    /**
-     * 카탈로그 조회를 대신하는 검증기 공장.
-     *
-     * <p>{@code ExistDoorDecorationValidator} · {@code ExistInteriorValidator} 는 스프링 빈을 생성자로 받아 기본 공장이 만들지 못한다.
-     * {@link #KNOWN_ID} 하나만 아는 카탈로그를 끼워 넣는다.
-     */
     private static final class CatalogStubValidatorFactory implements ConstraintValidatorFactory {
 
         @Override

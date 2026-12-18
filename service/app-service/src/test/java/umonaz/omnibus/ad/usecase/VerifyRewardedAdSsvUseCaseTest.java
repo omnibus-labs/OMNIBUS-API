@@ -303,7 +303,6 @@ class VerifyRewardedAdSsvUseCaseTest {
             verify(saver).execute(captor.capture());
 
             assertThat(captor.getValue().getCustomData()).hasSize(RewardedAdVerification.MAX_CUSTOM_DATA_LENGTH);
-            // 잘린 것은 저장용 원문뿐이고, 대상 전단지는 자르기 전 값에서 이미 뽑아 두었다.
             assertThat(captor.getValue().getDoorAdId()).isEqualTo(doorAdId);
         }
     }

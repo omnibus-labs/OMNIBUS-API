@@ -133,7 +133,6 @@ class AssetFacadeTest {
         }
     }
 
-    /** 크기 외에는 검증 대상이 아니라 최소 구현만 둔다. */
     private record StubUploadFile(long size) implements UploadFile {
 
         @Override

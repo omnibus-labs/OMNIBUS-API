@@ -11,12 +11,6 @@ import umonaz.omnibus.users.domain.model.vo.NotificationSetting;
 import umonaz.omnibus.users.domain.model.vo.Setting;
 import umonaz.omnibus.users.mapper.UserMapper.UserMapperImpl;
 
-/**
- * 가입 시점에 만들어지는 설정 기본값을 확인한다.
- *
- * <p>이 경로는 ciHash 매칭에 실패한 신규 사용자만 지나가므로, 여기서 켜는 알림은 신규 가입자에게만 적용된다. 기존 사용자는 NiceAuthFacade 가
- * syncVerifiedIdentity 로만 갱신해 설정을 건드리지 않는다.
- */
 @DisplayName("UserMapper — 가입 시 설정 기본값")
 class UserMapperSettingTest {
 

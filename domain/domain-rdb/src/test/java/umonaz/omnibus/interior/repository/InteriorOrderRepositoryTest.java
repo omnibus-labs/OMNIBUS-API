@@ -24,14 +24,6 @@ import umonaz.omnibus.interior.rdb.entity.Wall;
 import umonaz.omnibus.interior.rdb.entity.variant.InteriorVariant;
 import umonaz.omnibus.interior.rdb.entity.variant.Option;
 
-/**
- * 꾸미기 카탈로그 조회가 늘 같은 순서로 나오는지 확인한다.
- *
- * <p>앱은 배열 위치로 벽 테마와 색을 고른다. 정렬 기준이 없던 시절에는 반환 순서가 데이터베이스 사정을 따라가, 벽 탭이 오렌지 -> 베이지 -> 블루 로 뜨고 팔레트에서 고른
- * 색과 다른 이미지가 칠해졌다.
- *
- * <p>그래서 저장 순서를 일부러 뒤집어 넣고, 조회 결과가 그래도 노출 순서대로 나오는지 본다.
- */
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -53,7 +45,6 @@ class InteriorOrderRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        // 노출 순서와 반대로 저장한다. 저장 순서가 그대로 나오면 정렬이 걸리지 않은 것이다.
         persistWall("오렌지", 2);
         persistWall("블루", 1);
         persistWall("베이지", 0);
@@ -105,7 +96,6 @@ class InteriorOrderRepositoryTest {
                 .containsExactly("베이지", "블루", "오렌지");
     }
 
-    /** 벽·바닥·소품은 한 테이블이라 갈래를 넘나드는 순서는 의미가 없다. 응답도 갈래별 배열로 나눠 담는다. */
     private List<String> namesOf(final Class<? extends Interior> type) {
         return interiorRepository.findAll().stream()
                 .filter(type::isInstance)
@@ -124,7 +114,6 @@ class InteriorOrderRepositoryTest {
                 .build());
     }
 
-    /** 팔레트도 노출 순서와 반대로 붙인다. */
     private void persistPropWithPalette(final String name, final int displayOrder, final List<String> swatches) {
         InteriorVariant variant = entityManager.persist(InteriorVariant.builder()
                 .type("color")

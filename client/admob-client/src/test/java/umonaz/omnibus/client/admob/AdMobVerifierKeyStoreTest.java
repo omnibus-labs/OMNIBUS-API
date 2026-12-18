@@ -85,7 +85,6 @@ class AdMobVerifierKeyStoreTest {
             assertThat(store.findKey(999_000L + i)).isEmpty();
         }
 
-        // 방금 받아 온 캐시라 강제 갱신 하한에 걸린다. 첫 조회 때의 한 번이 전부다.
         verify(client, times(1)).fetchVerifierKeys();
     }
 
@@ -104,7 +103,6 @@ class AdMobVerifierKeyStoreTest {
     void keepsExistingKeysWhenRefreshFails() {
         given(client.fetchVerifierKeys()).willReturn(keys(KEY_ID, publicKeyBase64));
 
-        // TTL 0 이라 조회할 때마다 만료로 본다.
         AdMobVerifierKeyStore store = store(Duration.ZERO);
         assertThat(store.findKey(KEY_ID)).isPresent();
 

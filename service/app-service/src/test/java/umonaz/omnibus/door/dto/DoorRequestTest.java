@@ -10,12 +10,6 @@ import org.junit.jupiter.api.Test;
 import umonaz.omnibus.door.domain.command.DoorCommand;
 import umonaz.omnibus.door.domain.command.param.CurrentSignParam;
 
-/**
- * 문 꾸미기 저장 요청이 「표지판을 안 보냄」과 「표지판을 전부 뗌」을 가르는지 확인한다.
- *
- * <p>둘이 같은 값으로 접히던 시절에는 마지막 표지판 한 장을 떼고 저장해도 문에 그대로 남았다. 저장은 200 으로 끝나
- * 사용자에게는 삭제만 먹지 않는 것으로 보였다.
- */
 @DisplayName("DoorRequest — PATCH /api/mydoor 요청 해석")
 class DoorRequestTest {
 

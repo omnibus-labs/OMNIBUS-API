@@ -43,14 +43,6 @@ public class TimeLineService {
         return timeLineRepository.findAllByUserId(userId, Sort.by(Order.asc("order")));
     }
 
-    /**
-     * 로그인 사용자가 가진 이야기 단건. 남의 이야기는 없는 것과 같이 다룬다.
-     *
-     * <p>인자는 저장소 시그니처 그대로 (이야기 id, 사용자 id) 순서다. 두 값이 모두 {@code UUID} 라 뒤집어 넘겨도
-     * 컴파일이 되고, 조회는 언제나 빈 값을 돌려준다. 목록(GET /api/timeline)은 사용자 id 하나로 찾아 정상인데
-     * 수정(PUT·PATCH /api/timeline/{id})만 TIMELINE-001 로 떨어지던 원인이다. 다른 도메인({@code SecretService})도
-     * 같은 순서로 부른다.
-     */
     @Transactional(readOnly = true)
     public TimeLine findTimeLine(final UUID userId, final String id) {
         return timeLineRepository
@@ -126,15 +118,6 @@ public class TimeLineService {
         return timeLine;
     }
 
-    /**
-     * 요청에 실린 목록을 이 이야기에 붙는 이미지의 전부로 삼는다.
-     *
-     * <p>앞서 이 일은 {@code TimeLineMapper} 의 {@code @AfterMapping} 훅이 했다. 그 자리에는 요청한 사용자가 없어 소유자를 볼 수 없었고,
-     * 자산 id 만 알면 남이 올린 사진이 그대로 이야기에 붙었다. 붙은 사진은 이야기 조회 응답으로 그대로 내려간다. 같은 검사가 비밀 저장
-     * ({@code SecretService})과 프로필 이미지 교체({@code EditMyProfileUseCase})에는 이미 있었다.
-     *
-     * <p>빈 목록은 「안 보냈다」가 아니라 「이 목록을 비운다」는 지시다. {@code null} 인지만 보는 것은 비밀 쪽과 같은 규칙이다.
-     */
     private void attachImages(final TimeLine timeLine, final Set<String> assetIds, final UUID userId) {
         if (Objects.isNull(assetIds)) {
             return;
@@ -142,7 +125,6 @@ public class TimeLineService {
         timeLine.attachAssets(loadOwnedImages(assetIds, userId));
     }
 
-    /** 빈 목록이면 조회하지 않는다. 아이디가 하나도 없는 {@code in ()} 질의는 DB 에 따라 문법 오류가 된다. */
     private List<Asset> loadOwnedImages(final Set<String> assetIds, final UUID userId) {
         if (assetIds.isEmpty()) {
             return List.of();

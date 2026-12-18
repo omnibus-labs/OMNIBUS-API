@@ -88,7 +88,6 @@ public class UserFacade implements UserService {
 
     @Override
     public void withdrawUser(UUID userId) {
-        // Redis 조회는 JPA 트랜잭션 시작 전에 수행 — 트랜잭션 컨텍스트 간섭 방지
         Optional<Token> token = tokenLoader.loadByUserId(userId);
         deleteUserService.withdraw(userId);
         token.ifPresent(t -> tokenDeleter.deleteById(t.getId()));

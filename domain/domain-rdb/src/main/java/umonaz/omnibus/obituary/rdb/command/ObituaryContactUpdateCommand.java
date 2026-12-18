@@ -17,16 +17,8 @@ public class ObituaryContactUpdateCommand {
      */
     private String name;
 
-    /**
-     * 일반 연락처 (옴니버스 비회원)
-     * phoneNumber와 targetUserId 중 하나는 반드시 존재해야 함
-     */
     private String phoneNumber;
 
-    /**
-     * 옴니버스 회원일 경우 해당 유저의 ID
-     * phoneNumber와 targetUserId 중 하나는 반드시 존재해야 함
-     */
     private String targetUserId;
 
     /**

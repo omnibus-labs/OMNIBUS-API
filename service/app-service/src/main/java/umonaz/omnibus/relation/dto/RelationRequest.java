@@ -13,8 +13,6 @@ import umonaz.omnibus.relation.domain.model.Relation;
 import umonaz.omnibus.validator.ValidUUID;
 
 public record RelationRequest(
-        // 서버는 관계명을 분류하지 않는다. 사용자가 앱에서 입력한 라벨("아빠", "옛 동료" 등)을 그대로 받는다.
-        // relationName 은 enum 3종을 받던 시절의 키라, 배포 전 앱을 위해 별칭으로만 남긴다.
         @JsonProperty(value = "relation")
                 @JsonAlias(value = "relationName")
                 @NotBlank(
@@ -38,7 +36,6 @@ public record RelationRequest(
                         groups = {Create.class, Update.class})
                 String targetId) {
 
-    // 검증 전에 다듬어야 " 아빠 " 가 10자 제한과 공백 검사에서 입력 그대로 평가된다.
     public RelationRequest {
         relation = relation == null ? null : relation.strip();
     }

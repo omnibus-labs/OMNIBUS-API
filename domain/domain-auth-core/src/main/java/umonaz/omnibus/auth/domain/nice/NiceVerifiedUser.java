@@ -4,12 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import umonaz.omnibus.auth.domain.AuthCommand;
 
-/**
- * 나이스 본인인증 API-> 검증된 데이터
- *
- *  # SETTER 사용 X
- *  # Gateway에서는 조회용으로만 사용
- */
+// 나이스 본인인증 API-> 검증된 데이터 # SETTER 사용 X # Gateway에서는 조회용으로만 사용
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record NiceVerifiedUser(
 

@@ -17,10 +17,7 @@ import umonaz.omnibus.door.dto.ListDoorDecorationResponse;
 import umonaz.omnibus.response.ApiEntity;
 import umonaz.omnibus.validator.ValidUUID;
 
-/**
- * 문 관련 API 컨트롤러
- * 문 상세 정보 조회 등을 담당
- */
+// 문 관련 API 컨트롤러 문 상세 정보 조회 등을 담당
 @RestController
 @Validated
 @RequiredArgsConstructor

@@ -44,17 +44,6 @@ import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 import umonaz.omnibus.users.repository.UserRepository;
 
-/**
- * 포스트잇 일일 작성 한도를 실제 DB 로 확인한다 — 무료 1회 → postIt-010 → 구매 → 200.
- *
- * <p>단위 테스트는 저장소를 목으로 세워 「무료 기록이 유니크 키에 걸리는가」「크레딧이 문에 묶이는가」「뒤의 검증이 막히면 쓴 기회가
- * 되돌아가는가」를 보지 못한다. 셋 다 쿼리와 트랜잭션이 정하는 것이라 여기서 태운다.
- *
- * <p>사전 확인(eligibility)과 저장 판정이 매 단계 일치하는지도 함께 본다. 요청서 완료 기준이다.
- *
- * <p>테스트 자신은 트랜잭션을 열지 않는다({@code NOT_SUPPORTED}). 테스트가 바깥 트랜잭션을 쥐고 있으면 유즈케이스가 던진
- * 예외가 그 트랜잭션을 rollback-only 로 표시해 뒤따르는 구매·재저장이 통째로 실패한다. 실제 서비스에서도 요청마다 트랜잭션이다.
- */
 @DataJpaTest(
         properties = {
             "spring.flyway.enabled=false",
@@ -92,20 +81,12 @@ class PostItAttachQuotaIntegrationTest {
     @Autowired
     private UserRepository userRepository;
 
-    /** 인연 판정은 관계 도메인의 일이라 기본은 「비인연」으로 고정하고, 인연 시나리오에서만 바꾼다. */
     @MockitoBean
     private RelationLoader relationLoader;
 
-    /** 포스트잇 저장이 문 주인에게 푸시를 요청한다. 한도 흐름과 무관해 발행만 받아 둔다. */
     @MockitoBean
     private EventPublisher eventPublisher;
 
-    /**
-     * 광고 리워드 판정은 이 시나리오의 관심사가 아니다.
-     *
-     * <p>기본값인 {@code null} 반환이 「검증을 끈 환경에 쓸 리워드가 없다」와 같아, 요청 식별자가 그대로 멱등 키가
-     * 된다. 리워드 소비 자체는 {@code RewardedAdSsvIntegrationTest} 와 {@code RewardedAdVerificationGuardTest} 가 본다.
-     */
     @MockitoBean
     private RewardedAdVerificationGuard rewardedAdVerificationGuard;
 

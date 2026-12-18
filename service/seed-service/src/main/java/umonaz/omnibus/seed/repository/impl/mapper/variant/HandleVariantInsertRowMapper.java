@@ -11,12 +11,6 @@ import umonaz.omnibus.decoration.domain.model.vo.HandleVariant;
 import umonaz.omnibus.seed.repository.impl.mapper.AbstractInsertRowMapper;
 import umonaz.omnibus.seed.util.UuidToBytesConverter;
 
-/**
- * record 가 아니라 클래스인 이유가 있다.
- *
- * <p>SqlParameterSourceUtils.createBatch 는 자바빈 프로퍼티(getXxx)로 이름 있는 파라미터를 채운다. record 의 접근자는 xxx() 라서 :handleId 같은
- * 파라미터가 하나도 잡히지 않는다.
- */
 @Getter
 @RequiredArgsConstructor
 @Builder

@@ -18,7 +18,6 @@ import umonaz.omnibus.users.domain.model.constant.Gender;
 import umonaz.omnibus.users.domain.model.constant.VerificationAgency;
 import umonaz.omnibus.users.domain.model.entity.Users;
 
-// 스키마는 H2 에서 엔티티 매핑으로 생성한다(ddl-auto=create-drop). Flyway 스크립트는 MySQL 전용이라 끈다.
 @DataJpaTest(properties = "spring.flyway.enabled=false")
 @ActiveProfiles("test")
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -45,7 +44,6 @@ class RelationAcceptedPartnerRepositoryTest {
         pendingTarget = persistUser("대기중인_상대");
         stranger = persistUser("남");
 
-        // 수락된 인연은 방향별 두 행으로 저장된다. 어느 쪽 행만 잡혀도 상대방으로 정규화되어야 한다.
         persistRelation(owner, viewer, Status.ACCEPTED);
         persistRelation(viewer, target, Status.ACCEPTED);
         persistRelation(viewer, pendingTarget, Status.PENDING);

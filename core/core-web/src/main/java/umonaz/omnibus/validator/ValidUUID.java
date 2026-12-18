@@ -6,10 +6,7 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-/**
- * UUID 형식의 문자열인지 검증하는 어노테이션(Valid UUID)
- * @ValidUUID : Valid UUID
- */
+// UUID 형식의 문자열인지 검증하는 어노테이션(Valid UUID) @ValidUUID : Valid UUID
 @Target({ElementType.PARAMETER, ElementType.FIELD, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 @Constraint(validatedBy = ValidUUIDValidator.class)
